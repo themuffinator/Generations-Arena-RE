@@ -1,22 +1,24 @@
 # Project Status
 
-**Current phase:** Round 2 complete — shared `ui/menudef.h`, `src/game/bg_public.h`, `src/game/bg_misc.c` (all 44 items, 76 B `gitem_t`, `BG_CanItemBeGrabbed`, `BG_EvaluateTrajectory*`, `BG_AddBGEvent`, `BG_TouchJumpPad`, `BG_PlayerStateToEntityState*`, and vector helpers), and the entire **`ui.qvm` module (`src/ui/`)** are reconstructed to **100.00% bit-for-bit SHA-256 identity** against retail Generations Arena v0.99f (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`).
+**Current phase:** Round 3 complete — all shared `bg_*` modules (`bg_misc.c`, `bg_pmove.c`, `bg_slidemove.c` — 71/71 functions 100% opcode-exact), `src/game/g_main.c` (39/39 functions 100% opcode-exact, 66/66 cvars with 0 diffs, v0.99f maplist rotation engine), and `src/game/g_session.c` maplist/client session persistence (6/6 reconstructed functions 100% opcode-exact) are reconstructed, while **`ui.qvm`** remains **100.00% bit-for-bit SHA-256 identical** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`).
 
-## Round 2 Parity Progression (Before → After)
+## Round 3 Parity Progression (Before → After)
 
 Measured by `python reverse_engineering/tools/verify_parity.py`:
 
-| Module | Retail QVM | Built (R1 → R2) | Instructions (R1 → R2) | Functions (R1 → R2) | Cvars (R1 → R2) | `bg_itemlist` (R1 → R2) | Compiled `.lit` Strings (R1 → R2) |
+| Module | Retail QVM | Built (R2 → R3) | Instructions (R2 → R3) | Functions (R2 → R3) | Cvars (R2 → R3) | `bg_itemlist` | Compiled `.lit` Strings (R2 → R3) |
 | --- | ---: | --- | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 469,796 → 484,868 B | 58.64% → **59.51%** (148,840 / 250,106) | 856 → 860 / 1,093 | 46/66 (24 diffs) | 35/44 (52 B) → **44/44 (76 B)** | 66.92% → **76.83%** (1,389 / 1,808) |
-| `cgame` | 850,924 B | 488,144 → 502,044 B | 57.08% → **58.07%** (151,399 / 260,740) | 888 → 892 / 1,039 | 101/141 (43 diffs) | 51/44 (52 B) → **44/44 (76 B)** | 55.08% → **62.76%** (1,544 / 2,460) |
-| `ui` | 300,372 B | 279,316 → **300,372 B** | 94.55% → **100.00%** (87,401 / 87,401) | 611 → **620 / 620** | 6 diffs → **110/110 (0 diffs)** | 51/44 (52 B) → **44/44 (76 B)** | 82.50% → **100.00%** (1,343 / 1,343) |
-| **Total** | **1,943,740 B** | **1,237,256 → 1,287,284 B** | **63.21% → 64.80%** (387,640 / 598,247) | **2,355 → 2,372 / 2,752** | **73 → 67 diffs** | **44/44 (76 B) × 3** | **65.46% → 76.21%** (4,276 / 5,611) |
+| `qagame` | 792,444 B | 484,868 → **532,604 B** | 59.51% → **65.86%** (164,726 / 250,106) | 860 → **884 / 1,093** | 24 diffs → **66/66 (0 diffs)** | **44/44 (76 B)** | 76.83% → **79.92%** (1,445 / 1,808) |
+| `cgame` | 850,924 B | 502,044 → **540,432 B** | 58.07% → **63.19%** (164,753 / 260,740) | 892 → **904 / 1,039** | 101/141 (43 diffs) | **44/44 (76 B)** | 62.76% → **62.97%** (1,549 / 2,460) |
+| `ui` | 300,372 B | **300,372 B** | **100.00%** (87,401 / 87,401) | **620 / 620** | **110/110 (0 diffs)** | **44/44 (76 B)** | **100.00%** (1,343 / 1,343) |
+| **Total** | **1,943,740 B** | **1,287,284 → 1,373,408 B** | **64.80% → 69.68%** (416,880 / 598,247) | **2,372 → 2,408 / 2,752** | **67 → 43 diffs** | **44/44 (76 B) × 3** | **76.21% → 77.29%** (4,337 / 5,611) |
 
-Round 2 verification milestones:
-- **`ui.qvm` SHA-256 exact match:** `build/ui/ui.qvm` (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) matches `ref/QVM/Generations_099f/ui.qvm` across all 300,372 bytes (code `262,784 B`, data `12,672 B`, lit `24,884 B`, bss `1,886,752 B`, 620/620 functions, 87,401/87,401 instructions, 0 diffs).
-- **Shared `bg_misc.c` & `ui_shared.c` proven bit-exact:** Both shared compilation units (`bg_misc.c` shared across all 3 modules; `ui_shared.c` shared across `ui` and `cgame`) compile to identical bytecode inside `ui.qvm`.
-- **Remaining structural gaps:** `qagame` `spawns[]` 48/93 (45 missing), `cgame` `commands[]` 47/54 (7 missing), `qagame` cvars 46/66 (24 diffs), `cgame` cvars 101/141 (43 diffs).
+Round 3 verification milestones:
+- **116 / 116 reconstructed functions at 100.00% opcode identity:** `bg_misc.c` (16/16), `bg_pmove.c` (52/52 across both `qagame.qvm` and `cgame.qvm`), `bg_slidemove.c` (3/3 across both `qagame.qvm` and `cgame.qvm`), `g_main.c` (39/39), and `g_session.c` (6/6).
+- **`qagame` cvar parity 100.00%:** All 66 `gameCvarTable[]` entries match retail (`0 diffs`), including `teamdmMapList`, `matchlimit`, `genflags`, `g_newlevel`, `g_hook*`, `g_invuln*`, and the duplicate `g_friendlyFire` entry.
+- **`level_locals_t` exact byte size:** Reconstructed to exact retail `550,964 B` (`mapList[256][64]`, `mapOptions[256][32][64]`, `mapFlag[256]`, `next100Time`, `next50Time`, and maplist rotation fields).
+- **`ui.qvm` SHA-256 exact match preserved:** `build/ui/ui.qvm` (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) remains bit-for-bit identical to `ref/QVM/Generations_099f/ui.qvm`.
+- **Remaining structural gaps:** `qagame` `spawns[]` 48/93 (45 missing), `cgame` `commands[]` 47/54 (7 missing), `cgame` cvars 101/141 (43 diffs).
 
 ## Round 1 Symbol Recovery Coverage
 
@@ -40,15 +42,13 @@ Static `.lit`, syscall, and `bg_itemlist` comparison against stock Q3A 1.32b (`b
 ## Phased Reconstruction Roadmap
 
 - **Phase 1 (Complete):** Scaffold, retail reference staging, QVM analysis/decompiler/parity toolchain, and Round 1 full evidence map.
-- **Phase 2 — Shared `bg_*` & Headers (Partial Complete — `menudef.h`, `bg_public.h`, `bg_misc.c` Bit-Exact; `bg_pmove.c` Pending):**
-  - Completed: `ui/menudef.h`, `gitem_t` (`MAX_ITEM_MODELS = 10`, `sizeof(gitem_t) = 76 B`), all 44 `bg_itemlist[]` entries, full `bg_public.h` enums & configstrings (`CS_28..31`), `BG_CanItemBeGrabbed`, `BG_PlayerTouchesItem`, `BG_EvaluateTrajectory*` (`gravity`), `BG_AddBGEvent` (`bg_events[MAX_CLIENTS]`, 156 B/client), `BG_TouchJumpPad` (`PMF_JUMPPAD`), `BG_PlayerStateToEntityState*`, and vector helpers (`BG_CalcNormal`, `BG_ProjectPointOnLine`, `BG_Distance`).
-  - Remaining: `bg_pmove.c` per-class weapon/movement state machines (`BG-06`).
+- **Phase 2 — Shared `bg_*` & Headers (Complete — 71/71 Functions 100% Opcode-Exact):**
+  - Completed: `ui/menudef.h`, `bg_public.h`, `bg_local.h`, `bg_misc.c` (16/16), `bg_pmove.c` (52/52 — all 5 per-class `PM_Weapon_*` state machines, Q1/Q2 movement & air-acceleration, ladder movement, per-class `PM_CrashLand` armor absorption, `PM_GrappleMove`, 3-arg `Pmove(pmove, dmflags, hookpull)`), and `bg_slidemove.c` (3/3 including `PM_StepSlideMove2`).
 - **Phase 3 — `ui` Module Reconstruction (Complete — 100.00% Bit-for-Bit SHA-256 Match):**
   - Reconstructed `ui_main.c`, `ui_local.h`, `ui_public.h`, `ui_players.c`, `ui_shared.h`, `ui_shared.c`, `ui_syscalls.c`, and `ui_syscalls.asm` to exact SHA-256 identity with retail `ref/QVM/Generations_099f/ui.qvm`.
-- **Phase 4 — `qagame` Module Reconstruction:**
-  - All 66 cvars (19 added, 5 changed, exact `teamdmMapList` and duplicate `g_friendlyFire` parity), `gentity_t` (8,012 B), `gclient_t` (980 B), `level_locals_t` (550,964 B).
-  - Class selection (`Cmd_Class_f`), class-based teams, `ClientSpawn`, `G_Damage`, `player_die`, `Cmd_Drop_f`, `Cmd_Gib_f`, `Cmd_IDKFA_f`, `Cmd_Hook_f`, `Cmd_MapList_f`.
-  - All 5 class weapon arsenals & missiles, 45 new `spawns[]` (`func_breakable`, `func_explodebarrel`, 43 `shooter_*`), CTF techs/runes, Vengeance/holdables, v0.99f maplist rotation engine, and Bot AI updates.
+- **Phase 4 — `qagame` Module Reconstruction (In Progress — `g_main.c` & `g_session.c` maplist/client persistence Complete):**
+  - Completed: `g_main.c` (39/39 opcode-exact, 66/66 cvars with 0 diffs, v0.99f maplist rotation engine `G_LoadMapList`/`G_SortMapList`/`G_NextMap`, `matchlimit` tournament exit, `G_RunFrame` multi-class missile dispatch), `level_locals_t` (`550,964 B` exact), and `g_session.c` (`G_WriteClientSessionData`/`G_ReadSessionData`/`G_WriteMapListSession`/`G_ReadMapListSession`/`G_WriteSessionData`).
+  - Remaining: `gentity_t` (`8,012 B`) & `gclient_t` (`980 B`) full field recovery, `SP_worldspawn` (`CS_28..31`, `motd.cfg`), class selection (`Cmd_Class_f`), class-based teams, `ClientSpawn`, `G_Damage`, `player_die`, `Cmd_Drop_f`, `Cmd_Gib_f`, `Cmd_IDKFA_f`, `Cmd_Hook_f`, `Cmd_MapList_f`, all 5 class weapon arsenals & missiles, 45 new `spawns[]`, CTF techs/runes, Vengeance/holdables, and Bot AI updates.
 - **Phase 5 — `cgame` Module Reconstruction:**
   - All 141 cvars (40 added, 3 changed), 7 new console commands (`chooseclass`, `demorecord`, `flipweapon`, `fmodel`, `testlight*`), `cg_weapons` (`weaponInfo_t` = 1,148 B), `cg_items` (`itemInfo_t` = 48 B), `clientInfo_t` (1,716 B).
   - All 148+ `CG_EntityEvent` cases, per-class `CG_Item_*`, `CG_AddPlayerWeapon_*`, `CG_*Missile`, 95 `CG_Obituary` MOD cases, 5 class HUDs, custom dynamic light/particle/atmospheric effects, and Strogg weapon handedness (`hand 0..4`).

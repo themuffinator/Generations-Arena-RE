@@ -141,7 +141,10 @@ typedef enum {
 	WEAPON_READY, 
 	WEAPON_RAISING,
 	WEAPON_DROPPING,
-	WEAPON_FIRING
+	WEAPON_FIRING,
+	WEAPON_PRIME,
+	WEAPON_CHARGING,
+	WEAPON_COOLDOWN
 } weaponstate_t;
 
 // pmove->pm_flags
@@ -158,7 +161,9 @@ typedef enum {
 #define PMF_FOLLOW			4096	// spectate following another player
 #define PMF_SCOREBOARD		8192	// spectate as a scoreboard
 #define PMF_INVULEXPAND		16384	// invulnerability sphere set to full size
+#define PMF_SPAWNPROTECT	16384	// spawn protection active (cleared on attack)
 #define PMF_JUMPPAD			32768	// launched by a jump pad
+#define PMF_TIME_NOACCEL	65536	// block player acceleration while pm_time > 0
 
 #define	PMF_ALL_TIMES	(PMF_TIME_WATERJUMP|PMF_TIME_LAND|PMF_TIME_KNOCKBACK)
 
@@ -199,7 +204,7 @@ typedef struct {
 
 // if a full pmove isn't done on the client, you can just update the angles
 void PM_UpdateViewAngles( playerState_t *ps, const usercmd_t *cmd );
-void Pmove (pmove_t *pmove);
+void Pmove (pmove_t *pmove, int dmflags, int hookpull);
 
 //===================================================================================
 
@@ -831,9 +836,31 @@ qboolean	BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *en
 
 
 // g_dmflags->integer flags
+#define	DF_NO_HEALTH			1
+#define	DF_NO_POWERUPS			2
+#define	DF_NO_ARMOR				4
 #define	DF_NO_FALLING			8
-#define DF_FIXED_FOV			16
-#define	DF_NO_FOOTSTEPS			32
+#define	DF_FULLY_LOADED			16
+#define	DF_INFINITE_AMMO		32
+#define	DF_POWERUPS_DROP		64
+#define	DF_SPAWN_FARTHEST		128
+#define	DF_FORCE_RESPAWN		256
+#define	DF_FIXED_FOV			512
+#define	DF_OLD_Q3_BFG			1024
+#define	DF_CTF_TECHS			2048
+#define	DF_SKY_GRAPPLE			4096
+#define	DF_WEAPON_GRAPPLE		8192
+#define	DF_OFFHAND_GRAPPLE		16384
+#define	DF_NO_FOOTSTEPS			32768
+
+// g_genflags->integer flags
+#define	GF_NO_EARTH				1
+#define	GF_NO_DOOM				2
+#define	GF_NO_SLIPGATE			4
+#define	GF_NO_STROGG			8
+#define	GF_NO_ARENA				16
+#define	GF_NO_RANDOM			32
+#define	GF_CLASS_TEAMS			64
 
 // content masks
 #define	MASK_ALL				(-1)
@@ -883,10 +910,14 @@ typedef enum {
 } entityType_t;
 
 typedef struct bg_event_s {
-	int		reserved0[36];	// +0..+143 (class/pmove client state)
+	int		reserved0[7];	// +0..+27
+	int		grenadeTime;	// +28 (remaining fuse time on thrown hand grenade)
+	int		reserved1[5];	// +32..+51
+	int		doomWait;		// +52 (Doom weapon cooldown/freeze timer)
+	int		reserved2[22];	// +56..+143
 	int		processed;		// +144
 	int		event;			// +148
-	int		reserved1;		// +152 (156 bytes total per client)
+	int		reserved3;		// +152 (156 bytes total per client)
 } bg_event_t;
 
 extern int bg_pmove_pad[5];

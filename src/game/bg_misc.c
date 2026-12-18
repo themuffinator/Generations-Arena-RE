@@ -1576,9 +1576,11 @@ qboolean BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *en
 					return qtrue;
 			}
 		}
+#ifdef MISSIONPACK
 		if ( gametype == GT_HARVESTER ) {
 			return qtrue;
 		}
+#endif
 		return qfalse;
 
 	case IT_HOLDABLE:

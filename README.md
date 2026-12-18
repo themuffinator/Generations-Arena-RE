@@ -2,16 +2,16 @@
 
 Accurate reverse engineering and source code reconstruction of **Generations Arena v0.99f** (by Wirehead Studios) for Quake III Arena, rooted in the official **id Software Quake III Arena 1.32b** game source code and validated directly against the retail QVM binaries (`qagame.qvm`, `cgame.qvm`, `ui.qvm`).
 
-## Reconstruction Status (Round 2 — `ui.qvm` 100% Bit-Exact)
+## Reconstruction Status (Round 3 — Shared `bg_*`, `g_main`, `g_session` + `ui.qvm` 100% Bit-Exact)
 
-Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVMs compile cleanly via `lcc` + `q3asm`. Round 2 completed shared `ui/menudef.h`, `bg_public.h`, `bg_misc.c` (44 items, 76 B `gitem_t`), and the full **`ui.qvm` module** — achieving a **100.00% bit-for-bit SHA-256 match** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) against retail **Generations Arena v0.99f**:
+Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVMs compile cleanly via `lcc` + `q3asm`. Round 3 completed all shared `bg_*` physics/weapon modules (`bg_misc.c`, `bg_pmove.c`, `bg_slidemove.c`), `g_main.c` (all 66 cvars with 0 diffs + v0.99f maplist rotation engine), and `g_session.c` session persistence — bringing 116/116 reconstructed functions to 100% opcode identity while preserving **`ui.qvm` 100.00% bit-for-bit SHA-256 identity** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) against retail **Generations Arena v0.99f**:
 
-| Module | Retail QVM (v0.99f) | Built QVM (R2) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
+| Module | Retail QVM (v0.99f) | Built QVM (R3) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
 | --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 484,868 B | 148,840 / 250,106 (59.51%) | 860 / 1,093 | 46 / 66 (24 diffs) | **44 / 44 (76 B)** | 1,389 / 1,808 (76.83%) |
-| `cgame` | 850,924 B | 502,044 B | 151,399 / 260,740 (58.07%) | 892 / 1,039 | 101 / 141 (43 diffs) | **44 / 44 (76 B)** | 1,544 / 2,460 (62.76%) |
+| `qagame` | 792,444 B | 532,604 B | 164,726 / 250,106 (65.86%) | 884 / 1,093 | **66 / 66 (0 diffs)** | **44 / 44 (76 B)** | 1,445 / 1,808 (79.92%) |
+| `cgame` | 850,924 B | 540,432 B | 164,753 / 260,740 (63.19%) | 904 / 1,039 | 101 / 141 (43 diffs) | **44 / 44 (76 B)** | 1,549 / 2,460 (62.97%) |
 | `ui` | 300,372 B | **300,372 B** | **87,401 / 87,401 (100.00%)** | **620 / 620** | **110 / 110 (0 diffs)** | **44 / 44 (76 B)** | **1,343 / 1,343 (100.00%)** |
-| **Total** | **1,943,740 B** | **1,287,284 B** | **387,640 / 598,247 (64.80%)** | **2,372 / 2,752** | **257 / 317 (67 diffs)** | **44/44 (76 B) × 3** | **4,276 / 5,611 (76.21%)** |
+| **Total** | **1,943,740 B** | **1,373,408 B** | **416,880 / 598,247 (69.68%)** | **2,408 / 2,752** | **277 / 317 (43 diffs)** | **44/44 (76 B) × 3** | **4,337 / 5,611 (77.29%)** |
 
 See [docs/README.md](docs/README.md), [docs/project_status.md](docs/project_status.md), [docs/architecture_overview.md](docs/architecture_overview.md), and [docs/retail_divergence_backlog.md](docs/retail_divergence_backlog.md) for the complete evidence inventory and reconstruction plan.
 

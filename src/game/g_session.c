@@ -44,14 +44,19 @@ void G_WriteClientSessionData( gclient_t *client ) {
 	const char	*s;
 	const char	*var;
 
-	s = va("%i %i %i %i %i %i %i", 
+	s = va("%i %i %i %i %i %i %i %i %i %i %i %i %i",
 		client->sess.sessionTeam,
 		client->sess.spectatorTime,
 		client->sess.spectatorState,
 		client->sess.spectatorClient,
 		client->sess.wins,
 		client->sess.losses,
-		client->sess.teamLeader
+		client->sess.teamLeader,
+		client->sess.playerClass,
+		client->sess.nextClass,
+		client->sess.sessReserved2,
+		client->sess.sessReserved3,
+		client->sess.resetMatch
 		);
 
 	var = va( "session%i", client - level.clients );
@@ -78,14 +83,19 @@ void G_ReadSessionData( gclient_t *client ) {
 	var = va( "session%i", client - level.clients );
 	trap_Cvar_VariableStringBuffer( var, s, sizeof(s) );
 
-	sscanf( s, "%i %i %i %i %i %i %i",
+	sscanf( s, "%i %i %i %i %i %i %i %i %i %i %i %i",
 		&sessionTeam,                 // bk010221 - format
 		&client->sess.spectatorTime,
 		&spectatorState,              // bk010221 - format
 		&client->sess.spectatorClient,
 		&client->sess.wins,
 		&client->sess.losses,
-		&teamLeader                   // bk010221 - format
+		&teamLeader,                  // bk010221 - format
+		&client->sess.playerClass,
+		&client->sess.nextClass,
+		&client->sess.sessReserved2,
+		&client->sess.sessReserved3,
+		&client->sess.resetMatch
 		);
 
 	// bk001205 - format issues
@@ -176,6 +186,49 @@ void G_InitWorldSession( void ) {
 
 /*
 ==================
+G_WriteMapListSession
+==================
+*/
+void G_WriteMapListSession( void ) {
+	int			i;
+	const char	*s;
+	const char	*var;
+
+	trap_Cvar_Set( "_mapCycleInit", va( "%i", level.mapCycleInit ) );
+	trap_Cvar_Set( "_startMap", va( "%i", level.startMap ) );
+
+	for ( i = 0; i < level.numMaps; i++ ) {
+		s = va( "%i", level.mapFlag[i] );
+		var = va( "_mapFlag%i", i );
+		trap_Cvar_Set( var, s );
+	}
+}
+
+/*
+==================
+G_ReadMapListSession
+==================
+*/
+void G_ReadMapListSession( int numMaps ) {
+	char		s[MAX_STRING_CHARS];
+	const char	*var;
+	int			i;
+
+	trap_Cvar_VariableStringBuffer( "_mapCycleInit", s, sizeof(s) );
+	level.mapCycleInit = atoi( s );
+
+	trap_Cvar_VariableStringBuffer( "_startMap", s, sizeof(s) );
+	level.startMap = atoi( s );
+
+	for ( i = 0; i < numMaps; i++ ) {
+		var = va( "_mapFlag%i", i );
+		trap_Cvar_VariableStringBuffer( var, s, sizeof(s) );
+		level.mapFlag[i] = atoi( s );
+	}
+}
+
+/*
+==================
 G_WriteSessionData
 
 ==================
@@ -190,4 +243,6 @@ void G_WriteSessionData( void ) {
 			G_WriteClientSessionData( &level.clients[i] );
 		}
 	}
+
+	G_WriteMapListSession();
 }

@@ -51,6 +51,8 @@ typedef struct {
 	vec3_t		previous_origin;
 	vec3_t		previous_velocity;
 	int			previous_waterlevel;
+
+	qboolean	ladder;
 } pml_t;
 
 extern	pmove_t		*pm;
@@ -76,8 +78,10 @@ extern	int		c_pmove;
 void PM_ClipVelocity( vec3_t in, vec3_t normal, vec3_t out, float overbounce );
 void PM_AddTouchEnt( int entityNum );
 void PM_AddEvent( int newEvent );
+void PM_AddBGEvent( int newEvent );
 
 qboolean	PM_SlideMove( qboolean gravity );
 void		PM_StepSlideMove( qboolean gravity );
+void		PM_StepSlideMove2( qboolean gravity );
 
 

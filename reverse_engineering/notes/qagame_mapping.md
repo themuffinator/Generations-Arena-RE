@@ -41,3 +41,14 @@ Analysis JSON: `reverse_engineering/analysis/qagame_*.json`.
 
 ## v0.99e → v0.99f Delta (`72` functions)
 Key changed/added functions in v0.99f: `G_RegisterCvars` (`fn#5`), `G_UpdateCvars` (`fn#6`), maplist subsystem (`fn#7..9`), `G_InitGame` (`fn#10`), `ExitLevel` (`fn#24`), `PM_*` waterlevel & weapon switch fixes (`fn#93, 96, 99, 110, 114, 120, 122, 124, 125, 131..133`), `BotGoForPowerups` & bot AI team-switch fixes (`fn#247, 265, 268, 270, 272, 328`), and `g_invulnFactor`/`g_invulnSplashFactor` (`66`).
+
+## Round 3 Reconstruction Log (`g_main.c`, `bg_misc.c`, `bg_pmove.c`, `bg_slidemove.c`, `g_session.c`)
+- **`g_main.c` (`fn#0..38`, 39/39 functions 100% opcode-exact):**
+  - Reconstructed all 66 `gameCvarTable[]` entries (`66/66`, `0 diffs`), exact `level_locals_t` (`550,964 B`), and all 12 modified/new functions (`fn#5 G_RegisterCvars`, `fn#6 G_UpdateCvars`, `fn#7 G_LoadMapList`, `fn#8 G_SortMapList`, `fn#9 G_NextMap`, `fn#10 G_InitGame`, `fn#14 AddTournamentPlayer`, `fn#23 BeginIntermission`, `fn#24 ExitLevel`, `fn#27 CheckIntermissionExit`, `fn#29 CheckExitRules`, `fn#38 G_RunFrame`).
+  - Verified `fn#680` in `G_InitGame` is stock `G_InitMemory()`, `fn#588` is `G_SpawnTechs()` (CTF tech rune spawning when `dmflags & DF_CTF_TECHS`), and `G_RunFrame` dispatches `ET_DOOMMISSILE`, `ET_STROGGMISSILE`/`ET_SLIPGATEMISSILE` (shared runner), `ET_EARTHMISSILE`, `ET_GENERICMISSILE1`, and `ET_VENGEANCEMISSILE`.
+- **`g_session.c` (`fn#881, 882, 885..888`, 6/6 functions 100% opcode-exact):**
+  - Recovered 12-int `clientSession_t` (`+620..+668`, adding `playerClass` at `+648` and `resetMatch` at `+664`) plus `G_WriteMapListSession` (`fn#886`) and `G_ReadMapListSession` (`fn#887`) persisting `_mapCycleInit`, `_startMap`, and `_mapFlag%i`.
+- **`bg_misc.c` (`fn#39..54`, 16/16 functions 100% opcode-exact):**
+  - Wrapped `GT_HARVESTER` in `BG_CanItemBeGrabbed` (`fn#44`) under `#ifdef MISSIONPACK`, matching retail `qagame` (`1,895` insns, `frame=0xd4`) while preserving `ui.qvm` (`1,903` insns) bit-for-bit.
+- **`bg_pmove.c` (`fn#81..132`, 52/52 functions 100% opcode-exact) & `bg_slidemove.c` (`fn#133..135`, 3/3 functions 100% opcode-exact):**
+  - Recovered `Pmove(pmove_t *pmove, int dmflags, int hookpull)` 3-argument signature, `pml_t.ladder` (`sizeof(pml_t) = 144 B`), `bg_event_t.grenadeTime` (`+28`) and `doomWait` (`+52`), `weaponstate_t` (`WEAPON_PRIME=4`, `WEAPON_CHARGING=5`, `WEAPON_COOLDOWN=6`), `PMF_SPAWNPROTECT`/`PMF_TIME_NOACCEL`, `PM_CalcMuzzlePoint` (`fn#81`), `PM_AddBGEvent` (`fn#83`), `PM_Friction2` (`fn#92`), `PM_AirAccelerate` (`fn#94`), `PM_CheckJump2` (`fn#98`), `PM_AirMove2` (`fn#104`), `PM_LadderMove` (`fn#129`), `PM_CheckLadder` (`fn#130`), `PM_StepSlideMove2` (`fn#135`), and all 5 class weapon state machines (`fn#121..125`: Earth, Doom, Slipgate, Strogg, Arena). Verified identical 55/55 opcode match in both `qagame.qvm` and `cgame.qvm`.

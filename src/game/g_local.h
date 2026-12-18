@@ -29,7 +29,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 //==================================================================
 
 // the "gameversion" client command will print this plus compile date
-#define	GAMEVERSION	"baseq3"
+#define	GAMEVERSION	"generations"
+#define	GAMEDATE	"Jan 21 2005"
 
 #define BODY_QUEUE_SIZE		8
 
@@ -230,6 +231,11 @@ typedef struct {
 	int			spectatorClient;	// for chasecam and follow mode
 	int			wins, losses;		// tournament stats
 	qboolean	teamLeader;			// true when this client is a team leader
+	int			playerClass;		// active player class (CLASS_*)
+	int			nextClass;			// pending class on respawn
+	int			sessReserved2;
+	int			sessReserved3;
+	qboolean	resetMatch;			// tournament matchlimit reached
 } clientSession_t;
 
 //
@@ -349,8 +355,21 @@ typedef struct {
 	int			framenum;
 	int			time;					// in msec
 	int			previousTime;			// so movers can back up when blocked
+	int			next100Time;
+	int			next50Time;
 
 	int			startTime;				// level.time the map was started
+
+	// Generations Arena maplist rotation state
+	char		mapList[256][64];
+	char		mapOptions[256][32][64];
+	int			mapFlag[256];
+	int			nextMapIndex;
+	int			startMap;
+	int			numMaps;
+	qboolean	mapCycleInit;
+	qboolean	mapListLoaded;
+	int			mapSortMode;
 
 	int			teamScores[TEAM_NUM_TEAMS];
 	int			lastTeamLocationTime;		// last time of client team location update
@@ -519,6 +538,11 @@ void TossClientCubes( gentity_t *self );
 // g_missile.c
 //
 void G_RunMissile( gentity_t *ent );
+void G_RunEarthMissile( gentity_t *ent );
+void G_RunDoomMissile( gentity_t *ent );
+void G_RunStroggMissile( gentity_t *ent );
+void G_RunVengeanceMissile( gentity_t *ent );
+void G_RunGenericMissile( gentity_t *ent );
 
 gentity_t *fire_blaster (gentity_t *self, vec3_t start, vec3_t aimdir);
 gentity_t *fire_plasma (gentity_t *self, vec3_t start, vec3_t aimdir);
@@ -636,6 +660,7 @@ void ClientUserinfoChanged( int clientNum );
 void ClientDisconnect( int clientNum );
 void ClientBegin( int clientNum );
 void ClientCommand( int clientNum );
+void G_SpawnTechs( void );
 
 //
 // g_active.c
@@ -665,6 +690,8 @@ void G_ReadSessionData( gclient_t *client );
 void G_InitSessionData( gclient_t *client, char *userinfo );
 
 void G_InitWorldSession( void );
+void G_WriteMapListSession( void );
+void G_ReadMapListSession( int numMaps );
 void G_WriteSessionData( void );
 
 //
@@ -720,11 +747,28 @@ extern	vmCvar_t	g_cheats;
 extern	vmCvar_t	g_maxclients;			// allow this many total, including spectators
 extern	vmCvar_t	g_maxGameClients;		// allow this many active
 extern	vmCvar_t	g_restarted;
+extern	vmCvar_t	g_newlevel;
 
 extern	vmCvar_t	g_dmflags;
 extern	vmCvar_t	g_fraglimit;
 extern	vmCvar_t	g_timelimit;
 extern	vmCvar_t	g_capturelimit;
+extern	vmCvar_t	g_matchlimit;
+extern	vmCvar_t	g_genflags;
+extern	vmCvar_t	g_hookpull;
+extern	vmCvar_t	g_hookthrow;
+extern	vmCvar_t	g_hookdamage;
+extern	vmCvar_t	g_botsOff;
+extern	vmCvar_t	g_noweapons;
+extern	vmCvar_t	g_mapsort;
+extern	vmCvar_t	g_useMapLists;
+extern	vmCvar_t	g_ffaMapList;
+extern	vmCvar_t	g_tourneyMapList;
+extern	vmCvar_t	g_teamdmMapList;
+extern	vmCvar_t	g_ctfMapList;
+extern	vmCvar_t	g_spawnprotect;
+extern	vmCvar_t	g_invulnFactor;
+extern	vmCvar_t	g_invulnSplashFactor;
 extern	vmCvar_t	g_friendlyFire;
 extern	vmCvar_t	g_password;
 extern	vmCvar_t	g_needpass;

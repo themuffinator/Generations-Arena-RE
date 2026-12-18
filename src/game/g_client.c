@@ -1341,4 +1341,15 @@ void ClientDisconnect( int clientNum ) {
 	}
 }
 
+/*
+===========
+G_SpawnTechs
+
+Placeholder until g_client.c / g_items.c tech spawning is reconstructed.
+===========
+*/
+void G_SpawnTechs( void ) {
+}
+
+
 

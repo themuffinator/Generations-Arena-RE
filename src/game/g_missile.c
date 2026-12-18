@@ -806,3 +806,24 @@ gentity_t *fire_prox( gentity_t *self, vec3_t start, vec3_t dir ) {
 	return bolt;
 }
 #endif
+
+void G_RunEarthMissile( gentity_t *ent ) {
+	G_RunMissile( ent );
+}
+
+void G_RunDoomMissile( gentity_t *ent ) {
+	G_RunMissile( ent );
+}
+
+void G_RunStroggMissile( gentity_t *ent ) {
+	G_RunMissile( ent );
+}
+
+void G_RunVengeanceMissile( gentity_t *ent ) {
+	G_RunMissile( ent );
+}
+
+void G_RunGenericMissile( gentity_t *ent ) {
+	G_RunMissile( ent );
+}
+

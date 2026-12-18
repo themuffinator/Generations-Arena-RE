@@ -2,20 +2,20 @@
 
 Scope: `src/{game,cgame,ui}/` (seeded from official id Software Quake III Arena 1.32b GPL source) measured against retail **Generations Arena v0.99f** QVM ground truth (`ref/QVM/Generations_099f/{qagame,cgame,ui}.qvm`).
 
-## Build & Parity Status (Round 2 — `ui.qvm` 100% Bit-Exact + Shared `bg_misc.c`)
+## Build & Parity Status (Round 3 — Shared `bg_pmove`/`bg_slidemove`, `g_main`, `g_session` + `ui.qvm` 100% Bit-Exact)
 
-All three QVM modules compile cleanly via `lcc` + `q3asm` (`python reverse_engineering/tools/build_qvms.py`). Round 2 reconstructed `ui/menudef.h`, `src/game/bg_public.h`, `src/game/bg_misc.c`, and all of `src/ui/`, bringing `ui.qvm` to **100.00% bit-for-bit SHA-256 identity** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) and achieving **44/44 `bg_itemlist` parity (76 B)** across all three modules:
+All three QVM modules compile cleanly via `lcc` + `q3asm` (`python reverse_engineering/tools/build_qvms.py`). Round 3 completed all shared `bg_*` physics/weapon modules (`bg_misc.c`, `bg_pmove.c`, `bg_slidemove.c`), `src/game/g_main.c` (all 66 cvars, 0 diffs, and v0.99f maplist rotation engine), and `src/game/g_session.c` session persistence (116/116 reconstructed functions 100% opcode-exact) while preserving **`ui.qvm` 100.00% bit-for-bit SHA-256 identity** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`):
 
-| Module | Retail QVM | Built (R1 → R2) | Instructions (R1 → R2) | Functions (R1 → R2) | Cvars (R1 → R2) | `bg_itemlist` (R1 → R2) | Compiled `.lit` Strings (R1 → R2) |
+| Module | Retail QVM | Built (R2 → R3) | Instructions (R2 → R3) | Functions (R2 → R3) | Cvars (R2 → R3) | `bg_itemlist` | Compiled `.lit` Strings (R2 → R3) |
 | --- | ---: | --- | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 469,796 → 484,868 B | 58.64% → 59.51% (148,840 / 250,106) | 856 → 860 / 1,093 | 46 / 66 (24 diffs) | 35 → **44 / 44 (76 B)** | 66.92% → **76.83%** (1,389 / 1,808) |
-| `cgame` | 850,924 B | 488,144 → 502,044 B | 57.08% → 58.07% (151,399 / 260,740) | 888 → 892 / 1,039 | 101 / 141 (43 diffs) | 51 → **44 / 44 (76 B)** | 55.08% → **62.76%** (1,544 / 2,460) |
-| `ui` | 300,372 B | 279,316 → **300,372 B** | 94.55% → **100.00%** (87,401 / 87,401) | 611 → **620 / 620** | 6 → **0 diffs (110/110)** | 51 → **44 / 44 (76 B)** | 82.50% → **100.00%** (1,343 / 1,343) |
-| **Total** | **1,943,740 B** | **1,237,256 → 1,287,284 B** | **63.21% → 64.80%** (387,640 / 598,247) | **2,355 → 2,372 / 2,752** | **73 → 67 diffs** | **44/44 (76 B) × 3** | **65.46% → 76.21%** (4,276 / 5,611) |
+| `qagame` | 792,444 B | 484,868 → **532,604 B** | 59.51% → **65.86%** (164,726 / 250,106) | 860 → **884 / 1,093** | 24 → **0 diffs (66/66)** | **44 / 44 (76 B)** | 76.83% → **79.92%** (1,445 / 1,808) |
+| `cgame` | 850,924 B | 502,044 → **540,432 B** | 58.07% → **63.19%** (164,753 / 260,740) | 892 → **904 / 1,039** | 101 / 141 (43 diffs) | **44 / 44 (76 B)** | 62.76% → **62.97%** (1,549 / 2,460) |
+| `ui` | 300,372 B | **300,372 B** | **100.00%** (87,401 / 87,401) | **620 / 620** | **0 diffs (110/110)** | **44 / 44 (76 B)** | **100.00%** (1,343 / 1,343) |
+| **Total** | **1,943,740 B** | **1,287,284 → 1,373,408 B** | **64.80% → 69.68%** (416,880 / 598,247) | **2,372 → 2,408 / 2,752** | **67 → 43 diffs** | **44/44 (76 B) × 3** | **76.21% → 77.29%** (4,337 / 5,611) |
 
 Additional structural status:
 - `ui.qvm`: **100.00% bit-for-bit SHA-256 match** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`), 0 parity gaps.
-- `qagame` `spawns[]`: 48 / 93 (45 Generations entities remaining)
+- `qagame` cvars: **66 / 66 (0 diffs)**; `qagame` `spawns[]`: 48 / 93 (45 Generations entities remaining)
 - `cgame` `commands[]`: 47 / 54 (7 Generations commands remaining)
 - Syscalls: 0 unknown across all 3 modules (`qagame`: 155, `cgame`: 83, `ui`: 72)
 

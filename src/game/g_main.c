@@ -43,6 +43,7 @@ vmCvar_t	g_dmflags;
 vmCvar_t	g_fraglimit;
 vmCvar_t	g_timelimit;
 vmCvar_t	g_capturelimit;
+vmCvar_t	g_matchlimit;
 vmCvar_t	g_friendlyFire;
 vmCvar_t	g_password;
 vmCvar_t	g_needpass;
@@ -66,6 +67,7 @@ vmCvar_t	g_synchronousClients;
 vmCvar_t	g_warmup;
 vmCvar_t	g_doWarmup;
 vmCvar_t	g_restarted;
+vmCvar_t	g_newlevel;
 vmCvar_t	g_log;
 vmCvar_t	g_logSync;
 vmCvar_t	g_blood;
@@ -81,14 +83,29 @@ vmCvar_t	pmove_fixed;
 vmCvar_t	pmove_msec;
 vmCvar_t	g_rankings;
 vmCvar_t	g_listEntity;
+vmCvar_t	g_redteam;
+vmCvar_t	g_blueteam;
+vmCvar_t	g_genflags;
+vmCvar_t	g_hookpull;
+vmCvar_t	g_hookthrow;
+vmCvar_t	g_hookdamage;
+vmCvar_t	g_botsOff;
+vmCvar_t	g_noweapons;
+vmCvar_t	g_mapsort;
+vmCvar_t	g_useMapLists;
+vmCvar_t	g_ffaMapList;
+vmCvar_t	g_tourneyMapList;
+vmCvar_t	g_teamdmMapList;
+vmCvar_t	g_ctfMapList;
+vmCvar_t	g_spawnprotect;
+vmCvar_t	g_invulnFactor;
+vmCvar_t	g_invulnSplashFactor;
 #ifdef MISSIONPACK
 vmCvar_t	g_obeliskHealth;
 vmCvar_t	g_obeliskRegenPeriod;
 vmCvar_t	g_obeliskRegenAmount;
 vmCvar_t	g_obeliskRespawnDelay;
 vmCvar_t	g_cubeTimeout;
-vmCvar_t	g_redteam;
-vmCvar_t	g_blueteam;
 vmCvar_t	g_singlePlayer;
 vmCvar_t	g_enableDust;
 vmCvar_t	g_enableBreath;
@@ -102,8 +119,9 @@ static cvarTable_t		gameCvarTable[] = {
 
 	// noset vars
 	{ NULL, "gamename", GAMEVERSION , CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
-	{ NULL, "gamedate", __DATE__ , CVAR_ROM, 0, qfalse  },
+	{ NULL, "gamedate", GAMEDATE , CVAR_ROM, 0, qfalse  },
 	{ &g_restarted, "g_restarted", "0", CVAR_ROM, 0, qfalse  },
+	{ &g_newlevel, "g_newlevel", "0", CVAR_ROM, 0, qfalse  },
 	{ NULL, "sv_mapname", "", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
 
 	// latched vars
@@ -113,10 +131,33 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse  },
 
 	// change anytime vars
-	{ &g_dmflags, "dmflags", "0", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue  },
+	{ &g_dmflags, "dmflags", "64", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qtrue  },
 	{ &g_fraglimit, "fraglimit", "20", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue },
 	{ &g_timelimit, "timelimit", "0", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue },
 	{ &g_capturelimit, "capturelimit", "8", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue },
+	{ &g_matchlimit, "matchlimit", "5", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue },
+	{ &g_genflags, "genflags", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qtrue },
+
+	{ &g_redteam, "g_redteam", "Doom", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH, 0, qtrue, qtrue },
+	{ &g_blueteam, "g_blueteam", "Strogg", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH, 0, qtrue, qtrue },
+
+	{ &g_hookpull, "g_hookpull", "650", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue },
+	{ &g_hookthrow, "g_hookthrow", "650", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue },
+	{ &g_hookdamage, "g_hookdamage", "0", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue },
+	{ &g_botsOff, "g_botsOff", "0", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
+	{ &g_noweapons, "g_noweapons", "0", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
+	{ &g_mapsort, "g_mapsort", "0", CVAR_ARCHIVE, 0, qfalse },
+	{ &g_useMapLists, "g_useMapLists", "1", CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse },
+	{ &g_ffaMapList, "g_ffaMapList", "gen_ffa_maplist.cfg", CVAR_ARCHIVE, 0, qfalse },
+	{ &g_tourneyMapList, "g_tourneyMapList", "gen_tourney_maplist.cfg", CVAR_ARCHIVE, 0, qfalse },
+	{ &g_teamdmMapList, "teamdmMapList", "gen_teamdm_maplist.cfg", CVAR_ARCHIVE, 0, qfalse },
+	{ &g_ctfMapList, "g_ctfMapList", "gen_ctf_maplist.cfg", CVAR_ARCHIVE, 0, qfalse },
+
+	{ &g_friendlyFire, "g_friendlyFire", "0", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue },
+	{ &g_gravity, "g_gravity", "800", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue },
+	{ &g_spawnprotect, "g_spawnprotect", "0", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue },
+	{ &g_invulnFactor, "g_invulnFactor", "66", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_invulnSplashFactor, "g_invulnSplashFactor", "66", CVAR_ARCHIVE, 0, qtrue },
 
 	{ &g_synchronousClients, "g_synchronousClients", "0", CVAR_SYSTEMINFO, 0, qfalse  },
 
@@ -140,9 +181,8 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_dedicated, "dedicated", "0", 0, 0, qfalse  },
 
 	{ &g_speed, "g_speed", "320", 0, 0, qtrue  },
-	{ &g_gravity, "g_gravity", "800", 0, 0, qtrue  },
 	{ &g_knockback, "g_knockback", "1000", 0, 0, qtrue  },
-	{ &g_quadfactor, "g_quadfactor", "3", 0, 0, qtrue  },
+	{ &g_quadfactor, "g_quadfactor", "4", 0, 0, qtrue  },
 	{ &g_weaponRespawn, "g_weaponrespawn", "5", 0, 0, qtrue  },
 	{ &g_weaponTeamRespawn, "g_weaponTeamRespawn", "30", 0, 0, qtrue },
 	{ &g_forcerespawn, "g_forcerespawn", "20", 0, 0, qtrue },
@@ -166,8 +206,6 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_obeliskRespawnDelay, "g_obeliskRespawnDelay", "10", CVAR_SERVERINFO, 0, qfalse },
 
 	{ &g_cubeTimeout, "g_cubeTimeout", "30", 0, 0, qfalse },
-	{ &g_redteam, "g_redteam", "Stroggs", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_USERINFO , 0, qtrue, qtrue },
-	{ &g_blueteam, "g_blueteam", "Pagans", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_USERINFO , 0, qtrue, qtrue  },
 	{ &g_singlePlayer, "ui_singlePlayerActive", "", 0, 0, qfalse, qfalse  },
 
 	{ &g_enableDust, "g_enableDust", "0", CVAR_SERVERINFO, 0, qtrue, qfalse },
@@ -190,6 +228,9 @@ void G_InitGame( int levelTime, int randomSeed, int restart );
 void G_RunFrame( int levelTime );
 void G_ShutdownGame( int restart );
 void CheckExitRules( void );
+void G_LoadMapList( int gametype, qboolean readSession );
+void G_SortMapList( void );
+void G_NextMap( void );
 
 
 /*
@@ -363,6 +404,7 @@ void G_RegisterCvars( void ) {
 	}
 
 	level.warmupModificationCount = g_warmup.modificationCount;
+	level.mapSortMode = g_mapsort.integer;
 }
 
 /*
@@ -397,6 +439,297 @@ void G_UpdateCvars( void ) {
 	if (remapped) {
 		G_RemapTeamShaders();
 	}
+
+	if ( level.mapSortMode != g_mapsort.integer && g_useMapLists.integer ) {
+		level.mapSortMode = g_mapsort.integer;
+		level.mapCycleInit = qfalse;
+		G_LoadMapList( g_gametype.integer, qfalse );
+		if ( level.mapListLoaded ) {
+			G_SortMapList();
+			G_NextMap();
+		}
+	}
+
+	if ( g_genflags.integer == 63 ) {
+		trap_Cvar_Set( "genflags", "0" );
+		trap_Cvar_Update( &g_genflags );
+	}
+
+	if ( g_blueteam.string[0] == 'e' ) {
+		trap_Cvar_Set( "g_blueteam", "Earth" );
+	} else if ( g_blueteam.string[0] == 'd' ) {
+		trap_Cvar_Set( "g_blueteam", "Doom" );
+	} else if ( g_blueteam.string[0] == 's' && g_blueteam.string[1] == 't' ) {
+		trap_Cvar_Set( "g_blueteam", "Strogg" );
+	} else if ( g_blueteam.string[0] == 's' && g_blueteam.string[1] == 'l' ) {
+		trap_Cvar_Set( "g_blueteam", "Slipgate" );
+	} else if ( g_blueteam.string[0] == 'a' ) {
+		trap_Cvar_Set( "g_blueteam", "Arena" );
+	} else if ( Q_stricmp( g_blueteam.string, "Doom" ) &&
+				Q_stricmp( g_blueteam.string, "Earth" ) &&
+				Q_stricmp( g_blueteam.string, "Strogg" ) &&
+				Q_stricmp( g_blueteam.string, "Slipgate" ) &&
+				Q_stricmp( g_blueteam.string, "Arena" ) ) {
+		trap_Cvar_Set( "g_blueteam", "Strogg" );
+	}
+
+	if ( g_redteam.string[0] == 'e' ) {
+		trap_Cvar_Set( "g_redteam", "Earth" );
+	} else if ( g_redteam.string[0] == 'd' ) {
+		trap_Cvar_Set( "g_redteam", "Doom" );
+	} else if ( g_redteam.string[0] == 's' && g_redteam.string[1] == 't' ) {
+		trap_Cvar_Set( "g_redteam", "Strogg" );
+	} else if ( g_redteam.string[0] == 's' && g_redteam.string[1] == 'l' ) {
+		trap_Cvar_Set( "g_redteam", "Slipgate" );
+	} else if ( g_redteam.string[0] == 'a' ) {
+		trap_Cvar_Set( "g_redteam", "Arena" );
+	} else if ( Q_stricmp( g_redteam.string, "Doom" ) &&
+				Q_stricmp( g_redteam.string, "Earth" ) &&
+				Q_stricmp( g_redteam.string, "Strogg" ) &&
+				Q_stricmp( g_redteam.string, "Slipgate" ) &&
+				Q_stricmp( g_redteam.string, "Arena" ) ) {
+		trap_Cvar_Set( "g_redteam", "Doom" );
+	}
+}
+
+/*
+=================
+G_LoadMapList
+=================
+*/
+void G_LoadMapList( int gametype, qboolean readSession ) {
+	char			filename[64];
+	fileHandle_t	f;
+	int				len;
+	char			buffer[20000];
+	char			*p, *token;
+
+	if ( gametype == GT_FFA ) {
+		strcpy( filename, g_ffaMapList.string );
+	}
+	if ( gametype == GT_TOURNAMENT ) {
+		strcpy( filename, g_tourneyMapList.string );
+	}
+	if ( gametype == GT_TEAM ) {
+		strcpy( filename, g_teamdmMapList.string );
+	}
+	if ( gametype == GT_CTF ) {
+		strcpy( filename, g_ctfMapList.string );
+	}
+
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( !f ) {
+		char path[64];
+		strcpy( path, "rotations/" );
+		strcat( path, filename );
+		len = trap_FS_FOpenFile( path, &f, FS_READ );
+		if ( !f ) {
+			G_Printf( "File not found: %s, trying default\n", filename );
+		}
+	}
+
+	if ( len <= 0 ) {
+		G_Printf( "Failed to load maplist: %s, trying default\n", filename );
+		switch ( gametype ) {
+		case GT_FFA:
+			strcpy( filename, "gen_ffa_maplist.cfg" );
+			break;
+		case GT_TOURNAMENT:
+			strcpy( filename, "gen_tourney_maplist.cfg" );
+			break;
+		case GT_TEAM:
+			strcpy( filename, "gen_teamdm_maplist.cfg" );
+			break;
+		case GT_CTF:
+			strcpy( filename, "gen_ctf_maplist.cfg" );
+			break;
+		}
+		len = trap_FS_FOpenFile( filename, &f, FS_READ );
+		if ( !f ) {
+			char path[64];
+			strcpy( path, "rotations/" );
+			strcat( path, filename );
+			len = trap_FS_FOpenFile( path, &f, FS_READ );
+			if ( !f ) {
+				G_Printf( "Default maplist not found: %s\n", filename );
+				level.mapListLoaded = qfalse;
+				return;
+			}
+		}
+		if ( len <= 0 ) {
+			G_Printf( "Failed to load default maplist: %s\n", filename );
+			level.mapListLoaded = qfalse;
+			return;
+		}
+	}
+
+	if ( len >= sizeof(buffer) - 1 ) {
+		G_Printf( "File %s too long\n", filename );
+		G_Printf( "Failed to load maplist: %s\n", filename );
+		level.mapListLoaded = qfalse;
+		return;
+	}
+
+	trap_FS_Read( buffer, len, f );
+	buffer[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	p = buffer;
+	level.numMaps = 0;
+
+	while ( 1 ) {
+		token = COM_Parse( &p );
+		if ( !token[0] ) {
+			break;
+		}
+		if ( !strcmp( token, "{" ) ) {
+			int optCount = 0;
+			qboolean ok = qtrue;
+			char line[64];
+
+			while ( 1 ) {
+				token = COM_ParseExt( &p, qtrue );
+				if ( !strcmp( token, "}" ) ) {
+					break;
+				}
+				if ( !strcmp( token, "{" ) ) {
+					ok = qfalse;
+					Com_Printf( "Found '{', expected '}' in maplist file.\n" );
+					break;
+				}
+				if ( !token[0] ) {
+					ok = qfalse;
+					Com_Printf( "Unexpected end of maplist file.\n" );
+					break;
+				}
+				if ( optCount == 32 ) {
+					ok = qfalse;
+					Com_Printf( "Too many options set for map\n" );
+					break;
+				}
+				Q_strncpyz( line, token, sizeof(line) );
+				token = COM_ParseExt( &p, qfalse );
+				Q_strcat( line, sizeof(line), " " );
+				Q_strcat( line, sizeof(line), token );
+				strcpy( level.mapOptions[level.numMaps - 1][optCount], line );
+				optCount++;
+			}
+			if ( !ok ) {
+				Com_Printf( "Missing '}' in maplist file.\n" );
+				break;
+			}
+		} else {
+			strcpy( level.mapList[level.numMaps], token );
+			level.numMaps++;
+			if ( level.numMaps == 256 ) {
+				break;
+			}
+		}
+	}
+
+	if ( readSession ) {
+		G_ReadMapListSession( level.numMaps );
+	}
+	level.mapListLoaded = qtrue;
+}
+
+/*
+=================
+G_SortMapList
+=================
+*/
+void G_SortMapList( void ) {
+	int i, idx;
+
+	if ( level.mapCycleInit ) {
+		return;
+	}
+
+	if ( g_mapsort.integer >= 2 ) {
+		int temp[256];
+		for ( i = 0; i < level.numMaps; i++ ) {
+			temp[i] = i;
+		}
+		for ( i = level.numMaps - 1; i > -1; i-- ) {
+			int r = abs( (int)( crandom() * i ) );
+			level.mapFlag[i] = temp[r];
+			temp[r] = temp[i];
+		}
+	} else if ( g_mapsort.integer == 1 ) {
+		if ( !level.startMap ) {
+			level.startMap = abs( (int)( crandom() * level.numMaps ) );
+		}
+		idx = level.startMap;
+		for ( i = 0; i < level.numMaps; i++ ) {
+			level.mapFlag[i] = idx;
+			idx++;
+			if ( idx == level.numMaps ) {
+				idx = 0;
+			}
+		}
+	} else {
+		for ( i = 0; i < level.numMaps; i++ ) {
+			level.mapFlag[i] = i;
+		}
+	}
+
+	level.mapCycleInit = qtrue;
+}
+
+/*
+=================
+G_NextMap
+=================
+*/
+void G_NextMap( void ) {
+	char	serverinfo[MAX_INFO_STRING];
+	char	mapname[64];
+	char	cmd[64];
+	int		i, j;
+	int		found, playedCount;
+
+	trap_GetServerinfo( serverinfo, sizeof(serverinfo) );
+	Q_strncpyz( mapname, Info_ValueForKey( serverinfo, "mapname" ), sizeof(mapname) );
+
+	found = 0;
+	playedCount = 0;
+
+	for ( i = 0; i < level.numMaps; i++ ) {
+		if ( !Q_stricmp( mapname, level.mapList[i] ) ) {
+			level.mapFlag[i] = -1;
+		}
+	}
+
+	for ( i = 0; i < level.numMaps; i++ ) {
+		if ( level.mapFlag[i] == -1 ) {
+			playedCount++;
+		}
+	}
+
+	if ( playedCount == level.numMaps ) {
+		level.mapCycleInit = qfalse;
+		G_SortMapList();
+	}
+
+	for ( i = 0; i < level.numMaps; i++ ) {
+		for ( j = 0; j < level.numMaps; j++ ) {
+			if ( level.mapFlag[j] != i ) {
+				continue;
+			}
+			if ( !Q_stricmp( mapname, level.mapList[j] ) ) {
+				continue;
+			}
+			strcpy( cmd, "map " );
+			strcat( cmd, level.mapList[j] );
+			trap_SendConsoleCommand( EXEC_APPEND, va( "set nextmap %s\n", cmd ) );
+			level.nextMapIndex = j;
+			found = 1;
+			break;
+		}
+		if ( found ) {
+			break;
+		}
+	}
 }
 
 /*
@@ -410,7 +743,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	G_Printf ("------- Game Initialization -------\n");
 	G_Printf ("gamename: %s\n", GAMEVERSION);
-	G_Printf ("gamedate: %s\n", __DATE__);
+	G_Printf ("gamedate: %s\n", GAMEDATE);
 
 	srand( randomSeed );
 
@@ -426,6 +759,10 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	level.startTime = levelTime;
 
 	level.snd_fry = G_SoundIndex("sound/player/fry.wav");	// FIXME standing in lava / slime
+
+	if ( g_useMapLists.integer ) {
+		G_LoadMapList( g_gametype.integer, qtrue );
+	}
 
 	if ( g_gametype.integer != GT_SINGLE_PLAYER && g_log.string[0] ) {
 		if ( g_logSync.integer ) {
@@ -506,6 +843,18 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	G_RemapTeamShaders();
 
+	if ( g_dmflags.integer & DF_CTF_TECHS ) {
+		G_SpawnTechs();
+	}
+
+	if ( g_newlevel.integer ) {
+		trap_Cvar_Set( "g_newlevel", "0" );
+	}
+
+	if ( level.mapListLoaded && g_useMapLists.integer ) {
+		G_SortMapList();
+		G_NextMap();
+	}
 }
 
 
@@ -601,6 +950,9 @@ void AddTournamentPlayer( void ) {
 			continue;
 		}
 		if ( client->sess.sessionTeam != TEAM_SPECTATOR ) {
+			continue;
+		}
+		if ( !client->sess.playerClass ) {
 			continue;
 		}
 		// never select the dedicated follow or scoreboard clients
@@ -965,12 +1317,14 @@ BeginIntermission
 void BeginIntermission( void ) {
 	int			i;
 	gentity_t	*client;
+	gclient_t	*cl;
+	qboolean	matchWon = qfalse;
 
 	if ( level.intermissiontime ) {
 		return;		// already active
 	}
 
-	// if in tournement mode, change the wins / losses
+	// if in tournament mode, change the wins / losses
 	if ( g_gametype.integer == GT_TOURNAMENT ) {
 		AdjustTournamentScores();
 	}
@@ -978,18 +1332,11 @@ void BeginIntermission( void ) {
 	level.intermissiontime = level.time;
 	FindIntermissionPoint();
 
-#ifdef MISSIONPACK
-	if (g_singlePlayer.integer) {
-		trap_Cvar_Set("ui_singlePlayerActive", "0");
-		UpdateTournamentInfo();
-	}
-#else
 	// if single player game
 	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
 		UpdateTournamentInfo();
 		SpawnModelsOnVictoryPads();
 	}
-#endif
 
 	// move all clients to the intermission point
 	for (i=0 ; i< level.maxclients ; i++) {
@@ -1001,6 +1348,30 @@ void BeginIntermission( void ) {
 			respawn(client);
 		}
 		MoveClientToIntermission( client );
+	}
+
+	if ( g_gametype.integer == GT_TOURNAMENT ) {
+		for ( i = 0; i < g_maxclients.integer; i++ ) {
+			cl = level.clients + i;
+			if ( cl->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
+			if ( level.clients[i].sess.wins >= g_matchlimit.integer && g_matchlimit.integer ) {
+				trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " has won the match.\n\"",
+					cl->pers.netname ) );
+				matchWon = qtrue;
+			}
+		}
+	}
+
+	if ( matchWon ) {
+		for ( i = 0; i < g_maxclients.integer; i++ ) {
+			cl = level.clients + i;
+			if ( cl->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
+			cl->sess.resetMatch = qtrue;
+		}
 	}
 
 	// send the current scoring to all clients
@@ -1019,27 +1390,44 @@ or moved to a new level based on the "nextmap" cvar
 =============
 */
 void ExitLevel (void) {
-	int		i;
-	gclient_t *cl;
+	int			i;
+	gclient_t	*cl;
+	qboolean	matchWon = qfalse;
+	int			newGametype, oldGametype;
+	int			unused0 = 0;
+	char		unusedBuf1[1024];
+	char		unusedBuf2[1024];
+	char		unusedBuf3[1024];
 
 	//bot interbreeding
 	BotInterbreedEndMatch();
 
-	// if we are running a tournement map, kick the loser to spectator status,
+	// if we are running a tournament map, kick the loser to spectator status,
 	// which will automatically grab the next spectator and restart
-	if ( g_gametype.integer == GT_TOURNAMENT  ) {
+	if ( g_gametype.integer == GT_TOURNAMENT ) {
 		if ( !level.restarted ) {
 			RemoveTournamentLoser();
-			trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
-			level.restarted = qtrue;
-			level.changemap = NULL;
-			level.intermissiontime = 0;
+			for ( i = 0; i < g_maxclients.integer; i++ ) {
+				cl = level.clients + i;
+				if ( cl->pers.connected != CON_CONNECTED ) {
+					continue;
+				}
+				if ( level.clients[i].sess.wins >= g_matchlimit.integer && g_matchlimit.integer ) {
+					matchWon = qtrue;
+				}
+			}
+			if ( !matchWon ) {
+				trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
+				level.restarted = qtrue;
+				level.changemap = NULL;
+				level.intermissiontime = 0;
+			}
 		}
-		return;	
+		if ( !matchWon ) {
+			return;
+		}
 	}
 
-
-	trap_SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
 	level.changemap = NULL;
 	level.intermissiontime = 0;
 
@@ -1054,7 +1442,7 @@ void ExitLevel (void) {
 		cl->ps.persistant[PERS_SCORE] = 0;
 	}
 
-	// we need to do this here before chaning to CON_CONNECTING
+	// we need to do this here before changing to CON_CONNECTING
 	G_WriteSessionData();
 
 	// change all client states to connecting, so the early players into the
@@ -1065,6 +1453,35 @@ void ExitLevel (void) {
 		}
 	}
 
+	trap_Cvar_Set( "g_newlevel", "1" );
+	oldGametype = g_gametype.integer;
+	trap_Cvar_Register( &g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH );
+	newGametype = g_gametype.integer;
+
+	if ( g_useMapLists.integer ) {
+		if ( oldGametype != newGametype ) {
+			level.mapCycleInit = qfalse;
+			G_LoadMapList( newGametype, qfalse );
+			if ( level.mapListLoaded ) {
+				G_SortMapList();
+				G_NextMap();
+			}
+			G_WriteMapListSession();
+			trap_Cvar_Set( "g_gametype", va( "%i", oldGametype ) );
+			trap_Cvar_Register( &g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH );
+			trap_Cvar_Set( "g_gametype", va( "%i", newGametype ) );
+		}
+		if ( !level.mapListLoaded ) {
+			trap_Cvar_Set( "nextmap", "map_restart 0" );
+		}
+		if ( level.mapListLoaded ) {
+			for ( i = 0; i < 32; i++ ) {
+				trap_SendConsoleCommand( EXEC_APPEND, va( "%s\n", level.mapOptions[level.nextMapIndex][i] ) );
+			}
+		}
+	}
+
+	trap_SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
 }
 
 /*
@@ -1188,6 +1605,7 @@ void CheckIntermissionExit( void ) {
 	int			i;
 	gclient_t	*cl;
 	int			readyMask;
+	int			bots;
 
 	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
 		return;
@@ -1197,12 +1615,14 @@ void CheckIntermissionExit( void ) {
 	ready = 0;
 	notReady = 0;
 	readyMask = 0;
+	bots = 0;
 	for (i=0 ; i< g_maxclients.integer ; i++) {
 		cl = level.clients + i;
 		if ( cl->pers.connected != CON_CONNECTED ) {
 			continue;
 		}
 		if ( g_entities[cl->ps.clientNum].r.svFlags & SVF_BOT ) {
+			bots++;
 			continue;
 		}
 
@@ -1229,6 +1649,15 @@ void CheckIntermissionExit( void ) {
 	// never exit in less than five seconds
 	if ( level.time < level.intermissiontime + 5000 ) {
 		return;
+	}
+
+	if ( level.numConnectedClients == bots ) {
+		ready = bots;
+		notReady = 0;
+	}
+	if ( level.numConnectedClients == 0 ) {
+		ready = 1;
+		notReady = 0;
 	}
 
 	// if nobody wants to go, clear timer
@@ -1347,6 +1776,7 @@ void CheckExitRules( void ) {
 		}
 
 		for ( i=0 ; i< g_maxclients.integer ; i++ ) {
+			cl = level.clients + level.sortedClients[i];
 			cl = level.clients + i;
 			if ( cl->pers.connected != CON_CONNECTED ) {
 				continue;
@@ -1775,6 +2205,34 @@ int start, end;
 			continue;
 		}
 
+		if ( ent->s.eType == ET_DOOMMISSILE ) {
+			G_RunDoomMissile( ent );
+			continue;
+		}
+
+		if ( ent->s.eType == ET_STROGGMISSILE ) {
+			G_RunStroggMissile( ent );
+			continue;
+		}
+
+		if ( ent->s.eType == ET_SLIPGATEMISSILE ) {
+			G_RunStroggMissile( ent );
+			continue;
+		}
+
+		if ( ent->s.eType == ET_EARTHMISSILE ) {
+			G_RunEarthMissile( ent );
+			continue;
+		}
+
+		if ( ent->s.eType == ET_GENERICMISSILE1 ) {
+			G_RunGenericMissile( ent );
+		}
+
+		if ( ent->s.eType == ET_VENGEANCEMISSILE ) {
+			G_RunVengeanceMissile( ent );
+		}
+
 		if ( ent->s.eType == ET_ITEM || ent->physicsObject ) {
 			G_RunItem( ent );
 			continue;
@@ -1788,6 +2246,10 @@ int start, end;
 		if ( i < MAX_CLIENTS ) {
 			G_RunClient( ent );
 			continue;
+		}
+
+		if ( g_genflags.integer == 63 ) {
+			trap_Cvar_Set( "g_genflags", "0" );
 		}
 
 		G_RunThink( ent );
@@ -1828,5 +2290,12 @@ end = trap_Milliseconds();
 			G_Printf("%4i: %s\n", i, g_entities[i].classname);
 		}
 		trap_Cvar_Set("g_listEntity", "0");
+	}
+
+	if ( level.time >= level.next100Time ) {
+		level.next100Time = level.time + 100;
+	}
+	if ( level.time >= level.next50Time ) {
+		level.next50Time = level.time + 50;
 	}
 }

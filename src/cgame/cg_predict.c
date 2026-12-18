@@ -581,7 +581,7 @@ void CG_PredictPlayerState( void ) {
 			cg_pmove.cmd.serverTime = ((cg_pmove.cmd.serverTime + pmove_msec.integer-1) / pmove_msec.integer) * pmove_msec.integer;
 		}
 
-		Pmove (&cg_pmove);
+		Pmove (&cg_pmove, cgs.dmflags, 650);
 
 		moved = qtrue;
 

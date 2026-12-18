@@ -342,7 +342,7 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 		pm.pointcontents = trap_PointContents;
 
 		// perform a pmove
-		Pmove (&pm);
+		Pmove (&pm, g_dmflags.integer, g_hookpull.integer);
 		// save results of pmove
 		VectorCopy( client->ps.origin, ent->s.origin );
 
@@ -936,9 +936,9 @@ void ClientThink_real( gentity_t *ent ) {
 				ent->client->ps.pm_type = PM_SPINTERMISSION;
 			}
 		}
-		Pmove (&pm);
+		Pmove (&pm, g_dmflags.integer, g_hookpull.integer);
 #else
-		Pmove (&pm);
+		Pmove (&pm, g_dmflags.integer, g_hookpull.integer);
 #endif
 
 	// save results of pmove
