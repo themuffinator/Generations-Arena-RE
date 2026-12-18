@@ -1618,8 +1618,8 @@ static void PM_SetWaterLevel( void ) {
 		cont = pm->pointcontents (point, pm->ps->clientNum );
 		if ( cont & MASK_WATER ) {
 			pm->waterlevel = 2;
-			if ( pm->ps->powerups[PW_BERSERKER] ) {
-				pm->ps->powerups[PW_BERSERKER] = 0;
+			if ( pm->ps->powerups[PW_BURNING] ) {
+				pm->ps->powerups[PW_BURNING] = 0;
 				PM_AddEvent( EV_EARTH_SINGE );
 			}
 			point[2] = pm->ps->origin[2] + MINS_Z + sample2;

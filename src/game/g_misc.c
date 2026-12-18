@@ -79,6 +79,10 @@ TELEPORTERS
 void TeleportPlayer( gentity_t *player, vec3_t origin, vec3_t angles ) {
 	gentity_t	*tent;
 
+	if ( player->client->hook ) {
+		Weapon_HookFree( player->client->hook );
+	}
+
 	// use temp events at source and destination to prevent the effect
 	// from getting dropped by a second player event
 	if ( player->client->sess.sessionTeam != TEAM_SPECTATOR ) {
@@ -245,10 +249,435 @@ void SP_misc_portal_camera(gentity_t *ent) {
 ======================================================================
 */
 
+static void Shooter_ScanTarget( gentity_t *ent ) {
+	gentity_t	*other = NULL;
+	gentity_t	*target = NULL;
+	vec3_t		mid, a, b, diff, scanOrg;
+	int			i;
+	float		bestDist;
+	qboolean	found;
+
+	bestDist = ent->scanrange;
+	if ( ent->scanlock ) {
+		target = G_PickTarget( ent->target );
+		VectorCopy( target->s.origin, scanOrg );
+	} else {
+		VectorCopy( ent->s.origin, scanOrg );
+	}
+
+	found = qfalse;
+	while ( ( other = findradius( other, scanOrg, ent->scanrange ) ) != NULL ) {
+		if ( other == ent ) {
+			continue;
+		}
+		if ( !other->takedamage ) {
+			continue;
+		}
+		if ( !( other->s.eType & ET_PLAYER ) && !other->shootable ) {
+			continue;
+		}
+		if ( other->s.eFlags & EF_DEAD ) {
+			continue;
+		}
+		if ( OnSameTeam( ent, other ) ) {
+			continue;
+		}
+		if ( !visible( ent, other ) ) {
+			continue;
+		}
+		if ( other->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		for ( i = 0; i < 3; i++ ) {
+			mid[i] = other->r.absmin[i] + 0.5f * ( other->r.absmax[i] - other->r.absmin[i] );
+		}
+		VectorCopy( mid, a );
+		VectorCopy( scanOrg, b );
+		VectorSubtract( a, b, diff );
+		if ( VectorLength( diff ) < bestDist ) {
+			bestDist = VectorLength( diff );
+			ent->enemy = other;
+			found = qtrue;
+		}
+	}
+
+	if ( !found ) {
+		if ( ent->target ) {
+			ent->enemy = G_PickTarget( ent->target );
+		} else {
+			ent->enemy = NULL;
+		}
+	}
+}
+
+static qboolean Shooter_CheckTarget( gentity_t *ent ) {
+	Shooter_ScanTarget( ent );
+	if ( !ent->enemy ) {
+		return qfalse;
+	}
+	if ( !ent->constantscan ) {
+		return qfalse;
+	}
+	if ( !( ent->enemy->s.eType & ET_PLAYER ) && !ent->enemy->shootable ) {
+		return qfalse;
+	}
+	if ( ent->enemy->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return qfalse;
+	}
+	if ( ent->enemy->s.eFlags & EF_DEAD ) {
+		return qfalse;
+	}
+	if ( ent->enemy->health < 0 ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+static void Shooter_Aim( gentity_t *ent ) {
+	vec3_t		dir, up, right;
+	float		deg;
+
+	if ( !ent->constantscan ) {
+		if ( ( ent->constantfire && ent->scanlock && ent->scanrange ) || ( ent->constantfire && ent->scanrange ) ) {
+			Shooter_ScanTarget( ent );
+		} else if ( ent->enemy->health <= 0 ) {
+			if ( ( ent->scanlock && ent->scanrange ) || ent->scanrange ) {
+				Shooter_ScanTarget( ent );
+				if ( ( ent->enemy->s.eType != ET_PLAYER && !ent->enemy->shootable ) || ent->enemy->health < 0 || ( ent->enemy->s.eFlags & EF_DEAD ) ) {
+					ent->timestamp = 0;
+				}
+			}
+		}
+	}
+
+	if ( ent->enemy ) {
+		VectorSubtract( ent->enemy->r.currentOrigin, ent->s.origin, dir );
+		VectorNormalize( dir );
+	} else {
+		VectorCopy( ent->movedir, dir );
+	}
+
+	if ( !ent->enemy || visible( ent, ent->enemy ) ) {
+		vectoangles( dir, ent->s.angles );
+	}
+
+	if ( ent->shooterArc ) {
+	}
+
+	if ( ent->random ) {
+		AngleVectors( ent->s.angles, dir, right, up );
+		deg = crandom() * ent->random;
+		VectorMA( dir, deg, up, dir );
+		deg = crandom() * ent->random;
+		VectorMA( dir, deg, right, dir );
+		VectorNormalize( dir );
+		vectoangles( dir, ent->s.angles );
+	}
+}
+
+static void Shooter_Refire( gentity_t *ent, qboolean forceRate ) {
+	int		rndDuration = 0;
+	int		rndIdle = 0;
+
+	if ( ent->randomidle ) {
+		rndIdle = rand() % (int)( 1000.0f * ent->randomidle );
+	}
+	if ( ent->randomduration ) {
+		rndDuration = rand() % (int)( 1000.0f * ent->randomidle );
+	}
+
+	if ( level.time >= ent->timestamp ) {
+		if ( ent->constantfire ) {
+			if ( ent->fireduration ) {
+				ent->s.eFlags &= ~EF_FIRING;
+				if ( ent->idleduration ) {
+					ent->nextthink = ( 1000.0f * ent->idleduration ) + level.time + rndIdle;
+					ent->timestamp = ( 1000.0f * ent->fireduration ) + rndDuration + ent->nextthink;
+				} else {
+					ent->nextthink = ( 1000.0f * ent->fireduration ) + level.time;
+					ent->timestamp = ( 2000.0f * ent->fireduration ) + level.time;
+				}
+			} else {
+				ent->timestamp = level.time + 60000;
+				if ( ent->refiredelay && !forceRate ) {
+					ent->nextthink = level.time + ( 1000.0f * ent->refiredelay );
+				} else {
+					ent->nextthink = level.time + ent->shooterRate;
+				}
+				if ( !Q_stricmp( ent->classname, "shooter_doom_bfg9000" ) || !Q_stricmp( ent->classname, "shooter_strogg_bfg10k" ) ) {
+					ent->s.eFlags &= ~EF_FIRING;
+				}
+			}
+		} else {
+			ent->s.eFlags &= ~EF_FIRING;
+			ent->nextthink = 0;
+			ent->timestamp = 0;
+		}
+	} else {
+		if ( ent->refiredelay && !forceRate ) {
+			ent->nextthink = level.time + ( 1000.0f * ent->refiredelay ) + ( 1000.0f * ent->randomdelay );
+		} else {
+			ent->nextthink = level.time + ent->shooterRate + ( 1000.0f * ent->randomdelay );
+		}
+		if ( !Q_stricmp( ent->classname, "shooter_doom_bfg9000" ) || !Q_stricmp( ent->classname, "shooter_strogg_bfg10k" ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+		}
+	}
+}
+
+static void Think_Shooter( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !ent->silenced ) {
+		G_AddEvent( ent, EV_FIRE_WEAPON, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_Shooter3( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon3( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !ent->silenced ) {
+		G_AddEvent( ent, EV_FIRE_WEAPON, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterLaser( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon3( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !ent->silenced ) {
+		G_AddEvent( ent, EV_FIRE_WEAPON, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterDouble( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon2( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !ent->silenced ) {
+		G_AddEvent( ent, EV_DOUBLE_FIRE, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qtrue );
+}
+
+static void Think_ShooterDouble2( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon2( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !ent->silenced ) {
+		G_AddEvent( ent, EV_DOUBLE_FIRE, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qtrue );
+}
+
+static void Think_ShooterSilent( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterSilent2( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon2( ent, ent->s.angles, ent->s.eType - 20 );
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterSilent3( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon3( ent, ent->s.angles, ent->s.eType - 20 );
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterDoomBFG( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	if ( !( ent->s.eFlags & EF_FIRING ) ) {
+		if ( !ent->silenced ) {
+			G_AddEvent( ent, EV_DOOM_BFG_CHARGE, 0 );
+		}
+		ent->nextthink = level.time + 1000;
+		ent->s.eFlags |= EF_FIRING;
+		return;
+	}
+	FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterShaft( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	if ( trap_PointContents( ent->s.origin, -1 ) & MASK_WATER ) {
+		FireWeapon2( ent, ent->s.angles, ent->s.eType - 20 );
+	} else {
+		FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	}
+	if ( !( ent->s.eFlags & EF_FIRING ) && !ent->silenced ) {
+		G_AddEvent( ent, EV_FIRE_WEAPON, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterTriple( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon3( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !ent->silenced ) {
+		G_AddEvent( ent, EV_TRIPLE_FIRE, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qtrue );
+}
+
+static void Think_ShooterStroggBFG( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	if ( !( ent->s.eFlags & EF_FIRING ) ) {
+		if ( !ent->silenced ) {
+			G_AddEvent( ent, EV_BFGCHARGE, 0 );
+		}
+		ent->nextthink = level.time + 1000;
+		ent->s.eFlags |= EF_FIRING;
+		return;
+	}
+	FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterLightning( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	if ( !( ent->s.eFlags & EF_FIRING ) && !ent->silenced ) {
+		G_AddEvent( ent, EV_FIRE_WEAPON, 0 );
+	}
+	ent->s.eFlags |= EF_FIRING;
+	Shooter_Refire( ent, qfalse );
+}
+
+static void Think_ShooterBFG( gentity_t *ent ) {
+	if ( ent->constantscan ) {
+		if ( !Shooter_CheckTarget( ent ) ) {
+			ent->s.eFlags &= ~EF_FIRING;
+			Shooter_Refire( ent, qfalse );
+			return;
+		}
+	}
+	Shooter_Aim( ent );
+	if ( !( ent->s.eFlags & EF_FIRING ) ) {
+		if ( !ent->silenced ) {
+			G_AddEvent( ent, EV_BFGCHARGE, 0 );
+		}
+		ent->nextthink = level.time + 1000;
+		ent->s.eFlags |= EF_FIRING;
+		return;
+	}
+	FireWeapon( ent, ent->s.angles, ent->s.eType - 20 );
+	Shooter_Refire( ent, qfalse );
+}
+
 void Use_Shooter( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 	vec3_t		dir;
 	float		deg;
 	vec3_t		up, right;
+	int			i;
+
+	VectorCopy( ent->s.origin, ent->r.currentOrigin );
+	ent->s.eFlags = 0;
 
 	// see if we have a target
 	if ( ent->enemy ) {
@@ -258,82 +687,658 @@ void Use_Shooter( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 		VectorCopy( ent->movedir, dir );
 	}
 
-	// randomize a bit
-	PerpendicularVector( up, dir );
-	CrossProduct( up, dir, right );
-
-	deg = crandom() * ent->random;
-	VectorMA( dir, deg, up, dir );
-
-	deg = crandom() * ent->random;
-	VectorMA( dir, deg, right, dir );
-
-	VectorNormalize( dir );
-
-	switch ( ent->s.weapon ) {
-	case WP_GRENADE_LAUNCHER:
-		fire_grenade( ent, ent->s.origin, dir );
-		break;
-	case WP_ROCKET_LAUNCHER:
-		fire_rocket( ent, ent->s.origin, dir );
-		break;
-	case WP_PLASMAGUN:
-		fire_plasma( ent, ent->s.origin, dir );
-		break;
+	if ( ent->scanlock || ent->scanrange ) {
+		Shooter_ScanTarget( ent );
 	}
 
-	G_AddEvent( ent, EV_FIRE_WEAPON, 0 );
+	vectoangles( dir, ent->s.angles );
+
+	if ( ent->shooterArc ) {
+	}
+
+	if ( ent->random < 0.05f ) {
+		ent->random = 0;
+	}
+	if ( ent->fireduration < 0.05f ) {
+		ent->fireduration = 0;
+	}
+	if ( ent->refiredelay < 0.05f ) {
+		ent->refiredelay = 0;
+	}
+	if ( ent->speed < 0.05f ) {
+		ent->speed = 0;
+	}
+	if ( ent->scanrange < 0.05f ) {
+		ent->scanrange = 0;
+	}
+
+	// randomize a bit
+	if ( ent->random ) {
+		AngleVectors( ent->s.angles, dir, right, up );
+		deg = crandom() * ent->random;
+		VectorMA( dir, deg, up, dir );
+		deg = crandom() * ent->random;
+		VectorMA( dir, deg, right, dir );
+		VectorNormalize( dir );
+		vectoangles( dir, ent->s.angles );
+	}
+
+	for ( i = 0; i < MAX_POWERUPS; i++ ) {
+		ent->client->ps.powerups[i] = 0;
+	}
+
+	if ( ent->toggle == 1 ) {
+		if ( !ent->constantfire ) {
+			ent->constantfire = 1;
+			ent->nextthink = level.time;
+		} else {
+			ent->constantfire = 0;
+			ent->nextthink = 0;
+		}
+	} else if ( ent->toggle == 2 ) {
+		ent->constantfire = 0;
+		ent->nextthink = 0;
+	} else if ( ent->toggle == 3 ) {
+		ent->constantfire = 1;
+		ent->nextthink = level.time;
+	} else {
+		ent->nextthink = level.time;
+	}
+
+	if ( ent->toggle < 0 ) {
+		ent->toggle *= -1;
+	}
+
+	if ( ent->fireduration ) {
+		ent->timestamp = ( 1000.0f * ent->fireduration ) + level.time;
+	} else {
+		ent->timestamp = level.time;
+	}
 }
 
-
 static void InitShooter_Finish( gentity_t *ent ) {
-	ent->enemy = G_PickTarget( ent->target );
+	if ( ent->parent->target ) {
+		ent->parent->enemy = G_PickTarget( ent->parent->target );
+	}
+	if ( ent->parent->constantfire ) {
+		ent->parent->toggle *= -1;
+		Use_Shooter( ent->parent, NULL, NULL );
+	}
 	ent->think = 0;
 	ent->nextthink = 0;
 }
 
-void InitShooter( gentity_t *ent, int weapon ) {
-	ent->use = Use_Shooter;
-	ent->s.weapon = weapon;
+void InitShooter( gentity_t *ent ) {
+	gentity_t	*thinker;
 
-	RegisterItem( BG_FindItemForWeapon( weapon ) );
+	ent->isShooter = qtrue;
+	ent->enemy = NULL;
+
+	if ( !ent->speed && ent->shooterSpeed ) {
+		ent->speed = ent->shooterSpeed;
+	}
+
+	RegisterItem( BG_FindItemForWeapon( ent->s.weapon ) );
 
 	G_SetMovedir( ent->s.angles, ent->movedir );
 
 	if ( !ent->random ) {
-		ent->random = 1.0;
+		ent->random = 1.0f;
 	}
 	ent->random = sin( M_PI * ent->random / 180 );
-	// target might be a moving object, so we can't set movedir for it
-	if ( ent->target ) {
-		ent->think = InitShooter_Finish;
-		ent->nextthink = level.time + 500;
+
+	thinker = G_Spawn();
+	thinker->parent = ent;
+	thinker->classname = "shooterThinker";
+	VectorCopy( ent->s.origin, thinker->r.currentOrigin );
+	thinker->think = InitShooter_Finish;
+	if ( ent->timeoffset ) {
+		thinker->nextthink = level.time + ( 1000.0f * ent->timeoffset );
+	} else {
+		thinker->nextthink = level.time + 500;
+	}
+
+	ent->use = Use_Shooter;
+	trap_LinkEntity( ent );
+}
+
+void SP_shooter_earth_pistol( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 400.0f;
+	ent->s.weapon = WP_PISTOL;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_mp40( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_MACHINEGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_gat( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_ShooterDouble;
+	ent->shooterRate = 140.0f;
+	ent->s.weapon = WP_SHOTGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_dualgats( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_ShooterDouble2;
+	ent->shooterRate = 140.0f;
+	ent->s.weapon = WP_BFG;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_mortar( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1000.0f;
+	ent->s.weapon = WP_ROCKET_LAUNCHER;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 1500.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_rifle( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 400.0f;
+	ent->s.weapon = WP_RAILGUN;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 10000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_napalm( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_ShooterSilent;
+	ent->shooterRate = 60.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 650.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_earth_handgrenade( gentity_t *ent ) {
+	ent->s.eType = ET_EARTH_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 900.0f;
+	ent->s.weapon = WP_HANDGRENADES;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 600.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_pistol( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 450.0f;
+	ent->s.weapon = WP_PISTOL;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_12gauge( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1034.0f;
+	ent->s.weapon = WP_BOOMSTICK;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_combat_shotgun( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1395.0f;
+	ent->s.weapon = WP_SHOTGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_heavy_chaingun( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 114.0f;
+	ent->s.weapon = WP_LIGHTNING;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_rocket( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 500.0f;
+	ent->s.weapon = WP_ROCKET_LAUNCHER;
+	ent->shooterSpeed = 700.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_plasma( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 84.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 875.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_doom_bfg9000( gentity_t *ent ) {
+	ent->s.eType = ET_DOOM_SHOOTER;
+	ent->think = Think_ShooterDoomBFG;
+	ent->shooterRate = 71.0f;
+	ent->s.weapon = WP_BFG;
+	ent->shooterSpeed = 875.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_boomstick( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 510.0f;
+	ent->s.weapon = WP_BOOMSTICK;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_double_shotgun( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 714.0f;
+	ent->s.weapon = WP_SHOTGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_nailgun( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_MACHINEGUN;
+	ent->shooterSpeed = 1000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_super_nailgun( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 1000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_grenade( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 600.0f;
+	ent->s.weapon = WP_GRENADE_LAUNCHER;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 600.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_rocket( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 800.0f;
+	ent->s.weapon = WP_ROCKET_LAUNCHER;
+	ent->shooterSpeed = 1000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_slipgate_shaft( gentity_t *ent ) {
+	ent->s.eType = ET_SLIPGATE_SHOOTER;
+	ent->think = Think_ShooterShaft;
+	ent->shooterRate = 50.0f;
+	ent->s.weapon = WP_LIGHTNING;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_blaster( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 500.0f;
+	ent->s.weapon = WP_PISTOL;
+	ent->shooterSpeed = 1000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_shotgun( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1175.0f;
+	ent->s.weapon = WP_BOOMSTICK;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_super_shotgun( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1175.0f;
+	ent->s.weapon = WP_SHOTGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_machinegun( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_MACHINEGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_chaingun( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_ShooterTriple;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_LIGHTNING;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_grenade( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1150.0f;
+	ent->s.weapon = WP_GRENADE_LAUNCHER;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 600.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_rocket( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 880.0f;
+	ent->s.weapon = WP_ROCKET_LAUNCHER;
+	ent->shooterSpeed = 650.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_hyperblaster( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 1000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_railgun( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1650.0f;
+	ent->s.weapon = WP_RAILGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_bfg10k( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_ShooterStroggBFG;
+	ent->shooterRate = 1500.0f;
+	ent->s.weapon = WP_BFG;
+	ent->shooterSpeed = 450.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_strogg_handgrenade( gentity_t *ent ) {
+	ent->s.eType = ET_STROGG_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 900.0f;
+	ent->s.weapon = WP_HANDGRENADES;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 600.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_machinegun( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_MACHINEGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_shotgun( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1000.0f;
+	ent->s.weapon = WP_SHOTGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_grenade( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 800.0f;
+	ent->s.weapon = WP_GRENADE_LAUNCHER;
+	ent->shooterArc = 1;
+	ent->shooterSpeed = 700.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_rocket( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 800.0f;
+	ent->s.weapon = WP_ROCKET_LAUNCHER;
+	ent->shooterSpeed = 900.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_lightning( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_ShooterLightning;
+	ent->shooterRate = 50.0f;
+	ent->s.weapon = WP_LIGHTNING;
+	InitShooter( ent );
+}
+
+void SP_shooter_railgun( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1500.0f;
+	ent->s.weapon = WP_RAILGUN;
+	InitShooter( ent );
+}
+
+void SP_shooter_plasma( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 100.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 2000.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_old_bfg( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 200.0f;
+	ent->s.weapon = WP_BFG;
+	ent->shooterSpeed = 2000.0f;
+	ent->newBfg = qfalse;
+	InitShooter( ent );
+}
+
+void SP_shooter_bfg( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER;
+	ent->think = Think_ShooterBFG;
+	ent->shooterRate = 1200.0f;
+	ent->s.weapon = WP_BFG;
+	ent->shooterSpeed = 600.0f;
+	ent->newBfg = qtrue;
+	InitShooter( ent );
+}
+
+void SP_shooter_lavaball( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER2;
+	ent->think = Think_Shooter;
+	ent->shooterRate = 1000.0f;
+	ent->s.weapon = WP_ROCKET_LAUNCHER;
+	ent->shooterSpeed = 500.0f;
+	ent->silenced = 1;
+	InitShooter( ent );
+}
+
+void SP_shooter_laser( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER2;
+	ent->think = Think_ShooterLaser;
+	ent->shooterRate = 50.0f;
+	ent->s.weapon = WP_RAILGUN;
+	if ( !ent->color ) {
+		ent->color = 0;
+	}
+	if ( !ent->radius ) {
+		ent->radius = 1;
+	}
+	ent->s.time = ent->color;
+	ent->s.time2 = ent->radius;
+	ent->silenced = 1;
+	InitShooter( ent );
+}
+
+void SP_shooter_napalm( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER2;
+	ent->think = Think_ShooterSilent2;
+	ent->shooterRate = 60.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 650.0f;
+	InitShooter( ent );
+}
+
+void SP_shooter_napalm2( gentity_t *ent ) {
+	ent->s.eType = ET_SHOOTER2;
+	ent->think = Think_ShooterSilent3;
+	ent->shooterRate = 60.0f;
+	ent->s.weapon = WP_PLASMAGUN;
+	ent->shooterSpeed = 650.0f;
+	InitShooter( ent );
+}
+
+static qboolean G_CheckRandomPoint( gentity_t *ent ) {
+	trace_t	tr;
+	vec3_t	dest;
+	int		contents;
+
+	VectorCopy( ent->s.origin, dest );
+	dest[2] -= 8192;
+	trap_Trace( &tr, ent->s.origin, ent->r.mins, ent->r.maxs, dest, ent->s.number, MASK_SOLID );
+	contents = trap_PointContents( tr.endpos, -1 );
+	if ( ( contents & CONTENTS_NODROP ) || ( contents & CONTENTS_LAVA ) || ( contents & CONTENTS_SLIME ) || ( contents & CONTENTS_SOLID ) ) {
+		return qfalse;
+	}
+	if ( tr.surfaceFlags & SURF_NOIMPACT ) {
+		return qfalse;
+	}
+	if ( tr.endpos[2] < level.mapMins[2] ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+qboolean G_FindRandomPoint( gentity_t *ent ) {
+	int		contents;
+	char	i, tries;
+
+	VectorSet( ent->r.mins, -15, -15, -15 );
+	VectorSet( ent->r.maxs, 15, 15, 15 );
+
+	for ( tries = 0; tries < 99; tries++ ) {
+		for ( i = 0; i < 3; i++ ) {
+			ent->s.origin[i] = rand() % (int)( abs( (int)level.mapMins[i] ) + level.mapMaxs[i] ) + (int)level.mapMins[i];
+		}
+		contents = trap_PointContents( ent->s.origin, -1 );
+		if ( ( contents & CONTENTS_FOG ) || contents == 0 || ( contents & CONTENTS_WATER ) ) {
+			if ( G_CheckRandomPoint( ent ) == qtrue ) {
+				VectorCopy( ent->s.origin, ent->s.pos.trBase );
+				if ( contents & CONTENTS_SOLID ) {
+					continue;
+				}
+				if ( !G_TestEntityPosition( ent ) ) {
+					return qtrue;
+				}
+			}
+		}
+	}
+	return qfalse;
+}
+
+void SP_func_breakable( gentity_t *ent ) {
+	int		health;
+
+	trap_SetBrushModel( ent, ent->model );
+	G_SpawnInt( "health", "0", &health );
+	if ( health <= 0 ) {
+		health = 5;
+	}
+	ent->health = health;
+	ent->takedamage = qtrue;
+	ent->s.eType = ET_BREAKABLE;
+	if ( ent->model2 ) {
+		ent->s.modelindex2 = G_ModelIndex( ent->model2 );
 	}
 	trap_LinkEntity( ent );
 }
 
-/*QUAKED shooter_rocket (1 0 0) (-16 -16 -16) (16 16 16)
-Fires at either the target or the current direction.
-"random" the number of degrees of deviance from the taget. (1.0 default)
-*/
-void SP_shooter_rocket( gentity_t *ent ) {
-	InitShooter( ent, WP_ROCKET_LAUNCHER );
+void G_BreakGlass( gentity_t *ent, vec3_t point, int mod ) {
+	gentity_t	*tent;
+	vec3_t		size, center;
+	int			type;
+
+	VectorSubtract( ent->r.maxs, ent->r.mins, size );
+	VectorScale( size, 0.5f, size );
+	VectorAdd( ent->r.mins, size, center );
+
+	if ( ent->health <= 0 ) {
+		G_FreeEntity( ent );
+		switch ( mod ) {
+		case MOD_GAUNTLET:
+			type = 0;
+			break;
+		case MOD_SHOTGUN:
+			type = 0;
+			break;
+		case MOD_MACHINEGUN:
+			type = 0;
+			break;
+		case MOD_RAILGUN:
+			type = 0;
+			break;
+		case MOD_LIGHTNING:
+			type = 0;
+			break;
+		default:
+			type = 1;
+			break;
+		}
+		switch ( type ) {
+		case 1:
+			tent = G_TempEntity( center, EV_BREAK_GLASS );
+			break;
+		case 0:
+		default:
+			tent = G_TempEntity( point, EV_BREAK_GLASS );
+			break;
+		}
+		tent->s.eventParm = 0;
+	}
 }
 
-/*QUAKED shooter_plasma (1 0 0) (-16 -16 -16) (16 16 16)
-Fires at either the target or the current direction.
-"random" is the number of degrees of deviance from the taget. (1.0 default)
-*/
-void SP_shooter_plasma( gentity_t *ent ) {
-	InitShooter( ent, WP_PLASMAGUN);
-}
+void SP_func_explodebarrel( gentity_t *ent ) {
+	int		health, damage, splashradius;
 
-/*QUAKED shooter_grenade (1 0 0) (-16 -16 -16) (16 16 16)
-Fires at either the target or the current direction.
-"random" is the number of degrees of deviance from the taget. (1.0 default)
-*/
-void SP_shooter_grenade( gentity_t *ent ) {
-	InitShooter( ent, WP_GRENADE_LAUNCHER);
+	trap_SetBrushModel( ent, ent->model );
+	G_SpawnInt( "health", "5", &health );
+	G_SpawnInt( "damage", "25", &damage );
+	G_SpawnInt( "splashradius", "100", &splashradius );
+	ent->splashDamage = damage;
+	ent->splashRadius = splashradius;
+	ent->health = health;
+	ent->takedamage = qtrue;
+	ent->s.eType = ET_EXPLODEBARREL;
+	if ( ent->model2 ) {
+		ent->s.modelindex2 = G_ModelIndex( ent->model2 );
+	}
+	trap_LinkEntity( ent );
 }
 
 

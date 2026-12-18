@@ -26,6 +26,47 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 /*
 ===============
+G_StartVengeance
+===============
+*/
+void G_StartVengeance( gentity_t *ent ) {
+	gentity_t	*te;
+
+	te = G_TempEntity( ent->s.pos.trBase, EV_VENGEANCE_SUMMON );
+	te->s.otherEntityNum = ent->s.number;
+
+	ent->client->ps.powerups[PW_VENGEANCE] = level.time + 15000;
+	ent->client->ps.eFlags |= EF_KAMIKAZE;
+}
+
+/*
+===============
+G_VengeanceExplode
+===============
+*/
+void G_VengeanceExplode( gentity_t *ent ) {
+	gentity_t	*tent;
+	qboolean	hitClient = qfalse;
+
+	tent = G_TempEntity( ent->r.currentOrigin, EV_KAMIKAZE );
+	tent->s.otherEntityNum = ent->s.number;
+	tent->s.weapon = WP_ROCKET_LAUNCHER;
+	tent->s.generic1 = ent->s.generic1;
+
+	ent->client->respawnTime = level.time + 1700;
+
+	G_Damage( ent, ent, ent, NULL, ent->r.currentOrigin, 2000, DAMAGE_NO_PROTECTION, MOD_VENGEANCE_SUICIDE );
+
+	if ( G_RadiusDamage( ent->r.currentOrigin, ent, 250, 300, NULL, MOD_VENGEANCE_SPLASH ) ) {
+		if ( !hitClient ) {
+			ent->client->accuracy_hits++;
+		}
+	}
+}
+
+
+/*
+===============
 G_DamageFeedback
 
 Called just before a snapshot is sent to the given player.
@@ -38,10 +79,20 @@ void P_DamageFeedback( gentity_t *player ) {
 	gclient_t	*client;
 	float	count;
 	vec3_t	angles;
+	gentity_t	*te;
 
 	client = player->client;
 	if ( client->ps.pm_type == PM_DEAD ) {
+		bg_events[client->ps.clientNum].singeHit = 0;
 		return;
+	}
+
+	if ( bg_events[client->ps.clientNum].singeHit == 1 ) {
+		if ( bg_events[client->ps.clientNum].singeTime < level.time ) {
+			G_AddEvent( player, EV_EARTH_SINGE, 0 );
+			bg_events[client->ps.clientNum].singeTime = level.time + 250;
+			bg_events[client->ps.clientNum].singeHit = 0;
+		}
 	}
 
 	// total points of damage shot at the player this frame
@@ -52,6 +103,11 @@ void P_DamageFeedback( gentity_t *player ) {
 
 	if ( count > 255 ) {
 		count = 255;
+	}
+
+	if ( client && client->ps.powerups[PW_DISRUPTOR] ) {
+		te = G_TempEntity( player->s.pos.trBase, EV_DISRUPTOR );
+		te->s.clientNum = client->ps.clientNum;
 	}
 
 	// send the information to the client
@@ -72,7 +128,9 @@ void P_DamageFeedback( gentity_t *player ) {
 	// play an apropriate pain sound
 	if ( (level.time > player->pain_debounce_time) && !(player->flags & FL_GODMODE) ) {
 		player->pain_debounce_time = level.time + 700;
-		G_AddEvent( player, EV_PAIN, player->health );
+		if ( !client->ps.powerups[PW_BATTLESUIT] ) {
+			G_AddEvent( player, EV_PAIN, player->health );
+		}
 		client->ps.damageEvent++;
 	}
 
@@ -130,11 +188,8 @@ void P_WorldEffects( gentity_t *ent ) {
 
 				// play a gurp sound instead of a normal pain sound
 				if (ent->health <= ent->damage) {
-					G_Sound(ent, CHAN_VOICE, G_SoundIndex("*drown.wav"));
-				} else if (rand()&1) {
-					G_Sound(ent, CHAN_VOICE, G_SoundIndex("sound/player/gurp1.wav"));
 				} else {
-					G_Sound(ent, CHAN_VOICE, G_SoundIndex("sound/player/gurp2.wav"));
+					G_AddEvent( ent, EV_GURP, ent->health );
 				}
 
 				// don't play a normal pain sound
@@ -154,20 +209,24 @@ void P_WorldEffects( gentity_t *ent ) {
 	//
 	if (waterlevel && 
 		(ent->watertype&(CONTENTS_LAVA|CONTENTS_SLIME)) ) {
-		if (ent->health > 0
-			&& ent->pain_debounce_time <= level.time	) {
+		if ( ent->pain_debounce_time <= level.time	) {
 
 			if ( envirosuit ) {
-				G_AddEvent( ent, EV_POWERUP_BATTLESUIT, 0 );
+				return;
 			} else {
 				if (ent->watertype & CONTENTS_LAVA) {
 					G_Damage (ent, NULL, NULL, NULL, NULL, 
-						30*waterlevel, 0, MOD_LAVA);
+						3*waterlevel, 0, MOD_LAVA);
 				}
 
 				if (ent->watertype & CONTENTS_SLIME) {
 					G_Damage (ent, NULL, NULL, NULL, NULL, 
-						10*waterlevel, 0, MOD_SLIME);
+						1*waterlevel, 0, MOD_SLIME);
+				}
+				ent->pain_debounce_time = level.time + 100;
+				if ( ent->lava_debounce_time <= level.time && ent->health > 0 ) {
+					G_AddEvent( ent, EV_PAIN, ent->health );
+					ent->lava_debounce_time = level.time + 700;
 				}
 			}
 		}
@@ -331,7 +390,7 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 
 	if ( client->sess.spectatorState != SPECTATOR_FOLLOW ) {
 		client->ps.pm_type = PM_SPECTATOR;
-		client->ps.speed = 400;	// faster than normal
+		client->ps.speed = 450;	// faster than normal
 
 		// set up for pmove
 		memset (&pm, 0, sizeof(pm));
@@ -353,8 +412,21 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 	client->oldbuttons = client->buttons;
 	client->buttons = ucmd->buttons;
 
+	if ( bg_events[client->ps.clientNum].teamSwitchTime &&
+		bg_events[client->ps.clientNum].teamSwitchTime - 500 < level.time ) {
+		ent->client->switchTeamTime = 0;
+		if ( bg_events[client->ps.clientNum].teamSwitchName[0] != 's' &&
+			bg_events[client->ps.clientNum].teamSwitchName[0] != 'd' &&
+			g_gametype.integer != GT_TOURNAMENT ) {
+			SetTeam( ent, bg_events[client->ps.clientNum].teamSwitchName );
+		}
+	}
+
 	// attack button cycles through spectators
 	if ( ( client->buttons & BUTTON_ATTACK ) && ! ( client->oldbuttons & BUTTON_ATTACK ) ) {
+		if ( bg_events[client->ps.clientNum].teamSwitchTime > level.time ) {
+			return;
+		}
 		Cmd_FollowCycle_f( ent, 1 );
 	}
 }
@@ -402,107 +474,128 @@ Actions that happen once a second
 */
 void ClientTimerActions( gentity_t *ent, int msec ) {
 	gclient_t	*client;
-#ifdef MISSIONPACK
 	int			maxHealth;
-#endif
+	int			burnDamage;
+	gentity_t	*te;
+	qboolean	autodocSound;
 
 	client = ent->client;
 	client->timeResidual += msec;
 
+	if ( client->ps.powerups[PW_BURNING] ) {
+		if ( client->burnResidual <= 0 ) {
+			client->burnResidual += 2001;
+		}
+		client->burnResidual += msec;
+		if ( client->burnResidual >= 2000 ) {
+			client->burnResidual -= 2000;
+			te = G_TempEntity( ent->s.pos.trBase, EV_EARTH_FLAME );
+		}
+	} else {
+		client->burnResidual = 0;
+	}
+
 	while ( client->timeResidual >= 1000 ) {
 		client->timeResidual -= 1000;
 
-		// regenerate
-#ifdef MISSIONPACK
-		if( bg_itemlist[client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-			maxHealth = client->ps.stats[STAT_MAX_HEALTH] / 2;
+		if ( client->ps.stats[STAT_PLAYERCLASS] == CLASS_KEEN && client->ps.ammo[WP_BFG] < 5 ) {
+			client->ps.ammo[WP_BFG]++;
 		}
-		else if ( client->ps.powerups[PW_REGEN] ) {
-			maxHealth = client->ps.stats[STAT_MAX_HEALTH];
-		}
-		else {
-			maxHealth = 0;
-		}
-		if( maxHealth ) {
-			if ( ent->health < maxHealth ) {
-				ent->health += 15;
-				if ( ent->health > maxHealth * 1.1 ) {
-					ent->health = maxHealth * 1.1;
-				}
-				G_AddEvent( ent, EV_POWERUP_REGEN, 0 );
-			} else if ( ent->health < maxHealth * 2) {
-				ent->health += 5;
-				if ( ent->health > maxHealth * 2 ) {
-					ent->health = maxHealth * 2;
-				}
-				G_AddEvent( ent, EV_POWERUP_REGEN, 0 );
+
+		if ( client->ps.powerups[PW_BURNING] ) {
+			if ( ent->burnAttacker->client->ps.powerups[PW_QUAD] ) {
+				burnDamage = 5 * g_quadfactor.value;
+			} else {
+				burnDamage = 5;
 			}
-#else
+			G_Damage( ent, ent->burnAttacker, ent->burnAttacker, NULL, ent->s.pos.trBase, burnDamage, DAMAGE_NO_KNOCKBACK, MOD_EARTH_BURN );
+		}
+
+		maxHealth = ent->client->ps.stats[STAT_MAX_HEALTH] * 1.5;
+
+		if ( client->ps.powerups[PW_AUTODOC] ) {
+			if ( ent->health < 150 && ent->client->ps.stats[STAT_ARMOR] < maxHealth && ent->client->ps.stats[STAT_ARMOR] != 0 ) {
+				if ( ent->health + 5 <= maxHealth ) {
+					ent->health += 5;
+					autodocSound = qtrue;
+				} else {
+					ent->health = maxHealth;
+				}
+				if ( ent->client->ps.stats[STAT_ARMOR] + 5 <= maxHealth ) {
+					ent->client->ps.stats[STAT_ARMOR] += 5;
+					autodocSound = qtrue;
+				} else {
+					ent->client->ps.stats[STAT_ARMOR] = maxHealth;
+				}
+				te = G_TempEntity( ent->s.pos.trBase, EV_AUTODOC );
+			} else if ( ent->health < 150 && ent->client->ps.stats[STAT_ARMOR] <= 0 ) {
+				if ( ent->health + 10 <= maxHealth ) {
+					ent->health += 10;
+					autodocSound = qtrue;
+				} else {
+					ent->health = maxHealth;
+				}
+				te = G_TempEntity( ent->s.pos.trBase, EV_AUTODOC );
+			} else if ( ent->health < 150 && ent->client->ps.stats[STAT_ARMOR] >= maxHealth ) {
+				if ( ent->health + 10 <= maxHealth ) {
+					ent->health += 10;
+					autodocSound = qtrue;
+				} else {
+					ent->health = maxHealth;
+				}
+				te = G_TempEntity( ent->s.pos.trBase, EV_AUTODOC );
+			} else if ( ent->health >= maxHealth && ent->client->ps.stats[STAT_ARMOR] < maxHealth && ent->client->ps.stats[STAT_ARMOR] != 0 ) {
+				if ( ent->client->ps.stats[STAT_ARMOR] + 10 <= maxHealth ) {
+					ent->client->ps.stats[STAT_ARMOR] += 10;
+					autodocSound = qtrue;
+				} else {
+					ent->client->ps.stats[STAT_ARMOR] = maxHealth;
+				}
+				te = G_TempEntity( ent->s.pos.trBase, EV_AUTODOC );
+			}
+		}
+
+		// regenerate
 		if ( client->ps.powerups[PW_REGEN] ) {
-			if ( ent->health < client->ps.stats[STAT_MAX_HEALTH]) {
+			if ( ent->health < client->ps.stats[STAT_MAX_HEALTH] ) {
 				ent->health += 15;
 				if ( ent->health > client->ps.stats[STAT_MAX_HEALTH] * 1.1 ) {
 					ent->health = client->ps.stats[STAT_MAX_HEALTH] * 1.1;
 				}
-				G_AddEvent( ent, EV_POWERUP_REGEN, 0 );
-			} else if ( ent->health < client->ps.stats[STAT_MAX_HEALTH] * 2) {
+				te = G_TempEntity( ent->s.pos.trBase, EV_POWERUP_REGEN );
+			} else if ( ent->health < client->ps.stats[STAT_MAX_HEALTH] * 2 ) {
 				ent->health += 5;
 				if ( ent->health > client->ps.stats[STAT_MAX_HEALTH] * 2 ) {
 					ent->health = client->ps.stats[STAT_MAX_HEALTH] * 2;
 				}
-				G_AddEvent( ent, EV_POWERUP_REGEN, 0 );
+				te = G_TempEntity( ent->s.pos.trBase, EV_POWERUP_REGEN );
+				ent->client->ps.powerups[PW_BURNING] -= 2000;
+				if ( ent->client->ps.powerups[PW_BURNING] < level.time ) {
+					ent->client->ps.powerups[PW_BURNING] = 0;
+				}
 			}
-#endif
 		} else {
 			// count down health when over max
-			if ( ent->health > client->ps.stats[STAT_MAX_HEALTH] ) {
+			if ( client->sess.playerClass != CLASS_DOOM && !client->ps.powerups[PW_AUTODOC] && ent->health > client->ps.stats[STAT_MAX_HEALTH] ) {
 				ent->health--;
 			}
 		}
 
 		// count down armor when over max
-		if ( client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] ) {
-			client->ps.stats[STAT_ARMOR]--;
+		switch ( client->sess.playerClass ) {
+		case CLASS_EARTH:
+		case CLASS_DOOM:
+		case CLASS_SLIPGATE:
+		case CLASS_STROGG:
+			break;
+		case CLASS_ARENA:
+		default:
+			if ( client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] && !client->ps.powerups[PW_AUTODOC] ) {
+				client->ps.stats[STAT_ARMOR]--;
+			}
+			break;
 		}
 	}
-#ifdef MISSIONPACK
-	if( bg_itemlist[client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_AMMOREGEN ) {
-		int w, max, inc, t, i;
-    int weapList[]={WP_MACHINEGUN,WP_SHOTGUN,WP_GRENADE_LAUNCHER,WP_ROCKET_LAUNCHER,WP_LIGHTNING,WP_RAILGUN,WP_PLASMAGUN,WP_BFG,WP_NAILGUN,WP_PROX_LAUNCHER,WP_CHAINGUN};
-    int weapCount = sizeof(weapList) / sizeof(int);
-		//
-    for (i = 0; i < weapCount; i++) {
-		  w = weapList[i];
-
-		  switch(w) {
-			  case WP_MACHINEGUN: max = 50; inc = 4; t = 1000; break;
-			  case WP_SHOTGUN: max = 10; inc = 1; t = 1500; break;
-			  case WP_GRENADE_LAUNCHER: max = 10; inc = 1; t = 2000; break;
-			  case WP_ROCKET_LAUNCHER: max = 10; inc = 1; t = 1750; break;
-			  case WP_LIGHTNING: max = 50; inc = 5; t = 1500; break;
-			  case WP_RAILGUN: max = 10; inc = 1; t = 1750; break;
-			  case WP_PLASMAGUN: max = 50; inc = 5; t = 1500; break;
-			  case WP_BFG: max = 10; inc = 1; t = 4000; break;
-			  case WP_NAILGUN: max = 10; inc = 1; t = 1250; break;
-			  case WP_PROX_LAUNCHER: max = 5; inc = 1; t = 2000; break;
-			  case WP_CHAINGUN: max = 100; inc = 5; t = 1000; break;
-			  default: max = 0; inc = 0; t = 1000; break;
-		  }
-		  client->ammoTimes[w] += msec;
-		  if ( client->ps.ammo[w] >= max ) {
-			  client->ammoTimes[w] = 0;
-		  }
-		  if ( client->ammoTimes[w] >= t ) {
-			  while ( client->ammoTimes[w] >= t )
-				  client->ammoTimes[w] -= t;
-			  client->ps.ammo[w] += inc;
-			  if ( client->ps.ammo[w] > max ) {
-				  client->ps.ammo[w] = max;
-			  }
-		  }
-    }
-	}
-#endif
 }
 
 /*
@@ -562,18 +655,28 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 			if ( g_dmflags.integer & DF_NO_FALLING ) {
 				break;
 			}
-			if ( event == EV_FALL_FAR ) {
-				damage = 10;
-			} else {
-				damage = 5;
+			if ( ent->client->ps.stats[STAT_PLAYERCLASS] != CLASS_DOOM ) {
+				if ( event == EV_FALL_FAR ) {
+					damage = 10;
+				} else {
+					damage = 5;
+				}
+				VectorSet (dir, 0, 0, 1);
+				ent->pain_debounce_time = level.time + 200;	// no normal pain sound
+				G_Damage (ent, NULL, NULL, NULL, NULL, damage, 0, MOD_FALLING);
 			}
-			VectorSet (dir, 0, 0, 1);
-			ent->pain_debounce_time = level.time + 200;	// no normal pain sound
-			G_Damage (ent, NULL, NULL, NULL, NULL, damage, 0, MOD_FALLING);
 			break;
 
 		case EV_FIRE_WEAPON:
-			FireWeapon( ent );
+			FireWeapon( ent, ent->client->ps.viewangles, ent->client->ps.stats[STAT_PLAYERCLASS] );
+			break;
+
+		case EV_DOUBLE_FIRE:
+			FireWeapon2( ent, ent->client->ps.viewangles, ent->client->ps.stats[STAT_PLAYERCLASS] );
+			break;
+
+		case EV_TRIPLE_FIRE:
+			FireWeapon3( ent, ent->client->ps.viewangles, ent->client->ps.stats[STAT_PLAYERCLASS] );
 			break;
 
 		case EV_USE_ITEM1:		// teleporter
@@ -603,63 +706,138 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 				ent->client->ps.powerups[ j ] = 0;
 			}
 
-#ifdef MISSIONPACK
-			if ( g_gametype.integer == GT_HARVESTER ) {
-				if ( ent->client->ps.generic1 > 0 ) {
-					if ( ent->client->sess.sessionTeam == TEAM_RED ) {
-						item = BG_FindItem( "Blue Cube" );
-					} else {
-						item = BG_FindItem( "Red Cube" );
-					}
-					if ( item ) {
-						for ( j = 0; j < ent->client->ps.generic1; j++ ) {
-							drop = Drop_Item( ent, item, 0 );
-							if ( ent->client->sess.sessionTeam == TEAM_RED ) {
-								drop->spawnflags = TEAM_BLUE;
-							} else {
-								drop->spawnflags = TEAM_RED;
-							}
-						}
-					}
-					ent->client->ps.generic1 = 0;
-				}
-			}
-#endif
 			SelectSpawnPoint( ent->client->ps.origin, origin, angles );
 			TeleportPlayer( ent, origin, angles );
 			break;
 
 		case EV_USE_ITEM2:		// medkit
-			ent->health = ent->client->ps.stats[STAT_MAX_HEALTH] + 25;
-
-			break;
-
-#ifdef MISSIONPACK
-		case EV_USE_ITEM3:		// kamikaze
-			// make sure the invulnerability is off
-			ent->client->invulnerabilityTime = 0;
-			// start the kamikze
-			G_StartKamikaze( ent );
-			break;
-
-		case EV_USE_ITEM4:		// portal
-			if( ent->client->portalID ) {
-				DropPortalSource( ent );
+			if ( ent->client->ps.stats[STAT_PLAYERCLASS] != CLASS_STROGG &&
+				ent->client->ps.stats[STAT_PLAYERCLASS] != CLASS_ARENA ) {
+				ent->client->ps.powerups[PW_BERSERKER] = level.time + 30000;
 			}
-			else {
-				DropPortalDestination( ent );
+			if ( ent->health <= 100 ) {
+				ent->health = 100;
 			}
+			if ( ent->health > 200 ) {
+				ent->health = 200;
+			}
+			ent->client->ps.powerups[PW_BURNING] = 0;
 			break;
-		case EV_USE_ITEM5:		// invulnerability
-			ent->client->invulnerabilityTime = level.time + 10000;
+
+		case EV_USE_ITEM3:		// vengeance
+			G_StartVengeance( ent );
 			break;
-#endif
 
 		default:
 			break;
 		}
 	}
 
+}
+
+void ClientBGEvents( gentity_t *ent, int oldEventSequence ) {
+	int		j;
+	int		event;
+	gclient_t *client;
+	int		damage;
+	vec3_t	dir;
+	vec3_t	origin, angles;
+	gitem_t *item;
+	gentity_t *drop;
+
+	client = ent->client;
+
+	if ( bg_events[ent->client->ps.clientNum].processed != 1 ) {
+		event = bg_events[ent->client->ps.clientNum].event;
+
+		switch ( event ) {
+		case EV_FALL_MEDIUM:
+		case EV_FALL_FAR:
+			if ( ent->s.eType != ET_PLAYER ) {
+				bg_events[ent->client->ps.clientNum].processed = 1;
+				break;
+			}
+			if ( g_dmflags.integer & DF_NO_FALLING ) {
+				bg_events[ent->client->ps.clientNum].processed = 1;
+				break;
+			}
+			if ( ent->client->ps.stats[STAT_PLAYERCLASS] != CLASS_DOOM ) {
+				if ( event == EV_FALL_FAR ) {
+					damage = 10;
+				} else {
+					damage = 5;
+				}
+				VectorSet (dir, 0, 0, 1);
+				ent->pain_debounce_time = level.time + 200;
+				G_Damage (ent, NULL, NULL, NULL, NULL, damage, 0, MOD_FALLING);
+				bg_events[ent->client->ps.clientNum].processed = 1;
+			}
+			break;
+
+		case EV_FIRE_WEAPON:
+			FireWeapon( ent, ent->client->ps.viewangles, ent->client->ps.stats[STAT_PLAYERCLASS] );
+			bg_events[ent->client->ps.clientNum].processed = 1;
+			break;
+
+		case EV_DOUBLE_FIRE:
+			FireWeapon2( ent, ent->client->ps.viewangles, ent->client->ps.stats[STAT_PLAYERCLASS] );
+			bg_events[ent->client->ps.clientNum].processed = 1;
+			break;
+
+		case EV_TRIPLE_FIRE:
+			FireWeapon3( ent, ent->client->ps.viewangles, ent->client->ps.stats[STAT_PLAYERCLASS] );
+			bg_events[ent->client->ps.clientNum].processed = 1;
+			break;
+
+		case EV_USE_ITEM1:		// teleporter
+			item = NULL;
+			j = 0;
+
+			if ( ent->client->ps.powerups[ PW_REDFLAG ] ) {
+				item = BG_FindItemForPowerup( PW_REDFLAG );
+				j = PW_REDFLAG;
+			} else if ( ent->client->ps.powerups[ PW_BLUEFLAG ] ) {
+				item = BG_FindItemForPowerup( PW_BLUEFLAG );
+				j = PW_BLUEFLAG;
+			} else if ( ent->client->ps.powerups[ PW_NEUTRALFLAG ] ) {
+				item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
+				j = PW_NEUTRALFLAG;
+			}
+
+			if ( item ) {
+				drop = Drop_Item( ent, item, 0 );
+				drop->count = ( ent->client->ps.powerups[ j ] - level.time ) / 1000;
+				if ( drop->count < 1 ) {
+					drop->count = 1;
+				}
+				ent->client->ps.powerups[ j ] = 0;
+			}
+
+			SelectSpawnPoint( ent->client->ps.origin, origin, angles );
+			TeleportPlayer( ent, origin, angles );
+			break;
+
+		case EV_USE_ITEM2:		// medkit
+			if ( ent->client->ps.stats[STAT_PLAYERCLASS] != CLASS_STROGG ) {
+				ent->client->ps.powerups[PW_BERSERKER] = level.time + 30000;
+			}
+			if ( ent->health <= 125 ) {
+				ent->health = 125;
+			}
+			if ( ent->health > 200 ) {
+				ent->health = 200;
+			}
+			ent->client->ps.powerups[PW_BURNING] = 0;
+			break;
+
+		case EV_USE_ITEM3:		// vengeance
+			G_StartVengeance( ent );
+			break;
+
+		default:
+			break;
+		}
+	}
 }
 
 #ifdef MISSIONPACK
@@ -810,10 +988,42 @@ void ClientThink_real( gentity_t *ent ) {
 		return;
 	}
 
+	if ( bg_events[client->ps.clientNum].teamSwitchTime &&
+		bg_events[client->ps.clientNum].teamSwitchTime < level.time ) {
+		bg_events[client->ps.clientNum].teamSwitchTime = 0;
+	}
+
 	// spectators don't do much
 	if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
-		if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
-			return;
+		if ( client->sess.nextClass ) {
+			if ( client->ps.stats[STAT_PLAYERCLASS] != client->sess.nextClass ) {
+				client->classChanged = qfalse;
+			}
+			client->ps.stats[STAT_PLAYERCLASS] = client->sess.nextClass;
+			client->sess.playerClass = client->sess.nextClass;
+			client->sess.nextClass = 0;
+			ClientUserinfoChanged( client->ps.clientNum );
+			switch ( client->sess.playerClass ) {
+			case CLASS_KEEN:
+				client->ps.weapon = WP_BFG;
+				break;
+			case CLASS_EARTH:
+				client->ps.weapon = WP_PISTOL;
+				break;
+			case CLASS_DOOM:
+				client->ps.weapon = WP_PISTOL;
+				break;
+			case CLASS_SLIPGATE:
+				client->ps.weapon = WP_BOOMSTICK;
+				break;
+			case CLASS_STROGG:
+				client->ps.weapon = WP_PISTOL;
+				break;
+			case CLASS_ARENA:
+			default:
+				client->ps.weapon = WP_MACHINEGUN;
+				break;
+			}
 		}
 		SpectatorThink( ent, ucmd );
 		return;
@@ -842,20 +1052,54 @@ void ClientThink_real( gentity_t *ent ) {
 	// set speed
 	client->ps.speed = g_speed.value;
 
-#ifdef MISSIONPACK
-	if( bg_itemlist[client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_SCOUT ) {
-		client->ps.speed *= 1.5;
+	if ( !client->ps.powerups[PW_FLIGHT] && client->sess.sessionTeam != TEAM_SPECTATOR ) {
+		switch ( client->sess.playerClass ) {
+		case CLASS_EARTH:
+			client->ps.speed *= 0.9;
+			break;
+		case CLASS_DOOM:
+			client->ps.speed *= 1.2;
+			break;
+		case CLASS_SLIPGATE:
+			client->ps.speed *= 1.0;
+			break;
+		case CLASS_STROGG:
+			client->ps.speed *= 0.9375;
+			break;
+		case CLASS_ARENA:
+		default:
+			client->ps.speed *= 1.0;
+			break;
+		}
 	}
-	else
-#endif
+
 	if ( client->ps.powerups[PW_HASTE] ) {
 		client->ps.speed *= 1.3;
 	}
 
+	if ( !( ucmd->buttons & BUTTON_ATTACK ) && bg_events[ent->client->ps.clientNum].doomWait <= 0 ) {
+		bg_events[ent->client->ps.clientNum].flameState2 = 0;
+		bg_events[ent->client->ps.clientNum].flameState1 = 0;
+		bg_events[ent->client->ps.clientNum].doomWait = 0;
+	}
+
+	if ( ent->client->ps.stats[STAT_PLAYERCLASS] == CLASS_EARTH ) {
+		if ( ent->client->ps.weapon == WP_PLASMAGUN ) {
+			if ( ( ucmd->buttons & BUTTON_ATTACK ) && !( client->oldbuttons & BUTTON_ATTACK ) ) {
+				bg_events[ent->client->ps.clientNum].doomWait = -1;
+			} else {
+				bg_events[ent->client->ps.clientNum].doomWait = 0;
+			}
+		}
+	}
+
 	// Let go of the hook if we aren't firing
-	if ( client->ps.weapon == WP_GRAPPLING_HOOK &&
-		client->hook && !( ucmd->buttons & BUTTON_ATTACK ) ) {
-		Weapon_HookFree(client->hook);
+	if ( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) {
+	} else {
+		if ( client->ps.weapon == WP_GRAPPLING_HOOK &&
+			client->hook && !( ucmd->buttons & BUTTON_ATTACK ) ) {
+			Weapon_HookFree(client->hook);
+		}
 	}
 
 	// set up for pmove
@@ -865,9 +1109,26 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// check for the hit-scan gauntlet, don't let the action
 	// go through as an attack unless it actually hits something
-	if ( client->ps.weapon == WP_GAUNTLET && !( ucmd->buttons & BUTTON_TALK ) &&
-		( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0 ) {
-		pm.gauntletHit = CheckGauntletAttack( ent );
+	if ( ent->client->ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM ) {
+		if ( client->ps.weapon == WP_GAUNTLET && !( ucmd->buttons & BUTTON_TALK ) &&
+			( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0 ) {
+			pm.gauntletHit = qtrue;
+		}
+	} else if ( ent->client->ps.stats[STAT_PLAYERCLASS] == CLASS_EARTH ) {
+		if ( client->ps.weapon == WP_GAUNTLET && !( ucmd->buttons & BUTTON_TALK ) &&
+			( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0 ) {
+			pm.gauntletHit = qtrue;
+		}
+	} else if ( ent->client->ps.stats[STAT_PLAYERCLASS] == CLASS_SLIPGATE ) {
+		if ( client->ps.weapon == WP_GAUNTLET && !( ucmd->buttons & BUTTON_TALK ) &&
+			( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0 ) {
+			pm.gauntletHit = qtrue;
+		}
+	} else {
+		if ( client->ps.weapon == WP_GAUNTLET && !( ucmd->buttons & BUTTON_TALK ) &&
+			( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0 ) {
+			pm.gauntletHit = CheckGauntletAttack( ent );
+		}
 	}
 
 	if ( ent->flags & FL_FORCE_GESTURE ) {
@@ -875,37 +1136,40 @@ void ClientThink_real( gentity_t *ent ) {
 		ent->client->pers.cmd.buttons |= BUTTON_GESTURE;
 	}
 
-#ifdef MISSIONPACK
-	// check for invulnerability expansion before doing the Pmove
-	if (client->ps.powerups[PW_INVULNERABILITY] ) {
-		if ( !(client->ps.pm_flags & PMF_INVULEXPAND) ) {
-			vec3_t mins = { -42, -42, -42 };
-			vec3_t maxs = { 42, 42, 42 };
-			vec3_t oldmins, oldmaxs;
-
-			VectorCopy (ent->r.mins, oldmins);
-			VectorCopy (ent->r.maxs, oldmaxs);
-			// expand
-			VectorCopy (mins, ent->r.mins);
-			VectorCopy (maxs, ent->r.maxs);
-			trap_LinkEntity(ent);
-			// check if this would get anyone stuck in this player
-			if ( !StuckInOtherClient(ent) ) {
-				// set flag so the expanded size will be set in PM_CheckDuck
-				client->ps.pm_flags |= PMF_INVULEXPAND;
-			}
-			// set back
-			VectorCopy (oldmins, ent->r.mins);
-			VectorCopy (oldmaxs, ent->r.maxs);
-			trap_LinkEntity(ent);
-		}
-	}
-#endif
-
 	pm.ps = &client->ps;
 	pm.cmd = *ucmd;
 	if ( pm.ps->pm_type == PM_DEAD ) {
 		pm.tracemask = MASK_PLAYERSOLID & ~CONTENTS_BODY;
+		if ( client->sess.nextClass ) {
+			if ( client->ps.stats[STAT_PLAYERCLASS] != client->sess.nextClass ) {
+				client->classChanged = qtrue;
+			}
+			client->ps.stats[STAT_PLAYERCLASS] = client->sess.nextClass;
+			client->sess.playerClass = client->sess.nextClass;
+			client->sess.nextClass = 0;
+			ClientUserinfoChanged( client->ps.clientNum );
+			switch ( client->sess.playerClass ) {
+			case CLASS_KEEN:
+				client->ps.weapon = WP_BFG;
+				break;
+			case CLASS_EARTH:
+				client->ps.weapon = WP_PISTOL;
+				break;
+			case CLASS_DOOM:
+				client->ps.weapon = WP_PISTOL;
+				break;
+			case CLASS_SLIPGATE:
+				client->ps.weapon = WP_BOOMSTICK;
+				break;
+			case CLASS_STROGG:
+				client->ps.weapon = WP_PISTOL;
+				break;
+			case CLASS_ARENA:
+			default:
+				client->ps.weapon = WP_MACHINEGUN;
+				break;
+			}
+		}
 	}
 	else if ( ent->r.svFlags & SVF_BOT ) {
 		pm.tracemask = MASK_PLAYERSOLID | CONTENTS_BOTCLIP;
@@ -923,23 +1187,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
 
-#ifdef MISSIONPACK
-		if (level.intermissionQueued != 0 && g_singlePlayer.integer) {
-			if ( level.time - level.intermissionQueued >= 1000  ) {
-				pm.cmd.buttons = 0;
-				pm.cmd.forwardmove = 0;
-				pm.cmd.rightmove = 0;
-				pm.cmd.upmove = 0;
-				if ( level.time - level.intermissionQueued >= 2000 && level.time - level.intermissionQueued <= 2500 ) {
-					trap_SendConsoleCommand( EXEC_APPEND, "centerview\n");
-				}
-				ent->client->ps.pm_type = PM_SPINTERMISSION;
-			}
-		}
-		Pmove (&pm, g_dmflags.integer, g_hookpull.integer);
-#else
-		Pmove (&pm, g_dmflags.integer, g_hookpull.integer);
-#endif
+	Pmove (&pm, g_dmflags.integer, g_hookpull.integer);
 
 	// save results of pmove
 	if ( ent->client->ps.eventSequence != oldEventSequence ) {
@@ -953,8 +1201,24 @@ void ClientThink_real( gentity_t *ent ) {
 	}
 	SendPendingPredictableEvents( &ent->client->ps );
 
-	if ( !( ent->client->ps.eFlags & EF_FIRING ) ) {
-		client->fireHeld = qfalse;		// for grapple
+	if ( ( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) && ( g_dmflags.integer & DF_WEAPON_GRAPPLE ) ) {
+		g_dmflags.integer &= ~DF_WEAPON_GRAPPLE;
+	}
+	if ( ( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) && !( g_dmflags.integer & DF_WEAPON_GRAPPLE ) ) {
+		if ( ent->client->hookFire == qtrue && ent->client->ps.pm_type != PM_DEAD && !ent->client->hookOut ) {
+			Weapon_GrapplingHook_Fire( ent );
+			ent->client->hookOut = qtrue;
+		}
+		if ( !ent->client->hookFire && ent->client->ps.pm_type != PM_DEAD && ent->client->hookOut ) {
+			ent->client->hookOut = qfalse;
+		}
+		if ( client->hook && !ent->client->hookFire ) {
+			Weapon_HookFree( client->hook );
+		}
+	} else {
+		if ( !( ent->client->ps.eFlags & EF_FIRING ) ) {
+			client->fireHeld = qfalse;		// for grapple
+		}
 	}
 
 	// use the snapped origin for linking so it matches client predicted versions
@@ -968,6 +1232,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// execute client events
 	ClientEvents( ent, oldEventSequence );
+	ClientBGEvents( ent, oldEventSequence );
 
 	// link entity now, after any personal teleporters have been used
 	trap_LinkEntity (ent);
@@ -998,16 +1263,25 @@ void ClientThink_real( gentity_t *ent ) {
 	if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
 		// wait for the attack button to be pressed
 		if ( level.time > client->respawnTime ) {
+			if ( ( g_dmflags.integer & DF_FORCE_RESPAWN ) && !( client->ps.eFlags & EF_KAMIKAZE ) &&
+				( level.time - client->respawnTime ) > 1700 ) {
+				respawn( ent );
+			}
 			// forcerespawn is to prevent users from waiting out powerups
 			if ( g_forcerespawn.integer > 0 && 
-				( level.time - client->respawnTime ) > g_forcerespawn.integer * 1000 ) {
+				( level.time - client->respawnTime ) > g_forcerespawn.integer * 1000 &&
+				!( client->ps.eFlags & EF_KAMIKAZE ) ) {
 				respawn( ent );
 				return;
 			}
 		
 			// pressing attack or use is the normal respawn method
-			if ( ucmd->buttons & ( BUTTON_ATTACK | BUTTON_USE_HOLDABLE ) ) {
+			if ( ( ucmd->buttons & ( BUTTON_ATTACK | BUTTON_USE_HOLDABLE ) ) && !( client->ps.eFlags & EF_KAMIKAZE ) ) {
 				respawn( ent );
+			}
+			if ( ( client->ps.eFlags & EF_KAMIKAZE ) && ( level.time - client->respawnTime ) != 0 ) {
+				client->ps.eFlags &= ~EF_KAMIKAZE;
+				client->respawnTime = level.time + 1700;
 			}
 		}
 		return;
@@ -1081,7 +1355,11 @@ void SpectatorClientEndFrame( gentity_t *ent ) {
 			} else {
 				// drop them to free spectators unless they are dedicated camera followers
 				if ( ent->client->sess.spectatorClient >= 0 ) {
-					ent->client->sess.spectatorState = SPECTATOR_FREE;
+					if ( ent->client->sess.sessReserved3 ) {
+						ent->client->sess.spectatorState = SPECTATOR_SCOREBOARD;
+					} else {
+						ent->client->sess.spectatorState = SPECTATOR_FREE;
+					}
 					ClientBegin( ent->client - level.clients );
 				}
 			}
@@ -1118,6 +1396,15 @@ void ClientEndFrame( gentity_t *ent ) {
 	// turn off any expired powerups
 	for ( i = 0 ; i < MAX_POWERUPS ; i++ ) {
 		if ( ent->client->ps.powerups[ i ] < level.time ) {
+			if ( i == PW_DISRUPTOR || i == PW_AMPLIFIER || i == PW_TIMEACCEL || i == PW_AUTODOC || i == PW_BERSERKER ) {
+				continue;
+			}
+			if ( i == PW_VENGEANCE && ent->client->ps.powerups[ i ] != 0 ) {
+				G_VengeanceExplode( ent );
+			}
+			if ( i == PW_BATTLESUIT && ( ent->client->ps.pm_flags & PMF_SPAWNPROTECT ) ) {
+				ent->client->ps.pm_flags &= ~PMF_SPAWNPROTECT;
+			}
 			ent->client->ps.powerups[ i ] = 0;
 		}
 	}

@@ -54,7 +54,7 @@ void G_WriteClientSessionData( gclient_t *client ) {
 		client->sess.teamLeader,
 		client->sess.playerClass,
 		client->sess.nextClass,
-		client->sess.sessReserved2,
+		client->sess.randomClass,
 		client->sess.sessReserved3,
 		client->sess.resetMatch
 		);
@@ -93,7 +93,7 @@ void G_ReadSessionData( gclient_t *client ) {
 		&teamLeader,                  // bk010221 - format
 		&client->sess.playerClass,
 		&client->sess.nextClass,
-		&client->sess.sessReserved2,
+		&client->sess.randomClass,
 		&client->sess.sessReserved3,
 		&client->sess.resetMatch
 		);
@@ -107,16 +107,33 @@ void G_ReadSessionData( gclient_t *client ) {
 
 /*
 ================
-G_InitSessionData
+G_InitBotSessionData
 
-Called on a first-time connect
+Called on a bot's first-time connect
 ================
 */
-void G_InitSessionData( gclient_t *client, char *userinfo ) {
+void G_InitBotSessionData( gclient_t *client, char *userinfo ) {
 	clientSession_t	*sess;
 	const char		*value;
+	const char		*model;
+	char			modelName[32];
+	char			filename[MAX_QPATH];
+	int				playerClass;
 
 	sess = &client->sess;
+
+	model = Info_ValueForKey( userinfo, "model" );
+	G_ExtractModelName( model, modelName );
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", modelName );
+	playerClass = G_ParseAnimation2Class( filename );
+	if ( !playerClass ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", modelName );
+		playerClass = G_ParseAnimation2Class( filename );
+		if ( !playerClass ) {
+			trap_Printf( S_COLOR_RED "Error:  G_InitBotSessionData - bot has no playerclass defined.\n" );
+		}
+	}
+	client->sess.playerClass = playerClass;
 
 	// initial team determination
 	if ( g_gametype.integer >= GT_TEAM ) {
@@ -156,6 +173,26 @@ void G_InitSessionData( gclient_t *client, char *userinfo ) {
 		}
 	}
 
+	sess->spectatorState = SPECTATOR_FREE;
+	sess->spectatorTime = level.time;
+
+	G_WriteClientSessionData( client );
+}
+
+/*
+================
+G_InitSessionData
+
+Called on a first-time connect
+================
+*/
+void G_InitSessionData( gclient_t *client, char *userinfo ) {
+	clientSession_t	*sess;
+
+	sess = &client->sess;
+
+	sess->playerClass = 0;
+	sess->sessionTeam = TEAM_SPECTATOR;
 	sess->spectatorState = SPECTATOR_FREE;
 	sess->spectatorTime = level.time;
 

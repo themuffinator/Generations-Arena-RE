@@ -468,6 +468,10 @@ void G_FreeEntity( gentity_t *ed ) {
 		return;
 	}
 
+	if ( ed->isDropped ) {
+		numDroppedItems--;
+	}
+
 	memset (ed, 0, sizeof(*ed));
 	ed->classname = "freed";
 	ed->freetime = level.time;
@@ -663,4 +667,83 @@ int DebugLine(vec3_t start, vec3_t end, int color) {
 	VectorMA(points[3], 2, cross, points[3]);
 
 	return trap_DebugPolygonCreate(color, 4, points);
+}
+
+/*
+=================
+findradius
+
+Returns entities that have origins within a spherical area
+=================
+*/
+gentity_t *findradius( gentity_t *from, vec3_t org, float rad ) {
+	vec3_t	eorg;
+	int		j;
+
+	if ( !from ) {
+		from = g_entities;
+	} else {
+		from++;
+	}
+
+	for ( ; from < &g_entities[level.num_entities]; from++ ) {
+		if ( !from->inuse ) {
+			continue;
+		}
+		for ( j = 0; j < 3; j++ ) {
+			eorg[j] = org[j] - ( from->r.currentOrigin[j] + ( from->r.mins[j] + from->r.maxs[j] ) * 0.5f );
+		}
+		if ( VectorLength( eorg ) > rad ) {
+			continue;
+		}
+		return from;
+	}
+
+	return NULL;
+}
+
+/*
+=================
+visible
+=================
+*/
+qboolean visible( gentity_t *self, gentity_t *other ) {
+	trace_t	tr;
+
+	trap_Trace( &tr, self->r.currentOrigin, NULL, NULL, other->r.currentOrigin, self->s.number, MASK_SHOT );
+	if ( tr.contents & CONTENTS_SOLID ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+/*
+=================
+ClipVelocity
+=================
+*/
+int ClipVelocity( vec3_t in, vec3_t normal, vec3_t out, float overbounce ) {
+	float	backoff;
+	float	change;
+	int		i, blocked;
+
+	blocked = 0;
+	if ( normal[2] > 0 ) {
+		blocked |= 1;
+	}
+	if ( !normal[2] ) {
+		blocked |= 2;
+	}
+
+	backoff = DotProduct( in, normal ) * overbounce;
+
+	for ( i = 0; i < 3; i++ ) {
+		change = normal[i] * backoff;
+		out[i] = in[i] - change;
+		if ( out[i] > -0.1f && out[i] < 0.1f ) {
+			out[i] = 0;
+		}
+	}
+
+	return blocked;
 }

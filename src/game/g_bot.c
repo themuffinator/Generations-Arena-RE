@@ -59,6 +59,87 @@ float trap_Cvar_VariableValue( const char *var_name ) {
 	return atof(buf);
 }
 
+/*
+===============
+G_ExtractModelName
+===============
+*/
+void G_ExtractModelName( const char *in, char *out ) {
+	while ( *in && *in != '/' ) {
+		*out++ = *in++;
+	}
+	*out = '\0';
+}
+
+/*
+===============
+G_ParseAnimation2Class
+===============
+*/
+int G_ParseAnimation2Class( const char *filename ) {
+	char		*text_p, *prev;
+	int			len;
+	int			playerClass;
+	char		*token;
+	char		text[20000];
+	fileHandle_t	f;
+	int			skip;
+
+	playerClass = 0;
+
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( len <= 0 ) {
+		G_Printf( "File %s missing\n", filename );
+		return playerClass;
+	}
+	if ( len >= sizeof( text ) - 1 ) {
+		G_Printf( "File %s too long\n", filename );
+		return playerClass;
+	}
+	trap_FS_Read( text, len, f );
+	text[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	// parse the text
+	text_p = text;
+	skip = 0;
+
+	while ( 1 ) {
+		prev = text_p;	// so we can unget
+		token = COM_Parse( &text_p );
+		if ( !token ) {
+			break;
+		}
+		if ( !Q_stricmp( token, "class" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				G_Printf( "missing token\n" );
+				return playerClass;
+			}
+			if ( !Q_stricmp( token, "earth" ) ) {
+				playerClass = CLASS_EARTH;
+			} else if ( !Q_stricmp( token, "doom" ) ) {
+				playerClass = CLASS_DOOM;
+			} else if ( !Q_stricmp( token, "slipgate" ) ) {
+				playerClass = CLASS_SLIPGATE;
+			} else if ( !Q_stricmp( token, "strogg" ) ) {
+				playerClass = CLASS_STROGG;
+			} else if ( !Q_stricmp( token, "arena" ) ) {
+				playerClass = CLASS_ARENA;
+			} else {
+				playerClass = 0;
+			}
+			continue;
+		}
+		if ( token[0] >= '0' && token[0] <= '9' ) {
+			text_p = prev;	// unget the token
+			break;
+		}
+	}
+
+	return playerClass;
+}
+
 
 
 /*
@@ -421,6 +502,7 @@ void G_CheckMinimumPlayers( void ) {
 			G_AddRandomBot( TEAM_RED );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			G_RemoveRandomBot( TEAM_RED );
+			CheckTeamLeader( TEAM_RED );
 		}
 		//
 		humanplayers = G_CountHumanPlayers( TEAM_BLUE );
@@ -430,6 +512,7 @@ void G_CheckMinimumPlayers( void ) {
 			G_AddRandomBot( TEAM_BLUE );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			G_RemoveRandomBot( TEAM_BLUE );
+			CheckTeamLeader( TEAM_BLUE );
 		}
 	}
 	else if (g_gametype.integer == GT_TOURNAMENT ) {
@@ -573,6 +656,9 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	char			*model;
 	char			*headmodel;
 	char			userinfo[MAX_INFO_STRING];
+	char			modelName[32];
+	char			filename[MAX_QPATH];
+	int				playerClass;
 
 	// get the botinfo from bots.txt
 	botinfo = G_GetBotInfoByName( name );
@@ -597,18 +683,41 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	Info_SetValueForKey( userinfo, "snaps", "20" );
 	Info_SetValueForKey( userinfo, "skill", va("%1.2f", skill) );
 
-	if ( skill >= 1 && skill < 2 ) {
-		Info_SetValueForKey( userinfo, "handicap", "50" );
-	}
-	else if ( skill >= 2 && skill < 3 ) {
-		Info_SetValueForKey( userinfo, "handicap", "70" );
-	}
-	else if ( skill >= 3 && skill < 4 ) {
-		Info_SetValueForKey( userinfo, "handicap", "90" );
-	}
-
 	key = "model";
 	model = Info_ValueForKey( botinfo, key );
+	G_ExtractModelName( model, modelName );
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", modelName );
+	playerClass = G_ParseAnimation2Class( filename );
+	if ( !playerClass ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", modelName );
+		playerClass = G_ParseAnimation2Class( filename );
+	}
+	if ( !playerClass ) {
+		trap_Printf( S_COLOR_RED "Error:  bot has no playerclass defined.\n" );
+		return;
+	}
+	if ( g_genflags.integer != 31 ) {
+		if ( ( g_genflags.integer & GF_NO_EARTH ) && playerClass == CLASS_EARTH ) {
+			G_Printf( S_COLOR_RED "Earth Soldiers are not allowed on this server.\n" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_DOOM ) && playerClass == CLASS_DOOM ) {
+			G_Printf( S_COLOR_RED "Doom Warriors are not allowed on this server.\n" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_SLIPGATE ) && playerClass == CLASS_SLIPGATE ) {
+			G_Printf( S_COLOR_RED "Slipgaters are not allowed on this server.\n" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_STROGG ) && playerClass == CLASS_STROGG ) {
+			G_Printf( S_COLOR_RED "Strogg Troopers are not allowed on this server.\n" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_ARENA ) && playerClass == CLASS_ARENA ) {
+			G_Printf( S_COLOR_RED "Arena Gladiators are not allowed on this server.\n" );
+			return;
+		}
+	}
 	if ( !*model ) {
 		model = "visor/default";
 	}

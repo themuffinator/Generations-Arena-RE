@@ -1188,6 +1188,9 @@ Targets will be fired when someone spawns in on them.
 void SP_team_CTF_bluespawn(gentity_t *ent) {
 }
 
+void SP_item_botroam( gentity_t *ent ) {
+}
+
 
 #ifdef MISSIONPACK
 /*

@@ -1568,12 +1568,24 @@ void BotChooseWeapon(bot_state_t *bs) {
 
 	if (bs->cur_ps.weaponstate == WEAPON_RAISING ||
 			bs->cur_ps.weaponstate == WEAPON_DROPPING) {
+		if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_STROGG && bs->weaponnum == WP_GAUNTLET) {
+			bs->weaponnum = WP_PISTOL;
+		}
+		if (bs->weaponnum <= 0) {
+			bs->weaponnum = WP_PISTOL;
+		}
 		trap_EA_SelectWeapon(bs->client, bs->weaponnum);
 	}
 	else {
 		newweaponnum = trap_BotChooseBestFightWeapon(bs->ws, bs->inventory);
 		if (bs->weaponnum != newweaponnum) bs->weaponchange_time = FloatTime();
+		if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_STROGG && newweaponnum == WP_GAUNTLET) {
+			newweaponnum = WP_PISTOL;
+		}
 		bs->weaponnum = newweaponnum;
+		if (bs->weaponnum <= 0) {
+			bs->weaponnum = WP_PISTOL;
+		}
 		//BotAI_Print(PRT_MESSAGE, "bs->weaponnum = %d\n", bs->weaponnum);
 		trap_EA_SelectWeapon(bs->client, bs->weaponnum);
 	}
@@ -1722,7 +1734,9 @@ void BotUpdateInventory(bot_state_t *bs) {
 	//armor
 	bs->inventory[INVENTORY_ARMOR] = bs->cur_ps.stats[STAT_ARMOR];
 	//weapons
-	bs->inventory[INVENTORY_GAUNTLET] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_GAUNTLET)) != 0;
+	if (bs->cur_ps.stats[STAT_PLAYERCLASS] != CLASS_STROGG) {
+		bs->inventory[INVENTORY_GAUNTLET] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_GAUNTLET)) != 0;
+	}
 	bs->inventory[INVENTORY_SHOTGUN] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_SHOTGUN)) != 0;
 	bs->inventory[INVENTORY_MACHINEGUN] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_MACHINEGUN)) != 0;
 	bs->inventory[INVENTORY_GRENADELAUNCHER] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_GRENADE_LAUNCHER)) != 0;
@@ -1732,6 +1746,9 @@ void BotUpdateInventory(bot_state_t *bs) {
 	bs->inventory[INVENTORY_PLASMAGUN] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_PLASMAGUN)) != 0;
 	bs->inventory[INVENTORY_BFG10K] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_BFG)) != 0;
 	bs->inventory[INVENTORY_GRAPPLINGHOOK] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_GRAPPLING_HOOK)) != 0;
+	bs->inventory[INVENTORY_BOOMSTICK] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_BOOMSTICK)) != 0;
+	bs->inventory[INVENTORY_PISTOL] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_PISTOL)) != 0;
+	bs->inventory[INVENTORY_HANDGRENADES] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_HANDGRENADES)) != 0;
 #ifdef MISSIONPACK
 	bs->inventory[INVENTORY_NAILGUN] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_NAILGUN)) != 0;;
 	bs->inventory[INVENTORY_PROXLAUNCHER] = (bs->cur_ps.stats[STAT_WEAPONS] & (1 << WP_PROX_LAUNCHER)) != 0;;
@@ -1746,6 +1763,33 @@ void BotUpdateInventory(bot_state_t *bs) {
 	bs->inventory[INVENTORY_ROCKETS] = bs->cur_ps.ammo[WP_ROCKET_LAUNCHER];
 	bs->inventory[INVENTORY_SLUGS] = bs->cur_ps.ammo[WP_RAILGUN];
 	bs->inventory[INVENTORY_BFGAMMO] = bs->cur_ps.ammo[WP_BFG];
+	bs->inventory[INVENTORY_HANDGRENADEAMMO] = bs->cur_ps.ammo[WP_GRENADE_LAUNCHER];
+	if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM) {
+		bs->inventory[INVENTORY_BULLETS] = bs->cur_ps.ammo[WP_LIGHTNING];
+	}
+	if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_EARTH) {
+		bs->inventory[INVENTORY_BULLETS] = bs->cur_ps.ammo[WP_MACHINEGUN];
+	}
+	if (g_dmflags.integer & DF_INFINITE_AMMO) {
+		bs->inventory[INVENTORY_SHELLS] = 999;
+		bs->inventory[INVENTORY_BULLETS] = 999;
+		bs->inventory[INVENTORY_GRENADES] = 999;
+		bs->inventory[INVENTORY_CELLS] = 999;
+		bs->inventory[INVENTORY_LIGHTNINGAMMO] = 999;
+		bs->inventory[INVENTORY_ROCKETS] = 999;
+		bs->inventory[INVENTORY_SLUGS] = 999;
+		bs->inventory[INVENTORY_BFGAMMO] = 999;
+		bs->inventory[INVENTORY_HANDGRENADEAMMO] = 999;
+		bs->inventory[INVENTORY_PISTOLAMMO] = 999;
+		bs->inventory[INVENTORY_BOOMSTICKAMMO] = 999;
+	}
+	if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_STROGG) {
+		bs->inventory[INVENTORY_GAUNTLET] = 0;
+		bs->inventory[INVENTORY_PISTOLAMMO] = 999;
+	}
+	if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM) {
+		bs->inventory[INVENTORY_PISTOLAMMO] = 999;
+	}
 #ifdef MISSIONPACK
 	bs->inventory[INVENTORY_NAILS] = bs->cur_ps.ammo[WP_NAILGUN];
 	bs->inventory[INVENTORY_MINES] = bs->cur_ps.ammo[WP_PROX_LAUNCHER];
@@ -1755,8 +1799,8 @@ void BotUpdateInventory(bot_state_t *bs) {
 	bs->inventory[INVENTORY_HEALTH] = bs->cur_ps.stats[STAT_HEALTH];
 	bs->inventory[INVENTORY_TELEPORTER] = bs->cur_ps.stats[STAT_HOLDABLE_ITEM] == MODELINDEX_TELEPORTER;
 	bs->inventory[INVENTORY_MEDKIT] = bs->cur_ps.stats[STAT_HOLDABLE_ITEM] == MODELINDEX_MEDKIT;
-#ifdef MISSIONPACK
 	bs->inventory[INVENTORY_KAMIKAZE] = bs->cur_ps.stats[STAT_HOLDABLE_ITEM] == MODELINDEX_KAMIKAZE;
+#ifdef MISSIONPACK
 	bs->inventory[INVENTORY_PORTAL] = bs->cur_ps.stats[STAT_HOLDABLE_ITEM] == MODELINDEX_PORTAL;
 	bs->inventory[INVENTORY_INVULNERABILITY] = bs->cur_ps.stats[STAT_HOLDABLE_ITEM] == MODELINDEX_INVULNERABILITY;
 #endif
@@ -1766,6 +1810,10 @@ void BotUpdateInventory(bot_state_t *bs) {
 	bs->inventory[INVENTORY_INVISIBILITY] = bs->cur_ps.powerups[PW_INVIS] != 0;
 	bs->inventory[INVENTORY_REGEN] = bs->cur_ps.powerups[PW_REGEN] != 0;
 	bs->inventory[INVENTORY_FLIGHT] = bs->cur_ps.powerups[PW_FLIGHT] != 0;
+	bs->inventory[INVENTORY_AMPLIFIER] = bs->cur_ps.powerups[PW_AMPLIFIER] != 0;
+	bs->inventory[INVENTORY_AUTODOC] = bs->cur_ps.powerups[PW_AUTODOC] != 0;
+	bs->inventory[INVENTORY_TIMEACCEL] = bs->cur_ps.powerups[PW_TIMEACCEL] != 0;
+	bs->inventory[INVENTORY_DISRUPTOR] = bs->cur_ps.powerups[PW_DISRUPTOR] != 0;
 #ifdef MISSIONPACK
 	bs->inventory[INVENTORY_SCOUT] = bs->cur_ps.stats[STAT_PERSISTANT_POWERUP] == MODELINDEX_SCOUT;
 	bs->inventory[INVENTORY_GUARD] = bs->cur_ps.stats[STAT_PERSISTANT_POWERUP] == MODELINDEX_GUARD;
@@ -2032,7 +2080,7 @@ BotBattleUseItems
 */
 void BotBattleUseItems(bot_state_t *bs) {
 	if (bs->inventory[INVENTORY_HEALTH] < 40) {
-		if (bs->inventory[INVENTORY_TELEPORTER] > 0) {
+		if (bs->inventory[INVENTORY_TELEPORTER] > 0 || bs->inventory[INVENTORY_KAMIKAZE]) {
 			if (!BotCTFCarryingFlag(bs)
 #ifdef MISSIONPACK
 				&& !Bot1FCTFCarryingFlag(bs)
@@ -2205,6 +2253,30 @@ float BotAggression(bot_state_t *bs) {
 			return 70;
 		}
 	}
+	if (bs->inventory[INVENTORY_ENVIRONMENTSUIT]) {
+		return 100;
+	}
+	if (bs->cur_ps.powerups[PW_VENGEANCE]) {
+		return 100;
+	}
+	if (bs->cur_ps.powerups[PW_BERSERKER]) {
+		if (bs->inventory[INVENTORY_GAUNTLET] > 0) {
+			bs->cur_ps.weapon = WP_GAUNTLET;
+			if (bs->inventory[ENEMY_HORIZONTAL_DIST] < 50) {
+				return 70;
+			}
+			return 60;
+		}
+	}
+	if (bs->cur_ps.weapon == WP_MACHINEGUN && bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM) {
+		if (bs->inventory[ENEMY_HORIZONTAL_DIST] < 300 && bs->inventory[ENEMY_HEIGHT] < 200) {
+			return 70;
+		}
+		if (bs->inventory[ENEMY_HORIZONTAL_DIST] < 150 && bs->inventory[ENEMY_HEIGHT] < 200) {
+			return 100;
+		}
+		return 0;
+	}
 	//if the enemy is located way higher than the bot
 	if (bs->inventory[ENEMY_HEIGHT] > 200) return 0;
 	//if the bot is very low on health
@@ -2215,26 +2287,35 @@ float BotAggression(bot_state_t *bs) {
 		if (bs->inventory[INVENTORY_ARMOR] < 40) return 0;
 	}
 	//if the bot can use the bfg
-	if (bs->inventory[INVENTORY_BFG10K] > 0 &&
-			bs->inventory[INVENTORY_BFGAMMO] > 7) return 100;
+	if (bs->inventory[INVENTORY_BFG10K] > 0) {
+		if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM && (bs->inventory[INVENTORY_BFGAMMO] >= 40 || bs->inventory[INVENTORY_BFGAMMO] == -1)) return 100;
+		if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_STROGG && (bs->inventory[INVENTORY_BFGAMMO] >= 50 || bs->inventory[INVENTORY_BFGAMMO] == -1)) return 100;
+		if (bs->inventory[INVENTORY_BFGAMMO] > 7 || bs->inventory[INVENTORY_BFGAMMO] == -1) return 100;
+	}
 	//if the bot can use the railgun
 	if (bs->inventory[INVENTORY_RAILGUN] > 0 &&
-			bs->inventory[INVENTORY_SLUGS] > 5) return 95;
+			(bs->inventory[INVENTORY_SLUGS] > 5 || bs->inventory[INVENTORY_SLUGS] == -1)) return 95;
 	//if the bot can use the lightning gun
 	if (bs->inventory[INVENTORY_LIGHTNING] > 0 &&
-			bs->inventory[INVENTORY_LIGHTNINGAMMO] > 50) return 90;
+			(bs->inventory[INVENTORY_LIGHTNINGAMMO] > 50 || bs->inventory[INVENTORY_LIGHTNINGAMMO] == -1)) return 90;
 	//if the bot can use the rocketlauncher
 	if (bs->inventory[INVENTORY_ROCKETLAUNCHER] > 0 &&
-			bs->inventory[INVENTORY_ROCKETS] > 5) return 90;
+			(bs->inventory[INVENTORY_ROCKETS] > 5 || bs->inventory[INVENTORY_ROCKETS] == -1)) return 90;
 	//if the bot can use the plasmagun
 	if (bs->inventory[INVENTORY_PLASMAGUN] > 0 &&
-			bs->inventory[INVENTORY_CELLS] > 40) return 85;
+			(bs->inventory[INVENTORY_CELLS] > 40 || bs->inventory[INVENTORY_CELLS] == -1)) return 85;
 	//if the bot can use the grenade launcher
 	if (bs->inventory[INVENTORY_GRENADELAUNCHER] > 0 &&
-			bs->inventory[INVENTORY_GRENADES] > 10) return 80;
+			(bs->inventory[INVENTORY_GRENADES] > 10 || bs->inventory[INVENTORY_GRENADES] == -1)) return 80;
 	//if the bot can use the shotgun
 	if (bs->inventory[INVENTORY_SHOTGUN] > 0 &&
-			bs->inventory[INVENTORY_SHELLS] > 10) return 50;
+			(bs->inventory[INVENTORY_SHELLS] > 10 || bs->inventory[INVENTORY_SHELLS] == -1)) return 50;
+	if (bs->inventory[INVENTORY_PISTOL] > 0 &&
+			(bs->inventory[INVENTORY_PISTOLAMMO] > 10 || bs->inventory[INVENTORY_PISTOLAMMO] == -1)) return 40;
+	if (bs->inventory[INVENTORY_BOOMSTICK] > 0 &&
+			(bs->inventory[INVENTORY_BOOMSTICKAMMO] > 20 || bs->inventory[INVENTORY_BOOMSTICKAMMO] == -1)) return 50;
+	if (bs->inventory[INVENTORY_HANDGRENADES] > 0 &&
+			(bs->inventory[INVENTORY_HANDGRENADEAMMO] > 5 || bs->inventory[INVENTORY_HANDGRENADEAMMO] == -1)) return 20;
 	//otherwise the bot is not feeling too good
 	return 0;
 }
@@ -2424,29 +2505,23 @@ int BotHasPersistantPowerupAndWeapon(bot_state_t *bs) {
 		if (bs->inventory[INVENTORY_ARMOR] < 40) return qfalse;
 	}
 	//if the bot can use the bfg
-	if (bs->inventory[INVENTORY_BFG10K] > 0 &&
-			bs->inventory[INVENTORY_BFGAMMO] > 7) return qtrue;
+	if (bs->inventory[INVENTORY_BFG10K]) {
+		if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM && (bs->inventory[INVENTORY_BFGAMMO] >= 40 || bs->inventory[INVENTORY_BFGAMMO] == -1)) return qtrue;
+		if (bs->cur_ps.stats[STAT_PLAYERCLASS] == CLASS_STROGG && (bs->inventory[INVENTORY_BFGAMMO] >= 50 || bs->inventory[INVENTORY_BFGAMMO] == -1)) return qtrue;
+		if (bs->inventory[INVENTORY_BFGAMMO] > 7 || bs->inventory[INVENTORY_BFGAMMO] == -1) return qtrue;
+	}
 	//if the bot can use the railgun
 	if (bs->inventory[INVENTORY_RAILGUN] > 0 &&
-			bs->inventory[INVENTORY_SLUGS] > 5) return qtrue;
+			(bs->inventory[INVENTORY_SLUGS] > 5 || bs->inventory[INVENTORY_SLUGS] == -1)) return qtrue;
 	//if the bot can use the lightning gun
 	if (bs->inventory[INVENTORY_LIGHTNING] > 0 &&
-			bs->inventory[INVENTORY_LIGHTNINGAMMO] > 50) return qtrue;
+			(bs->inventory[INVENTORY_LIGHTNINGAMMO] > 50 || bs->inventory[INVENTORY_LIGHTNINGAMMO] == -1)) return qtrue;
 	//if the bot can use the rocketlauncher
 	if (bs->inventory[INVENTORY_ROCKETLAUNCHER] > 0 &&
-			bs->inventory[INVENTORY_ROCKETS] > 5) return qtrue;
-	//
-	if (bs->inventory[INVENTORY_NAILGUN] > 0 &&
-			bs->inventory[INVENTORY_NAILS] > 5) return qtrue;
-	//
-	if (bs->inventory[INVENTORY_PROXLAUNCHER] > 0 &&
-			bs->inventory[INVENTORY_MINES] > 5) return qtrue;
-	//
-	if (bs->inventory[INVENTORY_CHAINGUN] > 0 &&
-			bs->inventory[INVENTORY_BELT] > 40) return qtrue;
+			(bs->inventory[INVENTORY_ROCKETS] > 5 || bs->inventory[INVENTORY_ROCKETS] == -1)) return qtrue;
 	//if the bot can use the plasmagun
 	if (bs->inventory[INVENTORY_PLASMAGUN] > 0 &&
-			bs->inventory[INVENTORY_CELLS] > 20) return qtrue;
+			(bs->inventory[INVENTORY_CELLS] > 20 || bs->inventory[INVENTORY_PLASMAGUN] == -1)) return qtrue;
 	return qfalse;
 }
 
@@ -2558,7 +2633,7 @@ void BotGoForPowerups(bot_state_t *bs) {
 	//don't avoid any of the powerups anymore
 	BotDontAvoid(bs, "Quad Damage");
 	BotDontAvoid(bs, "Regeneration");
-	BotDontAvoid(bs, "Battle Suit");
+	BotDontAvoid(bs, "Invulnerability");
 	BotDontAvoid(bs, "Speed");
 	BotDontAvoid(bs, "Invisibility");
 	//BotDontAvoid(bs, "Flight");
@@ -3996,6 +4071,41 @@ int BotFuncDoorActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *act
 
 /*
 ==================
+BotFuncBreakableActivateGoal
+==================
+*/
+int BotFuncBreakableActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *activategoal) {
+	int modelindex, entitynum;
+	char model[MAX_INFO_STRING];
+	vec3_t mins, maxs, origin, angles;
+
+	//shoot at the breakable
+	trap_AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
+	if (!*model)
+		return qfalse;
+	modelindex = atoi(model+1);
+	if (!modelindex)
+		return qfalse;
+	VectorClear(angles);
+	entitynum = BotModelMinsMaxs(modelindex, ET_BREAKABLE, 0, mins, maxs);
+	//breakable origin
+	VectorAdd(mins, maxs, origin);
+	VectorScale(origin, 0.5, origin);
+	VectorCopy(origin, activategoal->target);
+	activategoal->shoot = qtrue;
+	//
+	activategoal->goal.entitynum = entitynum;
+	activategoal->goal.number = 0;
+	activategoal->goal.flags = 0;
+	VectorCopy(bs->origin, activategoal->goal.origin);
+	activategoal->goal.areanum = bs->areanum;
+	VectorSet(activategoal->goal.mins, -8, -8, -8);
+	VectorSet(activategoal->goal.maxs, 8, 8, 8);
+	return qtrue;
+}
+
+/*
+==================
 BotTriggerMultipleGoal
 ==================
 */
@@ -4236,6 +4346,11 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 				}
 			}
 		}
+	}
+	// if the bot is blocked by a breakable
+	if (!strcmp(classname, "func_breakable")) {
+		BotFuncBreakableActivateGoal(bs, ent, activategoal);
+		return ent;
 	}
 	// if the bot is blocked by or standing on top of a button
 	if (!strcmp(classname, "func_button")) {
@@ -5239,6 +5354,9 @@ void BotDeathmatchAI(bot_state_t *bs, float thinktime) {
 		bs->setupcount = 0;
 		//
 		BotSetupAlternativeRouteGoals();
+	}
+	if (g_botsOff.integer == 1) {
+		return;
 	}
 	//no ideal view set
 	bs->flags &= ~BFL_IDEALVIEWSET;

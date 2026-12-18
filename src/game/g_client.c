@@ -239,11 +239,12 @@ Chooses a player start, deathmatch start, etc
 ============
 */
 gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles ) {
-	return SelectRandomFurthestSpawnPoint( avoidPoint, origin, angles );
-
-	/*
 	gentity_t	*spot;
 	gentity_t	*nearestSpot;
+
+	if ( g_dmflags.integer & DF_SPAWN_FARTHEST ) {
+		return SelectRandomFurthestSpawnPoint( avoidPoint, origin, angles );
+	}
 
 	nearestSpot = SelectNearestDeathmatchSpawnPoint( avoidPoint );
 
@@ -267,7 +268,6 @@ gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles ) 
 	VectorCopy (spot->s.angles, angles);
 
 	return spot;
-	*/
 }
 
 /*
@@ -356,6 +356,7 @@ void BodySink( gentity_t *ent ) {
 	}
 	ent->nextthink = level.time + 100;
 	ent->s.pos.trBase[2] -= 1;
+	ent->pos1[2] = ent->s.pos.trBase[2] + ( ( level.time - ent->timestamp + 5000 ) / 100 ) + 1;
 }
 
 /*
@@ -449,7 +450,6 @@ void CopyToBodyQue( gentity_t *ent ) {
 
 	body->clipmask = CONTENTS_SOLID | CONTENTS_PLAYERCLIP;
 	body->r.contents = CONTENTS_CORPSE;
-	body->r.ownerNum = ent->s.number;
 
 	body->nextthink = level.time + 5000;
 	body->think = BodySink;
@@ -461,10 +461,12 @@ void CopyToBodyQue( gentity_t *ent ) {
 		body->takedamage = qfalse;
 	} else {
 		body->takedamage = qtrue;
+		body->health = ent->health;
 	}
 
 
 	VectorCopy ( body->s.pos.trBase, body->r.currentOrigin );
+	VectorCopy ( body->s.pos.trBase, body->pos1 );
 	trap_LinkEntity (body);
 }
 
@@ -680,7 +682,7 @@ static void ClientCleanName( const char *in, char *out, int outSize ) {
 
 	// don't allow empty names
 	if( *p == 0 || colorlessLen == 0 ) {
-		Q_strncpyz( p, "UnnamedPlayer", outSize );
+		Q_strncpyz( p, "Generations Player", outSize );
 	}
 }
 
@@ -698,7 +700,7 @@ if desired.
 */
 void ClientUserinfoChanged( int clientNum ) {
 	gentity_t *ent;
-	int		teamTask, teamLeader, team, health;
+	int		teamTask, teamLeader, team, health, pclass;
 	char	*s;
 	char	model[MAX_QPATH];
 	char	headModel[MAX_QPATH];
@@ -740,9 +742,6 @@ void ClientUserinfoChanged( int clientNum ) {
 	ClientCleanName( s, client->pers.netname, sizeof(client->pers.netname) );
 
 	if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
-		if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
-			Q_strncpyz( client->pers.netname, "scoreboard", sizeof(client->pers.netname) );
-		}
 	}
 
 	if ( client->pers.connected == CON_CONNECTED ) {
@@ -753,24 +752,12 @@ void ClientUserinfoChanged( int clientNum ) {
 	}
 
 	// set max health
-#ifdef MISSIONPACK
-	if (client->ps.powerups[PW_GUARD]) {
-		client->pers.maxHealth = 200;
-	} else {
-		health = atoi( Info_ValueForKey( userinfo, "handicap" ) );
-		client->pers.maxHealth = health;
-		if ( client->pers.maxHealth < 1 || client->pers.maxHealth > 100 ) {
-			client->pers.maxHealth = 100;
-		}
-	}
-#else
 	health = atoi( Info_ValueForKey( userinfo, "handicap" ) );
 	client->pers.maxHealth = health;
 	if ( client->pers.maxHealth < 1 || client->pers.maxHealth > 100 ) {
 		client->pers.maxHealth = 100;
 	}
-#endif
-	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+	client->ps.stats[STAT_MAX_HEALTH] = 100;
 
 	// set model
 	if( g_gametype.integer >= GT_TEAM ) {
@@ -797,28 +784,9 @@ void ClientUserinfoChanged( int clientNum ) {
 		team = client->sess.sessionTeam;
 	}
 
-/*	NOTE: all client side now
+	pclass = client->ps.stats[STAT_PLAYERCLASS];
+	client->pers.hand = atoi( Info_ValueForKey( userinfo, "hand" ) );
 
-	// team
-	switch( team ) {
-	case TEAM_RED:
-		ForceClientSkin(client, model, "red");
-//		ForceClientSkin(client, headModel, "red");
-		break;
-	case TEAM_BLUE:
-		ForceClientSkin(client, model, "blue");
-//		ForceClientSkin(client, headModel, "blue");
-		break;
-	}
-	// don't ever use a default skin in teamplay, it would just waste memory
-	// however bots will always join a team but they spawn in as spectator
-	if ( g_gametype.integer >= GT_TEAM && team == TEAM_SPECTATOR) {
-		ForceClientSkin(client, model, "red");
-//		ForceClientSkin(client, headModel, "red");
-	}
-*/
-
-#ifdef MISSIONPACK
 	if (g_gametype.integer >= GT_TEAM) {
 		client->pers.teamInfo = qtrue;
 	} else {
@@ -829,24 +797,6 @@ void ClientUserinfoChanged( int clientNum ) {
 			client->pers.teamInfo = qfalse;
 		}
 	}
-#else
-	// teamInfo
-	s = Info_ValueForKey( userinfo, "teamoverlay" );
-	if ( ! *s || atoi( s ) != 0 ) {
-		client->pers.teamInfo = qtrue;
-	} else {
-		client->pers.teamInfo = qfalse;
-	}
-#endif
-	/*
-	s = Info_ValueForKey( userinfo, "cg_pmove_fixed" );
-	if ( !*s || atoi( s ) == 0 ) {
-		client->pers.pmoveFixed = qfalse;
-	}
-	else {
-		client->pers.pmoveFixed = qtrue;
-	}
-	*/
 
 	// team task (0 = none, 1 = offence, 2 = defence)
 	teamTask = atoi(Info_ValueForKey(userinfo, "teamtask"));
@@ -863,14 +813,14 @@ void ClientUserinfoChanged( int clientNum ) {
 	// send over a subset of the userinfo keys so other clients can
 	// print scoreboards, display models, and play custom sounds
 	if ( ent->r.svFlags & SVF_BOT ) {
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d",
-			client->pers.netname, team, model, headModel, c1, c2, 
-			client->pers.maxHealth, client->sess.wins, client->sess.losses,
-			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader );
+		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\h\\%i\\hc\\%i\\skill\\%s\\tt\\%d\\tl\\%d\\class\\%i",
+			client->pers.netname, team, model, headModel, c1, c2,
+			client->pers.hand, client->pers.maxHealth,
+			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader, pclass );
 	} else {
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\g_redteam\\%s\\g_blueteam\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d",
-			client->pers.netname, client->sess.sessionTeam, model, headModel, redTeam, blueTeam, c1, c2, 
-			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader);
+		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\h\\%i\\hc\\%i\\tt\\%d\\tl\\%d\\class\\%i",
+			client->pers.netname, client->sess.sessionTeam, model, headModel, c1, c2,
+			client->pers.hand, client->pers.maxHealth, teamTask, teamLeader, pclass );
 	}
 
 	trap_SetConfigstring( CS_PLAYERS+clientNum, s );
@@ -906,29 +856,27 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 	gclient_t	*client;
 	char		userinfo[MAX_INFO_STRING];
 	gentity_t	*ent;
+	int			oldClass = 0;
 
 	ent = &g_entities[ clientNum ];
 
 	trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );
 
- 	// IP filtering
- 	// https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=500
- 	// recommanding PB based IP / GUID banning, the builtin system is pretty limited
- 	// check to see if they are on the banned IP list
+	// check to see if they are on the banned IP list
 	value = Info_ValueForKey (userinfo, "ip");
 	if ( G_FilterPacket( value ) ) {
 		return "You are banned from this server.";
 	}
 
-  // we don't check password for bots and local client
-  // NOTE: local client <-> "ip" "localhost"
-  //   this means this client is not running in our current process
+	// we don't check password for bots and local client
 	if ( !( ent->r.svFlags & SVF_BOT ) && (strcmp(value, "localhost") != 0)) {
 		// check for a password
 		value = Info_ValueForKey (userinfo, "password");
 		if ( g_password.string[0] && Q_stricmp( g_password.string, "none" ) &&
-			strcmp( g_password.string, value) != 0) {
-			return "Invalid password";
+			strcmp( g_password.string, value) != 0 ) {
+			if ( !isBot ) {
+				return "Invalid password";
+			}
 		}
 	}
 
@@ -936,17 +884,101 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 	ent->client = level.clients + clientNum;
 	client = ent->client;
 
-//	areabits = client->areabits;
+	if ( isBot ) {
+		oldClass = client->sess.playerClass;
+	}
 
 	memset( client, 0, sizeof(*client) );
 
 	client->pers.connected = CON_CONNECTING;
 
+	if ( isBot ) {
+		client->sess.playerClass = oldClass;
+	}
+
 	// read or initialize the session data
-	if ( firstTime || level.newSession ) {
+	if ( ( firstTime || level.newSession ) && isBot ) {
+		G_InitBotSessionData( client, userinfo );
+	} else if ( firstTime || level.newSession ) {
 		G_InitSessionData( client, userinfo );
 	}
 	G_ReadSessionData( client );
+
+	if ( client->sess.resetMatch ) {
+		client->sess.wins = 0;
+		client->sess.losses = 0;
+		client->sess.resetMatch = 0;
+	}
+
+	if ( g_gametype.integer >= GT_TEAM && ( g_genflags.integer & GF_CLASS_TEAMS ) ) {
+		if ( client->sess.sessionTeam == TEAM_RED ) {
+			if ( ( !Q_stricmp( g_redteam.string, "Earth" ) && client->sess.playerClass != CLASS_EARTH ) ||
+				( !Q_stricmp( g_redteam.string, "Doom" ) && client->sess.playerClass != CLASS_DOOM ) ||
+				( !Q_stricmp( g_redteam.string, "Slipgate" ) && client->sess.playerClass != CLASS_SLIPGATE ) ||
+				( !Q_stricmp( g_redteam.string, "Strogg" ) && client->sess.playerClass != CLASS_STROGG ) ||
+				( !Q_stricmp( g_redteam.string, "Arena" ) && client->sess.playerClass != CLASS_ARENA ) ) {
+				if ( isBot ) {
+					trap_SendConsoleCommand( EXEC_INSERT, va( "clientkick %i\n", client - level.clients ) );
+				} else {
+					G_InitSessionData( client, userinfo );
+					trap_SendServerCommand( client - level.clients, va( "print \"Your class has been disabled for this team.  Please select another class.\n" ) );
+				}
+			}
+		} else if ( client->sess.sessionTeam == TEAM_BLUE ) {
+			if ( ( !Q_stricmp( g_blueteam.string, "Earth" ) && client->sess.playerClass != CLASS_EARTH ) ||
+				( !Q_stricmp( g_blueteam.string, "Doom" ) && client->sess.playerClass != CLASS_DOOM ) ||
+				( !Q_stricmp( g_blueteam.string, "Slipgate" ) && client->sess.playerClass != CLASS_SLIPGATE ) ||
+				( !Q_stricmp( g_blueteam.string, "Strogg" ) && client->sess.playerClass != CLASS_STROGG ) ||
+				( !Q_stricmp( g_blueteam.string, "Arena" ) && client->sess.playerClass != CLASS_ARENA ) ) {
+				if ( isBot ) {
+					trap_SendConsoleCommand( EXEC_INSERT, va( "clientkick %i\n", client - level.clients ) );
+				} else {
+					G_InitSessionData( client, userinfo );
+					trap_SendServerCommand( client - level.clients, va( "print \"Your class has been disabled for this team.  Please select another class.\n" ) );
+				}
+			}
+		}
+	}
+
+	if ( ( ( g_genflags.integer & GF_NO_EARTH ) && client->sess.playerClass == CLASS_EARTH ) ||
+		( ( g_genflags.integer & GF_NO_DOOM ) && client->sess.playerClass == CLASS_DOOM ) ||
+		( ( g_genflags.integer & GF_NO_SLIPGATE ) && client->sess.playerClass == CLASS_SLIPGATE ) ||
+		( ( g_genflags.integer & GF_NO_STROGG ) && client->sess.playerClass == CLASS_STROGG ) ||
+		( ( g_genflags.integer & GF_NO_ARENA ) && client->sess.playerClass == CLASS_ARENA ) ) {
+		if ( g_genflags.integer != 31 ) {
+			if ( isBot ) {
+				trap_SendConsoleCommand( EXEC_INSERT, va( "clientkick %i\n", client - level.clients ) );
+			} else {
+				G_InitSessionData( client, userinfo );
+				trap_SendServerCommand( client - level.clients, va( "print \"Your class has been disabled.  Please select another class.\n" ) );
+			}
+		}
+	}
+
+	if ( g_genflags.integer == 31 && !isBot ) {
+		client->sess.randomClass = qtrue;
+	}
+
+	if ( g_genflags.integer & GF_NO_RANDOM ) {
+		if ( client->sess.randomClass ) {
+			client->sess.randomClass = qfalse;
+			client->sess.nextClass = 0;
+		}
+	}
+
+	if ( g_genflags.integer == 62 || g_genflags.integer == 61 || g_genflags.integer == 59 ||
+		g_genflags.integer == 55 || g_genflags.integer == 47 ) {
+		client->sess.randomClass = qfalse;
+		client->sess.nextClass = 0;
+	}
+
+	if ( g_genflags.integer == 30 || g_genflags.integer == 29 || g_genflags.integer == 27 ||
+		g_genflags.integer == 23 || g_genflags.integer == 15 ) {
+		client->sess.randomClass = qfalse;
+		client->sess.nextClass = 0;
+	}
+
+	client->ps.stats[STAT_PLAYERCLASS] = client->sess.playerClass;
 
 	if( isBot ) {
 		ent->r.svFlags |= SVF_BOT;
@@ -972,11 +1004,6 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 
 	// count current clients and rank for scoreboard
 	CalculateRanks();
-
-	// for statistics
-//	client->areabits = areabits;
-//	if ( !client->areabits )
-//		client->areabits = G_Alloc( (trap_AAS_PointReachabilityAreaIndex( NULL ) + 7) / 8 );
 
 	return NULL;
 }
@@ -1018,7 +1045,11 @@ void ClientBegin( int clientNum ) {
 	// so the viewpoint doesn't interpolate through the
 	// world to the new position
 	flags = client->ps.eFlags;
+	if ( !client->ps.stats[STAT_PLAYERCLASS] ) {
+		client->ps.stats[STAT_PLAYERCLASS] = client->sess.playerClass;
+	}
 	memset( &client->ps, 0, sizeof( client->ps ) );
+	client->ps.stats[STAT_PLAYERCLASS] = client->sess.playerClass;
 	client->ps.eFlags = flags;
 
 	// locate ent at a spawn point
@@ -1030,7 +1061,23 @@ void ClientBegin( int clientNum ) {
 		tent->s.clientNum = ent->s.clientNum;
 
 		if ( g_gametype.integer != GT_TOURNAMENT  ) {
-			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game\n\"", client->pers.netname) );
+			switch ( client->sess.playerClass ) {
+			case CLASS_EARTH:
+				trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game as an Earth Soldier.\n\"", client->pers.netname) );
+				break;
+			case CLASS_DOOM:
+				trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game as a Doom Warrior.\n\"", client->pers.netname) );
+				break;
+			case CLASS_SLIPGATE:
+				trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game as a Slipgater.\n\"", client->pers.netname) );
+				break;
+			case CLASS_STROGG:
+				trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game as a Strogg Trooper.\n\"", client->pers.netname) );
+				break;
+			case CLASS_ARENA:
+				trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game as an Arena Gladiator.\n\"", client->pers.netname) );
+				break;
+			}
 		}
 	}
 	G_LogPrintf( "ClientBegin: %i\n", clientNum );
@@ -1116,6 +1163,34 @@ void ClientSpawn(gentity_t *ent) {
 	flags = ent->client->ps.eFlags & (EF_TELEPORT_BIT | EF_VOTED | EF_TEAMVOTED);
 	flags ^= EF_TELEPORT_BIT;
 
+	if ( client->sess.randomClass ) {
+		int nextClass;
+		nextClass = G_PickRandomClass( client->ps.stats[STAT_PLAYERCLASS] );
+		client->sess.nextClass = nextClass;
+		client->switchClassTime = level.time + 5000;
+	}
+
+	if ( client->classChanged && client->sess.sessionTeam != TEAM_SPECTATOR ) {
+		switch ( client->ps.stats[STAT_PLAYERCLASS] ) {
+		case CLASS_EARTH:
+			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " became an Earth Soldier.\n\"", client->pers.netname) );
+			break;
+		case CLASS_DOOM:
+			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " became a Doom Warrior.\n\"", client->pers.netname) );
+			break;
+		case CLASS_SLIPGATE:
+			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " became a Slipgater.\n\"", client->pers.netname) );
+			break;
+		case CLASS_STROGG:
+			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " became a Strogg Trooper.\n\"", client->pers.netname) );
+			break;
+		case CLASS_ARENA:
+			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " became an Arena Gladiator.\n\"", client->pers.netname) );
+			break;
+		}
+		client->classChanged = qfalse;
+	}
+
 	// clear everything but the persistant data
 
 	saved = client->pers;
@@ -1138,6 +1213,7 @@ void ClientSpawn(gentity_t *ent) {
 	client->accuracy_hits = accuracy_hits;
 	client->accuracy_shots = accuracy_shots;
 	client->lastkilled_client = -1;
+	client->ps.stats[STAT_PLAYERCLASS] = client->sess.playerClass;
 
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
 		client->ps.persistant[i] = persistant[i];
@@ -1156,7 +1232,7 @@ void ClientSpawn(gentity_t *ent) {
 		client->pers.maxHealth = 100;
 	}
 	// clear entity values
-	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+	client->ps.stats[STAT_MAX_HEALTH] = 100;
 	client->ps.eFlags = flags;
 
 	ent->s.groundEntityNum = ENTITYNUM_NONE;
@@ -1170,25 +1246,222 @@ void ClientSpawn(gentity_t *ent) {
 	ent->waterlevel = 0;
 	ent->watertype = 0;
 	ent->flags = 0;
-	
+
+	ent->client->hook = NULL;
+	ent->client->hookOut = qfalse;
+	ent->hookDamageTime = 0;
+	ent->client->ps.weaponstate = WEAPON_READY;
+	bg_events[ent->client->ps.clientNum].init0 = 0;
+	bg_events[ent->client->ps.clientNum].init1 = 1;
+	bg_events[ent->client->ps.clientNum].grenadeTime = 0;
+	bg_events[ent->client->ps.clientNum].init2 = 0;
+
 	VectorCopy (playerMins, ent->r.mins);
 	VectorCopy (playerMaxs, ent->r.maxs);
 
 	client->ps.clientNum = index;
 
-	client->ps.stats[STAT_WEAPONS] = ( 1 << WP_MACHINEGUN );
-	if ( g_gametype.integer == GT_TEAM ) {
+	switch ( client->sess.playerClass ) {
+	case CLASS_KEEN:
+		ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+		client->ps.ammo[WP_BFG] = 5;
+		break;
+
+	case CLASS_DOOM:
+		ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+		client->ps.ammo[WP_GAUNTLET] = -1;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+		client->ps.ammo[WP_MACHINEGUN] = -1;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PISTOL );
+		client->ps.ammo[WP_PISTOL] = 50;
+		client->ps.ammo[WP_LIGHTNING] = 50;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+		client->ps.ammo[WP_BOOMSTICK] = 0;
+		if ( ( g_dmflags.integer & DF_WEAPON_GRAPPLE ) && !( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+			client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+		}
+		if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+			client->ps.ammo[WP_GAUNTLET] = -1;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+			client->ps.ammo[WP_MACHINEGUN] = -1;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+			client->ps.ammo[WP_SHOTGUN] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+			client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_LIGHTNING );
+			client->ps.ammo[WP_LIGHTNING] = 400;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+			client->ps.ammo[WP_PLASMAGUN] = 600;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+			client->ps.ammo[WP_BFG] = 80;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PISTOL );
+			client->ps.ammo[WP_PISTOL] = 400;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+			client->ps.ammo[WP_BOOMSTICK] = 100;
+		}
+		break;
+
+	case CLASS_SLIPGATE:
+		ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+		client->ps.ammo[WP_GAUNTLET] = -1;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+		client->ps.ammo[WP_MACHINEGUN] = 0;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+		client->ps.ammo[WP_BOOMSTICK] = 25;
+		client->ps.ammo[WP_SHOTGUN] = 25;
+		if ( ( g_dmflags.integer & DF_WEAPON_GRAPPLE ) && !( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+			client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+		}
+		if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+			client->ps.ammo[WP_GAUNTLET] = -1;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+			client->ps.ammo[WP_MACHINEGUN] = 200;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+			client->ps.ammo[WP_SHOTGUN] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRENADE_LAUNCHER );
+			client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+			client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_LIGHTNING );
+			client->ps.ammo[WP_LIGHTNING] = 200;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+			client->ps.ammo[WP_PLASMAGUN] = 200;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+			client->ps.ammo[WP_BOOMSTICK] = 100;
+		}
+		break;
+
+	case CLASS_EARTH:
+		ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+		client->ps.ammo[WP_GAUNTLET] = -1;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
 		client->ps.ammo[WP_MACHINEGUN] = 50;
-	} else {
-		client->ps.ammo[WP_MACHINEGUN] = 100;
+		client->ps.ammo[WP_SHOTGUN] = 50;
+		client->ps.ammo[WP_BFG] = 50;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PISTOL );
+		client->ps.ammo[WP_PISTOL] = 50;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_HANDGRENADES );
+		client->ps.ammo[WP_HANDGRENADES] = 0;
+		if ( ( g_dmflags.integer & DF_WEAPON_GRAPPLE ) && !( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+			client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+		}
+		if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+			client->ps.ammo[WP_GAUNTLET] = -1;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+			client->ps.ammo[WP_MACHINEGUN] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+			client->ps.ammo[WP_SHOTGUN] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+			client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+			client->ps.ammo[WP_PLASMAGUN] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_RAILGUN );
+			client->ps.ammo[WP_RAILGUN] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+			client->ps.ammo[WP_BFG] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PISTOL );
+			client->ps.ammo[WP_PISTOL] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_HANDGRENADES );
+			client->ps.ammo[WP_HANDGRENADES] = 50;
+		}
+		break;
+
+	case CLASS_STROGG:
+		ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+		client->ps.ammo[WP_MACHINEGUN] = 50;
+		client->ps.ammo[WP_LIGHTNING] = 50;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PISTOL );
+		client->ps.ammo[WP_PISTOL] = -1;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_HANDGRENADES );
+		client->ps.ammo[WP_HANDGRENADES] = 0;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+		client->ps.ammo[WP_BOOMSTICK] = 0;
+		if ( ( g_dmflags.integer & DF_WEAPON_GRAPPLE ) && !( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+			client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+		}
+		if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+			client->ps.ammo[WP_MACHINEGUN] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+			client->ps.ammo[WP_SHOTGUN] = 200;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRENADE_LAUNCHER );
+			client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+			client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_LIGHTNING );
+			client->ps.ammo[WP_LIGHTNING] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+			client->ps.ammo[WP_PLASMAGUN] = 300;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_RAILGUN );
+			client->ps.ammo[WP_RAILGUN] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+			client->ps.ammo[WP_BFG] = 100;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PISTOL );
+			client->ps.ammo[WP_PISTOL] = -1;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+			client->ps.ammo[WP_BOOMSTICK] = 200;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_HANDGRENADES );
+			client->ps.ammo[WP_HANDGRENADES] = 100;
+		}
+		if ( ent->r.svFlags & SVF_BOT ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+			client->ps.ammo[WP_GAUNTLET] = 0;
+		}
+		break;
+
+	case CLASS_ARENA:
+	default:
+		ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+		client->ps.ammo[WP_GAUNTLET] = -1;
+		client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+		client->ps.ammo[WP_MACHINEGUN] = 50;
+		if ( ( g_dmflags.integer & DF_WEAPON_GRAPPLE ) && !( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) ) {
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+			client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+		}
+		if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+			int j;
+			client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
+			client->ps.ammo[WP_GAUNTLET] = -1;
+			for ( j = WP_MACHINEGUN; j < WP_BFG; j++ ) {
+				client->ps.stats[STAT_WEAPONS] |= ( 1 << j );
+				client->ps.ammo[j] = 200;
+			}
+			if ( !( g_dmflags.integer & DF_OLD_Q3_BFG ) ) {
+				client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+				client->ps.ammo[WP_BFG] = 50;
+			} else {
+				client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+				client->ps.ammo[WP_BFG] = 10;
+			}
+		}
+		break;
 	}
 
-	client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
-	client->ps.ammo[WP_GAUNTLET] = -1;
-	client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+	if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+		int j;
+		for ( j = 1; j < WP_NUM_WEAPONS; j++ ) {
+			client->ps.ammo[j] = -1;
+		}
+	}
 
-	// health will count down towards max_health
-	ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH] + 25;
+	if ( g_spawnprotect.integer && client->sess.sessionTeam != TEAM_SPECTATOR ) {
+		client->ps.powerups[PW_BATTLESUIT] = level.time + g_spawnprotect.integer * 1000;
+		client->ps.pm_flags |= PMF_SPAWNPROTECT;
+	}
 
 	G_SetOrigin( ent, spawn_origin );
 	VectorCopy( spawn_origin, client->ps.origin );
@@ -1206,7 +1479,27 @@ void ClientSpawn(gentity_t *ent) {
 		trap_LinkEntity (ent);
 
 		// force the base weapon up
-		client->ps.weapon = WP_MACHINEGUN;
+		switch ( client->sess.playerClass ) {
+		case CLASS_KEEN:
+			client->ps.weapon = WP_BFG;
+			break;
+		case CLASS_EARTH:
+			client->ps.weapon = WP_PISTOL;
+			break;
+		case CLASS_DOOM:
+			client->ps.weapon = WP_PISTOL;
+			break;
+		case CLASS_SLIPGATE:
+			client->ps.weapon = WP_BOOMSTICK;
+			break;
+		case CLASS_STROGG:
+			client->ps.weapon = WP_PISTOL;
+			break;
+		case CLASS_ARENA:
+		default:
+			client->ps.weapon = WP_MACHINEGUN;
+			break;
+		}
 		client->ps.weaponstate = WEAPON_READY;
 
 	}
@@ -1228,16 +1521,6 @@ void ClientSpawn(gentity_t *ent) {
 	} else {
 		// fire the targets of the spawn point
 		G_UseTargets( spawnPoint, ent );
-
-		// select the highest weapon number available, after any
-		// spawn given items have fired
-		client->ps.weapon = 1;
-		for ( i = WP_NUM_WEAPONS - 1 ; i > 0 ; i-- ) {
-			if ( client->ps.stats[STAT_WEAPONS] & ( 1 << i ) ) {
-				client->ps.weapon = i;
-				break;
-			}
-		}
 	}
 
 	// run a client frame to drop exactly to the floor,
@@ -1258,6 +1541,28 @@ void ClientSpawn(gentity_t *ent) {
 
 	// clear entity state values
 	BG_PlayerStateToEntityState( &client->ps, &ent->s, qtrue );
+
+	if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+		client->ps.stats[STAT_ARMOR] = 100;
+		switch ( client->sess.playerClass ) {
+		case CLASS_SLIPGATE:
+		case CLASS_STROGG:
+			client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+			client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+			client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_RED;
+			break;
+		case CLASS_DOOM:
+			client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+			client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_SHARD;
+			break;
+		case CLASS_EARTH:
+			client->ps.stats[STAT_ARMORTYPE] ^= 256;
+			break;
+		case CLASS_ARENA:
+			client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+			break;
+		}
+	}
 }
 
 
@@ -1304,14 +1609,7 @@ void ClientDisconnect( int clientNum ) {
 
 		// They don't get to take powerups with them!
 		// Especially important for stuff like CTF flags
-		TossClientItems( ent );
-#ifdef MISSIONPACK
-		TossClientPersistantPowerups( ent );
-		if( g_gametype.integer == GT_HARVESTER ) {
-			TossClientCubes( ent );
-		}
-#endif
-
+		TossClientItems( ent, qtrue );
 	}
 
 	G_LogPrintf( "ClientDisconnect: %i\n", clientNum );
@@ -1343,12 +1641,134 @@ void ClientDisconnect( int clientNum ) {
 
 /*
 ===========
-G_SpawnTechs
+G_DynamicOrigin
+===========
+*/
+gentity_t *G_DynamicOrigin( void ) {
+	gentity_t	*spot;
 
-Placeholder until g_client.c / g_items.c tech spawning is reconstructed.
+	spot = G_Spawn();
+	spot->classname = "G_DynamicOrigin()";
+	if ( G_FindRandomPoint( spot ) ) {
+		return spot;
+	}
+	return spot;
+}
+
+/*
+===========
+G_SpawnTechs
 ===========
 */
 void G_SpawnTechs( void ) {
+	gitem_t		*timeaccel, *disruptor, *amplifier, *autodoc;
+	gentity_t	*t_ent, *a_ent, *d_ent, *ad_ent;
+
+	timeaccel = BG_FindItemForPowerup( PW_TIMEACCEL );
+	disruptor = BG_FindItemForPowerup( PW_DISRUPTOR );
+	amplifier = BG_FindItemForPowerup( PW_AMPLIFIER );
+	autodoc = BG_FindItemForPowerup( PW_AUTODOC );
+
+	t_ent = G_Spawn();
+	d_ent = G_Spawn();
+	ad_ent = G_Spawn();
+	a_ent = G_Spawn();
+
+	if ( G_FindRandomPoint( t_ent ) ) {
+		t_ent->classname = timeaccel->classname;
+		G_SpawnItem( t_ent, timeaccel );
+		FinishSpawningItem( t_ent );
+		t_ent->think = TechRespawnThink;
+		t_ent->nextthink = level.time + 30000 + crandom() * 5000;
+	}
+
+	if ( G_FindRandomPoint( d_ent ) ) {
+		d_ent->classname = disruptor->classname;
+		G_SpawnItem( d_ent, disruptor );
+		FinishSpawningItem( d_ent );
+		d_ent->think = TechRespawnThink;
+		d_ent->nextthink = level.time + 30000 + crandom() * 5000;
+	}
+
+	if ( G_FindRandomPoint( ad_ent ) ) {
+		ad_ent->classname = amplifier->classname;
+		G_SpawnItem( ad_ent, amplifier );
+		FinishSpawningItem( ad_ent );
+		ad_ent->think = TechRespawnThink;
+		ad_ent->nextthink = level.time + 30000 + crandom() * 5000;
+	}
+
+	if ( G_FindRandomPoint( a_ent ) ) {
+		a_ent->classname = autodoc->classname;
+		G_SpawnItem( a_ent, autodoc );
+		FinishSpawningItem( a_ent );
+		a_ent->think = TechRespawnThink;
+		a_ent->nextthink = level.time + 30000 + crandom() * 5000;
+	}
+}
+
+/*
+==================
+DeathmatchScoreboardMessage
+==================
+*/
+void DeathmatchScoreboardMessage( gentity_t *ent ) {
+	char		entry[1024];
+	char		string[1400];
+	int			stringlength;
+	int			i, j;
+	gclient_t	*cl;
+	int			numSorted, scoreFlags, accuracy, perfect;
+
+	// send the latest information on all clients
+	string[0] = 0;
+	stringlength = 0;
+	scoreFlags = 0;
+
+	numSorted = level.numConnectedClients;
+	
+	for (i=0 ; i < numSorted ; i++) {
+		int		ping;
+
+		cl = &level.clients[level.sortedClients[i]];
+
+		if ( cl->pers.connected == CON_CONNECTING ) {
+			ping = -1;
+		} else {
+			ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
+		}
+
+		if( cl->accuracy_shots ) {
+			accuracy = cl->accuracy_hits * 100 / cl->accuracy_shots;
+		}
+		else {
+			accuracy = 0;
+		}
+		perfect = ( cl->ps.persistant[PERS_RANK] == 0 && cl->ps.persistant[PERS_KILLED] == 0 ) ? 1 : 0;
+
+		Com_sprintf (entry, sizeof(entry),
+			" %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i", level.sortedClients[i],
+			cl->ps.persistant[PERS_SCORE], ping, (level.time - cl->pers.enterTime)/60000,
+			scoreFlags, g_entities[level.sortedClients[i]].s.powerups, accuracy, 
+			cl->ps.persistant[PERS_IMPRESSIVE_COUNT],
+			cl->ps.persistant[PERS_EXCELLENT_COUNT],
+			cl->ps.persistant[PERS_GAUNTLET_FRAG_COUNT], 
+			cl->ps.persistant[PERS_DEFEND_COUNT], 
+			cl->ps.persistant[PERS_ASSIST_COUNT], 
+			perfect,
+			cl->ps.persistant[PERS_CAPTURES],
+			cl->sess.wins,
+			cl->sess.losses);
+		j = strlen(entry);
+		if (stringlength + j > 1024)
+			break;
+		strcpy (string + stringlength, entry);
+		stringlength += j;
+	}
+
+	trap_SendServerCommand( ent-g_entities, va("scores %i %i %i%s", i, 
+		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE],
+		string ) );
 }
 
 

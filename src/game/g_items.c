@@ -51,6 +51,11 @@ int Pickup_Powerup( gentity_t *ent, gentity_t *other ) {
 	int			i;
 	gclient_t	*client;
 
+	if ( ent->item->giTag == PW_BATTLESUIT && ( other->client->ps.pm_flags & PMF_SPAWNPROTECT ) ) {
+		other->client->ps.pm_flags &= ~PMF_SPAWNPROTECT;
+		other->client->ps.powerups[ent->item->giTag] = 0;
+	}
+
 	if ( !other->client->ps.powerups[ent->item->giTag] ) {
 		// round timing to seconds to make multiple powerup timers
 		// count in sync
@@ -84,11 +89,11 @@ int Pickup_Powerup( gentity_t *ent, gentity_t *other ) {
 			continue;
 		}
 
-    // if same team in team game, no sound
-    // cannot use OnSameTeam as it expects to g_entities, not clients
-  	if ( g_gametype.integer >= GT_TEAM && other->client->sess.sessionTeam == client->sess.sessionTeam  ) {
-      continue;
-    }
+		// if same team in team game, no sound
+		// cannot use OnSameTeam as it expects to g_entities, not clients
+		if ( g_gametype.integer >= GT_TEAM && other->client->sess.sessionTeam == client->sess.sessionTeam  ) {
+			continue;
+		}
 
 		// if too far away, no sound
 		VectorSubtract( ent->s.pos.trBase, client->ps.origin, delta );
@@ -112,93 +117,90 @@ int Pickup_Powerup( gentity_t *ent, gentity_t *other ) {
 		// anti-reward
 		client->ps.persistant[PERS_PLAYEREVENTS] ^= PLAYEREVENT_DENIEDREWARD;
 	}
-	return RESPAWN_POWERUP;
+	if ( ent->item->giTag == PW_BATTLESUIT ) {
+		return RESPAWN_POWERUP * 2;
+	} else {
+		return RESPAWN_POWERUP;
+	}
 }
 
 //======================================================================
 
-#ifdef MISSIONPACK
 int Pickup_PersistantPowerup( gentity_t *ent, gentity_t *other ) {
-	int		clientNum;
-	char	userinfo[MAX_INFO_STRING];
-	float	handicap;
-	int		max;
+	int			i;
+	gclient_t	*client;
 
-	other->client->ps.stats[STAT_PERSISTANT_POWERUP] = ent->item - bg_itemlist;
-	other->client->persistantPowerup = ent;
+	if ( !other->client->ps.powerups[ent->item->giTag] ) {
+		// round timing to seconds to make multiple powerup timers
+		// count in sync
+		other->client->ps.powerups[ent->item->giTag] = 
+			level.time - ( level.time % 1000 );
+	}
 
-	switch( ent->item->giTag ) {
-	case PW_GUARD:
-		clientNum = other->client->ps.clientNum;
-		trap_GetUserinfo( clientNum, userinfo, sizeof(userinfo) );
-		handicap = atof( Info_ValueForKey( userinfo, "handicap" ) );
-		if( handicap<=0.0f || handicap>100.0f) {
-			handicap = 100.0f;
+	other->client->ps.powerups[ent->item->giTag] = -1;
+
+	// give any nearby players a "denied" anti-reward
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		vec3_t		delta;
+		float		len;
+		vec3_t		forward;
+		trace_t		tr;
+
+		client = &level.clients[i];
+		if ( client == other->client ) {
+			continue;
 		}
-		max = (int)(2 *  handicap);
-
-		other->health = max;
-		other->client->ps.stats[STAT_HEALTH] = max;
-		other->client->ps.stats[STAT_MAX_HEALTH] = max;
-		other->client->ps.stats[STAT_ARMOR] = max;
-		other->client->pers.maxHealth = max;
-
-		break;
-
-	case PW_SCOUT:
-		clientNum = other->client->ps.clientNum;
-		trap_GetUserinfo( clientNum, userinfo, sizeof(userinfo) );
-		handicap = atof( Info_ValueForKey( userinfo, "handicap" ) );
-		if( handicap<=0.0f || handicap>100.0f) {
-			handicap = 100.0f;
+		if ( ent->item->giTag == PW_AUTODOC || ent->item->giTag == PW_DISRUPTOR ||
+			 ent->item->giTag == PW_AMPLIFIER || ent->item->giTag == PW_TIMEACCEL ) {
+			if ( client->ps.powerups[PW_AUTODOC] || client->ps.powerups[PW_DISRUPTOR] ||
+				 client->ps.powerups[PW_AMPLIFIER] || client->ps.powerups[PW_TIMEACCEL] ) {
+				continue;
+			}
 		}
-		other->client->pers.maxHealth = handicap;
-		other->client->ps.stats[STAT_ARMOR] = 0;
-		break;
+		if ( client->pers.connected == CON_DISCONNECTED ) {
+			continue;
+		}
+		if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
+			continue;
+		}
 
-	case PW_DOUBLER:
-		clientNum = other->client->ps.clientNum;
-		trap_GetUserinfo( clientNum, userinfo, sizeof(userinfo) );
-		handicap = atof( Info_ValueForKey( userinfo, "handicap" ) );
-		if( handicap<=0.0f || handicap>100.0f) {
-			handicap = 100.0f;
+		// if same team in team game, no sound
+		// cannot use OnSameTeam as it expects to g_entities, not clients
+		if ( g_gametype.integer >= GT_TEAM && other->client->sess.sessionTeam == client->sess.sessionTeam  ) {
+			continue;
 		}
-		other->client->pers.maxHealth = handicap;
-		break;
-	case PW_AMMOREGEN:
-		clientNum = other->client->ps.clientNum;
-		trap_GetUserinfo( clientNum, userinfo, sizeof(userinfo) );
-		handicap = atof( Info_ValueForKey( userinfo, "handicap" ) );
-		if( handicap<=0.0f || handicap>100.0f) {
-			handicap = 100.0f;
+
+		// if too far away, no sound
+		VectorSubtract( ent->s.pos.trBase, client->ps.origin, delta );
+		len = VectorNormalize( delta );
+		if ( len > 192 ) {
+			continue;
 		}
-		other->client->pers.maxHealth = handicap;
-		memset(other->client->ammoTimes, 0, sizeof(other->client->ammoTimes));
-		break;
-	default:
-		clientNum = other->client->ps.clientNum;
-		trap_GetUserinfo( clientNum, userinfo, sizeof(userinfo) );
-		handicap = atof( Info_ValueForKey( userinfo, "handicap" ) );
-		if( handicap<=0.0f || handicap>100.0f) {
-			handicap = 100.0f;
+
+		// if not facing, no sound
+		AngleVectors( client->ps.viewangles, forward, NULL, NULL );
+		if ( DotProduct( delta, forward ) < 0.4 ) {
+			continue;
 		}
-		other->client->pers.maxHealth = handicap;
-		break;
+
+		// if not line of sight, no sound
+		trap_Trace( &tr, client->ps.origin, NULL, NULL, ent->s.pos.trBase, ENTITYNUM_NONE, CONTENTS_SOLID );
+		if ( tr.fraction != 1.0 ) {
+			continue;
+		}
+
+		// anti-reward
+		client->ps.persistant[PERS_PLAYEREVENTS] ^= PLAYEREVENT_DENIEDREWARD;
 	}
 
 	return -1;
 }
 
 //======================================================================
-#endif
 
 int Pickup_Holdable( gentity_t *ent, gentity_t *other ) {
 
 	other->client->ps.stats[STAT_HOLDABLE_ITEM] = ent->item - bg_itemlist;
-
-	if( ent->item->giTag == HI_KAMIKAZE ) {
-		other->client->ps.eFlags |= EF_KAMIKAZE;
-	}
 
 	return RESPAWN_HOLDABLE;
 }
@@ -208,10 +210,300 @@ int Pickup_Holdable( gentity_t *ent, gentity_t *other ) {
 
 void Add_Ammo (gentity_t *ent, int weapon, int count)
 {
-	ent->client->ps.ammo[weapon] += count;
-	if ( ent->client->ps.ammo[weapon] > 200 ) {
-		ent->client->ps.ammo[weapon] = 200;
+	int i;
+
+	if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+		return;
 	}
+
+	switch ( ent->client->ps.stats[STAT_PLAYERCLASS] ) {
+	case CLASS_EARTH:
+		if ( weapon == WP_MACHINEGUN ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 25;
+		}
+		if ( weapon == WP_SHOTGUN ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 50;
+		}
+		if ( weapon == WP_GRENADE_LAUNCHER ) {
+			ent->client->ps.ammo[WP_HANDGRENADES] += 5;
+		}
+		if ( weapon == WP_ROCKET_LAUNCHER ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_LIGHTNING ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 50;
+		}
+		if ( weapon == WP_RAILGUN ) {
+			ent->client->ps.ammo[WP_RAILGUN] += 10;
+		}
+		if ( weapon == WP_PLASMAGUN ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] += 50;
+		}
+		if ( weapon == WP_BFG ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 100;
+		}
+		if ( ent->client->ps.ammo[WP_MACHINEGUN] > 300 ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] = 300;
+		}
+		if ( ent->client->ps.ammo[WP_HANDGRENADES] > 50 ) {
+			ent->client->ps.ammo[WP_HANDGRENADES] = 50;
+		}
+		if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_RAILGUN] > 100 ) {
+			ent->client->ps.ammo[WP_RAILGUN] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_PLASMAGUN] > 300 ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] = 300;
+		}
+		ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+		ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_MACHINEGUN];
+		ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_MACHINEGUN];
+		break;
+
+	case CLASS_DOOM:
+		if ( weapon == WP_MACHINEGUN ) {
+			ent->client->ps.ammo[WP_LIGHTNING] += 10;
+		}
+		if ( weapon == WP_SHOTGUN ) {
+			ent->client->ps.ammo[WP_SHOTGUN] += 20;
+		}
+		if ( weapon == WP_GRENADE_LAUNCHER ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_ROCKET_LAUNCHER ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_LIGHTNING ) {
+			ent->client->ps.ammo[WP_LIGHTNING] += 50;
+		}
+		if ( weapon == WP_RAILGUN ) {
+			ent->client->ps.ammo[WP_LIGHTNING] += 50;
+		}
+		if ( weapon == WP_PLASMAGUN ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] += 20;
+		}
+		if ( weapon == WP_BFG ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] += 100;
+		}
+		if ( ent->client->ps.ammo[WP_LIGHTNING] > 400 ) {
+			ent->client->ps.ammo[WP_LIGHTNING] = 400;
+		}
+		if ( ent->client->ps.ammo[WP_SHOTGUN] > 100 ) {
+			ent->client->ps.ammo[WP_SHOTGUN] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_PLASMAGUN] > 600 ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] = 600;
+		}
+		ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_LIGHTNING];
+		ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+		ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_PLASMAGUN];
+		break;
+
+	case CLASS_SLIPGATE:
+		if ( weapon == WP_MACHINEGUN ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 25;
+		}
+		if ( weapon == WP_SHOTGUN ) {
+			ent->client->ps.ammo[WP_SHOTGUN] += 20;
+		}
+		if ( weapon == WP_GRENADE_LAUNCHER ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_ROCKET_LAUNCHER ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_LIGHTNING ) {
+			ent->client->ps.ammo[WP_LIGHTNING] += 12;
+		}
+		if ( weapon == WP_RAILGUN ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 50;
+		}
+		if ( weapon == WP_PLASMAGUN ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 50;
+		}
+		if ( weapon == WP_BFG ) {
+			ent->client->ps.ammo[WP_LIGHTNING] += 12;
+		}
+		if ( ent->client->ps.ammo[WP_MACHINEGUN] > 200 ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] = 200;
+		}
+		if ( ent->client->ps.ammo[WP_SHOTGUN] > 100 ) {
+			ent->client->ps.ammo[WP_SHOTGUN] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_LIGHTNING] > 200 ) {
+			ent->client->ps.ammo[WP_LIGHTNING] = 200;
+		}
+		ent->client->ps.ammo[WP_PLASMAGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+		ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+		ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = ent->client->ps.ammo[WP_ROCKET_LAUNCHER];
+		break;
+
+	case CLASS_STROGG:
+		if ( weapon == WP_MACHINEGUN ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 50;
+		}
+		if ( weapon == WP_SHOTGUN ) {
+			ent->client->ps.ammo[WP_SHOTGUN] += 10;
+		}
+		if ( weapon == WP_GRENADE_LAUNCHER ) {
+			ent->client->ps.ammo[WP_GRENADE_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_ROCKET_LAUNCHER ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+		}
+		if ( weapon == WP_LIGHTNING ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] += 50;
+		}
+		if ( weapon == WP_RAILGUN ) {
+			ent->client->ps.ammo[WP_RAILGUN] += 10;
+		}
+		if ( weapon == WP_PLASMAGUN ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] += 50;
+		}
+		if ( weapon == WP_BFG ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] += 50;
+		}
+		if ( ent->client->ps.ammo[WP_MACHINEGUN] > 300 ) {
+			ent->client->ps.ammo[WP_MACHINEGUN] = 300;
+		}
+		if ( ent->client->ps.ammo[WP_SHOTGUN] > 200 ) {
+			ent->client->ps.ammo[WP_SHOTGUN] = 200;
+		}
+		if ( ent->client->ps.ammo[WP_GRENADE_LAUNCHER] > 100 ) {
+			ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_RAILGUN] > 100 ) {
+			ent->client->ps.ammo[WP_RAILGUN] = 100;
+		}
+		if ( ent->client->ps.ammo[WP_PLASMAGUN] > 300 ) {
+			ent->client->ps.ammo[WP_PLASMAGUN] = 300;
+		}
+		ent->client->ps.ammo[WP_LIGHTNING] = ent->client->ps.ammo[WP_MACHINEGUN];
+		ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+		ent->client->ps.ammo[WP_HANDGRENADES] = ent->client->ps.ammo[WP_GRENADE_LAUNCHER];
+		ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_PLASMAGUN];
+		break;
+
+	case CLASS_ARENA:
+		ent->client->ps.ammo[weapon] += count;
+		for ( i = 1; i < 12; i++ ) {
+			if ( ent->client->ps.ammo[i] > 200 ) {
+				ent->client->ps.ammo[i] = 200;
+			}
+		}
+		break;
+	}
+}
+
+int Pickup_Backpack( gentity_t *ent, gentity_t *other )
+{
+	int i;
+
+	switch ( other->client->ps.stats[STAT_PLAYERCLASS] ) {
+	case CLASS_EARTH:
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpBullets;
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpShells;
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpCells;
+		other->client->ps.ammo[WP_ROCKET_LAUNCHER] += ent->bpRockets;
+		if ( other->client->ps.ammo[WP_MACHINEGUN] > 300 ) {
+			other->client->ps.ammo[WP_MACHINEGUN] = 300;
+		}
+		if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		other->client->ps.ammo[WP_SHOTGUN] = other->client->ps.ammo[WP_MACHINEGUN];
+		other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_MACHINEGUN];
+		other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_MACHINEGUN];
+		break;
+
+	case CLASS_DOOM:
+		other->client->ps.ammo[WP_LIGHTNING] += ent->bpBullets;
+		other->client->ps.ammo[WP_SHOTGUN] += ent->bpShells;
+		other->client->ps.ammo[WP_ROCKET_LAUNCHER] += ent->bpRockets;
+		other->client->ps.ammo[WP_PLASMAGUN] += ent->bpCells;
+		if ( other->client->ps.ammo[WP_LIGHTNING] > 400 ) {
+			other->client->ps.ammo[WP_LIGHTNING] = 400;
+		}
+		if ( other->client->ps.ammo[WP_SHOTGUN] > 100 ) {
+			other->client->ps.ammo[WP_SHOTGUN] = 100;
+		}
+		if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		if ( other->client->ps.ammo[WP_PLASMAGUN] > 600 ) {
+			other->client->ps.ammo[WP_PLASMAGUN] = 600;
+		}
+		other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_LIGHTNING];
+		other->client->ps.ammo[WP_BOOMSTICK] = other->client->ps.ammo[WP_SHOTGUN];
+		other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_PLASMAGUN];
+		break;
+
+	case CLASS_SLIPGATE:
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpBullets;
+		other->client->ps.ammo[WP_SHOTGUN] += ent->bpShells;
+		other->client->ps.ammo[WP_ROCKET_LAUNCHER] += ent->bpRockets;
+		other->client->ps.ammo[WP_LIGHTNING] += ent->bpCells;
+		if ( other->client->ps.ammo[WP_MACHINEGUN] > 200 ) {
+			other->client->ps.ammo[WP_MACHINEGUN] = 200;
+		}
+		if ( other->client->ps.ammo[WP_SHOTGUN] > 100 ) {
+			other->client->ps.ammo[WP_SHOTGUN] = 100;
+		}
+		if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		if ( other->client->ps.ammo[WP_LIGHTNING] > 200 ) {
+			other->client->ps.ammo[WP_LIGHTNING] = 200;
+		}
+		other->client->ps.ammo[WP_PLASMAGUN] = other->client->ps.ammo[WP_MACHINEGUN];
+		other->client->ps.ammo[WP_BOOMSTICK] = other->client->ps.ammo[WP_SHOTGUN];
+		other->client->ps.ammo[WP_GRENADE_LAUNCHER] = other->client->ps.ammo[WP_ROCKET_LAUNCHER];
+		break;
+
+	case CLASS_STROGG:
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpBullets;
+		other->client->ps.ammo[WP_SHOTGUN] += ent->bpShells;
+		other->client->ps.ammo[WP_ROCKET_LAUNCHER] += ent->bpRockets;
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpCells;
+		if ( other->client->ps.ammo[WP_MACHINEGUN] > 300 ) {
+			other->client->ps.ammo[WP_MACHINEGUN] = 300;
+		}
+		if ( other->client->ps.ammo[WP_SHOTGUN] > 200 ) {
+			other->client->ps.ammo[WP_SHOTGUN] = 200;
+		}
+		if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+			other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+		}
+		other->client->ps.ammo[WP_LIGHTNING] = other->client->ps.ammo[WP_MACHINEGUN];
+		other->client->ps.ammo[WP_BOOMSTICK] = other->client->ps.ammo[WP_SHOTGUN];
+		break;
+
+	case CLASS_ARENA:
+	default:
+		other->client->ps.ammo[WP_MACHINEGUN] += ent->bpBullets;
+		other->client->ps.ammo[WP_SHOTGUN] += ent->bpShells;
+		other->client->ps.ammo[WP_ROCKET_LAUNCHER] += ent->bpRockets;
+		other->client->ps.ammo[WP_LIGHTNING] += ent->bpCells;
+		for ( i = 1; i < 12; i++ ) {
+			if ( other->client->ps.ammo[i] > 200 ) {
+				other->client->ps.ammo[i] = 200;
+			}
+		}
+		break;
+	}
+
+	return 1;
 }
 
 int Pickup_Ammo (gentity_t *ent, gentity_t *other)
@@ -222,6 +514,10 @@ int Pickup_Ammo (gentity_t *ent, gentity_t *other)
 		quantity = ent->count;
 	} else {
 		quantity = ent->item->quantity;
+	}
+
+	if ( !( g_dmflags.integer & DF_OLD_Q3_BFG ) && ent->item->giTag == WP_BFG ) {
+		quantity = 50;
 	}
 
 	Add_Ammo (other, ent->item->giTag, quantity);
@@ -238,35 +534,539 @@ int Pickup_Weapon (gentity_t *ent, gentity_t *other) {
 	if ( ent->count < 0 ) {
 		quantity = 0; // None for you, sir!
 	} else {
-		if ( ent->count ) {
-			quantity = ent->count;
-		} else {
-			quantity = ent->item->quantity;
-		}
+		switch ( other->client->ps.stats[STAT_PLAYERCLASS] ) {
+		case CLASS_EARTH:
+			switch ( ent->item->giTag ) {
+			case WP_MACHINEGUN:
+			case WP_BOOMSTICK:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_MACHINEGUN] += 25;
+				} else if ( other->client->ps.ammo[WP_MACHINEGUN] < 50 ) {
+					other->client->ps.ammo[WP_MACHINEGUN] = 50;
+				} else {
+					other->client->ps.ammo[WP_MACHINEGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_MACHINEGUN] > 300 ) {
+					other->client->ps.ammo[WP_MACHINEGUN] = 300;
+				}
+				other->client->ps.ammo[WP_SHOTGUN] = other->client->ps.ammo[WP_MACHINEGUN];
+				other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_MACHINEGUN];
+				other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_MACHINEGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+				break;
 
-		// dropped items and teamplay weapons always have full ammo
-		if ( ! (ent->flags & FL_DROPPED_ITEM) && g_gametype.integer != GT_TEAM ) {
-			// respawning rules
-			// drop the quantity if the already have over the minimum
-			if ( other->client->ps.ammo[ ent->item->giTag ] < quantity ) {
-				quantity = quantity - other->client->ps.ammo[ ent->item->giTag ];
-			} else {
-				quantity = 1;		// only add a single shot
+			case WP_SHOTGUN:
+			case WP_LIGHTNING:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) ) {
+					if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+						other->client->ps.ammo[WP_SHOTGUN] += 50;
+					} else if ( other->client->ps.ammo[WP_SHOTGUN] < 50 ) {
+						other->client->ps.ammo[WP_SHOTGUN] = 50;
+					} else {
+						other->client->ps.ammo[WP_SHOTGUN] += 1;
+					}
+					if ( other->client->ps.ammo[WP_SHOTGUN] > 300 ) {
+						other->client->ps.ammo[WP_SHOTGUN] = 300;
+					}
+					other->client->ps.ammo[WP_MACHINEGUN] = other->client->ps.ammo[WP_SHOTGUN];
+					other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_SHOTGUN];
+					other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_SHOTGUN];
+					other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+				} else {
+					if ( ent->flags & FL_DROPPED_ITEM ) {
+						other->client->ps.ammo[WP_SHOTGUN] += 50;
+					} else if ( other->client->ps.ammo[WP_SHOTGUN] < 50 ) {
+						other->client->ps.ammo[WP_SHOTGUN] = 50;
+					} else {
+						other->client->ps.ammo[WP_SHOTGUN] += 1;
+					}
+					if ( other->client->ps.ammo[WP_SHOTGUN] > 300 ) {
+						other->client->ps.ammo[WP_SHOTGUN] = 300;
+					}
+					other->client->ps.ammo[WP_MACHINEGUN] = other->client->ps.ammo[WP_SHOTGUN];
+					other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_SHOTGUN];
+					other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_SHOTGUN];
+					other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+				}
+				break;
+
+			case WP_GRENADE_LAUNCHER:
+			case WP_ROCKET_LAUNCHER:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+				} else if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 5;
+				} else {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 1;
+				}
+				if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+				break;
+
+			case WP_RAILGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_RAILGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_RAILGUN] += 10;
+				} else if ( other->client->ps.ammo[WP_RAILGUN] < 10 ) {
+					other->client->ps.ammo[WP_RAILGUN] = 10;
+				} else {
+					other->client->ps.ammo[WP_RAILGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_RAILGUN] > 100 ) {
+					other->client->ps.ammo[WP_RAILGUN] = 100;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_RAILGUN );
+				break;
+
+			case WP_PLASMAGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_PLASMAGUN] += 50;
+				} else if ( other->client->ps.ammo[WP_PLASMAGUN] < 50 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 50;
+				} else {
+					other->client->ps.ammo[WP_PLASMAGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_PLASMAGUN] > 300 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 300;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+				break;
+
+			case WP_BFG:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_BFG] += 100;
+				} else if ( other->client->ps.ammo[WP_BFG] < 100 ) {
+					other->client->ps.ammo[WP_BFG] = 100;
+				} else {
+					other->client->ps.ammo[WP_BFG] += 1;
+				}
+				if ( other->client->ps.ammo[WP_BFG] > 300 ) {
+					other->client->ps.ammo[WP_BFG] = 300;
+				}
+				other->client->ps.ammo[WP_MACHINEGUN] = other->client->ps.ammo[WP_BFG];
+				other->client->ps.ammo[WP_SHOTGUN] = other->client->ps.ammo[WP_BFG];
+				other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_BFG];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) ) {
+					other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+				}
+				break;
+
+			case WP_GRAPPLING_HOOK:
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+				other->client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+				break;
 			}
+			break;
+
+		case CLASS_DOOM:
+			switch ( ent->item->giTag ) {
+			case WP_MACHINEGUN:
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+				other->client->ps.ammo[WP_MACHINEGUN] = -1;
+				break;
+
+			case WP_BOOMSTICK:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BOOMSTICK ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_BOOMSTICK] += 8;
+				} else if ( other->client->ps.ammo[WP_BOOMSTICK] < 8 ) {
+					other->client->ps.ammo[WP_BOOMSTICK] = 8;
+				} else {
+					other->client->ps.ammo[WP_BOOMSTICK] += 1;
+				}
+				if ( other->client->ps.ammo[WP_BOOMSTICK] > 100 ) {
+					other->client->ps.ammo[WP_BOOMSTICK] = 100;
+				}
+				other->client->ps.ammo[WP_SHOTGUN] = other->client->ps.ammo[WP_BOOMSTICK];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+				break;
+
+			case WP_SHOTGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_SHOTGUN] += 8;
+				} else if ( other->client->ps.ammo[WP_SHOTGUN] < 8 ) {
+					other->client->ps.ammo[WP_SHOTGUN] = 8;
+				} else {
+					other->client->ps.ammo[WP_SHOTGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_SHOTGUN] > 100 ) {
+					other->client->ps.ammo[WP_SHOTGUN] = 100;
+				}
+				other->client->ps.ammo[WP_BOOMSTICK] = other->client->ps.ammo[WP_SHOTGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+				break;
+
+			case WP_GRENADE_LAUNCHER:
+			case WP_ROCKET_LAUNCHER:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+				} else if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 5;
+				} else {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 1;
+				}
+				if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+				break;
+
+			case WP_LIGHTNING:
+			case WP_RAILGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_LIGHTNING] += 20;
+				} else if ( other->client->ps.ammo[WP_LIGHTNING] < 20 ) {
+					other->client->ps.ammo[WP_LIGHTNING] = 20;
+				} else {
+					other->client->ps.ammo[WP_LIGHTNING] += 1;
+				}
+				if ( other->client->ps.ammo[WP_LIGHTNING] > 400 ) {
+					other->client->ps.ammo[WP_LIGHTNING] = 400;
+				}
+				other->client->ps.ammo[WP_PISTOL] = other->client->ps.ammo[WP_LIGHTNING];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_LIGHTNING );
+				break;
+
+			case WP_PLASMAGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_PLASMAGUN] += 40;
+				} else if ( other->client->ps.ammo[WP_PLASMAGUN] < 40 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 40;
+				} else {
+					other->client->ps.ammo[WP_PLASMAGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_PLASMAGUN] > 600 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 600;
+				}
+				other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_PLASMAGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+				break;
+
+			case WP_BFG:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_BFG] += 40;
+				} else if ( other->client->ps.ammo[WP_BFG] < 40 ) {
+					other->client->ps.ammo[WP_BFG] = 40;
+				} else {
+					other->client->ps.ammo[WP_BFG] += 1;
+				}
+				if ( other->client->ps.ammo[WP_BFG] > 600 ) {
+					other->client->ps.ammo[WP_BFG] = 600;
+				}
+				other->client->ps.ammo[WP_PLASMAGUN] = other->client->ps.ammo[WP_BFG];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+				break;
+
+			case WP_GRAPPLING_HOOK:
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+				other->client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+				break;
+			}
+			break;
+
+		case CLASS_SLIPGATE:
+			switch ( ent->item->giTag ) {
+			case WP_MACHINEGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_MACHINEGUN] += 30;
+				} else if ( other->client->ps.ammo[WP_MACHINEGUN] < 30 ) {
+					other->client->ps.ammo[WP_MACHINEGUN] = 30;
+				} else {
+					other->client->ps.ammo[WP_MACHINEGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_MACHINEGUN] > 200 ) {
+					other->client->ps.ammo[WP_MACHINEGUN] = 200;
+				}
+				other->client->ps.ammo[WP_PLASMAGUN] = other->client->ps.ammo[WP_MACHINEGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+				break;
+
+			case WP_BOOMSTICK:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BOOMSTICK ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_BOOMSTICK] += 5;
+				} else if ( other->client->ps.ammo[WP_BOOMSTICK] < 5 ) {
+					other->client->ps.ammo[WP_BOOMSTICK] = 5;
+				} else {
+					other->client->ps.ammo[WP_BOOMSTICK] += 1;
+				}
+				if ( other->client->ps.ammo[WP_BOOMSTICK] > 100 ) {
+					other->client->ps.ammo[WP_BOOMSTICK] = 100;
+				}
+				other->client->ps.ammo[WP_SHOTGUN] = other->client->ps.ammo[WP_BOOMSTICK];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+				break;
+
+			case WP_SHOTGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_SHOTGUN] += 5;
+				} else if ( other->client->ps.ammo[WP_SHOTGUN] < 5 ) {
+					other->client->ps.ammo[WP_SHOTGUN] = 5;
+				} else {
+					other->client->ps.ammo[WP_SHOTGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_SHOTGUN] > 100 ) {
+					other->client->ps.ammo[WP_SHOTGUN] = 100;
+				}
+				other->client->ps.ammo[WP_BOOMSTICK] = other->client->ps.ammo[WP_SHOTGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+				break;
+
+			case WP_GRENADE_LAUNCHER:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRENADE_LAUNCHER ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] += 5;
+				} else if ( other->client->ps.ammo[WP_GRENADE_LAUNCHER] < 5 ) {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] = 5;
+				} else {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] += 1;
+				}
+				if ( other->client->ps.ammo[WP_GRENADE_LAUNCHER] > 100 ) {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+				}
+				other->client->ps.ammo[WP_ROCKET_LAUNCHER] = other->client->ps.ammo[WP_GRENADE_LAUNCHER];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRENADE_LAUNCHER );
+				break;
+
+			case WP_ROCKET_LAUNCHER:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+				} else if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 5;
+				} else {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 1;
+				}
+				if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				}
+				other->client->ps.ammo[WP_GRENADE_LAUNCHER] = other->client->ps.ammo[WP_ROCKET_LAUNCHER];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+				break;
+
+			case WP_LIGHTNING:
+			case WP_BFG:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_LIGHTNING] += 15;
+				} else if ( other->client->ps.ammo[WP_LIGHTNING] < 15 ) {
+					other->client->ps.ammo[WP_LIGHTNING] = 15;
+				} else {
+					other->client->ps.ammo[WP_LIGHTNING] += 1;
+				}
+				if ( other->client->ps.ammo[WP_LIGHTNING] > 200 ) {
+					other->client->ps.ammo[WP_LIGHTNING] = 200;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_LIGHTNING );
+				break;
+
+			case WP_RAILGUN:
+			case WP_PLASMAGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_PLASMAGUN] += 30;
+				} else if ( other->client->ps.ammo[WP_PLASMAGUN] < 30 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 30;
+				} else {
+					other->client->ps.ammo[WP_PLASMAGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_PLASMAGUN] > 200 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 200;
+				}
+				other->client->ps.ammo[WP_MACHINEGUN] = other->client->ps.ammo[WP_PLASMAGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+				break;
+
+			case WP_GRAPPLING_HOOK:
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+				other->client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+				break;
+			}
+			break;
+
+		case CLASS_STROGG:
+			switch ( ent->item->giTag ) {
+			case WP_MACHINEGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_MACHINEGUN] += 50;
+				} else if ( other->client->ps.ammo[WP_MACHINEGUN] < 50 ) {
+					other->client->ps.ammo[WP_MACHINEGUN] = 50;
+				} else {
+					other->client->ps.ammo[WP_MACHINEGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_MACHINEGUN] > 300 ) {
+					other->client->ps.ammo[WP_MACHINEGUN] = 300;
+				}
+				other->client->ps.ammo[WP_LIGHTNING] = other->client->ps.ammo[WP_MACHINEGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+				break;
+
+			case WP_BOOMSTICK:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BOOMSTICK ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_BOOMSTICK] += 10;
+				} else if ( other->client->ps.ammo[WP_BOOMSTICK] < 10 ) {
+					other->client->ps.ammo[WP_BOOMSTICK] = 10;
+				} else {
+					other->client->ps.ammo[WP_BOOMSTICK] += 1;
+				}
+				if ( other->client->ps.ammo[WP_BOOMSTICK] > 200 ) {
+					other->client->ps.ammo[WP_BOOMSTICK] = 200;
+				}
+				other->client->ps.ammo[WP_SHOTGUN] = other->client->ps.ammo[WP_BOOMSTICK];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BOOMSTICK );
+				break;
+
+			case WP_SHOTGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_SHOTGUN] += 10;
+				} else if ( other->client->ps.ammo[WP_SHOTGUN] < 10 ) {
+					other->client->ps.ammo[WP_SHOTGUN] = 10;
+				} else {
+					other->client->ps.ammo[WP_SHOTGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_SHOTGUN] > 200 ) {
+					other->client->ps.ammo[WP_SHOTGUN] = 200;
+				}
+				other->client->ps.ammo[WP_BOOMSTICK] = other->client->ps.ammo[WP_SHOTGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_SHOTGUN );
+				break;
+
+			case WP_GRENADE_LAUNCHER:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRENADE_LAUNCHER ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] += 5;
+				} else if ( other->client->ps.ammo[WP_GRENADE_LAUNCHER] < 5 ) {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] = 5;
+				} else {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] += 1;
+				}
+				if ( other->client->ps.ammo[WP_GRENADE_LAUNCHER] > 100 ) {
+					other->client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+				}
+				other->client->ps.ammo[WP_HANDGRENADES] = other->client->ps.ammo[WP_GRENADE_LAUNCHER];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRENADE_LAUNCHER );
+				break;
+
+			case WP_ROCKET_LAUNCHER:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 5;
+				} else if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 5;
+				} else {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] += 1;
+				}
+				if ( other->client->ps.ammo[WP_ROCKET_LAUNCHER] > 100 ) {
+					other->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_ROCKET_LAUNCHER );
+				break;
+
+			case WP_LIGHTNING:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_LIGHTNING] += 50;
+				} else if ( other->client->ps.ammo[WP_LIGHTNING] < 50 ) {
+					other->client->ps.ammo[WP_LIGHTNING] = 50;
+				} else {
+					other->client->ps.ammo[WP_LIGHTNING] += 1;
+				}
+				if ( other->client->ps.ammo[WP_LIGHTNING] > 300 ) {
+					other->client->ps.ammo[WP_LIGHTNING] = 300;
+				}
+				other->client->ps.ammo[WP_MACHINEGUN] = other->client->ps.ammo[WP_LIGHTNING];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_LIGHTNING );
+				break;
+
+			case WP_RAILGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_RAILGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_RAILGUN] += 10;
+				} else if ( other->client->ps.ammo[WP_RAILGUN] < 10 ) {
+					other->client->ps.ammo[WP_RAILGUN] = 10;
+				} else {
+					other->client->ps.ammo[WP_RAILGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_RAILGUN] > 100 ) {
+					other->client->ps.ammo[WP_RAILGUN] = 100;
+				}
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_RAILGUN );
+				break;
+
+			case WP_PLASMAGUN:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_PLASMAGUN] += 50;
+				} else if ( other->client->ps.ammo[WP_PLASMAGUN] < 50 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 50;
+				} else {
+					other->client->ps.ammo[WP_PLASMAGUN] += 1;
+				}
+				if ( other->client->ps.ammo[WP_PLASMAGUN] > 300 ) {
+					other->client->ps.ammo[WP_PLASMAGUN] = 300;
+				}
+				other->client->ps.ammo[WP_BFG] = other->client->ps.ammo[WP_PLASMAGUN];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_PLASMAGUN );
+				break;
+
+			case WP_BFG:
+				if ( !( other->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) || ( ent->flags & FL_DROPPED_ITEM ) ) {
+					other->client->ps.ammo[WP_BFG] += 50;
+				} else if ( other->client->ps.ammo[WP_BFG] < 50 ) {
+					other->client->ps.ammo[WP_BFG] = 50;
+				} else {
+					other->client->ps.ammo[WP_BFG] += 1;
+				}
+				if ( other->client->ps.ammo[WP_BFG] > 300 ) {
+					other->client->ps.ammo[WP_BFG] = 300;
+				}
+				other->client->ps.ammo[WP_PLASMAGUN] = other->client->ps.ammo[WP_BFG];
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_BFG );
+				break;
+
+			case WP_GRAPPLING_HOOK:
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GRAPPLING_HOOK );
+				other->client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+				break;
+			}
+			break;
+
+		case CLASS_ARENA:
+			if ( !( g_dmflags.integer & DF_OLD_Q3_BFG ) && ent->item->giTag == WP_BFG ) {
+				quantity = 25;
+			} else if ( ent->count ) {
+				quantity = ent->count;
+			} else {
+				quantity = ent->item->quantity;
+			}
+
+			// dropped items always have full ammo
+			if ( !( ent->flags & FL_DROPPED_ITEM ) ) {
+				// respawning rules
+				// drop the quantity if they already have over the minimum
+				if ( other->client->ps.ammo[ent->item->giTag] < quantity ) {
+					quantity = quantity - other->client->ps.ammo[ent->item->giTag];
+				} else {
+					quantity = 1;		// only add a single shot
+				}
+			}
+
+			// add the weapon
+			if ( ent->item->giTag == WP_MACHINEGUN || ent->item->giTag == WP_BOOMSTICK ) {
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_MACHINEGUN );
+				if ( ent->flags & FL_DROPPED_ITEM ) {
+					Add_Ammo( other, WP_MACHINEGUN, 25 );
+				} else {
+					Add_Ammo( other, WP_MACHINEGUN, 50 );
+				}
+			} else {
+				other->client->ps.stats[STAT_WEAPONS] |= ( 1 << ent->item->giTag );
+				Add_Ammo( other, ent->item->giTag, quantity );
+			}
+
+			if ( ent->item->giTag == WP_GRAPPLING_HOOK )
+				other->client->ps.ammo[ent->item->giTag] = -1; // unlimited ammo
+			break;
 		}
 	}
 
-	// add the weapon
-	other->client->ps.stats[STAT_WEAPONS] |= ( 1 << ent->item->giTag );
+	if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+		int i;
 
-	Add_Ammo( other, ent->item->giTag, quantity );
-
-	if (ent->item->giTag == WP_GRAPPLING_HOOK)
-		other->client->ps.ammo[ent->item->giTag] = -1; // unlimited ammo
-
-	// team deathmatch has slow weapon respawns
-	if ( g_gametype.integer == GT_TEAM ) {
-		return g_weaponTeamRespawn.integer;
+		for ( i = 0; i < WP_NUM_WEAPONS; i++ ) {
+			other->client->ps.ammo[i] = -1;
+		}
 	}
 
 	return g_weaponRespawn.integer;
@@ -279,34 +1079,66 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 	int			max;
 	int			quantity;
 
-	// small and mega healths will go over the max
-#ifdef MISSIONPACK
-	if( other->client && bg_itemlist[other->client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-		max = other->client->ps.stats[STAT_MAX_HEALTH];
-	}
-	else
-#endif
-	if ( ent->item->quantity != 5 && ent->item->quantity != 100 ) {
-		max = other->client->ps.stats[STAT_MAX_HEALTH];
+	if ( other->client->ps.powerups[PW_BURNING] ) {
+		if ( ent->count ) {
+			quantity = ent->count;
+		} else {
+			quantity = ent->item->quantity;
+		}
+
+		other->client->ps.powerups[PW_BURNING] -= quantity * 100;
+		if ( other->client->ps.powerups[PW_BURNING] < level.time ) {
+			other->client->ps.powerups[PW_BURNING] = 0;
+		}
+		G_AddEvent( other, EV_EARTH_SINGE, 0 );
+
+		if ( ent->item->quantity != 5 && ent->item->quantity != 100 ) {
+			max = other->client->ps.stats[STAT_MAX_HEALTH];
+			if ( other->health < max ) {
+				other->health += quantity;
+				if ( other->health > max ) {
+					other->health = max;
+				}
+			}
+			other->client->ps.stats[STAT_HEALTH] = other->health;
+		} else {
+			max = other->client->ps.stats[STAT_MAX_HEALTH] * 2;
+			if ( other->health < max ) {
+				other->health += quantity;
+				if ( other->health > max ) {
+					other->health = max;
+				}
+			}
+			other->client->ps.stats[STAT_HEALTH] = other->health;
+
+			if ( ent->item->quantity == 100 ) {
+				return RESPAWN_MEGAHEALTH;
+			}
+		}
 	} else {
-		max = other->client->ps.stats[STAT_MAX_HEALTH] * 2;
-	}
+		// small and mega healths will go over the max
+		if ( ent->item->quantity != 5 && ent->item->quantity != 100 && !other->client->ps.powerups[PW_AUTODOC] ) {
+			max = other->client->ps.stats[STAT_MAX_HEALTH];
+		} else {
+			max = other->client->ps.stats[STAT_MAX_HEALTH] * 2;
+		}
 
-	if ( ent->count ) {
-		quantity = ent->count;
-	} else {
-		quantity = ent->item->quantity;
-	}
+		if ( ent->count ) {
+			quantity = ent->count;
+		} else {
+			quantity = ent->item->quantity;
+		}
 
-	other->health += quantity;
+		other->health += quantity;
 
-	if (other->health > max ) {
-		other->health = max;
-	}
-	other->client->ps.stats[STAT_HEALTH] = other->health;
+		if ( other->health > max ) {
+			other->health = max;
+		}
+		other->client->ps.stats[STAT_HEALTH] = other->health;
 
-	if ( ent->item->quantity == 100 ) {		// mega health respawns slow
-		return RESPAWN_MEGAHEALTH;
+		if ( ent->item->quantity == 100 ) {		// mega health respawns slow
+			return RESPAWN_MEGAHEALTH;
+		}
 	}
 
 	return RESPAWN_HEALTH;
@@ -315,27 +1147,268 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 //======================================================================
 
 int Pickup_Armor( gentity_t *ent, gentity_t *other ) {
-#ifdef MISSIONPACK
-	int		upperBound;
+	char	*type;
 
-	other->client->ps.stats[STAT_ARMOR] += ent->item->quantity;
+	type = ent->classname;
 
-	if( other->client && bg_itemlist[other->client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-		upperBound = other->client->ps.stats[STAT_MAX_HEALTH];
-	}
-	else {
-		upperBound = other->client->ps.stats[STAT_MAX_HEALTH] * 2;
-	}
+	switch ( other->client->sess.playerClass ) {
+	case CLASS_EARTH:
+		if ( !strcmp( type, "item_armor_shard" ) ) {
+			if ( other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				other->client->ps.stats[STAT_ARMOR] += 5;
+			}
+		} else if ( !strcmp( type, "item_armor_combat" ) ) {
+			if ( other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				other->client->ps.stats[STAT_ARMOR] += 50;
+			}
+		} else if ( !strcmp( type, "item_armor_body" ) ) {
+			if ( other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				other->client->ps.stats[STAT_ARMOR] += 100;
+			}
+		}
+		if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+			other->client->ps.stats[STAT_ARMOR] = 200;
+		}
+		if ( !( other->client->ps.stats[STAT_ARMORTYPE] & 256 ) ) {
+			other->client->ps.stats[STAT_ARMORTYPE] ^= 256;
+		}
+		break;
 
-	if ( other->client->ps.stats[STAT_ARMOR] > upperBound ) {
-		other->client->ps.stats[STAT_ARMOR] = upperBound;
+	case CLASS_DOOM:
+		if ( !strcmp( type, "item_armor_shard" ) ) {
+			if ( !( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) && !( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) ) {
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_SHARD;
+			}
+			other->client->ps.stats[STAT_ARMOR] += 1;
+		} else if ( !strcmp( type, "item_armor_combat" ) ) {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) && other->client->ps.stats[STAT_ARMOR] >= 50 ) {
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) && other->client->ps.stats[STAT_ARMOR] < 50 ) {
+				other->client->ps.stats[STAT_ARMOR] = 50;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_SHARD;
+			} else if ( other->client->ps.stats[STAT_ARMOR] < 100 && ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) ) {
+				other->client->ps.stats[STAT_ARMOR] += 50;
+			}
+			if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) {
+			} else {
+				other->client->ps.stats[STAT_ARMOR] = 50;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_SHARD;
+			}
+			if ( other->client->ps.stats[STAT_ARMOR] > 100 ) {
+				other->client->ps.stats[STAT_ARMOR] = 100;
+			}
+		} else {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) && other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				other->client->ps.stats[STAT_ARMOR] += 100;
+			} else if ( other->client->ps.stats[STAT_ARMOR] <= 100 && ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) ) {
+				other->client->ps.stats[STAT_ARMOR] = 100;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_SHARD;
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_SHARD;
+			} else if ( other->client->ps.stats[STAT_ARMOR] <= 200 && ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) ) {
+				other->client->ps.stats[STAT_ARMOR] = 200;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_SHARD;
+			} else {
+				other->client->ps.stats[STAT_ARMOR] = 100;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_SHARD;
+			}
+		}
+		if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+			other->client->ps.stats[STAT_ARMOR] = 200;
+		}
+		break;
+
+	case CLASS_SLIPGATE:
+		if ( !strcmp( type, "item_armor_shard" ) ) {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) && other->client->ps.stats[STAT_ARMOR] >= 18 ) {
+				other->client->ps.stats[STAT_ARMOR] += 2;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) && other->client->ps.stats[STAT_ARMOR] >= 25 ) {
+				other->client->ps.stats[STAT_ARMOR] += 3;
+				if ( other->client->ps.stats[STAT_ARMOR] > 150 ) {
+					other->client->ps.stats[STAT_ARMOR] = 150;
+				}
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) && other->client->ps.stats[STAT_ARMOR] < 25 ) {
+				other->client->ps.stats[STAT_ARMOR] += 10;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+				if ( other->client->ps.stats[STAT_ARMOR] > 50 ) {
+					other->client->ps.stats[STAT_ARMOR] = 50;
+				}
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) && other->client->ps.stats[STAT_ARMOR] < 18 ) {
+				other->client->ps.stats[STAT_ARMOR] += 10;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+				if ( other->client->ps.stats[STAT_ARMOR] > 50 ) {
+					other->client->ps.stats[STAT_ARMOR] = 50;
+				}
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) && other->client->ps.stats[STAT_ARMOR] < 50 ) {
+				other->client->ps.stats[STAT_ARMOR] += 5;
+				if ( other->client->ps.stats[STAT_ARMOR] > 50 ) {
+					other->client->ps.stats[STAT_ARMOR] = 50;
+				}
+			} else {
+				other->client->ps.stats[STAT_ARMOR] = 5;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+				if ( other->client->ps.stats[STAT_ARMOR] > 50 ) {
+					other->client->ps.stats[STAT_ARMOR] = 50;
+				}
+			}
+		} else if ( !strcmp( type, "item_armor_combat" ) ) {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) && other->client->ps.stats[STAT_ARMOR] >= 50 ) {
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) && other->client->ps.stats[STAT_ARMOR] < 50 ) {
+				other->client->ps.stats[STAT_ARMOR] = 75;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				other->client->ps.stats[STAT_ARMOR] = 75;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+			} else if ( other->client->ps.stats[STAT_ARMOR] < 150 && ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) ) {
+				other->client->ps.stats[STAT_ARMOR] += 75;
+				if ( other->client->ps.stats[STAT_ARMOR] > 150 ) {
+					other->client->ps.stats[STAT_ARMOR] = 150;
+				}
+			}
+			if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			} else {
+				other->client->ps.stats[STAT_ARMOR] = 75;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+				if ( other->client->ps.stats[STAT_ARMOR] > 150 ) {
+					other->client->ps.stats[STAT_ARMOR] = 150;
+				}
+			}
+		} else {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) && other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				other->client->ps.stats[STAT_ARMOR] += 100;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else if ( other->client->ps.stats[STAT_ARMOR] <= 100 && ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) ) {
+				other->client->ps.stats[STAT_ARMOR] = 100;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_RED;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_RED;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else {
+				other->client->ps.stats[STAT_ARMOR] = 100;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_RED;
+			}
+		}
+		break;
+
+	case CLASS_STROGG:
+		if ( !strcmp( type, "item_armor_shard" ) ) {
+			other->client->ps.stats[STAT_ARMOR] += 5;
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) || ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) ) {
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+			} else {
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_GREEN;
+			}
+		}
+		if ( !strcmp( type, "item_armor_combat" ) ) {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) && other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				if ( other->client->ps.stats[STAT_ARMOR] < 200 ) {
+					other->client->ps.stats[STAT_ARMOR] += 37.5;
+				}
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				if ( other->client->ps.stats[STAT_ARMOR] < 100 ) {
+					other->client->ps.stats[STAT_ARMOR] *= 0.5;
+					other->client->ps.stats[STAT_ARMOR] += 50;
+				}
+				if ( other->client->ps.stats[STAT_ARMOR] > 100 ) {
+					other->client->ps.stats[STAT_ARMOR] = 100;
+				}
+			} else {
+				if ( other->client->ps.stats[STAT_ARMOR] < 100 ) {
+					other->client->ps.stats[STAT_ARMOR] += 50;
+				}
+				if ( other->client->ps.stats[STAT_ARMOR] > 100 ) {
+					other->client->ps.stats[STAT_ARMOR] = 100;
+				}
+			}
+			if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			} else if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+			} else {
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+			}
+		}
+		if ( !strcmp( type, "item_armor_body" ) ) {
+			if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) && other->client->ps.stats[STAT_ARMOR] <= 200 ) {
+				other->client->ps.stats[STAT_ARMOR] *= 0.75;
+				other->client->ps.stats[STAT_ARMOR] += 100;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else if ( ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) && other->client->ps.stats[STAT_ARMOR] < 200 ) {
+				other->client->ps.stats[STAT_ARMOR] *= 0.36;
+				other->client->ps.stats[STAT_ARMOR] += 100;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			} else {
+				other->client->ps.stats[STAT_ARMOR] += 100;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			}
+			if ( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			} else {
+				other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_RED;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+				other->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+				if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+					other->client->ps.stats[STAT_ARMOR] = 200;
+				}
+			}
+		}
+		break;
+
+	case CLASS_ARENA:
+	default:
+		other->client->ps.stats[STAT_ARMOR] += ent->item->quantity;
+		if ( other->client->ps.stats[STAT_ARMOR] > 200 ) {
+			other->client->ps.stats[STAT_ARMOR] = 200;
+		}
+		if ( !( other->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) ) {
+			other->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+		}
+		break;
 	}
-#else
-	other->client->ps.stats[STAT_ARMOR] += ent->item->quantity;
-	if ( other->client->ps.stats[STAT_ARMOR] > other->client->ps.stats[STAT_MAX_HEALTH] * 2 ) {
-		other->client->ps.stats[STAT_ARMOR] = other->client->ps.stats[STAT_MAX_HEALTH] * 2;
-	}
-#endif
 
 	return RESPAWN_ARMOR;
 }
@@ -344,10 +1417,29 @@ int Pickup_Armor( gentity_t *ent, gentity_t *other ) {
 
 /*
 ===============
+G_RandomHoldable
+===============
+*/
+void G_RandomHoldable( gentity_t *ent ) {
+	int r;
+
+	r = (int)( random() * 20 );
+	if ( ( r % 2 ) > 0 || ent->fixedHoldable == 1 ) {
+		ent->item = BG_FindItemForHoldable( HI_KAMIKAZE );
+		ent->s.modelindex = ent->item - bg_itemlist;
+	} else {
+		ent->item = BG_FindItemForHoldable( HI_TELEPORTER );
+		ent->s.modelindex = ent->item - bg_itemlist;
+	}
+}
+
+/*
+===============
 RespawnItem
 ===============
 */
 void RespawnItem( gentity_t *ent ) {
+restart:
 	// randomly select from teamed entities
 	if (ent->team) {
 		gentity_t	*master;
@@ -366,6 +1458,39 @@ void RespawnItem( gentity_t *ent ) {
 
 		for (count = 0, ent = master; count < choice; ent = ent->teamchain, count++)
 			;
+	}
+
+	if ( ent->item->giType == IT_HOLDABLE && ( ent->item->giTag == HI_KAMIKAZE || ent->item->giTag == HI_TELEPORTER ) ) {
+		G_RandomHoldable( ent );
+	}
+
+	if ( ent->item->giType == IT_HEALTH && ( g_dmflags.integer & DF_NO_HEALTH ) ) {
+		if ( ent->team ) {
+			goto restart;
+		}
+		ent->nextthink = level.time + 30000;
+		return;
+	}
+	if ( ent->item->giType == 10 && ( g_dmflags.integer & DF_NO_HEALTH ) ) {
+		if ( ent->team ) {
+			goto restart;
+		}
+		ent->nextthink = level.time + 30000;
+		return;
+	}
+	if ( ent->item->giType == IT_POWERUP && ( g_dmflags.integer & DF_NO_POWERUPS ) ) {
+		if ( ent->team ) {
+			goto restart;
+		}
+		ent->nextthink = level.time + 30000;
+		return;
+	}
+	if ( ent->item->giType == IT_ARMOR && ( g_dmflags.integer & DF_NO_ARMOR ) ) {
+		if ( ent->team ) {
+			goto restart;
+		}
+		ent->nextthink = level.time + 30000;
+		return;
 	}
 
 	ent->r.contents = CONTENTS_TRIGGER;
@@ -388,25 +1513,32 @@ void RespawnItem( gentity_t *ent ) {
 		te->r.svFlags |= SVF_BROADCAST;
 	}
 
-	if ( ent->item->giType == IT_HOLDABLE && ent->item->giTag == HI_KAMIKAZE ) {
-		// play powerup spawn sound to all clients
-		gentity_t	*te;
-
-		// if the powerup respawn sound should Not be global
-		if (ent->speed) {
-			te = G_TempEntity( ent->s.pos.trBase, EV_GENERAL_SOUND );
-		}
-		else {
-			te = G_TempEntity( ent->s.pos.trBase, EV_GLOBAL_SOUND );
-		}
-		te->s.eventParm = G_SoundIndex( "sound/items/kamikazerespawn.wav" );
-		te->r.svFlags |= SVF_BROADCAST;
-	}
-
 	// play the normal respawn sound only to nearby clients
 	G_AddEvent( ent, EV_ITEM_RESPAWN, 0 );
 
 	ent->nextthink = 0;
+}
+
+
+/*
+===============
+TechRespawnThink
+===============
+*/
+void TechRespawnThink( gentity_t *ent ) {
+	gentity_t	*spot;
+	gitem_t		*item = NULL;
+
+	item = BG_FindItemForPowerup( ent->item->giTag );
+	G_FreeEntity( ent );
+
+	spot = G_DynamicOrigin();
+	spot->classname = item->classname;
+	G_SpawnItem( spot, item );
+	FinishSpawningItem( spot );
+	G_AddEvent( spot, EV_ITEM_RESPAWN, 0 );
+	spot->nextthink = level.time + 30000 + crandom() * 5000;
+	spot->think = TechRespawnThink;
 }
 
 
@@ -453,16 +1585,18 @@ void Touch_Item (gentity_t *ent, gentity_t *other, trace_t *trace) {
 		respawn = Pickup_Powerup(ent, other);
 		predict = qfalse;
 		break;
-#ifdef MISSIONPACK
 	case IT_PERSISTANT_POWERUP:
 		respawn = Pickup_PersistantPowerup(ent, other);
 		break;
-#endif
 	case IT_TEAM:
 		respawn = Pickup_Team(ent, other);
 		break;
 	case IT_HOLDABLE:
 		respawn = Pickup_Holdable(ent, other);
+		break;
+	case IT_BACKPACK:
+		respawn = Pickup_Backpack(ent, other);
+		ent->wait = -1;
 		break;
 	default:
 		return;
@@ -583,14 +1717,13 @@ gentity_t *LaunchItem( gitem_t *item, vec3_t origin, vec3_t velocity ) {
 	VectorCopy( velocity, dropped->s.pos.trDelta );
 
 	dropped->s.eFlags |= EF_BOUNCE_HALF;
-#ifdef MISSIONPACK
-	if ((g_gametype.integer == GT_CTF || g_gametype.integer == GT_1FCTF)			&& item->giType == IT_TEAM) { // Special case for CTF flags
-#else
 	if (g_gametype.integer == GT_CTF && item->giType == IT_TEAM) { // Special case for CTF flags
-#endif
 		dropped->think = Team_DroppedFlagThink;
 		dropped->nextthink = level.time + 30000;
 		Team_CheckDroppedItem( dropped );
+	} else if ( dropped->item->giType == IT_PERSISTANT_POWERUP ) {
+		dropped->think = TechRespawnThink;
+		dropped->nextthink = level.time + 30000 + crandom() * 5000;
 	} else { // auto-remove after 30 seconds
 		dropped->think = G_FreeEntity;
 		dropped->nextthink = level.time + 30000;
@@ -701,6 +1834,37 @@ void FinishSpawningItem( gentity_t *ent ) {
 		return;
 	}
 
+	if ( ent->item->giType == IT_HEALTH && ( g_dmflags.integer & DF_NO_HEALTH ) ) {
+		ent->s.eFlags |= EF_NODRAW;
+		ent->r.contents = 0;
+		ent->nextthink = level.time + 30000;
+		ent->think = RespawnItem;
+		return;
+	}
+
+	if ( ent->item->giType == IT_PERSISTANT_POWERUP && !( g_dmflags.integer & DF_CTF_TECHS ) ) {
+		ent->s.eFlags |= EF_NODRAW;
+		ent->r.contents = 0;
+		ent->nextthink = level.time + 30000;
+		ent->think = RespawnItem;
+		return;
+	}
+
+	if ( ent->item->giType == IT_POWERUP && ( g_dmflags.integer & DF_NO_POWERUPS ) ) {
+		ent->s.eFlags |= EF_NODRAW;
+		ent->r.contents = 0;
+		ent->nextthink = level.time + 30000;
+		ent->think = RespawnItem;
+		return;
+	}
+
+	if ( ent->item->giType == IT_ARMOR && ( g_dmflags.integer & DF_NO_ARMOR ) ) {
+		ent->s.eFlags |= EF_NODRAW;
+		ent->r.contents = 0;
+		ent->nextthink = level.time + 30000;
+		ent->think = RespawnItem;
+		return;
+	}
 
 	trap_LinkEntity (ent);
 }
@@ -731,65 +1895,6 @@ void G_CheckTeamItems( void ) {
 			G_Printf( S_COLOR_YELLOW "WARNING: No team_CTF_blueflag in map" );
 		}
 	}
-#ifdef MISSIONPACK
-	if( g_gametype.integer == GT_1FCTF ) {
-		gitem_t	*item;
-
-		// check for all three flags
-		item = BG_FindItem( "Red Flag" );
-		if ( !item || !itemRegistered[ item - bg_itemlist ] ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_CTF_redflag in map" );
-		}
-		item = BG_FindItem( "Blue Flag" );
-		if ( !item || !itemRegistered[ item - bg_itemlist ] ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_CTF_blueflag in map" );
-		}
-		item = BG_FindItem( "Neutral Flag" );
-		if ( !item || !itemRegistered[ item - bg_itemlist ] ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_CTF_neutralflag in map" );
-		}
-	}
-
-	if( g_gametype.integer == GT_OBELISK ) {
-		gentity_t	*ent;
-
-		// check for the two obelisks
-		ent = NULL;
-		ent = G_Find( ent, FOFS(classname), "team_redobelisk" );
-		if( !ent ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_redobelisk in map" );
-		}
-
-		ent = NULL;
-		ent = G_Find( ent, FOFS(classname), "team_blueobelisk" );
-		if( !ent ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_blueobelisk in map" );
-		}
-	}
-
-	if( g_gametype.integer == GT_HARVESTER ) {
-		gentity_t	*ent;
-
-		// check for all three obelisks
-		ent = NULL;
-		ent = G_Find( ent, FOFS(classname), "team_redobelisk" );
-		if( !ent ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_redobelisk in map" );
-		}
-
-		ent = NULL;
-		ent = G_Find( ent, FOFS(classname), "team_blueobelisk" );
-		if( !ent ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_blueobelisk in map" );
-		}
-
-		ent = NULL;
-		ent = G_Find( ent, FOFS(classname), "team_neutralobelisk" );
-		if( !ent ) {
-			G_Printf( S_COLOR_YELLOW "WARNING: No team_neutralobelisk in map" );
-		}
-	}
-#endif
 }
 
 /*
@@ -803,12 +1908,45 @@ void ClearRegisteredItems( void ) {
 	// players always start with the base weapon
 	RegisterItem( BG_FindItemForWeapon( WP_MACHINEGUN ) );
 	RegisterItem( BG_FindItemForWeapon( WP_GAUNTLET ) );
-#ifdef MISSIONPACK
-	if( g_gametype.integer == GT_HARVESTER ) {
-		RegisterItem( BG_FindItem( "Red Cube" ) );
-		RegisterItem( BG_FindItem( "Blue Cube" ) );
+	RegisterItem( BG_FindItem( "Bullets" ) );
+
+	if ( !g_noweapons.integer ) {
+		RegisterItem( BG_FindItemForWeapon( WP_SHOTGUN ) );
+		RegisterItem( BG_FindItem( "Shells" ) );
+		RegisterItem( BG_FindItemForWeapon( WP_GRENADE_LAUNCHER ) );
+		RegisterItem( BG_FindItem( "Grenades" ) );
+		RegisterItem( BG_FindItemForWeapon( WP_ROCKET_LAUNCHER ) );
+		RegisterItem( BG_FindItem( "Rockets" ) );
+		RegisterItem( BG_FindItemForWeapon( WP_LIGHTNING ) );
+		RegisterItem( BG_FindItem( "Lightning" ) );
+		RegisterItem( BG_FindItemForWeapon( WP_RAILGUN ) );
+		RegisterItem( BG_FindItem( "Slugs" ) );
+		RegisterItem( BG_FindItemForWeapon( WP_PLASMAGUN ) );
+		RegisterItem( BG_FindItem( "Cells" ) );
+		RegisterItem( BG_FindItemForWeapon( WP_BFG ) );
+		RegisterItem( BG_FindItem( "Bfg Ammo" ) );
 	}
-#endif
+
+	RegisterItem( BG_FindItemForWeapon( WP_GRAPPLING_HOOK ) );
+	RegisterItem( BG_FindItemForWeapon( WP_BOOMSTICK ) );
+	RegisterItem( BG_FindItemForWeapon( WP_PISTOL ) );
+	RegisterItem( BG_FindItemForWeapon( WP_HANDGRENADES ) );
+
+	if ( !g_noweapons.integer ) {
+		RegisterItem( BG_FindItem( "Backpack" ) );
+		RegisterItem( BG_FindItem( "Quad Damage" ) );
+		RegisterItem( BG_FindItem( "Invulnerability" ) );
+		RegisterItem( BG_FindItem( "Speed" ) );
+		RegisterItem( BG_FindItem( "Invisibility" ) );
+		RegisterItem( BG_FindItem( "Regeneration" ) );
+		RegisterItem( BG_FindItem( "Flight" ) );
+		RegisterItem( BG_FindItem( "Vengeance" ) );
+		RegisterItem( BG_FindItem( "Personal Teleporter" ) );
+		RegisterItem( BG_FindItemForPowerup( PW_AUTODOC ) );
+		RegisterItem( BG_FindItemForPowerup( PW_AMPLIFIER ) );
+		RegisterItem( BG_FindItemForPowerup( PW_TIMEACCEL ) );
+		RegisterItem( BG_FindItemForPowerup( PW_DISRUPTOR ) );
+	}
 }
 
 /*
@@ -882,7 +2020,7 @@ void G_SpawnItem (gentity_t *ent, gitem_t *item) {
 	G_SpawnFloat( "wait", "0", &ent->wait );
 
 	RegisterItem( item );
-	if ( G_ItemDisabled(item) )
+	if ( !G_ItemAllowed( item ) )
 		return;
 
 	ent->item = item;
@@ -897,12 +2035,6 @@ void G_SpawnItem (gentity_t *ent, gitem_t *item) {
 		G_SoundIndex( "sound/items/poweruprespawn.wav" );
 		G_SpawnFloat( "noglobalsound", "0", &ent->speed);
 	}
-
-#ifdef MISSIONPACK
-	if ( item->giType == IT_PERSISTANT_POWERUP ) {
-		ent->s.generic1 = ent->spawnflags;
-	}
-#endif
 }
 
 
@@ -996,7 +2128,7 @@ void G_RunItem( gentity_t *ent ) {
 
 	// if it is in a nodrop volume, remove it
 	contents = trap_PointContents( ent->r.currentOrigin, -1 );
-	if ( contents & CONTENTS_NODROP ) {
+	if ( ( contents & CONTENTS_NODROP ) && ent->item->giType != IT_PERSISTANT_POWERUP ) {
 		if (ent->item && ent->item->giType == IT_TEAM) {
 			Team_FreeEntity(ent);
 		} else {
@@ -1005,6 +2137,10 @@ void G_RunItem( gentity_t *ent ) {
 		return;
 	}
 
+	if ( ( contents & CONTENTS_NODROP ) && ent->item->giType == IT_PERSISTANT_POWERUP ) {
+		ent->think = TechRespawnThink;
+		ent->nextthink = level.time;
+	}
+
 	G_BounceItem( ent, &tr );
 }
-

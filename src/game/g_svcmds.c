@@ -363,6 +363,51 @@ void	Svcmd_EntityList_f (void) {
 		case ET_GRAPPLE:
 			G_Printf("ET_GRAPPLE          ");
 			break;
+		case ET_TEAM:
+			G_Printf("ET_TEAM             ");
+			break;
+		case ET_BREAKABLE:
+			G_Printf("ET_BREAKABLE        ");
+			break;
+		case ET_EXPLODEBARREL:
+			G_Printf("ET_EXPLODEBARREL    ");
+			break;
+		case ET_EARTHMISSILE:
+			G_Printf("ET_EARTHMISSILE     ");
+			break;
+		case ET_DOOMMISSILE:
+			G_Printf("ET_DOOMMISSILE      ");
+			break;
+		case ET_SLIPGATEMISSILE:
+			G_Printf("ET_SLIPGATEMISSILE  ");
+			break;
+		case ET_STROGGMISSILE:
+			G_Printf("ET_STROGGMISSILE    ");
+			break;
+		case ET_VENGEANCEMISSILE:
+			G_Printf("ET_VENGEANCEMISSILE ");
+			break;
+		case ET_GENERICMISSILE1:
+			G_Printf("ET_GENERICMISSILE1        ");
+			break;
+		case ET_EARTH_SHOOTER:
+			G_Printf("ET_EARTH_SHOOTER    ");
+			break;
+		case ET_DOOM_SHOOTER:
+			G_Printf("ET_DOOM_SHOOTER     ");
+			break;
+		case ET_SLIPGATE_SHOOTER:
+			G_Printf("ET_SLIPGATE_SHOOTER ");
+			break;
+		case ET_STROGG_SHOOTER:
+			G_Printf("ET_STROGG_SHOOTER   ");
+			break;
+		case ET_SHOOTER:
+			G_Printf("ET_SHOOTER          ");
+			break;
+		case ET_SHOOTER2:
+			G_Printf("ET_SHOOTER2        ");
+			break;
 		default:
 			G_Printf("%3i                 ", check->s.eType);
 			break;

@@ -116,6 +116,25 @@ field_t fields[] = {
 	{"angle", FOFS(s.angles), F_ANGLEHACK},
 	{"targetShaderName", FOFS(targetShaderName), F_LSTRING},
 	{"targetShaderNewName", FOFS(targetShaderNewName), F_LSTRING},
+	{"splashdamage", FOFS(splashDamage), F_INT},
+	{"splashradius", FOFS(splashRadius), F_INT},
+	{"refiredelay", FOFS(refiredelay), F_FLOAT},
+	{"randomdelay", FOFS(randomdelay), F_FLOAT},
+	{"fireduration", FOFS(fireduration), F_FLOAT},
+	{"timeoffset", FOFS(timeoffset), F_FLOAT},
+	{"randomduration", FOFS(randomduration), F_FLOAT},
+	{"randomidle", FOFS(randomidle), F_FLOAT},
+	{"idleduration", FOFS(idleduration), F_FLOAT},
+	{"constantfire", FOFS(constantfire), F_INT},
+	{"scanlock", FOFS(scanlock), F_INT},
+	{"scanrange", FOFS(scanrange), F_FLOAT},
+	{"constantscan", FOFS(constantscan), F_INT},
+	{"toggle", FOFS(toggle), F_INT},
+	{"damagefactor", FOFS(damagefactor), F_FLOAT},
+	{"silenced", FOFS(silenced), F_INT},
+	{"obituary", FOFS(obituary), F_LSTRING},
+	{"color", FOFS(color), F_INT},
+	{"radius", FOFS(radius), F_INT},
 
 	{NULL}
 };
@@ -143,6 +162,8 @@ void SP_func_button (gentity_t *ent);
 void SP_func_door (gentity_t *ent);
 void SP_func_train (gentity_t *ent);
 void SP_func_timer (gentity_t *self);
+void SP_func_breakable( gentity_t *ent );
+void SP_func_explodebarrel( gentity_t *ent );
 
 void SP_trigger_always (gentity_t *ent);
 void SP_trigger_multiple (gentity_t *ent);
@@ -176,9 +197,52 @@ void SP_misc_model(gentity_t *ent);
 void SP_misc_portal_camera(gentity_t *ent);
 void SP_misc_portal_surface(gentity_t *ent);
 
-void SP_shooter_rocket( gentity_t *ent );
-void SP_shooter_plasma( gentity_t *ent );
+void SP_shooter_earth_pistol( gentity_t *ent );
+void SP_shooter_earth_mp40( gentity_t *ent );
+void SP_shooter_earth_gat( gentity_t *ent );
+void SP_shooter_earth_dualgats( gentity_t *ent );
+void SP_shooter_earth_mortar( gentity_t *ent );
+void SP_shooter_earth_rifle( gentity_t *ent );
+void SP_shooter_earth_napalm( gentity_t *ent );
+void SP_shooter_earth_handgrenade( gentity_t *ent );
+void SP_shooter_doom_pistol( gentity_t *ent );
+void SP_shooter_doom_12gauge( gentity_t *ent );
+void SP_shooter_doom_combat_shotgun( gentity_t *ent );
+void SP_shooter_doom_heavy_chaingun( gentity_t *ent );
+void SP_shooter_doom_rocket( gentity_t *ent );
+void SP_shooter_doom_plasma( gentity_t *ent );
+void SP_shooter_doom_bfg9000( gentity_t *ent );
+void SP_shooter_slipgate_boomstick( gentity_t *ent );
+void SP_shooter_slipgate_double_shotgun( gentity_t *ent );
+void SP_shooter_slipgate_nailgun( gentity_t *ent );
+void SP_shooter_slipgate_super_nailgun( gentity_t *ent );
+void SP_shooter_slipgate_grenade( gentity_t *ent );
+void SP_shooter_slipgate_rocket( gentity_t *ent );
+void SP_shooter_slipgate_shaft( gentity_t *ent );
+void SP_shooter_strogg_blaster( gentity_t *ent );
+void SP_shooter_strogg_shotgun( gentity_t *ent );
+void SP_shooter_strogg_super_shotgun( gentity_t *ent );
+void SP_shooter_strogg_machinegun( gentity_t *ent );
+void SP_shooter_strogg_chaingun( gentity_t *ent );
+void SP_shooter_strogg_grenade( gentity_t *ent );
+void SP_shooter_strogg_rocket( gentity_t *ent );
+void SP_shooter_strogg_hyperblaster( gentity_t *ent );
+void SP_shooter_strogg_railgun( gentity_t *ent );
+void SP_shooter_strogg_bfg10k( gentity_t *ent );
+void SP_shooter_strogg_handgrenade( gentity_t *ent );
+void SP_shooter_machinegun( gentity_t *ent );
+void SP_shooter_shotgun( gentity_t *ent );
 void SP_shooter_grenade( gentity_t *ent );
+void SP_shooter_rocket( gentity_t *ent );
+void SP_shooter_lightning( gentity_t *ent );
+void SP_shooter_railgun( gentity_t *ent );
+void SP_shooter_plasma( gentity_t *ent );
+void SP_shooter_old_bfg( gentity_t *ent );
+void SP_shooter_bfg( gentity_t *ent );
+void SP_shooter_lavaball( gentity_t *ent );
+void SP_shooter_laser( gentity_t *ent );
+void SP_shooter_napalm( gentity_t *ent );
+void SP_shooter_napalm2( gentity_t *ent );
 
 void SP_team_CTF_redplayer( gentity_t *ent );
 void SP_team_CTF_blueplayer( gentity_t *ent );
@@ -191,7 +255,7 @@ void SP_team_blueobelisk( gentity_t *ent );
 void SP_team_redobelisk( gentity_t *ent );
 void SP_team_neutralobelisk( gentity_t *ent );
 #endif
-void SP_item_botroam( gentity_t *ent ) {};
+void SP_item_botroam( gentity_t *ent );
 
 spawn_t	spawns[] = {
 	// info entities don't do anything at all, but provide positional
@@ -213,6 +277,8 @@ spawn_t	spawns[] = {
 	{"func_train", SP_func_train},
 	{"func_group", SP_info_null},
 	{"func_timer", SP_func_timer},			// rename trigger_timer?
+	{"func_breakable", SP_func_breakable},
+	{"func_explodebarrel", SP_func_explodebarrel},
 
 	// Triggers are brush objects that cause an effect when contacted
 	// by a living player, usually involving firing targets.
@@ -249,9 +315,52 @@ spawn_t	spawns[] = {
 	{"misc_portal_surface", SP_misc_portal_surface},
 	{"misc_portal_camera", SP_misc_portal_camera},
 
-	{"shooter_rocket", SP_shooter_rocket},
+	{"shooter_earth_pistol", SP_shooter_earth_pistol},
+	{"shooter_earth_mp40", SP_shooter_earth_mp40},
+	{"shooter_earth_gat", SP_shooter_earth_gat},
+	{"shooter_earth_dualgats", SP_shooter_earth_dualgats},
+	{"shooter_earth_mortar", SP_shooter_earth_mortar},
+	{"shooter_earth_rifle", SP_shooter_earth_rifle},
+	{"shooter_earth_napalm", SP_shooter_earth_napalm},
+	{"shooter_earth_handgrenade", SP_shooter_earth_handgrenade},
+	{"shooter_doom_pistol", SP_shooter_doom_pistol},
+	{"shooter_doom_12gauge", SP_shooter_doom_12gauge},
+	{"shooter_doom_combat_shotgun", SP_shooter_doom_combat_shotgun},
+	{"shooter_doom_heavy_chaingun", SP_shooter_doom_heavy_chaingun},
+	{"shooter_doom_rocket", SP_shooter_doom_rocket},
+	{"shooter_doom_plasma", SP_shooter_doom_plasma},
+	{"shooter_doom_bfg9000", SP_shooter_doom_bfg9000},
+	{"shooter_slipgate_boomstick", SP_shooter_slipgate_boomstick},
+	{"shooter_slipgate_double_shotgun", SP_shooter_slipgate_double_shotgun},
+	{"shooter_slipgate_nailgun", SP_shooter_slipgate_nailgun},
+	{"shooter_slipgate_super_nailgun", SP_shooter_slipgate_super_nailgun},
+	{"shooter_slipgate_grenade", SP_shooter_slipgate_grenade},
+	{"shooter_slipgate_rocket", SP_shooter_slipgate_rocket},
+	{"shooter_slipgate_shaft", SP_shooter_slipgate_shaft},
+	{"shooter_strogg_blaster", SP_shooter_strogg_blaster},
+	{"shooter_strogg_shotgun", SP_shooter_strogg_shotgun},
+	{"shooter_strogg_super_shotgun", SP_shooter_strogg_super_shotgun},
+	{"shooter_strogg_machinegun", SP_shooter_strogg_machinegun},
+	{"shooter_strogg_chaingun", SP_shooter_strogg_chaingun},
+	{"shooter_strogg_grenade", SP_shooter_strogg_grenade},
+	{"shooter_strogg_rocket", SP_shooter_strogg_rocket},
+	{"shooter_strogg_hyperblaster", SP_shooter_strogg_hyperblaster},
+	{"shooter_strogg_railgun", SP_shooter_strogg_railgun},
+	{"shooter_strogg_bfg10k", SP_shooter_strogg_bfg10k},
+	{"shooter_strogg_handgrenade", SP_shooter_strogg_handgrenade},
+	{"shooter_machinegun", SP_shooter_machinegun},
+	{"shooter_shotgun", SP_shooter_shotgun},
 	{"shooter_grenade", SP_shooter_grenade},
+	{"shooter_rocket", SP_shooter_rocket},
+	{"shooter_lightning", SP_shooter_lightning},
+	{"shooter_railgun", SP_shooter_railgun},
 	{"shooter_plasma", SP_shooter_plasma},
+	{"shooter_old_bfg", SP_shooter_old_bfg},
+	{"shooter_bfg", SP_shooter_bfg},
+	{"shooter_lavaball", SP_shooter_lavaball},
+	{"shooter_laser", SP_shooter_laser},
+	{"shooter_napalm", SP_shooter_napalm},
+	{"shooter_napalm2", SP_shooter_napalm2},
 
 	{"team_CTF_redplayer", SP_team_CTF_redplayer},
 	{"team_CTF_blueplayer", SP_team_CTF_blueplayer},
@@ -268,6 +377,23 @@ spawn_t	spawns[] = {
 
 	{0, 0}
 };
+
+/*
+===============
+G_ItemAllowed
+===============
+*/
+qboolean G_ItemAllowed( gitem_t *item ) {
+	qboolean	allow = qtrue;
+
+	if ( g_noweapons.integer == 1 && item->giType == IT_WEAPON ) {
+		allow = qfalse;
+	}
+	if ( item->giType == IT_POWERUP && ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+		allow = qfalse;
+	}
+	return allow;
+}
 
 /*
 ===============
@@ -441,20 +567,6 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 		}
 	}
 
-#ifdef MISSIONPACK
-	G_SpawnInt( "notta", "0", &i );
-	if ( i ) {
-		G_FreeEntity( ent );
-		return;
-	}
-#else
-	G_SpawnInt( "notq3a", "0", &i );
-	if ( i ) {
-		G_FreeEntity( ent );
-		return;
-	}
-#endif
-
 	if( G_SpawnString( "gametype", NULL, &value ) ) {
 		if( g_gametype.integer >= GT_FFA && g_gametype.integer < GT_MAX_GAME_TYPE ) {
 			gametypeName = gametypeNames[g_gametype.integer];
@@ -467,6 +579,10 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 		}
 	}
 
+	if ( ent->item->giType == IT_HOLDABLE && ent->item->giTag == HI_KAMIKAZE ) {
+		ent->fixedHoldable = qtrue;
+	}
+
 	// move editor origin to pos
 	VectorCopy( ent->s.origin, ent->s.pos.trBase );
 	VectorCopy( ent->s.origin, ent->r.currentOrigin );
@@ -474,6 +590,16 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 	// if we didn't get a classname, don't bother spawning anything
 	if ( !G_CallSpawn( ent ) ) {
 		G_FreeEntity( ent );
+		return;
+	}
+
+	for ( i = 0; i < 3; i++ ) {
+		if ( ent->r.currentOrigin[i] < level.mapMins[i] ) {
+			level.mapMins[i] = ent->r.currentOrigin[i];
+		}
+		if ( ent->r.currentOrigin[i] > level.mapMaxs[i] ) {
+			level.mapMaxs[i] = ent->r.currentOrigin[i];
+		}
 	}
 }
 
@@ -568,6 +694,9 @@ Every map should have exactly one worldspawn.
 */
 void SP_worldspawn( void ) {
 	char	*s;
+	int		len;
+	char	motd[5000];
+	fileHandle_t	f;
 
 	G_SpawnString( "classname", "", &s );
 	if ( Q_stricmp( s, "worldspawn" ) ) {
@@ -576,6 +705,7 @@ void SP_worldspawn( void ) {
 
 	// make some data visible to connecting client
 	trap_SetConfigstring( CS_GAME_VERSION, GAME_VERSION );
+	trap_SetConfigstring( CS_GEN_VERSION, GEN_VERSION );
 
 	trap_SetConfigstring( CS_LEVEL_START_TIME, va("%i", level.startTime ) );
 
@@ -587,8 +717,27 @@ void SP_worldspawn( void ) {
 
 	trap_SetConfigstring( CS_MOTD, g_motd.string );		// message of the day
 
+	len = trap_FS_FOpenFile( "motd.cfg", &f, FS_READ );
+	if ( len <= 0 ) {
+		strncpy( motd, "", sizeof( motd ) );
+	} else {
+		trap_FS_Read( motd, len, f );
+		trap_FS_FCloseFile( f );
+	}
+	if ( len >= 4999 ) {
+		Com_Printf( "File MOTD.CFG too long\n" );
+		strncpy( motd, "", sizeof( motd ) );
+	}
+	trap_SetConfigstring( CS_MOTD_FILE, motd );
+
 	G_SpawnString( "gravity", "800", &s );
 	trap_Cvar_Set( "g_gravity", s );
+
+	G_SpawnString( "atmosphere", "", &s );
+	trap_SetConfigstring( CS_ATMOSEFFECT, s );
+
+	G_SpawnString( "itemrainspawn", "", &s );
+	trap_SetConfigstring( CS_ITEMRAINSPAWN, s );
 
 	G_SpawnString( "enableDust", "0", &s );
 	trap_Cvar_Set( "g_enableDust", s );

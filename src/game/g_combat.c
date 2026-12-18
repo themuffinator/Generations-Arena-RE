@@ -73,7 +73,7 @@ TossClientItems
 Toss the weapon and powerups for the killed player
 =================
 */
-void TossClientItems( gentity_t *self ) {
+void TossClientItems( gentity_t *self, qboolean disconnect ) {
 	gitem_t		*item;
 	int			weapon;
 	float		angle;
@@ -87,7 +87,7 @@ void TossClientItems( gentity_t *self ) {
 	// weapon that isn't the mg or gauntlet.  Without this, a client
 	// can pick up a weapon, be killed, and not drop the weapon because
 	// their weapon change hasn't completed yet and they are still holding the MG.
-	if ( weapon == WP_MACHINEGUN || weapon == WP_GRAPPLING_HOOK ) {
+	if ( weapon == WP_GRAPPLING_HOOK ) {
 		if ( self->client->ps.weaponstate == WEAPON_DROPPING ) {
 			weapon = self->client->pers.cmd.weapon;
 		}
@@ -96,31 +96,92 @@ void TossClientItems( gentity_t *self ) {
 		}
 	}
 
-	if ( weapon > WP_MACHINEGUN && weapon != WP_GRAPPLING_HOOK && 
-		self->client->ps.ammo[ weapon ] ) {
-		// find the item type for this weapon
-		item = BG_FindItemForWeapon( weapon );
+	if ( self->client->ps.stats[STAT_PLAYERCLASS] == CLASS_SLIPGATE &&
+		( !disconnect || self->client->ps.pm_type != PM_DEAD ) &&
+		!( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+		item = BG_FindItem( "Backpack" );
+		drop = Drop_Item( self, item, 10 );
+		drop->bpShells = self->client->ps.ammo[WP_SHOTGUN];
+		drop->bpCells = self->client->ps.ammo[WP_LIGHTNING];
+		drop->bpRockets = self->client->ps.ammo[WP_ROCKET_LAUNCHER];
+		drop->bpBullets = self->client->ps.ammo[WP_MACHINEGUN];
+		if ( self->client->ps.ammo[weapon] ) {
+			switch ( weapon ) {
+			case WP_SHOTGUN:
+			case WP_BOOMSTICK:
+				drop->bpShells -= 5;
+				if ( drop->bpShells < 0 ) {
+					drop->bpShells = 0;
+				}
+				break;
+			case WP_LIGHTNING:
+				drop->bpCells -= 15;
+				if ( drop->bpCells < 0 ) {
+					drop->bpCells = 0;
+				}
+				break;
+			case WP_GRENADE_LAUNCHER:
+			case WP_ROCKET_LAUNCHER:
+				drop->bpRockets -= 5;
+				if ( drop->bpRockets < 0 ) {
+					drop->bpRockets = 0;
+				}
+				break;
+			case WP_MACHINEGUN:
+			case WP_PLASMAGUN:
+				drop->bpBullets -= 30;
+				if ( drop->bpBullets < 0 ) {
+					drop->bpBullets = 0;
+				}
+				break;
+			}
+		}
+	}
+
+	if ( weapon > WP_GAUNTLET && weapon != WP_GRAPPLING_HOOK && weapon != WP_PISTOL &&
+		self->client->ps.ammo[ weapon ] && !( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+		if ( weapon == WP_HANDGRENADES && self->client->ps.ammo[ weapon ] ) {
+			item = BG_FindItem( "Grenades" );
+		} else {
+			// find the item type for this weapon
+			item = BG_FindItemForWeapon( weapon );
+		}
 
 		// spawn the item
 		Drop_Item( self, item, 0 );
 	}
 
+	if ( self->client->ps.stats[STAT_PERSISTANT_POWERUP] ) {
+		item = BG_FindItemForPowerup( bg_itemlist[ self->client->ps.stats[STAT_PERSISTANT_POWERUP] ].giTag );
+		Drop_Item( self, item, 0 );
+	}
+
 	// drop all the powerups if not in teamplay
-	if ( g_gametype.integer != GT_TEAM ) {
+	if ( g_gametype.integer != GT_TEAM || ( g_dmflags.integer & DF_POWERUPS_DROP ) || ( g_dmflags.integer & DF_CTF_TECHS ) ) {
 		angle = 45;
-		for ( i = 1 ; i < PW_NUM_POWERUPS ; i++ ) {
-			if ( self->client->ps.powerups[ i ] > level.time ) {
+		for ( i = 0 ; i < PW_NUM_POWERUPS ; i++ ) {
+			if ( i == PW_BATTLESUIT && ( self->client->ps.pm_flags & PMF_SPAWNPROTECT ) ) {
+				continue;
+			}
+			if ( self->client->ps.powerups[ i ] > level.time ||
+				( self->client->ps.powerups[ i ] == -1 &&
+				( i == PW_AUTODOC || i == PW_DISRUPTOR || i == PW_AMPLIFIER || i == PW_TIMEACCEL ) ) ) {
 				item = BG_FindItemForPowerup( i );
 				if ( !item ) {
 					continue;
 				}
-				drop = Drop_Item( self, item, angle );
-				// decide how many seconds it has left
-				drop->count = ( self->client->ps.powerups[ i ] - level.time ) / 1000;
-				if ( drop->count < 1 ) {
-					drop->count = 1;
+				if ( ( g_dmflags.integer & DF_POWERUPS_DROP ) ||
+					item->giTag == PW_NEUTRALFLAG || item->giTag == PW_REDFLAG || item->giTag == PW_BLUEFLAG ||
+					( ( g_dmflags.integer & DF_CTF_TECHS ) &&
+					( item->giTag == PW_AUTODOC || item->giTag == PW_DISRUPTOR || item->giTag == PW_AMPLIFIER || item->giTag == PW_TIMEACCEL ) ) ) {
+					drop = Drop_Item( self, item, angle );
+					// decide how many seconds it has left
+					drop->count = ( self->client->ps.powerups[ i ] - level.time ) / 1000;
+					if ( drop->count < 1 ) {
+						drop->count = 1;
+					}
+					angle += 45;
 				}
-				angle += 45;
 			}
 		}
 	}
@@ -178,7 +239,7 @@ void TossClientCubes( gentity_t *self ) {
 	drop->think = G_FreeEntity;
 	drop->spawnflags = self->client->sess.sessionTeam;
 }
-
+#endif
 
 /*
 =================
@@ -192,21 +253,22 @@ void TossClientPersistantPowerups( gentity_t *ent ) {
 		return;
 	}
 
-	if( !ent->client->persistantPowerup ) {
+	if( !ent->client->holdableEnt ) {
 		return;
 	}
 
-	powerup = ent->client->persistantPowerup;
+	powerup = ent->client->holdableEnt;
 
 	powerup->r.svFlags &= ~SVF_NOCLIENT;
 	powerup->s.eFlags &= ~EF_NODRAW;
 	powerup->r.contents = CONTENTS_TRIGGER;
+	powerup->think = TechRespawnThink;
+	powerup->nextthink = level.time + 30000 + crandom() * 5000;
 	trap_LinkEntity( powerup );
 
 	ent->client->ps.stats[STAT_PERSISTANT_POWERUP] = 0;
-	ent->client->persistantPowerup = NULL;
+	ent->client->holdableEnt = NULL;
 }
-#endif
 
 
 /*
@@ -240,24 +302,6 @@ GibEntity
 ==================
 */
 void GibEntity( gentity_t *self, int killer ) {
-	gentity_t *ent;
-	int i;
-
-	//if this entity still has kamikaze
-	if (self->s.eFlags & EF_KAMIKAZE) {
-		// check if there is a kamikaze timer around for this owner
-		for (i = 0; i < MAX_GENTITIES; i++) {
-			ent = &g_entities[i];
-			if (!ent->inuse)
-				continue;
-			if (ent->activator != self)
-				continue;
-			if (strcmp(ent->classname, "kamikaze timer"))
-				continue;
-			G_FreeEntity(ent);
-			break;
-		}
-	}
 	G_AddEvent( self, EV_GIB_PLAYER, killer );
 	self->takedamage = qfalse;
 	self->s.eType = ET_INVISIBLE;
@@ -307,14 +351,78 @@ char	*modNames[] = {
 	"MOD_SUICIDE",
 	"MOD_TARGET_LASER",
 	"MOD_TRIGGER_HURT",
-#ifdef MISSIONPACK
-	"MOD_NAIL",
-	"MOD_CHAINGUN",
-	"MOD_PROXIMITY_MINE",
-	"MOD_KAMIKAZE",
-	"MOD_JUICED",
-#endif
-	"MOD_GRAPPLE"
+	"MOD_GRAPPLE",
+	"MOD_EARTH_KNIFE",
+	"MOD_EARTH_LUGER",
+	"MOD_EARTH_MACHINEGUN",
+	"MOD_EARTH_GATLING_GUN",
+	"MOD_EARTH_DUALGATS",
+	"MOD_EARTH_MORTAR",
+	"MOD_EARTH_MORTAR_GIB",
+	"MOD_EARTH_MORTAR_SPLASH",
+	"MOD_EARTH_RIFLE",
+	"MOD_EARTH_RIFLE_RICOCHET",
+	"MOD_EARTH_FLAMETHROWER",
+	"MOD_EARTH_NAPALM",
+	"MOD_EARTH_BURN",
+	"MOD_EARTH_HG",
+	"MOD_EARTH_HG_SPLASH",
+	"MOD_EARTH_HG_HOLD",
+	"MOD_EARTH_HG_SHRAPNEL",
+	"MOD_FIST",
+	"MOD_CHAINSAW",
+	"MOD_DOOM_PISTOL",
+	"MOD_DOOM_BOOMSTICK",
+	"MOD_DOOM_SHOTGUN",
+	"MOD_DOOM_CHAINGUN",
+	"MOD_DOOM_ROCKET",
+	"MOD_DOOM_ROCKET_GIB",
+	"MOD_DOOM_ROCKET_SPLASH",
+	"MOD_DOOM_PLASMA",
+	"MOD_BFG9000",
+	"MOD_BFG9000_FLASH",
+	"MOD_SLIPGATE_LIGHTNING_DISCHARGE_LAVA",
+	"MOD_SLIPGATE_LIGHTNING_DISCHARGE_SLIME",
+	"MOD_SLIPGATE_LIGHTNING_DISCHARGE",
+	"MOD_SLIPGATE_AXE",
+	"MOD_SLIPGATE_SHOTGUN",
+	"MOD_SLIPGATE_SSG",
+	"MOD_SLIPGATE_NAILGUN",
+	"MOD_SLIPGATE_SNG",
+	"MOD_SLIPGATE_GRENADE",
+	"MOD_SLIPGATE_GRENADE_GIB",
+	"MOD_SLIPGATE_GRENADE_SPLASH",
+	"MOD_SLIPGATE_ROCKET",
+	"MOD_SLIPGATE_ROCKET_GIB",
+	"MOD_SLIPGATE_ROCKET_SPLASH",
+	"MOD_SLIPGATE_SHAFT",
+	"MOD_STROGG_BLASTER",
+	"MOD_STROGG_SHOTGUN",
+	"MOD_STROGG_SSG",
+	"MOD_STROGG_MACHINEGUN",
+	"MOD_STROGG_CHAINGUN",
+	"MOD_STROGG_GRENADE",
+	"MOD_STROGG_GRENADE_SPLASH",
+	"MOD_STROGG_ROCKET",
+	"MOD_STROGG_ROCKET_SPLASH",
+	"MOD_STROGG_RAILGUN",
+	"MOD_STROGG_HYPERBLASTER",
+	"MOD_BFG10K",
+	"MOD_BFG10K_SPLASH",
+	"MOD_BFG10K_LASER",
+	"MOD_BFG10K_FLASH",
+	"MOD_STROGG_HG",
+	"MOD_STROGG_HG_SPLASH",
+	"MOD_STROGG_HG_HOLD",
+	"MOD_VENGEANCE",
+	"MOD_VENGEANCE_SPLASH",
+	"MOD_VENGEANCE_SUICIDE",
+	"MOD_KEEN_BFG",
+	"MOD_KEEN_BFG_SPLASH",
+	"MOD_BARREL",
+	"MOD_LAVABALL",
+	"MOD_BFG_PARTICLE",
+	"MOD_Q3BFG_FLASH"
 };
 
 #ifdef MISSIONPACK
@@ -389,10 +497,9 @@ void CheckAlmostCapture( gentity_t *self, gentity_t *attacker ) {
 			// if the player was *very* close
 			VectorSubtract( self->client->ps.origin, ent->s.origin, dir );
 			if ( VectorLength(dir) < 200 ) {
-				self->client->ps.persistant[PERS_PLAYEREVENTS] ^= PLAYEREVENT_HOLYSHIT;
-				if ( attacker->client ) {
-					attacker->client->ps.persistant[PERS_PLAYEREVENTS] ^= PLAYEREVENT_HOLYSHIT;
-				}
+				gentity_t *te;
+				te = G_TempEntity( ent->s.pos.trBase, EV_HOLYSHIT );
+				te->r.svFlags |= SVF_BROADCAST;
 			}
 		}
 	}
@@ -452,21 +559,118 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		return;
 	}
 
+	if ( attacker != self && self->client->ps.powerups[PW_VENGEANCE] &&
+		meansOfDeath != MOD_UNKNOWN && meansOfDeath != MOD_WATER && meansOfDeath != MOD_SLIME &&
+		meansOfDeath != MOD_LAVA && meansOfDeath != MOD_CRUSH && meansOfDeath != MOD_FALLING &&
+		meansOfDeath != MOD_SUICIDE && meansOfDeath != MOD_TARGET_LASER && meansOfDeath != MOD_TRIGGER_HURT &&
+		meansOfDeath != MOD_LAVABALL ) {
+		vec3_t		dir, start, end, start2;
+		gentity_t	*spawner;
+		trace_t		tr;
+		float		dist, h;
+
+		VectorCopy( self->client->ps.origin, start );
+		VectorCopy( self->client->ps.origin, start2 );
+		start[2] += 16;
+		start2[2] += 32;
+		VectorCopy( start, dir );
+		dir[2] += 128;
+		VectorSubtract( dir, self->client->ps.origin, dir );
+		VectorNormalize( dir );
+		VectorMA( start, 128, dir, end );
+		trap_Trace( &tr, start, NULL, NULL, end, self->s.number, MASK_SOLID );
+		if ( tr.fraction != 1.0f ) {
+			VectorSubtract( tr.endpos, start, end );
+			dist = VectorLength( end );
+			h = sqrt( 16384 - dist * dist );
+			VectorSubtract( attacker->client->ps.origin, start2, dir );
+			VectorNormalize( dir );
+			dir[2] = 0;
+			VectorMA( tr.endpos, h, dir, end );
+			VectorSubtract( end, start2, dir );
+			VectorNormalize( dir );
+		}
+		spawner = G_Spawn();
+		spawner->parent = self;
+		spawner->classname = "skullSpawner";
+		spawner->vengTarget = attacker;
+		VectorCopy( start, spawner->r.currentOrigin );
+		VectorCopy( dir, spawner->r.currentAngles );
+		spawner->think = Vengeance_SkullSpawner;
+		spawner->nextthink = level.time + 200;
+		trap_LinkEntity( spawner );
+	} else if ( meansOfDeath != MOD_VENGEANCE_SUICIDE ) {
+		self->client->ps.eFlags &= ~EF_KAMIKAZE;
+	}
+
+	if ( self->client->sess.playerClass == CLASS_EARTH && self->client->ps.weaponstate == WEAPON_PRIME ) {
+		gentity_t	*bolt;
+		vec3_t		dir;
+
+		VectorSet( dir, 0, 0, -1 );
+		bolt = G_Spawn();
+		bolt->think = G_EarthHandGrenadeExplode;
+		bolt->nextthink = level.time + self->client->ps.weaponTime;
+		bolt->s.eType = ET_EARTHMISSILE;
+		bolt->r.svFlags = SVF_USE_CURRENT_ORIGIN;
+		bolt->s.weapon = WP_HANDGRENADES;
+		bolt->s.eFlags = EF_BOUNCE_HALF;
+		bolt->r.ownerNum = self->s.number;
+		bolt->parent = self;
+		bolt->clipmask = MASK_SHOT;
+		bolt->target_ent = NULL;
+		bolt->classname = "handgrenade";
+		bolt->damage = 100;
+		bolt->splashDamage = 100;
+		bolt->splashRadius = 150;
+		bolt->methodOfDeath = MOD_EARTH_HG;
+		bolt->splashMethodOfDeath = MOD_EARTH_HG_SPLASH;
+		bolt->s.pos.trType = TR_GRAVITY;
+		bolt->s.pos.trTime = level.time;
+		VectorCopy( self->client->ps.origin, bolt->s.pos.trBase );
+		VectorScale( dir, 0, bolt->s.pos.trDelta );
+		SnapVector( bolt->s.pos.trDelta );
+		VectorCopy( self->client->ps.origin, bolt->r.currentOrigin );
+		trap_LinkEntity( bolt );
+	}
+
+	if ( self->client->sess.playerClass == CLASS_STROGG && self->client->ps.weaponstate == WEAPON_PRIME ) {
+		gentity_t	*bolt;
+		vec3_t		dir;
+
+		VectorSet( dir, 0, 0, 1 );
+		bolt = G_Spawn();
+		bolt->classname = "blownhandgrenade";
+		bolt->nextthink = level.time;
+		bolt->r.svFlags = SVF_USE_CURRENT_ORIGIN;
+		bolt->s.weapon = WP_HANDGRENADES;
+		bolt->s.eFlags = EF_BOUNCE_HALF;
+		bolt->r.ownerNum = self->s.number;
+		bolt->parent = self;
+		bolt->damage = 120;
+		bolt->splashDamage = 120;
+		bolt->splashRadius = 160;
+		bolt->methodOfDeath = MOD_STROGG_HG;
+		bolt->splashMethodOfDeath = MOD_STROGG_HG_HOLD;
+		bolt->clipmask = MASK_SHOT;
+		bolt->target_ent = NULL;
+		bolt->think = G_StroggHandGrenadeExplode;
+		bolt->s.eType = ET_STROGGMISSILE;
+		bolt->s.pos.trType = TR_GRAVITY;
+		bolt->s.pos.trTime = level.time;
+		VectorCopy( self->client->ps.origin, bolt->s.pos.trBase );
+		VectorScale( dir, 0, bolt->s.pos.trDelta );
+		SnapVector( bolt->s.pos.trDelta );
+		VectorCopy( self->client->ps.origin, bolt->r.currentOrigin );
+		trap_LinkEntity( bolt );
+	}
+
 	// check for an almost capture
 	CheckAlmostCapture( self, attacker );
-	// check for a player that almost brought in cubes
-	CheckAlmostScored( self, attacker );
 
 	if (self->client && self->client->hook) {
 		Weapon_HookFree(self->client->hook);
 	}
-#ifdef MISSIONPACK
-	if ((self->client->ps.eFlags & EF_TICKING) && self->activator) {
-		self->client->ps.eFlags &= ~EF_TICKING;
-		self->activator->think = G_FreeEntity;
-		self->activator->nextthink = level.time;
-	}
-#endif
 	self->client->ps.pm_type = PM_DEAD;
 
 	if ( attacker ) {
@@ -486,6 +690,18 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		killerName = "<world>";
 	}
 
+	if ( self->client->ps.stats[STAT_HEALTH] <= GIB_HEALTH ) {
+		if ( meansOfDeath == MOD_SLIPGATE_ROCKET || meansOfDeath == MOD_SLIPGATE_ROCKET_SPLASH ) {
+			meansOfDeath = MOD_SLIPGATE_ROCKET_GIB;
+		} else if ( meansOfDeath == MOD_SLIPGATE_GRENADE || meansOfDeath == MOD_SLIPGATE_GRENADE_SPLASH ) {
+			meansOfDeath = MOD_SLIPGATE_GRENADE_GIB;
+		} else if ( meansOfDeath == MOD_DOOM_ROCKET || meansOfDeath == MOD_DOOM_ROCKET_SPLASH ) {
+			meansOfDeath = MOD_DOOM_ROCKET_GIB;
+		} else if ( meansOfDeath == MOD_EARTH_MORTAR || meansOfDeath == MOD_EARTH_MORTAR_SPLASH ) {
+			meansOfDeath = MOD_EARTH_MORTAR_GIB;
+		}
+	}
+
 	if ( meansOfDeath < 0 || meansOfDeath >= sizeof( modNames ) / sizeof( modNames[0] ) ) {
 		obit = "<bad obituary>";
 	} else {
@@ -497,11 +713,15 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		self->client->pers.netname, obit );
 
 	// broadcast the death event to everyone
-	ent = G_TempEntity( self->r.currentOrigin, EV_OBITUARY );
-	ent->s.eventParm = meansOfDeath;
-	ent->s.otherEntityNum = self->s.number;
-	ent->s.otherEntityNum2 = killer;
-	ent->r.svFlags = SVF_BROADCAST;	// send to everyone
+	if ( attacker->isShooter && attacker->obituary ) {
+		trap_SendServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " %s\n\"", self->client->pers.netname, attacker->obituary ) );
+	} else {
+		ent = G_TempEntity( self->r.currentOrigin, EV_OBITUARY );
+		ent->s.eventParm = meansOfDeath;
+		ent->s.otherEntityNum = self->s.number;
+		ent->s.otherEntityNum2 = killer;
+		ent->r.svFlags = SVF_BROADCAST;	// send to everyone
+	}
 
 	self->enemy = attacker;
 
@@ -515,7 +735,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		} else {
 			AddScore( attacker, self->r.currentOrigin, 1 );
 
-			if( meansOfDeath == MOD_GAUNTLET ) {
+			if( meansOfDeath == MOD_GAUNTLET || meansOfDeath == MOD_FIST ||
+				meansOfDeath == MOD_EARTH_KNIFE || meansOfDeath == MOD_SLIPGATE_AXE ||
+				meansOfDeath == MOD_STROGG_BLASTER ) {
 				
 				// play humiliation on player
 				attacker->client->ps.persistant[PERS_GAUNTLET_FRAG_COUNT]++;
@@ -566,10 +788,16 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		}
 	}
 
+	if ( meansOfDeath == MOD_TELEFRAG && self->client->ps.powerups[PW_BATTLESUIT] ) {
+		gentity_t *te;
+		te = G_TempEntity( self->s.pos.trBase, EV_HOLYSHIT );
+		te->r.svFlags |= SVF_BROADCAST;
+	}
+
 	// if client is in a nodrop area, don't drop anything (but return CTF flags!)
 	contents = trap_PointContents( self->r.currentOrigin, -1 );
 	if ( !( contents & CONTENTS_NODROP )) {
-		TossClientItems( self );
+		TossClientItems( self, qfalse );
 	}
 	else {
 		if ( self->client->ps.powerups[PW_NEUTRALFLAG] ) {		// only happens in One Flag CTF
@@ -582,12 +810,6 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			Team_ReturnFlag( TEAM_BLUE );
 		}
 	}
-#ifdef MISSIONPACK
-	TossClientPersistantPowerups( self );
-	if( g_gametype.integer == GT_HARVESTER ) {
-		TossClientCubes( self );
-	}
-#endif
 
 	Cmd_Score_f( self );		// show scores
 	// send updated scores to any clients that are following this one,
@@ -631,7 +853,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	memset( self->client->ps.powerups, 0, sizeof(self->client->ps.powerups) );
 
 	// never gib in a nodrop
-	if ( (self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP) && g_blood.integer) || meansOfDeath == MOD_SUICIDE) {
+	if ( self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP) && g_blood.integer ) {
 		// gib death
 		GibEntity( self, killer );
 	} else {
@@ -662,20 +884,31 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		self->client->ps.torsoAnim = 
 			( ( self->client->ps.torsoAnim & ANIM_TOGGLEBIT ) ^ ANIM_TOGGLEBIT ) | anim;
 
-		G_AddEvent( self, EV_DEATH1 + i, killer );
+		if ( meansOfDeath == MOD_WATER ) {
+			G_AddEvent( self, EV_DROWN, killer );
+		} else {
+			G_AddEvent( self, EV_DEATH1 + i, killer );
+		}
 
 		// the body can still be gibbed
 		self->die = body_die;
 
 		// globally cycle through the different death animations
 		i = ( i + 1 ) % 3;
-
-#ifdef MISSIONPACK
-		if (self->s.eFlags & EF_KAMIKAZE) {
-			Kamikaze_DeathTimer( self );
-		}
-#endif
 	}
+
+	if ( self->client && self->client->hook ) {
+		Weapon_HookFree( self->client->hook );
+	}
+
+	self->client->ps.stats[STAT_ARMOR] &= ~ARMOR_GREEN;
+	self->client->ps.stats[STAT_ARMOR] &= ~ARMOR_YELLOW;
+	self->client->ps.stats[STAT_ARMOR] &= ~ARMOR_RED;
+	self->client->ps.stats[STAT_ARMOR] &= ~ARMOR_SHARD;
+	self->client->ps.stats[STAT_ARMOR] &= ~256;
+	self->client->ps.stats[STAT_11] = 0;
+	self->client->ps.stats[STAT_TIME] = 0;
+	self->client->ps.stats[STAT_TIME2] = 0;
 
 	trap_LinkEntity (self);
 
@@ -690,8 +923,8 @@ CheckArmor
 int CheckArmor (gentity_t *ent, int damage, int dflags)
 {
 	gclient_t	*client;
-	int			save;
-	int			count;
+	int			save = 0;
+	int			count = 0;
 
 	if (!damage)
 		return 0;
@@ -706,7 +939,39 @@ int CheckArmor (gentity_t *ent, int damage, int dflags)
 
 	// armor
 	count = client->ps.stats[STAT_ARMOR];
-	save = ceil( damage * ARMOR_PROTECTION );
+	switch ( client->sess.playerClass ) {
+	case CLASS_EARTH:
+		save = ceil( damage * 0.9 );
+		break;
+	case CLASS_DOOM:
+		if ( client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) {
+			save = ceil( damage * 0.5 );
+		} else if ( client->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+			save = ceil( damage * 0.33 );
+		}
+		break;
+	case CLASS_SLIPGATE:
+		if ( client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			save = ceil( damage * 0.8 );
+		} else if ( client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+			save = ceil( damage * 0.6 );
+		} else {
+			save = ceil( damage * 0.3 );
+		}
+		break;
+	case CLASS_STROGG:
+		if ( client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			save = ceil( damage * 0.85 );
+		} else if ( client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+			save = ceil( damage * 0.75 );
+		} else {
+			save = ceil( damage * 0.66 );
+		}
+		break;
+	default:
+		save = ceil( damage * ARMOR_PROTECTION );
+		break;
+	}
 	if (save >= count)
 		save = count;
 
@@ -714,6 +979,13 @@ int CheckArmor (gentity_t *ent, int damage, int dflags)
 		return 0;
 
 	client->ps.stats[STAT_ARMOR] -= save;
+	if ( client->ps.stats[STAT_ARMOR] <= 0 ) {
+		client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+		client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+		client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_RED;
+		client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_SHARD;
+		client->ps.stats[STAT_ARMORTYPE] &= ~256;
+	}
 
 	return save;
 }
@@ -834,21 +1106,15 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		return;
 	}
 
+	if ( targ->client && targ->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return;
+	}
+
 	// the intermission has allready been qualified for, so don't
 	// allow any extra scoring
 	if ( level.intermissionQueued ) {
 		return;
 	}
-#ifdef MISSIONPACK
-	if ( targ->client && mod != MOD_JUICED) {
-		if ( targ->client->invulnerabilityTime > level.time) {
-			if ( dir && point ) {
-				G_InvulnerabilityEffect( targ, dir, point, impactpoint, bouncedir );
-			}
-			return;
-		}
-	}
-#endif
 	if ( !inflictor ) {
 		inflictor = &g_entities[ENTITYNUM_WORLD];
 	}
@@ -863,21 +1129,23 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		}
 		return;
 	}
-#ifdef MISSIONPACK
-	if( g_gametype.integer == GT_OBELISK && CheckObeliskAttack( targ, attacker ) ) {
+	if ( targ->s.eType == ET_BREAKABLE ) {
+		targ->health -= damage;
+		G_BreakGlass( targ, point, mod );
 		return;
 	}
-#endif
-	// reduce damage by the attacker's handicap value
-	// unless they are rocket jumping
-	if ( attacker->client && attacker != targ ) {
-		max = attacker->client->ps.stats[STAT_MAX_HEALTH];
-#ifdef MISSIONPACK
-		if( bg_itemlist[attacker->client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-			max /= 2;
+	if ( targ->s.eType == ET_EXPLODEBARREL ) {
+		targ->health -= damage;
+		G_ExplodeBarrel( targ, point, mod, inflictor->s.pos.trDelta );
+		return;
+	}
+
+	if ( attacker->client && attacker->client->ps.powerups[PW_AMPLIFIER] ) {
+		if ( attacker->client->ps.powerups[PW_QUAD] ) {
+			damage *= 1.5;
+		} else {
+			damage *= 2;
 		}
-#endif
-		damage = damage * max / 100;
 	}
 
 	client = targ->client;
@@ -895,8 +1163,19 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	}
 
 	knockback = damage;
+
+	// reduce damage by the attacker's handicap value
+	// unless they are rocket jumping
+	if ( attacker->client && attacker != targ ) {
+		max = attacker->client->pers.maxHealth;
+		damage = damage * max / 100;
+	}
+
 	if ( knockback > 200 ) {
 		knockback = 200;
+	}
+	if ( attacker->client->sess.playerClass == CLASS_DOOM && attacker->client->ps.weapon == WP_MACHINEGUN ) {
+		knockback = -15;
 	}
 	if ( targ->flags & FL_NO_KNOCKBACK ) {
 		knockback = 0;
@@ -912,8 +1191,60 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
 		mass = 200;
 
-		VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
-		VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
+		if ( attacker->client->sess.playerClass == CLASS_EARTH ) {
+			if ( attacker->client->ps.weapon == WP_ROCKET_LAUNCHER ) {
+				if ( targ->client && targ == attacker ) {
+					knockback *= 1.5;
+				} else {
+					knockback *= 1.3;
+				}
+			}
+			VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
+			VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
+		} else if ( attacker->client->sess.playerClass == CLASS_DOOM ) {
+			if ( attacker->client->ps.weapon == WP_MACHINEGUN ) {
+				VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
+				VectorSubtract (attacker->client->ps.velocity, kvel, attacker->client->ps.velocity);
+				targ->client->ps.pm_flags |= PMF_TIME_NOACCEL;
+				targ->client->ps.pm_time = 35;
+				knockback = 50;
+			} else {
+				if ( mod == MOD_DOOM_ROCKET_SPLASH ) {
+					knockback *= 0.95;
+				} else {
+					knockback *= 1.25;
+				}
+				VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
+				VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
+			}
+		} else if ( attacker->client->sess.playerClass == CLASS_SLIPGATE ) {
+			if ( targ->client && targ == attacker ) {
+				VectorScale (dir, g_knockback.value / 220.0f * (float)knockback, kvel);
+			} else {
+				if ( mod == MOD_SLIPGATE_GRENADE_SPLASH || mod == MOD_SLIPGATE_ROCKET_SPLASH ) {
+					if ( attacker->client->ps.powerups[PW_QUAD] ) {
+						knockback = G_SlipgateSplashKnockback( damage, g_quadfactor.value );
+					} else {
+						knockback = G_SlipgateSplashKnockback( damage, 0 );
+					}
+					if ( knockback > 200 ) {
+						knockback = 200;
+					}
+				}
+				VectorScale (dir, g_knockback.value / 125.0f * (float)knockback, kvel);
+			}
+			VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
+		} else if ( attacker->client->sess.playerClass == CLASS_STROGG ) {
+			if ( targ->client && targ == attacker ) {
+				VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
+			} else {
+				VectorScale (dir, g_knockback.value / 2.0f * (float)knockback / mass, kvel);
+			}
+			VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
+		} else {
+			VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
+			VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
+		}
 
 		// set the timer so that the other client can't cancel
 		// out the movement immediately
@@ -937,25 +1268,11 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
 		// if TF_NO_FRIENDLY_FIRE is set, don't do damage to the target
 		// if the attacker was on the same team
-#ifdef MISSIONPACK
-		if ( mod != MOD_JUICED && targ != attacker && !(dflags & DAMAGE_NO_TEAM_PROTECTION) && OnSameTeam (targ, attacker)  ) {
-#else	
 		if ( targ != attacker && OnSameTeam (targ, attacker)  ) {
-#endif
 			if ( !g_friendlyFire.integer ) {
 				return;
 			}
 		}
-#ifdef MISSIONPACK
-		if (mod == MOD_PROXIMITY_MINE) {
-			if (inflictor && inflictor->parent && OnSameTeam(targ, inflictor->parent)) {
-				return;
-			}
-			if (targ == attacker) {
-				return;
-			}
-		}
-#endif
 
 		// check for godmode
 		if ( targ->flags & FL_GODMODE ) {
@@ -966,10 +1283,26 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	// battlesuit protects from all radius damage (but takes knockback)
 	// and protects 50% against all damage
 	if ( client && client->ps.powerups[PW_BATTLESUIT] ) {
-		G_AddEvent( targ, EV_POWERUP_BATTLESUIT, 0 );
-		if ( ( dflags & DAMAGE_RADIUS ) || ( mod == MOD_FALLING ) ) {
-			return;
+		if ( !( dflags & DAMAGE_NO_PROTECTION ) ) {
+			G_AddEvent( targ, EV_POWERUP_BATTLESUIT, 0 );
+			if ( ( mod == MOD_FALLING ) || ( client->ps.pm_flags & PMF_SPAWNPROTECT ) || ( targ == attacker ) ) {
+				return;
+			}
+			if ( dflags & DAMAGE_RADIUS ) {
+				if ( g_invulnSplashFactor.integer >= 100 ) {
+					return;
+				}
+				damage = damage * ( ( 100.0f - g_invulnSplashFactor.integer ) / 100.0f );
+			} else {
+				if ( g_invulnFactor.integer >= 100 ) {
+					return;
+				}
+				damage = damage * ( ( 100.0f - g_invulnFactor.integer ) / 100.0f );
+			}
 		}
+	}
+
+	if ( client && client->ps.powerups[PW_DISRUPTOR] && !( dflags & DAMAGE_NO_PROTECTION ) ) {
 		damage *= 0.5;
 	}
 
@@ -987,7 +1320,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
 	// always give half damage if hurting self
 	// calculated after knockback, so rocket jumping works
-	if ( targ == attacker) {
+	if ( targ == attacker && mod != MOD_SUICIDE && mod != MOD_EARTH_RIFLE_RICOCHET ) {
 		damage *= 0.5;
 	}
 
@@ -998,8 +1331,10 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	save = 0;
 
 	// save some from armor
-	asave = CheckArmor (targ, take, dflags);
-	take -= asave;
+	if ( !( dflags & DAMAGE_NO_PROTECTION ) ) {
+		asave = CheckArmor (targ, take, dflags);
+		take -= asave;
+	}
 
 	if ( g_debugDamage.integer ) {
 		G_Printf( "%i: client:%i health:%i damage:%i armor:%i\n", level.time, targ->s.number,
@@ -1160,6 +1495,8 @@ qboolean G_RadiusDamage ( vec3_t origin, gentity_t *attacker, float damage, floa
 			continue;
 		if (!ent->takedamage)
 			continue;
+		if ( mod == MOD_VENGEANCE_SPLASH && ent->s.eType == ET_GENERICMISSILE1 )
+			continue;
 
 		// find the distance from the edge of the bounding box
 		for ( i = 0 ; i < 3 ; i++ ) {
@@ -1180,6 +1517,284 @@ qboolean G_RadiusDamage ( vec3_t origin, gentity_t *attacker, float damage, floa
 		points = damage * ( 1.0 - dist / radius );
 
 		if( CanDamage (ent, origin) ) {
+			if( LogAccuracyHit( ent, attacker ) ) {
+				hitClient = qtrue;
+			}
+			VectorSubtract (ent->r.currentOrigin, origin, dir);
+			// push the center of mass higher than the origin so players
+			// get knocked into the air more
+			dir[2] += 24;
+			G_Damage (ent, NULL, attacker, dir, origin, (int)points, DAMAGE_RADIUS, mod);
+			if ( mod == MOD_EARTH_FLAMETHROWER ) {
+				if ( ent == attacker || !OnSameTeam( ent, attacker ) || g_friendlyFire.integer ) {
+					G_IgnitePlayer( attacker, ent );
+				}
+			}
+		}
+	}
+
+	return hitClient;
+}
+
+/*
+============
+G_DoomRadiusDamage
+============
+*/
+qboolean G_DoomRadiusDamage( vec3_t origin, gentity_t *attacker, float damage, float radius,
+					 gentity_t *ignore, int mod ) {
+	float		points, dist;
+	gentity_t	*ent = NULL;
+	vec3_t		v;
+	vec3_t		dir;
+	vec3_t		point;
+	int			i;
+	qboolean	hitClient = qfalse;
+
+	while ( ( ent = findradius( ent, origin, radius ) ) != NULL ) {
+		if ( ent == ignore )
+			continue;
+		if ( !ent->takedamage )
+			continue;
+
+		for ( i = 0 ; i < 3 ; i++ ) {
+			v[i] = ent->r.absmin[i] + ( ent->r.absmax[i] - ent->r.absmin[i] ) * 0.5;
+		}
+		VectorSubtract( origin, v, v );
+		dist = VectorLength( v ) - 11;
+		if ( dist < 0 ) {
+			dist = 0;
+		}
+		points = damage - dist;
+		if ( attacker->client->ps.powerups[PW_QUAD] ) {
+			points *= g_quadfactor.value;
+		}
+		if ( attacker->damagefactor ) {
+			points *= attacker->damagefactor;
+		}
+		if ( points > 0 ) {
+			if ( CanDamage( ent, origin ) ) {
+				if ( LogAccuracyHit( ent, attacker ) ) {
+					hitClient = qtrue;
+				}
+				VectorSubtract( ent->r.currentOrigin, origin, dir );
+				VectorMA( origin, -11, dir, point );
+				G_Damage( ent, NULL, attacker, dir, point, (int)points, DAMAGE_RADIUS, mod );
+			}
+		}
+	}
+
+	return hitClient;
+}
+
+/*
+============
+G_EarthRadiusDamage
+============
+*/
+qboolean G_EarthRadiusDamage( vec3_t origin, gentity_t *attacker, float damage, float radius,
+					 gentity_t *ignore, int mod ) {
+	float		points, dist;
+	gentity_t	*ent = NULL;
+	vec3_t		v;
+	vec3_t		dir;
+	int			i;
+	qboolean	hitClient = qfalse;
+
+	while ( ( ent = findradius( ent, origin, radius ) ) != NULL ) {
+		if ( ent == ignore )
+			continue;
+		if ( !ent->takedamage )
+			continue;
+
+		for ( i = 0 ; i < 3 ; i++ ) {
+			v[i] = ent->r.absmin[i] + ( ent->r.absmax[i] - ent->r.absmin[i] ) * 0.5;
+		}
+		VectorSubtract( origin, v, v );
+		dist = VectorLength( v );
+		if ( radius <= 0 ) {
+			radius = 1;
+		}
+		points = damage * ( 1.0 - ( dist / radius ) * 0.75 );
+		if ( points > 0 ) {
+			if ( CanDamage( ent, origin ) ) {
+				if ( LogAccuracyHit( ent, attacker ) ) {
+					hitClient = qtrue;
+				}
+				VectorSubtract( ent->r.currentOrigin, origin, dir );
+				G_Damage( ent, NULL, attacker, dir, origin, (int)points, DAMAGE_RADIUS, mod );
+			}
+		}
+	}
+
+	return hitClient;
+}
+
+/*
+============
+G_SlipgateRadiusDamage
+============
+*/
+qboolean G_SlipgateRadiusDamage( vec3_t origin, gentity_t *attacker, float damage, float radius,
+					 gentity_t *ignore, int mod ) {
+	float		points;
+	gentity_t	*ent = NULL;
+	vec3_t		v;
+	vec3_t		dir;
+	int			i;
+	qboolean	hitClient = qfalse;
+
+	while ( ( ent = findradius( ent, origin, radius + 20 ) ) != NULL ) {
+		if ( ent == ignore )
+			continue;
+		if ( !ent->takedamage )
+			continue;
+
+		for ( i = 0 ; i < 3 ; i++ ) {
+			v[i] = ent->r.absmin[i] + ( ent->r.absmax[i] - ent->r.absmin[i] ) * 0.5;
+		}
+		VectorSubtract( origin, v, v );
+		if ( attacker == ent ) {
+			points = damage - 0.5 * VectorLength( v );
+		} else {
+			points = damage - 0.75 * ( VectorLength( v ) - 10 );
+		}
+		if ( attacker->client->ps.powerups[PW_QUAD] ) {
+			points *= g_quadfactor.value;
+		}
+		if ( attacker->damagefactor ) {
+			points *= attacker->damagefactor;
+		}
+		if ( points > 0 ) {
+			if ( CanDamage( ent, origin ) ) {
+				if ( LogAccuracyHit( ent, attacker ) ) {
+					hitClient = qtrue;
+				}
+				VectorSubtract( ent->r.currentOrigin, origin, dir );
+				G_Damage( ent, NULL, attacker, dir, origin, (int)points, DAMAGE_RADIUS, mod );
+			}
+		}
+	}
+
+	return hitClient;
+}
+
+/*
+============
+G_SlipgateSplashKnockback
+============
+*/
+int G_SlipgateSplashKnockback( int damage, int quad ) {
+	int kb;
+	int dist;
+	int base;
+
+	base = 120;
+	dist = ( 120 - damage ) / 0.75 + 10;
+	kb = base - 0.5 * dist;
+	if ( quad ) {
+		kb *= quad;
+	}
+	return kb;
+}
+
+/*
+============
+G_StroggRadiusDamage
+============
+*/
+qboolean G_StroggRadiusDamage( vec3_t origin, gentity_t *attacker, float damage, float radius,
+					 gentity_t *ignore, int mod ) {
+	float		points;
+	gentity_t	*ent = NULL;
+	vec3_t		v;
+	vec3_t		dir;
+	int			i;
+	qboolean	hitClient = qfalse;
+
+	while ( ( ent = findradius( ent, origin, radius ) ) != NULL ) {
+		if ( ent == ignore )
+			continue;
+		if ( !ent->takedamage )
+			continue;
+
+		for ( i = 0 ; i < 3 ; i++ ) {
+			v[i] = ent->r.absmin[i] + ( ent->r.absmax[i] - ent->r.absmin[i] ) * 0.5;
+		}
+		VectorSubtract( origin, v, v );
+		points = damage - 0.5 * VectorLength( v );
+		if ( attacker->damagefactor ) {
+			points *= attacker->damagefactor;
+		}
+		if ( points > 0 ) {
+			if ( CanDamage( ent, origin ) ) {
+				if ( LogAccuracyHit( ent, attacker ) ) {
+					hitClient = qtrue;
+				}
+				VectorSubtract( ent->r.currentOrigin, origin, dir );
+				G_Damage( ent, NULL, attacker, dir, origin, (int)points, DAMAGE_RADIUS, mod );
+			}
+		}
+	}
+
+	return hitClient;
+}
+
+/*
+============
+G_WaterRadiusDamage
+============
+*/
+qboolean G_WaterRadiusDamage( vec3_t origin, gentity_t *attacker, float damage, float radius,
+					 gentity_t *ignore, int mod ) {
+	float		points, dist;
+	gentity_t	*ent;
+	int			entityList[MAX_GENTITIES];
+	int			numListedEntities;
+	vec3_t		mins, maxs;
+	vec3_t		v;
+	vec3_t		dir;
+	int			i, e;
+	qboolean	hitClient = qfalse;
+
+	if ( radius < 1 ) {
+		radius = 1;
+	}
+
+	for ( i = 0 ; i < 3 ; i++ ) {
+		mins[i] = origin[i] - radius;
+		maxs[i] = origin[i] + radius;
+	}
+
+	numListedEntities = trap_EntitiesInBox( mins, maxs, entityList, MAX_GENTITIES );
+
+	for ( e = 0 ; e < numListedEntities ; e++ ) {
+		ent = &g_entities[entityList[ e ]];
+
+		if (ent == ignore)
+			continue;
+		if (!ent->takedamage)
+			continue;
+
+		// find the distance from the edge of the bounding box
+		for ( i = 0 ; i < 3 ; i++ ) {
+			if ( origin[i] < ent->r.absmin[i] ) {
+				v[i] = ent->r.absmin[i] - origin[i];
+			} else if ( origin[i] > ent->r.absmax[i] ) {
+				v[i] = origin[i] - ent->r.absmax[i];
+			} else {
+				v[i] = 0;
+			}
+		}
+
+		dist = VectorLength( v );
+		if ( dist >= radius ) {
+			continue;
+		}
+
+		points = damage * ( 1.0 - dist / radius );
+
+		if( CanDamage (ent, origin) && ent->waterlevel ) {
 			if( LogAccuracyHit( ent, attacker ) ) {
 				hitClient = qtrue;
 			}

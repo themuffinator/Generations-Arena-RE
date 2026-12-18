@@ -292,7 +292,75 @@ char *BotWeaponNameForMeansOfDeath(int mod) {
 		case MOD_RAILGUN: return "Railgun";
 		case MOD_LIGHTNING: return "Lightning Gun";
 		case MOD_BFG:
-		case MOD_BFG_SPLASH: return "BFG10K";
+		case MOD_BFG_SPLASH:
+		case MOD_BFG_PARTICLE:
+		case MOD_Q3BFG_FLASH: return "BFG";
+		case MOD_EARTH_KNIFE: return "Knife";
+		case MOD_EARTH_LUGER: return "Luger";
+		case MOD_EARTH_MACHINEGUN: return "MP-40";
+		case MOD_EARTH_GATLING_GUN: return "Gatling Gun";
+		case MOD_EARTH_DUALGATS: return "Gatling Guns";
+		case MOD_EARTH_MORTAR:
+		case MOD_EARTH_MORTAR_GIB:
+		case MOD_EARTH_MORTAR_SPLASH: return "Mortar";
+		case MOD_EARTH_RIFLE: return "Rifle";
+		case MOD_EARTH_RIFLE_RICOCHET: return "lucky shot";
+		case MOD_EARTH_FLAMETHROWER:
+		case MOD_EARTH_NAPALM:
+		case MOD_EARTH_BURN: return "Torch";
+		case MOD_EARTH_HG:
+		case MOD_EARTH_HG_SPLASH:
+		case MOD_EARTH_HG_HOLD:
+		case MOD_EARTH_HG_SHRAPNEL: return "Pineapple";
+		case MOD_FIST: return "Fist";
+		case MOD_CHAINSAW: return "Chainsaw";
+		case MOD_DOOM_PISTOL: return "Pistol";
+		case MOD_DOOM_BOOMSTICK: return "12 Gauge";
+		case MOD_DOOM_SHOTGUN: return "Combat Shotgun";
+		case MOD_DOOM_CHAINGUN: return "Heavy Chaingun";
+		case MOD_DOOM_ROCKET:
+		case MOD_DOOM_ROCKET_GIB:
+		case MOD_DOOM_ROCKET_SPLASH: return "Rocket Launcher";
+		case MOD_DOOM_PLASMA: return "Plasma Rifle";
+		case MOD_BFG9000:
+		case MOD_BFG9000_FLASH: return "BFG9000";
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE_LAVA:
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE_SLIME:
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE: return "Discharge";
+		case MOD_SLIPGATE_AXE: return "Axe";
+		case MOD_SLIPGATE_SHOTGUN: return "Double Shotgun";
+		case MOD_SLIPGATE_SSG: return "Boomstick";
+		case MOD_SLIPGATE_NAILGUN: return "Nailgun";
+		case MOD_SLIPGATE_SNG: return "Perforator";
+		case MOD_SLIPGATE_GRENADE:
+		case MOD_SLIPGATE_GRENADE_GIB:
+		case MOD_SLIPGATE_GRENADE_SPLASH: return "Grenade Launcher";
+		case MOD_SLIPGATE_ROCKET:
+		case MOD_SLIPGATE_ROCKET_GIB:
+		case MOD_SLIPGATE_ROCKET_SPLASH: return "Rocket Launcher";
+		case MOD_SLIPGATE_SHAFT: return "Shaft";
+		case MOD_STROGG_BLASTER: return "Blaster";
+		case MOD_STROGG_SHOTGUN: return "Super Shotgun";
+		case MOD_STROGG_SSG: return "Scattergun";
+		case MOD_STROGG_MACHINEGUN: return "Machinegun";
+		case MOD_STROGG_CHAINGUN: return "Chaingun";
+		case MOD_STROGG_GRENADE:
+		case MOD_STROGG_GRENADE_SPLASH: return "Grenade Launcher";
+		case MOD_STROGG_ROCKET:
+		case MOD_STROGG_ROCKET_SPLASH: return "Rocket Launcher";
+		case MOD_STROGG_RAILGUN: return "Railgun";
+		case MOD_STROGG_HYPERBLASTER: return "Hyperblaster";
+		case MOD_BFG10K:
+		case MOD_BFG10K_SPLASH:
+		case MOD_BFG10K_LASER:
+		case MOD_BFG10K_FLASH: return "BFG10K";
+		case MOD_STROGG_HG:
+		case MOD_STROGG_HG_SPLASH:
+		case MOD_STROGG_HG_HOLD: return "Hand Grenades";
+		case MOD_VENGEANCE:
+		case MOD_VENGEANCE_SPLASH:
+		case MOD_VENGEANCE_SUICIDE: return "Lost soul of Vengeance";
+		case MOD_BARREL: return "exploding barrel";
 #ifdef MISSIONPACK
 		case MOD_NAIL: return "Nailgun";
 		case MOD_CHAINGUN: return "Chaingun";
@@ -316,7 +384,7 @@ char *BotRandomWeaponName(void) {
 #ifdef MISSIONPACK
 	rnd = random() * 11.9;
 #else
-	rnd = random() * 8.9;
+	rnd = random() * 36.9;
 #endif
 	switch(rnd) {
 		case 0: return "Gauntlet";
@@ -327,6 +395,34 @@ char *BotRandomWeaponName(void) {
 		case 5: return "Plasmagun";
 		case 6: return "Railgun";
 		case 7: return "Lightning Gun";
+		case 8: return "BFG";
+		case 9: return "Grapple";
+		case 10: return "Knife";
+		case 11: return "Luger";
+		case 12: return "MP-40";
+		case 13: return "Gatling Gun";
+		case 15: return "Mortar";
+		case 16: return "Rifle";
+		case 17: return "Napalm Launcher";
+		case 18: return "Hand Grenade";
+		case 19: return "Fist";
+		case 20: return "Chainsaw";
+		case 21: return "Pistol";
+		case 22: return "12 Gauge";
+		case 23: return "Combat Shotgun";
+		case 24: return "Heavy Chaingun";
+		case 25: return "Plasma Rifle";
+		case 26: return "BFG9000";
+		case 27: return "Axe";
+		case 28: return "Boomstick";
+		case 29: return "Double Shotgun";
+		case 30: return "Nailgun";
+		case 31: return "Perforator";
+		case 32: return "Thunderbolt";
+		case 33: return "Blaster";
+		case 34: return "Super Shotgun";
+		case 35: return "Chaingun";
+		case 36: return "Hyperblaster";
 #ifdef MISSIONPACK
 		case 8: return "Nailgun";
 		case 9: return "Chaingun";
@@ -384,6 +480,10 @@ int BotValidChatPosition(bot_state_t *bs) {
 		bs->inventory[INVENTORY_HASTE] ||
 		bs->inventory[INVENTORY_INVISIBILITY] ||
 		bs->inventory[INVENTORY_REGEN] ||
+		bs->inventory[INVENTORY_AMPLIFIER] ||
+		bs->inventory[INVENTORY_TIMEACCEL] ||
+		bs->inventory[INVENTORY_AUTODOC] ||
+		bs->inventory[INVENTORY_DISRUPTOR] ||
 		bs->inventory[INVENTORY_FLIGHT]) return qfalse;
 	//must be on the ground
 	//if (bs->cur_ps.groundEntityNum != ENTITYNUM_NONE) return qfalse;
@@ -628,7 +728,8 @@ int BotChat_Death(bot_state_t *bs) {
 			if ((bs->botdeathtype == MOD_GAUNTLET ||
 				bs->botdeathtype == MOD_RAILGUN ||
 				bs->botdeathtype == MOD_BFG ||
-				bs->botdeathtype == MOD_BFG_SPLASH) && random() < 0.5) {
+				bs->botdeathtype == MOD_BFG_SPLASH ||
+				bs->botdeathtype == MOD_BFG_PARTICLE) && random() < 0.5) {
 
 				if (bs->botdeathtype == MOD_GAUNTLET)
 					BotAI_BotInitialChat(bs, "death_gauntlet",

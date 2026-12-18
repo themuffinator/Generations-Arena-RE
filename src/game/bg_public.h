@@ -200,6 +200,7 @@ typedef struct {
 	// these will be different functions during game and cgame
 	void		(*trace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask );
 	int			(*pointcontents)( const vec3_t point, int passEntityNum );
+	int			reserved;
 } pmove_t;
 
 // if a full pmove isn't done on the client, you can just update the angles
@@ -236,8 +237,10 @@ typedef enum {
 	CLASS_STROGG = 4,
 	CLASS_ARENA = 5,
 	CLASS_RANDOM = 6,
-	CLASS_SPECTATOR = 7
+	CLASS_KEEN = 7
 } playerClass_t;
+
+#define CLASS_SPECTATOR CLASS_KEEN
 
 #define ARMOR_RED		16
 #define ARMOR_YELLOW	32
@@ -307,8 +310,8 @@ typedef enum {
 	PW_BLUEFLAG,
 	PW_NEUTRALFLAG,
 
+	PW_BURNING,
 	PW_BERSERKER,
-	PW_SPAWNPROTECT,
 	PW_VENGEANCE,
 
 	PW_AMPLIFIER,
@@ -910,14 +913,23 @@ typedef enum {
 } entityType_t;
 
 typedef struct bg_event_s {
-	int		reserved0[7];	// +0..+27
-	int		grenadeTime;	// +28 (remaining fuse time on thrown hand grenade)
-	int		reserved1[5];	// +32..+51
-	int		doomWait;		// +52 (Doom weapon cooldown/freeze timer)
-	int		reserved2[22];	// +56..+143
-	int		processed;		// +144
-	int		event;			// +148
-	int		reserved3;		// +152 (156 bytes total per client)
+	int		reserved0[4];		// +0..+15
+	int		init0;				// +16
+	int		init1;				// +20
+	int		init2;				// +24
+	int		grenadeTime;		// +28 (remaining fuse time on thrown hand grenade)
+	int		reserved1[5];		// +32..+51
+	int		doomWait;			// +52 (Doom weapon cooldown / Earth flamethrower state)
+	int		flameState1;		// +56
+	int		flameState2;		// +60
+	int		weaponState;		// +64
+	int		singeHit;			// +68 (triggers EV_EARTH_SINGE in P_DamageFeedback)
+	int		singeTime;			// +72
+	int		teamSwitchTime;		// +76 (delayed team switch timer)
+	char	teamSwitchName[64];	// +80..+143
+	int		processed;			// +144
+	int		event;				// +148
+	int		reserved3;			// +152 (156 bytes total per client)
 } bg_event_t;
 
 extern int bg_pmove_pad[5];

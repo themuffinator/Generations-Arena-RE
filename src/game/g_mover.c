@@ -53,18 +53,33 @@ G_TestEntityPosition
 gentity_t	*G_TestEntityPosition( gentity_t *ent ) {
 	trace_t	tr;
 	int		mask;
+	vec3_t	origin;
 
-	if ( ent->clipmask ) {
+	if ( ent->clipmask && !G_IsMissile( ent->s.eType ) ) {
 		mask = ent->clipmask;
 	} else {
 		mask = MASK_SOLID;
 	}
-	if ( ent->client ) {
-		trap_Trace( &tr, ent->client->ps.origin, ent->r.mins, ent->r.maxs, ent->client->ps.origin, ent->s.number, mask );
+	if ( ent->r.contents == CONTENTS_CORPSE && !ent->client ) {
+		VectorCopy( ent->s.pos.trBase, origin );
+		origin[2] = ent->pos1[2];
+	} else if ( ent->client ) {
+		VectorCopy( ent->client->ps.origin, origin );
 	} else {
-		trap_Trace( &tr, ent->s.pos.trBase, ent->r.mins, ent->r.maxs, ent->s.pos.trBase, ent->s.number, mask );
+		VectorCopy( ent->s.pos.trBase, origin );
 	}
-	
+
+	trap_Trace( &tr, origin, ent->r.mins, ent->r.maxs, origin, ent->s.number, mask );
+	if ( tr.startsolid ) {
+		origin[2] += 2;
+		trap_Trace( &tr, origin, ent->r.mins, ent->r.maxs, origin, ent->s.number, mask );
+	}
+
+	if ( ( ent->r.contents == CONTENTS_BODY || ent->r.contents == CONTENTS_CORPSE ) &&
+		tr.startsolid && G_IsMissile( g_entities[tr.entityNum].s.eType ) ) {
+		return NULL;
+	}
+
 	if (tr.startsolid)
 		return &g_entities[ tr.entityNum ];
 		
@@ -148,25 +163,32 @@ qboolean	G_TryPushingEntity( gentity_t *check, gentity_t *pusher, vec3_t move, v
 	if ( check->client ) {
 		VectorSubtract (check->client->ps.origin, pusher->r.currentOrigin, org);
 	}
-	else {
+	else if ( check->r.contents == CONTENTS_CORPSE ) {
 		VectorSubtract (check->s.pos.trBase, pusher->r.currentOrigin, org);
+	}
+	else {
+		VectorSubtract (check->r.currentOrigin, pusher->r.currentOrigin, org);
 	}
 	VectorCopy( org, org2 );
 	G_RotatePoint( org2, matrix );
 	VectorSubtract (org2, org, move2);
 	// add movement
-	VectorAdd (check->s.pos.trBase, move, check->s.pos.trBase);
-	VectorAdd (check->s.pos.trBase, move2, check->s.pos.trBase);
+	if ( !check->client && check->r.contents == CONTENTS_CORPSE ) {
+		VectorAdd (check->s.pos.trBase, move, check->s.pos.trBase);
+		VectorAdd (check->s.pos.trBase, move2, check->s.pos.trBase);
+	} else {
+		VectorAdd (check->r.currentOrigin, move, check->r.currentOrigin);
+		VectorAdd (check->r.currentOrigin, move2, check->r.currentOrigin);
+		VectorCopy (check->r.currentOrigin, check->s.pos.trBase);
+	}
 	if ( check->client ) {
 		VectorAdd (check->client->ps.origin, move, check->client->ps.origin);
 		VectorAdd (check->client->ps.origin, move2, check->client->ps.origin);
-		// make sure the client's view rotates when on a rotating mover
-		check->client->ps.delta_angles[YAW] += ANGLE2SHORT(amove[YAW]);
 	}
 
 	// may have pushed them off an edge
 	if ( check->s.groundEntityNum != pusher->s.number ) {
-		check->s.groundEntityNum = -1;
+		G_CheckGround( check );
 	}
 
 	block = G_TestEntityPosition( check );
@@ -190,8 +212,11 @@ qboolean	G_TryPushingEntity( gentity_t *check, gentity_t *pusher, vec3_t move, v
 	}
 	VectorCopy( (pushed_p-1)->angles, check->s.apos.trBase );
 	block = G_TestEntityPosition (check);
+	if ( block->s.eType == ET_EARTHMISSILE && block->s.weapon == WP_PLASMAGUN ) {
+		block = NULL;
+	}
 	if ( !block ) {
-		check->s.groundEntityNum = -1;
+		G_CheckGround( check );
 		pushed_p--;
 		return qtrue;
 	}
@@ -356,7 +381,10 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 		}
 #endif
 		// only push items and players
-		if ( check->s.eType != ET_ITEM && check->s.eType != ET_PLAYER && !check->physicsObject ) {
+		if ( check->s.eType != ET_ITEM && check->s.eType != ET_PLAYER && !check->physicsObject && !G_IsMissile( check->s.eType ) ) {
+			continue;
+		}
+		if ( check->s.eType == ET_INVISIBLE ) {
 			continue;
 		}
 
@@ -383,6 +411,10 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 			continue;
 		}
 
+		if ( check->s.eType == ET_EARTHMISSILE && check->s.weapon == WP_PLASMAGUN ) {
+			continue;
+		}
+
 		// the move was blocked an entity
 
 		// bobbing entities are instant-kill and never get blocked
@@ -402,7 +434,6 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 			VectorCopy (p->origin, p->ent->s.pos.trBase);
 			VectorCopy (p->angles, p->ent->s.apos.trBase);
 			if ( p->ent->client ) {
-				p->ent->client->ps.delta_angles[YAW] = p->deltayaw;
 				VectorCopy (p->origin, p->ent->client->ps.origin);
 			}
 			trap_LinkEntity (p->ent);
@@ -437,6 +468,7 @@ void G_MoverTeam( gentity_t *ent ) {
 		VectorSubtract( origin, part->r.currentOrigin, move );
 		VectorSubtract( angles, part->r.currentAngles, amove );
 		if ( !G_MoverPush( part, move, amove, &obstacle ) ) {
+			part->s.generic1 = 1;
 			break;	// move was blocked
 		}
 	}
@@ -448,6 +480,8 @@ void G_MoverTeam( gentity_t *ent ) {
 			part->s.apos.trTime += level.time - level.previousTime;
 			BG_EvaluateTrajectory( &part->s.pos, level.time, part->r.currentOrigin, g_gravity.integer );
 			BG_EvaluateTrajectory( &part->s.apos, level.time, part->r.currentAngles, g_gravity.integer );
+			VectorCopy( part->r.currentOrigin, part->s.origin );
+			VectorCopy( part->r.currentAngles, part->s.angles );
 			trap_LinkEntity( part );
 		}
 
@@ -460,6 +494,8 @@ void G_MoverTeam( gentity_t *ent ) {
 
 	// the move succeeded
 	for ( part = ent ; part ; part = part->teamchain ) {
+		VectorCopy( part->r.currentOrigin, part->s.origin );
+		VectorCopy( part->r.currentAngles, part->s.angles );
 		// call the reached function if time is at or past end point
 		if ( part->s.pos.trType == TR_LINEAR_STOP ) {
 			if ( level.time >= part->s.pos.trTime + part->s.pos.trDuration ) {
@@ -468,6 +504,7 @@ void G_MoverTeam( gentity_t *ent ) {
 				}
 			}
 		}
+		part->s.generic1 = 0;
 	}
 }
 
@@ -796,6 +833,39 @@ targeted by another entity.
 
 /*
 ================
+Blocked_Plat
+================
+*/
+void Blocked_Plat( gentity_t *ent, gentity_t *other ) {
+	if ( !other->client && other->s.eType != ET_PLAYER ) {
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_TEAM ) {
+			Team_DroppedFlagThink( other );
+			return;
+		}
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_PERSISTANT_POWERUP ) {
+			TechRespawnThink( other );
+			return;
+		}
+		G_Damage( other, ent, ent, NULL, NULL, 10000, 0, MOD_CRUSH );
+		if ( other ) {
+			G_CrushMissile( other );
+		}
+		return;
+	}
+
+	if ( ent->damage ) {
+		G_Damage( other, ent, ent, NULL, NULL, ent->damage, 0, MOD_CRUSH );
+	}
+	if ( ent->spawnflags & 4 ) {
+		return;		// crushers don't reverse
+	}
+
+	// reverse direction
+	Use_BinaryMover( ent, ent, other );
+}
+
+/*
+================
 Blocked_Door
 ================
 */
@@ -805,6 +875,10 @@ void Blocked_Door( gentity_t *ent, gentity_t *other ) {
 		// except CTF flags!!!!
 		if( other->s.eType == ET_ITEM && other->item->giType == IT_TEAM ) {
 			Team_DroppedFlagThink( other );
+			return;
+		}
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_PERSISTANT_POWERUP ) {
+			TechRespawnThink( other );
 			return;
 		}
 		G_TempEntity( other->s.origin, EV_ITEM_POP );
@@ -830,7 +904,7 @@ Touch_DoorTriggerSpectator
 */
 static void Touch_DoorTriggerSpectator( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	int i, axis;
-	vec3_t origin, dir, angles;
+	vec3_t origin, dir, ndir, angles;
 
 	axis = ent->count;
 	VectorClear(dir);
@@ -847,6 +921,9 @@ static void Touch_DoorTriggerSpectator( gentity_t *ent, gentity_t *other, trace_
 		if (i == axis) continue;
 		origin[i] = (ent->r.absmin[i] + ent->r.absmax[i]) * 0.5;
 	}
+	VectorCopy( dir, ndir );
+	VectorNormalize( ndir );
+	VectorMA( origin, 2, ndir, origin );
 	vectoangles(dir, angles);
 	TeleportPlayer(other, origin, angles );
 }
@@ -1115,9 +1192,19 @@ Plats are always drawn in the extended position so they will light correctly.
 */
 void SP_func_plat (gentity_t *ent) {
 	float		lip, height;
+	char		*s1, *s2;
 
-	ent->sound1to2 = ent->sound2to1 = G_SoundIndex("sound/movers/plats/pt1_strt.wav");
-	ent->soundPos1 = ent->soundPos2 = G_SoundIndex("sound/movers/plats/pt1_end.wav");
+	if ( !G_SpawnString( "noisepos1to2", "NOSOUND", &s1 ) ) {
+		ent->sound1to2 = ent->sound2to1 = G_SoundIndex("sound/movers/plats/pt1_strt.wav");
+	} else {
+		ent->sound1to2 = ent->sound2to1 = G_SoundIndex( s1 );
+	}
+
+	if ( !G_SpawnString( "noiseposend", "NOSOUND", &s2 ) ) {
+		ent->soundPos1 = ent->soundPos2 = G_SoundIndex("sound/movers/plats/pt1_end.wav");
+	} else {
+		ent->soundPos1 = ent->soundPos2 = G_SoundIndex( s2 );
+	}
 
 	VectorClear (ent->s.angles);
 
@@ -1146,7 +1233,7 @@ void SP_func_plat (gentity_t *ent) {
 	// a live player is standing on it
 	ent->touch = Touch_Plat;
 
-	ent->blocked = Blocked_Door;
+	ent->blocked = Blocked_Plat;
 
 	ent->parent = ent;	// so it can be treated as a door
 
@@ -1253,6 +1340,35 @@ TRAIN
 #define TRAIN_START_ON		1
 #define TRAIN_TOGGLE		2
 #define TRAIN_BLOCK_STOPS	4
+
+void Blocked_Train( gentity_t *ent, gentity_t *other ) {
+	if ( !other->client && other->s.eType != ET_PLAYER ) {
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_TEAM ) {
+			Team_DroppedFlagThink( other );
+			return;
+		}
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_PERSISTANT_POWERUP ) {
+			TechRespawnThink( other );
+			return;
+		}
+		G_Damage( other, ent, ent, NULL, NULL, 10000, 0, MOD_CRUSH );
+		if ( other ) {
+			G_CrushMissile( other );
+		}
+		return;
+	}
+
+	if ( level.time < ent->pain_debounce_time ) {
+		return;
+	}
+	if ( !ent->damage ) {
+		return;
+	}
+	ent->pain_debounce_time = level.time + 0.5;
+	if ( ent->damage ) {
+		G_Damage( other, ent, ent, NULL, NULL, ent->damage, 0, MOD_CRUSH );
+	}
+}
 
 /*
 ===============
@@ -1433,6 +1549,7 @@ void SP_func_train (gentity_t *self) {
 	// a chance to spawn
 	self->nextthink = level.time + FRAMETIME;
 	self->think = Think_SetupTrainTargets;
+	self->blocked = Blocked_Train;
 }
 
 /*
@@ -1478,6 +1595,31 @@ check either the X_AXIS or Y_AXIS box to change that.
 "color"		constantLight color
 "light"		constantLight radius
 */
+void Blocked_Rotating( gentity_t *ent, gentity_t *other ) {
+	if ( !other->client && other->s.eType != ET_PLAYER ) {
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_TEAM ) {
+			Team_DroppedFlagThink( other );
+			return;
+		}
+		if ( other->s.eType == ET_ITEM && other->item->giType == IT_PERSISTANT_POWERUP ) {
+			TechRespawnThink( other );
+			return;
+		}
+		G_Damage( other, ent, ent, NULL, NULL, 10000, 0, MOD_CRUSH );
+		if ( other ) {
+			G_CrushMissile( other );
+		}
+		return;
+	}
+
+	if ( !ent->damage ) {
+		return;
+	}
+	if ( ent->damage ) {
+		G_Damage( other, ent, ent, NULL, NULL, ent->damage, 0, MOD_CRUSH );
+	}
+}
+
 void SP_func_rotating (gentity_t *ent) {
 	if ( !ent->speed ) {
 		ent->speed = 100;
@@ -1496,6 +1638,8 @@ void SP_func_rotating (gentity_t *ent) {
 	if (!ent->damage) {
 		ent->damage = 2;
 	}
+
+	ent->blocked = Blocked_Rotating;
 
 	trap_SetBrushModel( ent, ent->model );
 	InitMover( ent );

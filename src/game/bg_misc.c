@@ -1523,7 +1523,7 @@ qboolean BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *en
 		}
 
 		if ( ps->stats[STAT_HEALTH] >= ps->stats[STAT_MAX_HEALTH] ) {
-			if ( ps->powerups[PW_BERSERKER] ) {
+			if ( ps->powerups[PW_BURNING] ) {
 				return qtrue;
 			}
 			if ( ps->powerups[PW_AUTODOC] ) {

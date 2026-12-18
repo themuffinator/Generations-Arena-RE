@@ -65,6 +65,9 @@ takes away all the activators powerups.
 Used to drop flight powerups into death puts.
 */
 void Use_target_remove_powerups( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
+	gentity_t	*tech;
+	gitem_t		*item;
+
 	if( !activator->client ) {
 		return;
 	}
@@ -75,6 +78,46 @@ void Use_target_remove_powerups( gentity_t *ent, gentity_t *other, gentity_t *ac
 		Team_ReturnFlag( TEAM_BLUE );
 	} else if( activator->client->ps.powerups[PW_NEUTRALFLAG] ) {
 		Team_ReturnFlag( TEAM_FREE );
+	} else if( activator->client->ps.powerups[PW_AUTODOC] ) {
+		tech = G_Spawn();
+		item = BG_FindItemForPowerup( PW_AUTODOC );
+		if ( G_FindRandomPoint( tech ) ) {
+			tech->classname = item->classname;
+			G_SpawnItem( tech, item );
+			FinishSpawningItem( tech );
+			tech->think = TechRespawnThink;
+			tech->nextthink = level.time;
+		}
+	} else if( activator->client->ps.powerups[PW_DISRUPTOR] ) {
+		tech = G_Spawn();
+		item = BG_FindItemForPowerup( PW_DISRUPTOR );
+		if ( G_FindRandomPoint( tech ) ) {
+			tech->classname = item->classname;
+			G_SpawnItem( tech, item );
+			FinishSpawningItem( tech );
+			tech->think = TechRespawnThink;
+			tech->nextthink = level.time;
+		}
+	} else if( activator->client->ps.powerups[PW_AMPLIFIER] ) {
+		tech = G_Spawn();
+		item = BG_FindItemForPowerup( PW_AMPLIFIER );
+		if ( G_FindRandomPoint( tech ) ) {
+			tech->classname = item->classname;
+			G_SpawnItem( tech, item );
+			FinishSpawningItem( tech );
+			tech->think = TechRespawnThink;
+			tech->nextthink = level.time;
+		}
+	} else if( activator->client->ps.powerups[PW_TIMEACCEL] ) {
+		tech = G_Spawn();
+		item = BG_FindItemForPowerup( PW_TIMEACCEL );
+		if ( G_FindRandomPoint( tech ) ) {
+			tech->classname = item->classname;
+			G_SpawnItem( tech, item );
+			FinishSpawningItem( tech );
+			tech->think = TechRespawnThink;
+			tech->nextthink = level.time;
+		}
 	}
 
 	memset( activator->client->ps.powerups, 0, sizeof( activator->client->ps.powerups ) );

@@ -31,6 +31,29 @@ static	vec3_t	muzzle;
 
 #define NUM_NAILSHOTS 15
 
+qboolean G_IsMissile( int eType ) {
+	if ( eType == ET_EARTHMISSILE || eType == ET_DOOMMISSILE || eType == ET_SLIPGATEMISSILE ||
+		eType == ET_STROGGMISSILE || eType == ET_MISSILE || eType == ET_VENGEANCEMISSILE ||
+		eType == ET_GENERICMISSILE1 ) {
+		return qtrue;
+	}
+	return qfalse;
+}
+
+void G_CheckGround( gentity_t *ent ) {
+	vec3_t	point;
+	trace_t	tr;
+
+	VectorCopy( ent->s.pos.trBase, point );
+	point[2] -= 1;
+	trap_Trace( &tr, ent->s.pos.trBase, ent->r.mins, ent->r.maxs, point, ent->s.number, MASK_SOLID );
+	if ( tr.fraction == 1.0f ) {
+		ent->s.groundEntityNum = -1;
+	} else {
+		ent->s.groundEntityNum = tr.entityNum;
+	}
+}
+
 /*
 ================
 G_BounceProjectile
@@ -809,7 +832,7 @@ void CalcMuzzlePointOrigin ( gentity_t *ent, vec3_t origin, vec3_t forward, vec3
 FireWeapon
 ===============
 */
-void FireWeapon( gentity_t *ent ) {
+void FireWeapon( gentity_t *ent, vec3_t angles, int playerClass ) {
 	if (ent->client->ps.powerups[PW_QUAD] ) {
 		s_quadFactor = g_quadfactor.value;
 	} else {
@@ -890,6 +913,12 @@ void FireWeapon( gentity_t *ent ) {
 // FIXME		G_Error( "Bad ent->s.weapon" );
 		break;
 	}
+}
+
+void FireWeapon2( gentity_t *ent, vec3_t angles, int playerClass ) {
+}
+
+void FireWeapon3( gentity_t *ent, vec3_t angles, int playerClass ) {
 }
 
 

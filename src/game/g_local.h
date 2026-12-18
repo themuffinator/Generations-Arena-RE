@@ -142,6 +142,7 @@ struct gentity_s {
 	int			pain_debounce_time;
 	int			fly_sound_debounce_time;	// wind tunnel
 	int			last_move_time;
+	int			lava_debounce_time;
 
 	int			health;
 
@@ -176,6 +177,57 @@ struct gentity_s {
 	float		random;
 
 	gitem_t		*item;			// for bonus items
+
+	// Generations Arena entity extensions (812..8012)
+	vec3_t		bfgAngles;			// +812: Doom BFG9000 fire angles
+	gentity_t	*burnAttacker;		// +824: napalm burn owner
+	int			bpReserved0[4];		// +828..+843
+	int			bpBullets;			// +844: backpack ammo[2]
+	int			bpShells;			// +848: backpack ammo[3]
+	int			bpRockets;			// +852: backpack ammo[5]
+	int			bpCells;			// +856: backpack ammo[6]
+	int			bpReserved1[4];		// +860..+875
+	int			nailSide;			// +876: Slipgate nailgun barrel toggle (-4/+4)
+
+	struct {
+		trajectory_t	pos;		// +0..+35
+		int				owner;		// +36
+		vec3_t			origin;		// +40..+51
+		qboolean		hit;		// +52
+	} shrapnel[125];				// +880..+7879 (125 * 56 = 7000 bytes)
+
+	int			bfgHits;			// +7880: Doom BFG tracer hit counter
+	int			vengState;			// +7884: Vengeance homing state (0/1/2)
+	qboolean	shootable;			// +7888: shootable missile/entity flag
+	qboolean	fixedHoldable;		// +7892: holdable spawn type flag
+	qboolean	isShooter;			// +7896: shooter entity marker
+	int			shooterArc;			// +7900: shooter arc flag
+	float		shooterRate;		// +7904: shooter default refire rate (ms)
+	float		shooterSpeed;		// +7908: shooter default projectile speed
+	float		timeoffset;			// +7912
+	float		refiredelay;		// +7916
+	float		randomdelay;		// +7920
+	float		fireduration;		// +7924
+	float		randomduration;		// +7928
+	float		randomidle;			// +7932
+	float		idleduration;		// +7936
+	int			constantfire;		// +7940
+	int			scanlock;			// +7944
+	float		scanrange;			// +7948
+	int			constantscan;		// +7952
+	int			toggle;				// +7956
+	float		damagefactor;		// +7960
+	int			silenced;			// +7964
+	char		*obituary;			// +7968
+	int			color;				// +7972
+	int			radius;				// +7976
+	gentity_t	*vengTarget;		// +7980: Vengeance homing target
+	float		vengExpireTime;		// +7984: Vengeance lifetime timestamp
+	int			entReserved0;		// +7988
+	qboolean	isDropped;			// +7992: counts toward dropped-item cap
+	int			entReserved1[2];	// +7996..+8003
+	int			hookDamageTime;		// +8004: grapple periodic damage timer
+	qboolean	newBfg;				// +8008: shooter_bfg (1) vs shooter_old_bfg (0)
 };
 
 
@@ -231,11 +283,12 @@ typedef struct {
 	int			spectatorClient;	// for chasecam and follow mode
 	int			wins, losses;		// tournament stats
 	qboolean	teamLeader;			// true when this client is a team leader
-	int			playerClass;		// active player class (CLASS_*)
-	int			nextClass;			// pending class on respawn
-	int			sessReserved2;
-	int			sessReserved3;
-	qboolean	resetMatch;			// tournament matchlimit reached
+	int			playerClass;		// +648: active player class (CLASS_*)
+	int			nextClass;			// +652: pending class on respawn
+	qboolean	randomClass;		// +656: randomize class each spawn
+	int			sessReserved3;		// +660
+	qboolean	resetMatch;			// +664: tournament matchlimit reached
+	int			sessStats[39];		// +668..+823 (156 bytes, total sizeof = 204)
 } clientSession_t;
 
 //
@@ -258,6 +311,7 @@ typedef struct {
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
 	qboolean	teamInfo;			// send team overlay updates?
+	int			hand;				// +616: weapon handedness (0=right, 1=left, 2=center)
 } clientPersistant_t;
 
 
@@ -316,10 +370,16 @@ struct gclient_s {
 	gentity_t	*hook;				// grapple hook if out
 
 	int			switchTeamTime;		// time the player switched teams
+	int			switchClassTime;	// +948: time the player switched classes
 
 	// timeResidual is used to handle events that happen every second
 	// like health / armor countdowns and regeneration
-	int			timeResidual;
+	int			timeResidual;		// +952
+
+	int			hookFire;			// +956: offhand grapple trigger state
+	qboolean	hookOut;			// +960: offhand grapple currently active
+	int			burnResidual;		// +964: napalm fire tick residual
+	gentity_t	*holdableEnt;		// +968: carried holdable/rune entity ref
 
 #ifdef MISSIONPACK
 	gentity_t	*persistantPowerup;
@@ -328,7 +388,8 @@ struct gclient_s {
 	int			invulnerabilityTime;
 #endif
 
-	char		*areabits;
+	char		*areabits;			// +972
+	qboolean	classChanged;		// +976: broadcast class change on next spawn
 };
 
 
@@ -432,6 +493,8 @@ typedef struct {
 #ifdef MISSIONPACK
 	int			portalSequence;
 #endif
+	vec3_t		mapMins;			// +550940
+	vec3_t		mapMaxs;			// +550952
 } level_locals_t;
 
 
@@ -510,6 +573,9 @@ void G_AddEvent( gentity_t *ent, int event, int eventParm );
 void G_SetOrigin( gentity_t *ent, vec3_t origin );
 void AddRemap(const char *oldShader, const char *newShader, float timeOffset);
 const char *BuildShaderStateConfig();
+gentity_t *findradius( gentity_t *from, vec3_t org, float rad );
+qboolean visible( gentity_t *self, gentity_t *other );
+int ClipVelocity( vec3_t in, vec3_t normal, vec3_t out, float overbounce );
 
 //
 // g_combat.c
@@ -517,9 +583,14 @@ const char *BuildShaderStateConfig();
 qboolean CanDamage (gentity_t *targ, vec3_t origin);
 void G_Damage (gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_t dir, vec3_t point, int damage, int dflags, int mod);
 qboolean G_RadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
+qboolean G_DoomRadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
+qboolean G_EarthRadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
+qboolean G_SlipgateRadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
+qboolean G_StroggRadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
+qboolean G_WaterRadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
 int G_InvulnerabilityEffect( gentity_t *targ, vec3_t dir, vec3_t point, vec3_t impactpoint, vec3_t bouncedir );
 void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath );
-void TossClientItems( gentity_t *self );
+void TossClientItems( gentity_t *self, qboolean disconnect );
 #ifdef MISSIONPACK
 void TossClientPersistantPowerups( gentity_t *self );
 #endif
@@ -619,7 +690,11 @@ qboolean G_FilterPacket (char *from);
 //
 // g_weapon.c
 //
-void FireWeapon( gentity_t *ent );
+void FireWeapon( gentity_t *ent, vec3_t angles, int playerClass );
+void FireWeapon2( gentity_t *ent, vec3_t angles, int playerClass );
+void FireWeapon3( gentity_t *ent, vec3_t angles, int playerClass );
+gentity_t *G_TestEntityPosition( gentity_t *ent );
+void G_BreakGlass( gentity_t *ent, vec3_t point, int mod );
 #ifdef MISSIONPACK
 void G_StartKamikaze( gentity_t *ent );
 #endif
@@ -688,6 +763,7 @@ void Svcmd_GameMem_f( void );
 //
 void G_ReadSessionData( gclient_t *client );
 void G_InitSessionData( gclient_t *client, char *userinfo );
+void G_InitBotSessionData( gclient_t *client, char *userinfo );
 
 void G_InitWorldSession( void );
 void G_WriteMapListSession( void );
@@ -713,6 +789,29 @@ qboolean G_BotConnect( int clientNum, qboolean restart );
 void Svcmd_AddBot_f( void );
 void Svcmd_BotList_f( void );
 void BotInterbreedEndMatch( void );
+void G_ExtractModelName( const char *in, char *out );
+int G_ParseAnimation2Class( const char *filename );
+
+qboolean G_FindRandomPoint( gentity_t *ent );
+void TechRespawnThink( gentity_t *ent );
+qboolean G_ItemAllowed( gitem_t *item );
+void Weapon_GrapplingHook_Fire( gentity_t *ent );
+void G_StartVengeance( gentity_t *ent );
+void G_VengeanceExplode( gentity_t *ent );
+int G_PickRandomClass( int currentClass );
+gentity_t *G_DynamicOrigin( void );
+void G_BreakGlass( gentity_t *ent, vec3_t point, int mod );
+void G_ExplodeBarrel( gentity_t *ent, vec3_t point, int mod, vec3_t dir );
+void G_IgnitePlayer( gentity_t *attacker, gentity_t *targ );
+void Vengeance_SkullSpawner( gentity_t *ent );
+void G_EarthHandGrenadeExplode( gentity_t *ent );
+void G_StroggHandGrenadeExplode( gentity_t *ent );
+int G_SlipgateSplashKnockback( int damage, int quad );
+void TossClientPersistantPowerups( gentity_t *ent );
+qboolean G_IsMissile( int eType );
+void G_CheckGround( gentity_t *ent );
+void G_CrushMissile( gentity_t *ent );
+extern int numDroppedItems;
 
 // ai_main.c
 #define MAX_FILEPATH			144

@@ -827,3 +827,21 @@ void G_RunGenericMissile( gentity_t *ent ) {
 	G_RunMissile( ent );
 }
 
+void G_ExplodeBarrel( gentity_t *ent, vec3_t point, int mod, vec3_t dir ) {
+}
+
+void G_IgnitePlayer( gentity_t *attacker, gentity_t *targ ) {
+}
+
+void Vengeance_SkullSpawner( gentity_t *ent ) {
+}
+
+void G_EarthHandGrenadeExplode( gentity_t *ent ) {
+}
+
+void G_StroggHandGrenadeExplode( gentity_t *ent ) {
+}
+
+void G_CrushMissile( gentity_t *ent ) {
+}
+
