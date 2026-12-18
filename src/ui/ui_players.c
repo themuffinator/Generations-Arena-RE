@@ -80,25 +80,105 @@ tryagain:
 	}
 
 	if( pi->weaponModel == 0 ) {
-		if( weaponNum == WP_MACHINEGUN ) {
+		if( weaponNum == item->giTag ) {
 			weaponNum = WP_NONE;
 			goto tryagain;
 		}
-		weaponNum = WP_MACHINEGUN;
+		weaponNum = weaponNum;
 		goto tryagain;
 	}
 
-	if ( weaponNum == WP_MACHINEGUN || weaponNum == WP_GAUNTLET || weaponNum == WP_BFG ) {
+	if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 0 ) {
 		strcpy( path, item->world_model[0] );
 		COM_StripExtension( path, path );
 		strcat( path, "_barrel.md3" );
 		pi->barrelModel = trap_R_RegisterModel( path );
-	}
 
-	strcpy( path, item->world_model[0] );
-	COM_StripExtension( path, path );
-	strcat( path, "_flash.md3" );
-	pi->flashModel = trap_R_RegisterModel( path );
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	} else if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 1 ) {
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "earth.md3" );
+		pi->weaponModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "earth_barrel.md3" );
+		pi->barrelModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "earth_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	} else if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 2 ) {
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "doom.md3" );
+		pi->weaponModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "doom_barrel.md3" );
+		pi->barrelModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "doom_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	} else if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 3 ) {
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "slip.md3" );
+		pi->weaponModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "slip_barrel.md3" );
+		pi->barrelModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "slip_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	} else if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 4 ) {
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "strogg.md3" );
+		pi->weaponModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "strogg_barrel.md3" );
+		pi->barrelModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "strogg_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	} else if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 5 ) {
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "_barrel.md3" );
+		pi->barrelModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	} else {
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "_barrel.md3" );
+		pi->barrelModel = trap_R_RegisterModel( path );
+
+		strcpy( path, item->world_model[0] );
+		COM_StripExtension( path, path );
+		strcat( path, "_flash.md3" );
+		pi->flashModel = trap_R_RegisterModel( path );
+	}
 
 	switch( weaponNum ) {
 	case WP_GAUNTLET:

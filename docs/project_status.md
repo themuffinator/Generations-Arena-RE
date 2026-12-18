@@ -1,24 +1,22 @@
 # Project Status
 
-**Current phase:** Round 1 complete — project scaffolded on stock **id Software Quake III Arena 1.32b** game source, read-only retail references staged, QVM build/parity/evidence/decompiler toolchain operational, and full initial static mapping completed across all three retail Generations Arena v0.99f modules (`qagame.qvm`, `cgame.qvm`, `ui.qvm`).
+**Current phase:** Round 2 complete — shared `ui/menudef.h`, `src/game/bg_public.h`, `src/game/bg_misc.c` (all 44 items, 76 B `gitem_t`, `BG_CanItemBeGrabbed`, `BG_EvaluateTrajectory*`, `BG_AddBGEvent`, `BG_TouchJumpPad`, `BG_PlayerStateToEntityState*`, and vector helpers), and the entire **`ui.qvm` module (`src/ui/`)** are reconstructed to **100.00% bit-for-bit SHA-256 identity** against retail Generations Arena v0.99f (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`).
 
-No Generations Arena gameplay modifications have been applied to `src/` yet; `src/` is intentionally pinned to the clean, compiling Q3A 1.32b baseline so all subsequent reconstruction rounds measure exact parity progression from a verified baseline.
-
-## Round 1 Baseline Parity (Stock Q3A 1.32b vs Retail Generations Arena v0.99f)
+## Round 2 Parity Progression (Before → After)
 
 Measured by `python reverse_engineering/tools/verify_parity.py`:
 
-| Module | Retail QVM | Built Baseline | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` (Count / `sizeof`) | Compiled `.lit` Strings |
-| --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 469,796 B | 146,672 / 250,106 (58.64%) | 856 / 1,093 | 46 / 66 (24 diffs) | 35 / 44 (52 / 76 B) | 1,210 / 1,808 (66.92%) |
-| `cgame` | 850,924 B | 488,144 B | 148,840 / 260,740 (57.08%) | 888 / 1,039 | 101 / 141 (43 diffs) | 51 / 44 (52 / 76 B) | 1,355 / 2,460 (55.08%) |
-| `ui` | 300,372 B | 279,316 B | 82,636 / 87,401 (94.55%) | 611 / 620 | 110 / 110 (6 diffs) | 51 / 44 (52 / 76 B) | 1,108 / 1,343 (82.50%) |
-| **Total** | **1,943,740 B** | **1,237,256 B** | **378,148 / 598,247 (63.21%)** | **2,355 / 2,752** | **257 / 317 (73 diffs)** | **44 items, 76 B** | **3,673 / 5,611 (65.46%)** |
+| Module | Retail QVM | Built (R1 → R2) | Instructions (R1 → R2) | Functions (R1 → R2) | Cvars (R1 → R2) | `bg_itemlist` (R1 → R2) | Compiled `.lit` Strings (R1 → R2) |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| `qagame` | 792,444 B | 469,796 → 484,868 B | 58.64% → **59.51%** (148,840 / 250,106) | 856 → 860 / 1,093 | 46/66 (24 diffs) | 35/44 (52 B) → **44/44 (76 B)** | 66.92% → **76.83%** (1,389 / 1,808) |
+| `cgame` | 850,924 B | 488,144 → 502,044 B | 57.08% → **58.07%** (151,399 / 260,740) | 888 → 892 / 1,039 | 101/141 (43 diffs) | 51/44 (52 B) → **44/44 (76 B)** | 55.08% → **62.76%** (1,544 / 2,460) |
+| `ui` | 300,372 B | 279,316 → **300,372 B** | 94.55% → **100.00%** (87,401 / 87,401) | 611 → **620 / 620** | 6 diffs → **110/110 (0 diffs)** | 51/44 (52 B) → **44/44 (76 B)** | 82.50% → **100.00%** (1,343 / 1,343) |
+| **Total** | **1,943,740 B** | **1,237,256 → 1,287,284 B** | **63.21% → 64.80%** (387,640 / 598,247) | **2,355 → 2,372 / 2,752** | **73 → 67 diffs** | **44/44 (76 B) × 3** | **65.46% → 76.21%** (4,276 / 5,611) |
 
-Additional Round 1 structural baselines:
-- **`qagame` `spawns[]`:** 48 / 93 matched (45 Generations Arena entities missing, 0 extra).
-- **`cgame` `commands[]`:** 47 / 54 matched (7 Generations Arena console commands missing, 0 extra).
-- **Syscall ABI:** 0 unknown syscalls across all 3 modules (`qagame`: 155, `cgame`: 83, `ui`: 72).
+Round 2 verification milestones:
+- **`ui.qvm` SHA-256 exact match:** `build/ui/ui.qvm` (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) matches `ref/QVM/Generations_099f/ui.qvm` across all 300,372 bytes (code `262,784 B`, data `12,672 B`, lit `24,884 B`, bss `1,886,752 B`, 620/620 functions, 87,401/87,401 instructions, 0 diffs).
+- **Shared `bg_misc.c` & `ui_shared.c` proven bit-exact:** Both shared compilation units (`bg_misc.c` shared across all 3 modules; `ui_shared.c` shared across `ui` and `cgame`) compile to identical bytecode inside `ui.qvm`.
+- **Remaining structural gaps:** `qagame` `spawns[]` 48/93 (45 missing), `cgame` `commands[]` 47/54 (7 missing), `qagame` cvars 46/66 (24 diffs), `cgame` cvars 101/141 (43 diffs).
 
 ## Round 1 Symbol Recovery Coverage
 
@@ -42,12 +40,11 @@ Static `.lit`, syscall, and `bg_itemlist` comparison against stock Q3A 1.32b (`b
 ## Phased Reconstruction Roadmap
 
 - **Phase 1 (Complete):** Scaffold, retail reference staging, QVM analysis/decompiler/parity toolchain, and Round 1 full evidence map.
-- **Phase 2 — Shared `bg_*` & Headers (`bg_public.h`, `bg_misc.c`, `bg_pmove.c`, `ui/menudef.h`):**
-  - `gitem_t` (`MAX_ITEM_MODELS = 10`, `sizeof(gitem_t) = 76 B`) and all 44 `bg_itemlist[]` entries.
-  - Exact enums: `entityType_t` (28), `meansOfDeath_t` (95), `entity_event_t` (148+), `weapon_t`, `powerup_t`, `genclass_t` (1..5), `STAT_PLAYERCLASS = stats[9]`, `dmflags`/`genflags`, configstrings `CS_28..31`.
-  - Shared `BG_CanItemBeGrabbed` (4-arg signature with `dmflags`), `BG_EvaluateTrajectory` (Q1/Q2 physics), and per-class `PM_*` weapon/movement state machines.
-- **Phase 3 — `ui` Module Reconstruction (Closest to 100% Parity):**
-  - Only 6 cvar default/flag changes, 37 modified stock functions, and 81 unmatched functions (class model memory, `UI_EFFECTS2`, `UI_BOTCLASS`, `ITEM_TYPE_PLAYERCLASS`, `com_hunkmegs >= 128` enforcement in `UI_UpdateCvars`).
+- **Phase 2 — Shared `bg_*` & Headers (Partial Complete — `menudef.h`, `bg_public.h`, `bg_misc.c` Bit-Exact; `bg_pmove.c` Pending):**
+  - Completed: `ui/menudef.h`, `gitem_t` (`MAX_ITEM_MODELS = 10`, `sizeof(gitem_t) = 76 B`), all 44 `bg_itemlist[]` entries, full `bg_public.h` enums & configstrings (`CS_28..31`), `BG_CanItemBeGrabbed`, `BG_PlayerTouchesItem`, `BG_EvaluateTrajectory*` (`gravity`), `BG_AddBGEvent` (`bg_events[MAX_CLIENTS]`, 156 B/client), `BG_TouchJumpPad` (`PMF_JUMPPAD`), `BG_PlayerStateToEntityState*`, and vector helpers (`BG_CalcNormal`, `BG_ProjectPointOnLine`, `BG_Distance`).
+  - Remaining: `bg_pmove.c` per-class weapon/movement state machines (`BG-06`).
+- **Phase 3 — `ui` Module Reconstruction (Complete — 100.00% Bit-for-Bit SHA-256 Match):**
+  - Reconstructed `ui_main.c`, `ui_local.h`, `ui_public.h`, `ui_players.c`, `ui_shared.h`, `ui_shared.c`, `ui_syscalls.c`, and `ui_syscalls.asm` to exact SHA-256 identity with retail `ref/QVM/Generations_099f/ui.qvm`.
 - **Phase 4 — `qagame` Module Reconstruction:**
   - All 66 cvars (19 added, 5 changed, exact `teamdmMapList` and duplicate `g_friendlyFire` parity), `gentity_t` (8,012 B), `gclient_t` (980 B), `level_locals_t` (550,964 B).
   - Class selection (`Cmd_Class_f`), class-based teams, `ClientSpawn`, `G_Damage`, `player_die`, `Cmd_Drop_f`, `Cmd_Gib_f`, `Cmd_IDKFA_f`, `Cmd_Hook_f`, `Cmd_MapList_f`.

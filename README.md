@@ -2,18 +2,18 @@
 
 Accurate reverse engineering and source code reconstruction of **Generations Arena v0.99f** (by Wirehead Studios) for Quake III Arena, rooted in the official **id Software Quake III Arena 1.32b** game source code and validated directly against the retail QVM binaries (`qagame.qvm`, `cgame.qvm`, `ui.qvm`).
 
-## Reconstruction Status (Round 1 Baseline)
+## Reconstruction Status (Round 2 — `ui.qvm` 100% Bit-Exact)
 
-The project is scaffolded on stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), builds all three QVMs cleanly via `lcc` + `q3asm` (matching retail stock Q3A 1.32b `qagame.qvm` to the exact byte), and has completed its first extensive static reverse-engineering pass against retail **Generations Arena v0.99f** (and v0.99e):
+Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVMs compile cleanly via `lcc` + `q3asm`. Round 2 completed shared `ui/menudef.h`, `bg_public.h`, `bg_misc.c` (44 items, 76 B `gitem_t`), and the full **`ui.qvm` module** — achieving a **100.00% bit-for-bit SHA-256 match** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) against retail **Generations Arena v0.99f**:
 
-| Module | Retail QVM (v0.99f) | Built Baseline (Stock Q3A) | Instructions (Built / Retail) | Functions Matched (Round 1) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
+| Module | Retail QVM (v0.99f) | Built QVM (R2) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
 | --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 469,796 B | 146,672 / 250,106 (58.64%) | 789 / 1,093 (72.2%) | 46 / 66 (24 diffs) | 35 / 44 (52 / 76 B) | 1,210 / 1,808 (66.92%) |
-| `cgame` | 850,924 B | 488,144 B | 148,840 / 260,740 (57.08%) | 727 / 1,039 (70.0%) | 101 / 141 (43 diffs) | 51 / 44 (52 / 76 B) | 1,355 / 2,460 (55.08%) |
-| `ui` | 300,372 B | 279,316 B | 82,636 / 87,401 (94.55%) | 539 / 620 (86.9%) | 110 / 110 (6 diffs) | 51 / 44 (52 / 76 B) | 1,108 / 1,343 (82.50%) |
-| **Total** | **1,943,740 B** | **1,237,256 B** | **378,148 / 598,247 (63.21%)** | **2,055 / 2,752 (74.7%)** | **257 / 317 (73 diffs)** | **44 items, 76 B** | **3,673 / 5,611 (65.46%)** |
+| `qagame` | 792,444 B | 484,868 B | 148,840 / 250,106 (59.51%) | 860 / 1,093 | 46 / 66 (24 diffs) | **44 / 44 (76 B)** | 1,389 / 1,808 (76.83%) |
+| `cgame` | 850,924 B | 502,044 B | 151,399 / 260,740 (58.07%) | 892 / 1,039 | 101 / 141 (43 diffs) | **44 / 44 (76 B)** | 1,544 / 2,460 (62.76%) |
+| `ui` | 300,372 B | **300,372 B** | **87,401 / 87,401 (100.00%)** | **620 / 620** | **110 / 110 (0 diffs)** | **44 / 44 (76 B)** | **1,343 / 1,343 (100.00%)** |
+| **Total** | **1,943,740 B** | **1,287,284 B** | **387,640 / 598,247 (64.80%)** | **2,372 / 2,752** | **257 / 317 (67 diffs)** | **44/44 (76 B) × 3** | **4,276 / 5,611 (76.21%)** |
 
-See [docs/README.md](docs/README.md), [docs/project_status.md](docs/project_status.md), [docs/architecture_overview.md](docs/architecture_overview.md), and [docs/retail_divergence_backlog.md](docs/retail_divergence_backlog.md) for the complete Round 1 evidence inventory and reconstruction plan.
+See [docs/README.md](docs/README.md), [docs/project_status.md](docs/project_status.md), [docs/architecture_overview.md](docs/architecture_overview.md), and [docs/retail_divergence_backlog.md](docs/retail_divergence_backlog.md) for the complete evidence inventory and reconstruction plan.
 
 ## Repository Layout
 

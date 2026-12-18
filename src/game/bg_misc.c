@@ -25,896 +25,1076 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "q_shared.h"
 #include "bg_public.h"
 
-/*QUAKED item_***** ( 0 0 0 ) (-16 -16 -16) (16 16 16) suspended
-DO NOT USE THIS CLASS, IT JUST HOLDS GENERAL INFORMATION.
-The suspended flag will allow items to hang in the air, otherwise they are dropped to the next surface.
-
-If an item is the target of another entity, it will not spawn in until fired.
-
-An item fires all of its targets when it is picked up.  If the toucher can't carry it, the targets won't be fired.
-
-"notfree" if set to 1, don't spawn in free for all games
-"notteam" if set to 1, don't spawn in team games
-"notsingle" if set to 1, don't spawn in single player games
-"wait"	override the default wait before respawning.  -1 = never respawn automatically, which can be used with targeted spawning.
-"random" random number of plus or minus seconds varied from the respawn time
-"count" override quantity or duration on most items.
-*/
-
 gitem_t	bg_itemlist[] = 
 {
 	{
 		NULL,
 		NULL,
-		{ NULL,
+		{ NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 		NULL,
-		0, 0} ,
-/* icon */		NULL,
-/* pickup */	NULL,
+		NULL,
 		0,
 		0,
 		0,
-/* precache */ "",
-/* sounds */ ""
+		"",
+		""
 	},	// leave index 0 alone
 
-	//
-	// ARMOR
-	//
-
-/*QUAKED item_armor_shard (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"item_armor_shard", 
+		"item_armor_shard",
 		"sound/misc/ar1_pkup.wav",
-		{ "models/powerups/armor/shard.md3", 
-		"models/powerups/armor/shard_sphere.md3",
-		0, 0} ,
+		{
+			"models/powerups/armor/shard.md3",
+			"models/powerups/armor/shard_sphere.md3",
+			"models/powerups/armor/shardearth.md3",
+			"models/powerups/armor/shard_sphereearth.md3",
+			"models/powerups/armor/sharddoom.md3",
+			"models/powerups/armor/shard_spheredoom.md3",
+			"models/powerups/armor/shardslip.md3",
+			"models/powerups/armor/shard_sphereslip.md3",
+			"models/powerups/armor/shardstrogg.md3",
+			"models/powerups/armor/shard_spherestrogg.md3"
+		},
 /* icon */		"icons/iconr_shard",
 /* pickup */	"Armor Shard",
 		5,
 		IT_ARMOR,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_armor_combat (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"item_armor_combat", 
+		"item_armor_combat",
 		"sound/misc/ar2_pkup.wav",
-        { "models/powerups/armor/armor_yel.md3",
-		0, 0, 0},
+		{
+			"models/powerups/armor/armor_yel.md3",
+			0,
+			"models/powerups/armor/armor_yellowearth.md3",
+			0,
+			"models/powerups/armor/armor_yellowdoom.md3",
+			0,
+			"models/powerups/armor/armor_yellowslip.md3",
+			0,
+			"models/powerups/armor/armor_yellowstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconr_yellow",
 /* pickup */	"Armor",
 		50,
 		IT_ARMOR,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_armor_body (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"item_armor_body", 
+		"item_armor_body",
 		"sound/misc/ar2_pkup.wav",
-        { "models/powerups/armor/armor_red.md3",
-		0, 0, 0},
+		{
+			"models/powerups/armor/armor_red.md3",
+			0,
+			"models/powerups/armor/armor_redearth.md3",
+			0,
+			"models/powerups/armor/armor_reddoom.md3",
+			0,
+			"models/powerups/armor/armor_redslip.md3",
+			0,
+			"models/powerups/armor/armor_redstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconr_red",
 /* pickup */	"Heavy Armor",
 		100,
 		IT_ARMOR,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-	//
-	// health
-	//
-/*QUAKED item_health_small (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_health_small",
 		"sound/items/s_health.wav",
-        { "models/powerups/health/small_cross.md3", 
-		"models/powerups/health/small_sphere.md3", 
-		0, 0 },
+		{
+			"models/powerups/health/small_cross.md3",
+			"models/powerups/health/small_sphere.md3",
+			"models/powerups/health/small_crossearth.md3",
+			0,
+			"models/powerups/health/small_crossdoom.md3",
+			0,
+			"models/powerups/health/small_crossslip.md3",
+			0,
+			"models/powerups/health/small_crossstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconh_green",
 /* pickup */	"5 Health",
 		5,
 		IT_HEALTH,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_health (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_health",
 		"sound/items/n_health.wav",
-        { "models/powerups/health/medium_cross.md3", 
-		"models/powerups/health/medium_sphere.md3", 
-		0, 0 },
+		{
+			"models/powerups/health/medium_cross.md3",
+			"models/powerups/health/medium_sphere.md3",
+			"models/powerups/health/medium_crossearth.md3",
+			0,
+			"models/powerups/health/medium_crossdoom.md3",
+			0,
+			"models/powerups/health/medium_crossslip.md3",
+			0,
+			"models/powerups/health/medium_crossstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconh_yellow",
 /* pickup */	"25 Health",
 		25,
 		IT_HEALTH,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_health_large (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_health_large",
 		"sound/items/l_health.wav",
-        { "models/powerups/health/large_cross.md3", 
-		"models/powerups/health/large_sphere.md3", 
-		0, 0 },
+		{
+			"models/powerups/health/large_cross.md3",
+			"models/powerups/health/large_sphere.md3",
+			"models/powerups/health/large_crossearth.md3",
+			0,
+			"models/powerups/health/large_crossdoom.md3",
+			0,
+			"models/powerups/health/large_crossslip.md3",
+			0,
+			"models/powerups/health/large_crossstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconh_red",
 /* pickup */	"50 Health",
 		50,
 		IT_HEALTH,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_health_mega (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_health_mega",
 		"sound/items/m_health.wav",
-        { "models/powerups/health/mega_cross.md3", 
-		"models/powerups/health/mega_sphere.md3", 
-		0, 0 },
+		{
+			"models/powerups/health/mega_cross.md3",
+			"models/powerups/health/mega_sphere.md3",
+			"models/powerups/health/mega_crossearth.md3",
+			0,
+			"models/powerups/health/mega_crossdoom.md3",
+			0,
+			"models/powerups/health/mega_crossslip.md3",
+			0,
+			"models/powerups/health/mega_crossstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconh_mega",
 /* pickup */	"Mega Health",
 		100,
 		IT_HEALTH,
 		0,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-
-	//
-	// WEAPONS 
-	//
-
-/*QUAKED weapon_gauntlet (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"weapon_gauntlet", 
+		"weapon_gauntlet",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/gauntlet/gauntlet.md3",
-		0, 0, 0},
+		{
+			"models/weapons2/gauntlet/gauntlet.md3",
+			0,
+			"models/weapons2/gauntlet/gauntletearth.md3",
+			0,
+			"models/weapons2/gauntlet/gauntletdoom.md3",
+			0,
+			"models/weapons2/gauntlet/gauntletslip.md3",
+			0,
+			"models/weapons2/gauntlet/gauntletstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_gauntlet",
 /* pickup */	"Gauntlet",
 		0,
 		IT_WEAPON,
 		WP_GAUNTLET,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_shotgun (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"weapon_shotgun", 
+		"weapon_shotgun",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/shotgun/shotgun.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/shotgun/shotgun.md3",
+			0,
+			"models/weapons2/shotgun/shotgunearth.md3",
+			0,
+			"models/weapons2/shotgun/shotgundoom.md3",
+			0,
+			"models/weapons2/shotgun/shotgunslip.md3",
+			0,
+			"models/weapons2/shotgun/shotgunstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_shotgun",
 /* pickup */	"Shotgun",
 		10,
 		IT_WEAPON,
 		WP_SHOTGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_machinegun (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"weapon_machinegun", 
+		"weapon_machinegun",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/machinegun/machinegun.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/machinegun/machinegun.md3",
+			0,
+			"models/weapons2/machinegun/machinegunearth.md3",
+			0,
+			"models/weapons2/machinegun/machinegundoom.md3",
+			0,
+			"models/weapons2/machinegun/machinegunslip.md3",
+			0,
+			"models/weapons2/machinegun/machinegunstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_machinegun",
 /* pickup */	"Machinegun",
-		40,
+		50,
 		IT_WEAPON,
 		WP_MACHINEGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_grenadelauncher (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"weapon_grenadelauncher",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/grenadel/grenadel.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/grenadel/grenadel.md3",
+			0,
+			"models/weapons2/grenadel/grenadelearth.md3",
+			0,
+			"models/weapons2/grenadel/grenadeldoom.md3",
+			0,
+			"models/weapons2/grenadel/grenadelslip.md3",
+			0,
+			"models/weapons2/grenadel/grenadelstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_grenade",
 /* pickup */	"Grenade Launcher",
 		10,
 		IT_WEAPON,
 		WP_GRENADE_LAUNCHER,
-/* precache */ "",
-/* sounds */ "sound/weapons/grenade/hgrenb1a.wav sound/weapons/grenade/hgrenb2a.wav"
+/* precache */	"",
+/* sounds */	"sound/weapons/grenade/hgrenb1a.wav sound/weapons/grenade/hgrenb2a.wav"
 	},
 
-/*QUAKED weapon_rocketlauncher (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"weapon_rocketlauncher",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/rocketl/rocketl.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/rocketl/rocketl.md3",
+			0,
+			"models/weapons2/rocketl/rocketlearth.md3",
+			0,
+			"models/weapons2/rocketl/rocketldoom.md3",
+			0,
+			"models/weapons2/rocketl/rocketlslip.md3",
+			0,
+			"models/weapons2/rocketl/rocketlstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_rocket",
 /* pickup */	"Rocket Launcher",
 		10,
 		IT_WEAPON,
 		WP_ROCKET_LAUNCHER,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_lightning (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"weapon_lightning", 
+		"weapon_lightning",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/lightning/lightning.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/lightning/lightning.md3",
+			0,
+			"models/weapons2/lightning/lightningearth.md3",
+			0,
+			"models/weapons2/lightning/lightningdoom.md3",
+			0,
+			"models/weapons2/lightning/lightningslip.md3",
+			0,
+			"models/weapons2/lightning/lightningstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_lightning",
 /* pickup */	"Lightning Gun",
 		100,
 		IT_WEAPON,
 		WP_LIGHTNING,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_railgun (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"weapon_railgun", 
+		"weapon_railgun",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/railgun/railgun.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/railgun/railgun.md3",
+			0,
+			"models/weapons2/railgun/railgunearth.md3",
+			0,
+			"models/weapons2/railgun/railgundoom.md3",
+			0,
+			"models/weapons2/railgun/railgunslip.md3",
+			0,
+			"models/weapons2/railgun/railgunstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_railgun",
 /* pickup */	"Railgun",
 		10,
 		IT_WEAPON,
 		WP_RAILGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_plasmagun (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"weapon_plasmagun", 
+		"weapon_plasmagun",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/plasma/plasma.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/plasma/plasma.md3",
+			0,
+			"models/weapons2/plasma/plasmaearth.md3",
+			0,
+			"models/weapons2/plasma/plasmadoom.md3",
+			0,
+			"models/weapons2/plasma/plasmaslip.md3",
+			0,
+			"models/weapons2/plasma/plasmastrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_plasma",
 /* pickup */	"Plasma Gun",
 		50,
 		IT_WEAPON,
 		WP_PLASMAGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_bfg (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"weapon_bfg",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/bfg/bfg.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/bfg/bfg.md3",
+			0,
+			"models/weapons2/bfg/bfgearth.md3",
+			0,
+			"models/weapons2/bfg/bfgdoom.md3",
+			0,
+			"models/weapons2/bfg/bfgslip.md3",
+			0,
+			"models/weapons2/bfg/bfgstrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_bfg",
-/* pickup */	"BFG10K",
+/* pickup */	"BFG",
 		20,
 		IT_WEAPON,
 		WP_BFG,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED weapon_grapplinghook (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"weapon_grapplinghook",
 		"sound/misc/w_pkup.wav",
-        { "models/weapons2/grapple/grapple.md3", 
-		0, 0, 0},
+		{
+			"models/weapons2/grapple/grapple.md3",
+			0,
+			"models/weapons2/grapple/grappleearth.md3",
+			0,
+			"models/weapons2/grapple/grappledoom.md3",
+			0,
+			"models/weapons2/grapple/grappleslip.md3",
+			0,
+			"models/weapons2/grapple/grapplestrogg.md3",
+			0
+		},
 /* icon */		"icons/iconw_grapple",
 /* pickup */	"Grappling Hook",
 		0,
 		IT_WEAPON,
 		WP_GRAPPLING_HOOK,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-	//
-	// AMMO ITEMS
-	//
-
-/*QUAKED ammo_shells (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_shells",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/shotgunam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/shotgunam.md3",
+			0,
+			"models/powerups/ammo/shotgunamearth.md3",
+			0,
+			"models/powerups/ammo/shotgunamdoom.md3",
+			0,
+			"models/powerups/ammo/shotgunamslip.md3",
+			0,
+			"models/powerups/ammo/shotgunamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_shotgun",
 /* pickup */	"Shells",
 		10,
 		IT_AMMO,
 		WP_SHOTGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_bullets (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_bullets",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/machinegunam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/machinegunam.md3",
+			0,
+			"models/powerups/ammo/machinegunamearth.md3",
+			0,
+			"models/powerups/ammo/machinegunamdoom.md3",
+			0,
+			"models/powerups/ammo/machinegunamslip.md3",
+			0,
+			"models/powerups/ammo/machinegunamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_machinegun",
 /* pickup */	"Bullets",
 		50,
 		IT_AMMO,
 		WP_MACHINEGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_grenades (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_grenades",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/grenadeam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/grenadeam.md3",
+			0,
+			"models/powerups/ammo/grenadeamearth.md3",
+			0,
+			"models/powerups/ammo/grenadeamdoom.md3",
+			0,
+			"models/powerups/ammo/grenadeamslip.md3",
+			0,
+			"models/powerups/ammo/grenadeamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_grenade",
 /* pickup */	"Grenades",
 		5,
 		IT_AMMO,
 		WP_GRENADE_LAUNCHER,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_cells (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_cells",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/plasmaam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/plasmaam.md3",
+			0,
+			"models/powerups/ammo/plasmaamearth.md3",
+			0,
+			"models/powerups/ammo/plasmaamdoom.md3",
+			0,
+			"models/powerups/ammo/plasmaamslip.md3",
+			0,
+			"models/powerups/ammo/plasmaamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_plasma",
 /* pickup */	"Cells",
 		30,
 		IT_AMMO,
 		WP_PLASMAGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_lightning (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_lightning",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/lightningam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/lightningam.md3",
+			0,
+			"models/powerups/ammo/lightningamearth.md3",
+			0,
+			"models/powerups/ammo/lightningamdoom.md3",
+			0,
+			"models/powerups/ammo/lightningamslip.md3",
+			0,
+			"models/powerups/ammo/lightningamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_lightning",
 /* pickup */	"Lightning",
 		60,
 		IT_AMMO,
 		WP_LIGHTNING,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_rockets (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_rockets",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/rocketam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/rocketam.md3",
+			0,
+			"models/powerups/ammo/rocketamearth.md3",
+			0,
+			"models/powerups/ammo/rocketamdoom.md3",
+			0,
+			"models/powerups/ammo/rocketamslip.md3",
+			0,
+			"models/powerups/ammo/rocketamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_rocket",
 /* pickup */	"Rockets",
 		5,
 		IT_AMMO,
 		WP_ROCKET_LAUNCHER,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_slugs (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_slugs",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/railgunam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/railgunam.md3",
+			0,
+			"models/powerups/ammo/railgunamearth.md3",
+			0,
+			"models/powerups/ammo/railgunamdoom.md3",
+			0,
+			"models/powerups/ammo/railgunamslip.md3",
+			0,
+			"models/powerups/ammo/railgunamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_railgun",
 /* pickup */	"Slugs",
 		10,
 		IT_AMMO,
 		WP_RAILGUN,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED ammo_bfg (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"ammo_bfg",
 		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/bfgam.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/ammo/bfgam.md3",
+			0,
+			"models/powerups/ammo/bfgamearth.md3",
+			0,
+			"models/powerups/ammo/bfgamdoom.md3",
+			0,
+			"models/powerups/ammo/bfgamslip.md3",
+			0,
+			"models/powerups/ammo/bfgamstrogg.md3",
+			0
+		},
 /* icon */		"icons/icona_bfg",
 /* pickup */	"Bfg Ammo",
 		15,
 		IT_AMMO,
 		WP_BFG,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-	//
-	// HOLDABLE ITEMS
-	//
-/*QUAKED holdable_teleporter (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"holdable_teleporter", 
+		"holdable_teleporter",
 		"sound/items/holdable.wav",
-        { "models/powerups/holdable/teleporter.md3", 
-		0, 0, 0},
+		{
+			"models/powerups/holdable/teleporter.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
 /* icon */		"icons/teleporter",
 /* pickup */	"Personal Teleporter",
 		60,
 		IT_HOLDABLE,
 		HI_TELEPORTER,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
-/*QUAKED holdable_medkit (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
+
 	{
-		"holdable_medkit", 
+		"holdable_medkit",
 		"sound/items/holdable.wav",
-        { 
-		"models/powerups/holdable/medkit.md3", 
-		"models/powerups/holdable/medkit_sphere.md3",
-		0, 0},
+		{
+			"models/powerups/holdable/medkit.md3",
+			"models/powerups/holdable/medkit_sphere.md3",
+			"models/powerups/holdable/medkitearth.md3",
+			0,
+			"models/powerups/holdable/medkitdoom.md3",
+			0,
+			"models/powerups/holdable/medkitslip.md3",
+			0,
+			"models/powerups/holdable/medkitstrogg.md3",
+			0
+		},
 /* icon */		"icons/medkit",
 /* pickup */	"Medkit",
 		60,
 		IT_HOLDABLE,
 		HI_MEDKIT,
-/* precache */ "",
-/* sounds */ "sound/items/use_medkit.wav"
+/* precache */	"",
+/* sounds */	"sound/items/use_medkit.wav"
 	},
 
-	//
-	// POWERUP ITEMS
-	//
-/*QUAKED item_quad (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"item_quad", 
+		"item_quad",
 		"sound/items/quaddamage.wav",
-        { "models/powerups/instant/quad.md3", 
-        "models/powerups/instant/quad_ring.md3",
-		0, 0 },
+		{
+			"models/powerups/instant/quad.md3",
+			"models/powerups/instant/quad_ring.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
 /* icon */		"icons/quad",
 /* pickup */	"Quad Damage",
 		30,
 		IT_POWERUP,
 		PW_QUAD,
-/* precache */ "",
-/* sounds */ "sound/items/damage2.wav sound/items/damage3.wav"
+/* precache */	"",
+/* sounds */	"sound/items/damage2.wav sound/items/damage3.wav"
 	},
 
-/*QUAKED item_enviro (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_enviro",
 		"sound/items/protect.wav",
-        { "models/powerups/instant/enviro.md3", 
-		"models/powerups/instant/enviro_ring.md3", 
-		0, 0 },
+		{
+			"models/powerups/instant/enviro.md3",
+			"models/powerups/instant/enviro_ring.md3",
+			"models/powerups/instant/enviroearth.md3",
+			0,
+			"models/powerups/instant/envirodoom.md3",
+			0,
+			"models/powerups/instant/enviroslip.md3",
+			0,
+			"models/powerups/instant/envirostrogg.md3",
+			0
+		},
 /* icon */		"icons/envirosuit",
-/* pickup */	"Battle Suit",
+/* pickup */	"Invulnerability",
 		30,
 		IT_POWERUP,
 		PW_BATTLESUIT,
-/* precache */ "",
-/* sounds */ "sound/items/airout.wav sound/items/protect3.wav"
+/* precache */	"",
+/* sounds */	"sound/items/airout.wav sound/items/protect3.wav"
 	},
 
-/*QUAKED item_haste (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_haste",
 		"sound/items/haste.wav",
-        { "models/powerups/instant/haste.md3", 
-		"models/powerups/instant/haste_ring.md3", 
-		0, 0 },
+		{
+			"models/powerups/instant/haste.md3",
+			"models/powerups/instant/haste_ring.md3",
+			"models/powerups/instant/hasteearth.md3",
+			0,
+			"models/powerups/instant/hastedoom.md3",
+			0,
+			"models/powerups/instant/hasteslip.md3",
+			0,
+			"models/powerups/instant/hastestrogg.md3",
+			0
+		},
 /* icon */		"icons/haste",
 /* pickup */	"Speed",
 		30,
 		IT_POWERUP,
 		PW_HASTE,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_invis (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_invis",
 		"sound/items/invisibility.wav",
-        { "models/powerups/instant/invis.md3", 
-		"models/powerups/instant/invis_ring.md3", 
-		0, 0 },
+		{
+			"models/powerups/instant/invis.md3",
+			"models/powerups/instant/invis_ring.md3",
+			"models/powerups/instant/invisearth.md3",
+			0,
+			"models/powerups/instant/invisdoom.md3",
+			0,
+			"models/powerups/instant/invisslip.md3",
+			0,
+			"models/powerups/instant/invisstrogg.md3",
+			0
+		},
 /* icon */		"icons/invis",
 /* pickup */	"Invisibility",
 		30,
 		IT_POWERUP,
 		PW_INVIS,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED item_regen (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_regen",
 		"sound/items/regeneration.wav",
-        { "models/powerups/instant/regen.md3", 
-		"models/powerups/instant/regen_ring.md3", 
-		0, 0 },
+		{
+			"models/powerups/instant/regen.md3",
+			"models/powerups/instant/regen_ring.md3",
+			"models/powerups/instant/regenearth.md3",
+			0,
+			"models/powerups/instant/regendoom.md3",
+			0,
+			"models/powerups/instant/regenslip.md3",
+			0,
+			"models/powerups/instant/regenstrogg.md3",
+			0
+		},
 /* icon */		"icons/regen",
 /* pickup */	"Regeneration",
 		30,
 		IT_POWERUP,
 		PW_REGEN,
-/* precache */ "",
-/* sounds */ "sound/items/regen.wav"
+/* precache */	"",
+/* sounds */	"sound/items/regen.wav"
 	},
 
-/*QUAKED item_flight (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
 		"item_flight",
 		"sound/items/flight.wav",
-        { "models/powerups/instant/flight.md3", 
-		"models/powerups/instant/flight_ring.md3", 
-		0, 0 },
+		{
+			"models/powerups/instant/flight.md3",
+			"models/powerups/instant/flight_ring.md3",
+			"models/powerups/instant/flightearth.md3",
+			0,
+			"models/powerups/instant/flightdoom.md3",
+			0,
+			"models/powerups/instant/flightslip.md3",
+			0,
+			"models/powerups/instant/flightstrogg.md3",
+			0
+		},
 /* icon */		"icons/flight",
 /* pickup */	"Flight",
 		60,
 		IT_POWERUP,
 		PW_FLIGHT,
-/* precache */ "",
-/* sounds */ "sound/items/flight.wav"
+/* precache */	"",
+/* sounds */	"sound/items/flight.wav"
 	},
 
-/*QUAKED team_CTF_redflag (1 0 0) (-16 -16 -16) (16 16 16)
-Only in CTF games
-*/
 	{
 		"team_CTF_redflag",
 		NULL,
-        { "models/flags/r_flag.md3",
-		0, 0, 0 },
+		{
+			"models/flags/r_flag.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
 /* icon */		"icons/iconf_red1",
 /* pickup */	"Red Flag",
 		0,
 		IT_TEAM,
 		PW_REDFLAG,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-/*QUAKED team_CTF_blueflag (0 0 1) (-16 -16 -16) (16 16 16)
-Only in CTF games
-*/
 	{
 		"team_CTF_blueflag",
 		NULL,
-        { "models/flags/b_flag.md3",
-		0, 0, 0 },
+		{
+			"models/flags/b_flag.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
 /* icon */		"icons/iconf_blu1",
 /* pickup */	"Blue Flag",
 		0,
 		IT_TEAM,
 		PW_BLUEFLAG,
-/* precache */ "",
-/* sounds */ ""
+/* precache */	"",
+/* sounds */	""
 	},
 
-#ifdef MISSIONPACK
-/*QUAKED holdable_kamikaze (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
 	{
-		"holdable_kamikaze", 
+		"weapon_boomstick",
+		"sound/misc/w_pkup.wav",
+		{
+			"models/weapons2/boomstick/boomstick.md3",
+			0,
+			"models/weapons2/boomstick/boomstickearth.md3",
+			0,
+			"models/weapons2/boomstick/boomstickdoom.md3",
+			0,
+			"models/weapons2/boomstick/boomstickslip.md3",
+			0,
+			"models/weapons2/boomstick/boomstickstrogg.md3",
+			0
+		},
+/* icon */		"icons/iconw_shotgun",
+/* pickup */	"Boomstick",
+		10,
+		IT_WEAPON,
+		WP_BOOMSTICK,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"weapon_pistol",
+		"sound/misc/w_pkup.wav",
+		{
+			"models/weapons2/pistol/pistol.md3",
+			0,
+			"models/weapons2/pistol/pistolearth.md3",
+			0,
+			"models/weapons2/pistol/pistoldoom.md3",
+			0,
+			"models/weapons2/pistol/pistolslip.md3",
+			0,
+			"models/weapons2/pistol/pistolstrogg.md3",
+			0
+		},
+/* icon */		"icons/doom/iconw_pistol",
+/* pickup */	"Pistol",
+		0,
+		IT_WEAPON,
+		WP_PISTOL,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"weapon_grenades",
+		"sound/misc/w_pkup.wav",
+		{
+			"models/weapons2/grenades/grenades.md3",
+			0,
+			"models/weapons2/grenades/grenadesearth.md3",
+			0,
+			"models/weapons2/grenades/grenadesdoom.md3",
+			0,
+			"models/weapons2/grenades/grenadesslip.md3",
+			0,
+			"models/weapons2/grenades/grenadesstrogg.md3",
+			0
+		},
+/* icon */		"icons/iconw_grenade",
+/* pickup */	"Hand Grenades",
+		0,
+		IT_WEAPON,
+		WP_HANDGRENADES,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"",
+		"sound/misc/am_pkup.wav",
+		{
+			"models/backpack/backpack.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
+/* icon */		"icons/slipgate/backpack",
+/* pickup */	"Backpack",
+		0,
+		IT_BACKPACK,
+		0,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"item_amplifier",
+		"sound/misc/am_pkup.wav",
+		{
+			"models/techs/poweramp.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
+/* icon */		"icons/poweramp",
+/* pickup */	"Power Amplifier",
+		30,
+		IT_PERSISTANT_POWERUP,
+		PW_AMPLIFIER,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"item_autodoc",
+		"sound/misc/am_pkup.wav",
+		{
+			"models/techs/autodoc.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
+/* icon */		"icons/autodoc",
+/* pickup */	"AutoDoc",
+		30,
+		IT_PERSISTANT_POWERUP,
+		PW_AUTODOC,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"item_timeaccel",
+		"sound/misc/am_pkup.wav",
+		{
+			"models/techs/timeaccel.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
+/* icon */		"icons/timeaccel",
+/* pickup */	"Time Accelerator",
+		30,
+		IT_PERSISTANT_POWERUP,
+		PW_TIMEACCEL,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"item_disruptor",
+		"sound/misc/am_pkup.wav",
+		{
+			"models/techs/disruptor.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
+/* icon */		"icons/disruptor",
+/* pickup */	"Disruptor Shield",
+		30,
+		IT_PERSISTANT_POWERUP,
+		PW_DISRUPTOR,
+/* precache */	"",
+/* sounds */	""
+	},
+
+	{
+		"holdable_kamikaze",
 		"sound/items/holdable.wav",
-        { "models/powerups/kamikazi.md3", 
-		0, 0, 0},
-/* icon */		"icons/kamikaze",
-/* pickup */	"Kamikaze",
-		60,
+		{
+			"models/powerups/holdable/vengeance.md3",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		},
+/* icon */		"icons/vengeance",
+/* pickup */	"Vengeance",
+		30,
 		IT_HOLDABLE,
 		HI_KAMIKAZE,
-/* precache */ "",
-/* sounds */ "sound/items/kamikazerespawn.wav"
+/* precache */	"",
+/* sounds */	""
 	},
-
-/*QUAKED holdable_portal (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"holdable_portal", 
-		"sound/items/holdable.wav",
-        { "models/powerups/holdable/porter.md3",
-		0, 0, 0},
-/* icon */		"icons/portal",
-/* pickup */	"Portal",
-		60,
-		IT_HOLDABLE,
-		HI_PORTAL,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED holdable_invulnerability (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"holdable_invulnerability", 
-		"sound/items/holdable.wav",
-        { "models/powerups/holdable/invulnerability.md3", 
-		0, 0, 0},
-/* icon */		"icons/invulnerability",
-/* pickup */	"Invulnerability",
-		60,
-		IT_HOLDABLE,
-		HI_INVULNERABILITY,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED ammo_nails (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"ammo_nails",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/nailgunam.md3", 
-		0, 0, 0},
-/* icon */		"icons/icona_nailgun",
-/* pickup */	"Nails",
-		20,
-		IT_AMMO,
-		WP_NAILGUN,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED ammo_mines (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"ammo_mines",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/proxmineam.md3", 
-		0, 0, 0},
-/* icon */		"icons/icona_proxlauncher",
-/* pickup */	"Proximity Mines",
-		10,
-		IT_AMMO,
-		WP_PROX_LAUNCHER,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED ammo_belt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"ammo_belt",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/chaingunam.md3", 
-		0, 0, 0},
-/* icon */		"icons/icona_chaingun",
-/* pickup */	"Chaingun Belt",
-		100,
-		IT_AMMO,
-		WP_CHAINGUN,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-	//
-	// PERSISTANT POWERUP ITEMS
-	//
-/*QUAKED item_scout (.3 .3 1) (-16 -16 -16) (16 16 16) suspended redTeam blueTeam
-*/
-	{
-		"item_scout",
-		"sound/items/scout.wav",
-        { "models/powerups/scout.md3", 
-		0, 0, 0 },
-/* icon */		"icons/scout",
-/* pickup */	"Scout",
-		30,
-		IT_PERSISTANT_POWERUP,
-		PW_SCOUT,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED item_guard (.3 .3 1) (-16 -16 -16) (16 16 16) suspended redTeam blueTeam
-*/
-	{
-		"item_guard",
-		"sound/items/guard.wav",
-        { "models/powerups/guard.md3", 
-		0, 0, 0 },
-/* icon */		"icons/guard",
-/* pickup */	"Guard",
-		30,
-		IT_PERSISTANT_POWERUP,
-		PW_GUARD,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED item_doubler (.3 .3 1) (-16 -16 -16) (16 16 16) suspended redTeam blueTeam
-*/
-	{
-		"item_doubler",
-		"sound/items/doubler.wav",
-        { "models/powerups/doubler.md3", 
-		0, 0, 0 },
-/* icon */		"icons/doubler",
-/* pickup */	"Doubler",
-		30,
-		IT_PERSISTANT_POWERUP,
-		PW_DOUBLER,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED item_doubler (.3 .3 1) (-16 -16 -16) (16 16 16) suspended redTeam blueTeam
-*/
-	{
-		"item_ammoregen",
-		"sound/items/ammoregen.wav",
-        { "models/powerups/ammo.md3",
-		0, 0, 0 },
-/* icon */		"icons/ammo_regen",
-/* pickup */	"Ammo Regen",
-		30,
-		IT_PERSISTANT_POWERUP,
-		PW_AMMOREGEN,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-	/*QUAKED team_CTF_neutralflag (0 0 1) (-16 -16 -16) (16 16 16)
-Only in One Flag CTF games
-*/
-	{
-		"team_CTF_neutralflag",
-		NULL,
-        { "models/flags/n_flag.md3",
-		0, 0, 0 },
-/* icon */		"icons/iconf_neutral1",
-/* pickup */	"Neutral Flag",
-		0,
-		IT_TEAM,
-		PW_NEUTRALFLAG,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-	{
-		"item_redcube",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/orb/r_orb.md3",
-		0, 0, 0 },
-/* icon */		"icons/iconh_rorb",
-/* pickup */	"Red Cube",
-		0,
-		IT_TEAM,
-		0,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-	{
-		"item_bluecube",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/orb/b_orb.md3",
-		0, 0, 0 },
-/* icon */		"icons/iconh_borb",
-/* pickup */	"Blue Cube",
-		0,
-		IT_TEAM,
-		0,
-/* precache */ "",
-/* sounds */ ""
-	},
-/*QUAKED weapon_nailgun (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_nailgun", 
-		"sound/misc/w_pkup.wav",
-        { "models/weapons/nailgun/nailgun.md3", 
-		0, 0, 0},
-/* icon */		"icons/iconw_nailgun",
-/* pickup */	"Nailgun",
-		10,
-		IT_WEAPON,
-		WP_NAILGUN,
-/* precache */ "",
-/* sounds */ ""
-	},
-
-/*QUAKED weapon_prox_launcher (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_prox_launcher", 
-		"sound/misc/w_pkup.wav",
-        { "models/weapons/proxmine/proxmine.md3", 
-		0, 0, 0},
-/* icon */		"icons/iconw_proxlauncher",
-/* pickup */	"Prox Launcher",
-		5,
-		IT_WEAPON,
-		WP_PROX_LAUNCHER,
-/* precache */ "",
-/* sounds */ "sound/weapons/proxmine/wstbtick.wav "
-			"sound/weapons/proxmine/wstbactv.wav "
-			"sound/weapons/proxmine/wstbimpl.wav "
-			"sound/weapons/proxmine/wstbimpm.wav "
-			"sound/weapons/proxmine/wstbimpd.wav "
-			"sound/weapons/proxmine/wstbactv.wav"
-	},
-
-/*QUAKED weapon_chaingun (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_chaingun", 
-		"sound/misc/w_pkup.wav",
-        { "models/weapons/vulcan/vulcan.md3", 
-		0, 0, 0},
-/* icon */		"icons/iconw_chaingun",
-/* pickup */	"Chaingun",
-		80,
-		IT_WEAPON,
-		WP_CHAINGUN,
-/* precache */ "",
-/* sounds */ "sound/weapons/vulcan/wvulwind.wav"
-	},
-#endif
 
 	// end of list marker
 	{NULL}
@@ -1008,10 +1188,10 @@ Items can be picked up without actually touching their physical bounds to make
 grabbing them easier
 ============
 */
-qboolean	BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTime ) {
+qboolean	BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTime, int gravity ) {
 	vec3_t		origin;
 
-	BG_EvaluateTrajectory( &item->pos, atTime, origin );
+	BG_EvaluateTrajectory( &item->pos, atTime, origin, gravity );
 
 	// we are ignoring ducked differences here
 	if ( ps->origin[0] - origin[0] > 44
@@ -1036,7 +1216,7 @@ Returns false if the item should not be picked up.
 This needs to be the same for client side prediction and server use.
 ================
 */
-qboolean BG_CanItemBeGrabbed( int gametype, const entityState_t *ent, const playerState_t *ps ) {
+qboolean BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *ent, const playerState_t *ps ) {
 	gitem_t	*item;
 #ifdef MISSIONPACK
 	int		upperBound;
@@ -1050,47 +1230,291 @@ qboolean BG_CanItemBeGrabbed( int gametype, const entityState_t *ent, const play
 
 	switch( item->giType ) {
 	case IT_WEAPON:
-		return qtrue;	// weapons are always picked up
+	case IT_BACKPACK:
+		if ( dmflags & 16 ) {
+			return qfalse;
+		}
+		if ( ps->stats[STAT_PLAYERCLASS] == CLASS_SPECTATOR ) {
+			return qfalse;
+		}
+		return qtrue;
 
 	case IT_AMMO:
-		if ( ps->ammo[ item->giTag ] >= 200 ) {
-			return qfalse;		// can't hold any more
+		if ( (dmflags & 16) || (dmflags & 32) ) {
+			return qfalse;
 		}
-		return qtrue;
+		if ( ps->stats[STAT_PLAYERCLASS] == CLASS_SPECTATOR ) {
+			return qfalse;
+		}
+		if ( ps->stats[STAT_PLAYERCLASS] == CLASS_EARTH ) {
+			switch ( item->giTag ) {
+			case WP_MACHINEGUN:
+				if ( ps->ammo[WP_MACHINEGUN] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_SHOTGUN:
+				if ( ps->ammo[WP_SHOTGUN] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_GRENADE_LAUNCHER:
+				if ( ps->ammo[WP_HANDGRENADES] >= 50 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_ROCKET_LAUNCHER:
+				if ( ps->ammo[WP_ROCKET_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_LIGHTNING:
+				if ( ps->ammo[WP_SHOTGUN] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_RAILGUN:
+				if ( ps->ammo[WP_RAILGUN] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_PLASMAGUN:
+				if ( ps->ammo[WP_PLASMAGUN] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_BFG:
+				if ( ps->ammo[WP_BFG] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			}
+		} else if ( ps->stats[STAT_PLAYERCLASS] == CLASS_DOOM ) {
+			switch ( item->giTag ) {
+			case WP_MACHINEGUN:
+				if ( ps->ammo[WP_LIGHTNING] >= 400 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_SHOTGUN:
+				if ( ps->ammo[WP_SHOTGUN] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_GRENADE_LAUNCHER:
+				if ( ps->ammo[WP_ROCKET_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_ROCKET_LAUNCHER:
+				if ( ps->ammo[WP_ROCKET_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_LIGHTNING:
+				if ( ps->ammo[WP_LIGHTNING] >= 400 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_RAILGUN:
+				if ( ps->ammo[WP_LIGHTNING] >= 400 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_PLASMAGUN:
+				if ( ps->ammo[WP_PLASMAGUN] >= 600 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_BFG:
+				if ( ps->ammo[WP_BFG] >= 600 ) {
+					return qfalse;
+				}
+				return qtrue;
+			}
+		} else if ( ps->stats[STAT_PLAYERCLASS] == CLASS_SLIPGATE ) {
+			switch ( item->giTag ) {
+			case WP_MACHINEGUN:
+				if ( ps->ammo[WP_MACHINEGUN] >= 200 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_SHOTGUN:
+				if ( ps->ammo[WP_SHOTGUN] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_GRENADE_LAUNCHER:
+				if ( ps->ammo[WP_ROCKET_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_ROCKET_LAUNCHER:
+				if ( ps->ammo[WP_ROCKET_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_LIGHTNING:
+				if ( ps->ammo[WP_LIGHTNING] >= 200 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_RAILGUN:
+				if ( ps->ammo[WP_PLASMAGUN] >= 200 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_PLASMAGUN:
+				if ( ps->ammo[WP_PLASMAGUN] >= 200 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_BFG:
+				if ( ps->ammo[WP_LIGHTNING] >= 200 ) {
+					return qfalse;
+				}
+				return qtrue;
+			}
+		} else if ( ps->stats[STAT_PLAYERCLASS] == CLASS_STROGG ) {
+			switch ( item->giTag ) {
+			case WP_MACHINEGUN:
+				if ( ps->ammo[WP_MACHINEGUN] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_SHOTGUN:
+				if ( ps->ammo[WP_SHOTGUN] >= 200 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_GRENADE_LAUNCHER:
+				if ( ps->ammo[WP_GRENADE_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_ROCKET_LAUNCHER:
+				if ( ps->ammo[WP_ROCKET_LAUNCHER] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_LIGHTNING:
+				if ( ps->ammo[WP_LIGHTNING] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_RAILGUN:
+				if ( ps->ammo[WP_RAILGUN] >= 100 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_PLASMAGUN:
+				if ( ps->ammo[WP_PLASMAGUN] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			case WP_BFG:
+				if ( ps->ammo[WP_BFG] >= 300 ) {
+					return qfalse;
+				}
+				return qtrue;
+			}
+		} else {
+			if ( ps->ammo[ item->giTag ] >= 200 ) {
+				return qfalse;
+			}
+			return qtrue;
+		}
+		// intentional fallthrough matching retail QVM
 
 	case IT_ARMOR:
-#ifdef MISSIONPACK
-		if( bg_itemlist[ps->stats[STAT_PERSISTANT_POWERUP]].giTag == PW_SCOUT ) {
+		if ( dmflags & 16 ) {
 			return qfalse;
 		}
+		switch ( ps->stats[STAT_PLAYERCLASS] ) {
+		default:
+		case CLASS_ARENA:
+			if ( ps->stats[STAT_ARMOR] >= 200 ) {
+				return qfalse;
+			}
+			return qtrue;
 
-		// we also clamp armor to the maxhealth for handicapping
-		if( bg_itemlist[ps->stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-			upperBound = ps->stats[STAT_MAX_HEALTH];
-		}
-		else {
-			upperBound = ps->stats[STAT_MAX_HEALTH] * 2;
-		}
+		case CLASS_SLIPGATE:
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_GREEN) && ps->stats[STAT_ARMOR] >= 50 && !strcmp( item->classname, "item_armor_shard" ) ) {
+				return qfalse;
+			}
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_YELLOW) && ps->stats[STAT_ARMOR] >= 150 && !strcmp( item->classname, "item_armor_shard" ) ) {
+				return qfalse;
+			}
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_RED) && ps->stats[STAT_ARMOR] >= 200 && !strcmp( item->classname, "item_armor_shard" ) ) {
+				return qfalse;
+			}
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_RED) && ps->stats[STAT_ARMOR] >= 50 && !strcmp( item->classname, "item_armor_combat" ) ) {
+				return qfalse;
+			}
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_YELLOW) && ps->stats[STAT_ARMOR] >= 150 && !strcmp( item->classname, "item_armor_combat" ) ) {
+				return qfalse;
+			}
+			if ( ps->stats[STAT_ARMOR] >= 200 ) {
+				return qfalse;
+			}
+			return qtrue;
 
-		if ( ps->stats[STAT_ARMOR] >= upperBound ) {
+		case CLASS_DOOM:
+			if ( ps->stats[STAT_ARMOR] >= 200 && !strcmp( item->classname, "item_armor_shard" ) ) {
+				return qfalse;
+			}
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_SHARD) && ps->stats[STAT_ARMOR] >= 50 && !strcmp( item->classname, "item_armor_combat" ) ) {
+				return qfalse;
+			}
+			if ( (ps->stats[STAT_ARMORTYPE] & ARMOR_GREEN) && ps->stats[STAT_ARMOR] >= 100 && !strcmp( item->classname, "item_armor_combat" ) ) {
+				return qfalse;
+			}
+			if ( ps->stats[STAT_ARMOR] >= 200 ) {
+				return qfalse;
+			}
+			return qtrue;
+
+		case CLASS_EARTH:
+			if ( !strcmp( item->classname, "item_armor_shard" ) && ps->stats[STAT_ARMOR] < 200 ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_combat" ) && ps->stats[STAT_ARMOR] < 200 ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_body" ) && ps->stats[STAT_ARMOR] < 200 ) {
+				return qtrue;
+			}
+			return qfalse;
+
+		case CLASS_STROGG:
+			if ( !strcmp( item->classname, "item_armor_shard" ) ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_combat" ) && (ps->stats[STAT_ARMORTYPE] & ARMOR_YELLOW) && ps->stats[STAT_ARMOR] < 100 ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_combat" ) && (ps->stats[STAT_ARMORTYPE] & ARMOR_RED) && ps->stats[STAT_ARMOR] < 200 ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_combat" ) && (ps->stats[STAT_ARMORTYPE] & ARMOR_GREEN) ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_combat" ) && ps->stats[STAT_ARMOR] < 100 ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_body" ) && (ps->stats[STAT_ARMORTYPE] & ARMOR_GREEN) ) {
+				return qtrue;
+			}
+			if ( !strcmp( item->classname, "item_armor_body" ) && ps->stats[STAT_ARMOR] < 200 ) {
+				return qtrue;
+			}
 			return qfalse;
 		}
-#else
-		if ( ps->stats[STAT_ARMOR] >= ps->stats[STAT_MAX_HEALTH] * 2 ) {
-			return qfalse;
-		}
-#endif
-		return qtrue;
 
 	case IT_HEALTH:
-		// small and mega healths will go over the max, otherwise
-		// don't pick up if already at max
-#ifdef MISSIONPACK
-		if( bg_itemlist[ps->stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-			upperBound = ps->stats[STAT_MAX_HEALTH];
+		if ( dmflags & 16 ) {
+			return qfalse;
 		}
-		else
-#endif
 		if ( item->quantity == 5 || item->quantity == 100 ) {
 			if ( ps->stats[STAT_HEALTH] >= ps->stats[STAT_MAX_HEALTH] * 2 ) {
 				return qfalse;
@@ -1099,89 +1523,85 @@ qboolean BG_CanItemBeGrabbed( int gametype, const entityState_t *ent, const play
 		}
 
 		if ( ps->stats[STAT_HEALTH] >= ps->stats[STAT_MAX_HEALTH] ) {
+			if ( ps->powerups[PW_BERSERKER] ) {
+				return qtrue;
+			}
+			if ( ps->powerups[PW_AUTODOC] ) {
+				if ( ps->stats[STAT_HEALTH] >= ps->stats[STAT_MAX_HEALTH] * 2 ) {
+					return qfalse;
+				}
+				return qtrue;
+			}
 			return qfalse;
 		}
 		return qtrue;
 
 	case IT_POWERUP:
-		return qtrue;	// powerups are always picked up
-
-#ifdef MISSIONPACK
-	case IT_PERSISTANT_POWERUP:
-		// can only hold one item at a time
-		if ( ps->stats[STAT_PERSISTANT_POWERUP] ) {
+		if ( dmflags & 16 ) {
 			return qfalse;
 		}
-
-		// check team only
-		if( ( ent->generic1 & 2 ) && ( ps->persistant[PERS_TEAM] != TEAM_RED ) ) {
-			return qfalse;
-		}
-		if( ( ent->generic1 & 4 ) && ( ps->persistant[PERS_TEAM] != TEAM_BLUE ) ) {
-			return qfalse;
-		}
-
 		return qtrue;
-#endif
 
-	case IT_TEAM: // team items, such as flags
-#ifdef MISSIONPACK		
-		if( gametype == GT_1FCTF ) {
-			// neutral flag can always be picked up
-			if( item->giTag == PW_NEUTRALFLAG ) {
+	case IT_PERSISTANT_POWERUP:
+		if ( ps->powerups[PW_DISRUPTOR] || ps->powerups[PW_AMPLIFIER] || ps->powerups[PW_TIMEACCEL] || ps->powerups[PW_AUTODOC] ) {
+			return qfalse;
+		}
+		return qtrue;
+
+	case IT_TEAM:
+		if ( gametype == GT_1FCTF ) {
+			if ( item->giTag == PW_NEUTRALFLAG ) {
 				return qtrue;
 			}
-			if (ps->persistant[PERS_TEAM] == TEAM_RED) {
-				if (item->giTag == PW_BLUEFLAG  && ps->powerups[PW_NEUTRALFLAG] ) {
+			if ( ps->persistant[PERS_TEAM] == TEAM_RED ) {
+				if ( item->giTag == PW_BLUEFLAG && ps->powerups[PW_NEUTRALFLAG] ) {
 					return qtrue;
 				}
-			} else if (ps->persistant[PERS_TEAM] == TEAM_BLUE) {
-				if (item->giTag == PW_REDFLAG  && ps->powerups[PW_NEUTRALFLAG] ) {
+			} else if ( ps->persistant[PERS_TEAM] == TEAM_BLUE ) {
+				if ( item->giTag == PW_REDFLAG && ps->powerups[PW_NEUTRALFLAG] ) {
 					return qtrue;
 				}
 			}
 		}
-#endif
-		if( gametype == GT_CTF ) {
-			// ent->modelindex2 is non-zero on items if they are dropped
-			// we need to know this because we can pick up our dropped flag (and return it)
-			// but we can't pick up our flag at base
-			if (ps->persistant[PERS_TEAM] == TEAM_RED) {
-				if (item->giTag == PW_BLUEFLAG ||
+		if ( gametype == GT_CTF ) {
+			if ( ps->persistant[PERS_TEAM] == TEAM_RED ) {
+				if ( item->giTag == PW_BLUEFLAG ||
 					(item->giTag == PW_REDFLAG && ent->modelindex2) ||
 					(item->giTag == PW_REDFLAG && ps->powerups[PW_BLUEFLAG]) )
 					return qtrue;
-			} else if (ps->persistant[PERS_TEAM] == TEAM_BLUE) {
-				if (item->giTag == PW_REDFLAG ||
+			} else if ( ps->persistant[PERS_TEAM] == TEAM_BLUE ) {
+				if ( item->giTag == PW_REDFLAG ||
 					(item->giTag == PW_BLUEFLAG && ent->modelindex2) ||
 					(item->giTag == PW_BLUEFLAG && ps->powerups[PW_REDFLAG]) )
 					return qtrue;
 			}
 		}
-
-#ifdef MISSIONPACK
-		if( gametype == GT_HARVESTER ) {
+		if ( gametype == GT_HARVESTER ) {
 			return qtrue;
 		}
-#endif
 		return qfalse;
 
 	case IT_HOLDABLE:
-		// can only hold one item at a time
+		if ( dmflags & 16 ) {
+			return qfalse;
+		}
 		if ( ps->stats[STAT_HOLDABLE_ITEM] ) {
+			return qfalse;
+		}
+		if ( ps->powerups[PW_VENGEANCE] && item->giTag == HI_KAMIKAZE ) {
 			return qfalse;
 		}
 		return qtrue;
 
-        case IT_BAD:
-            Com_Error( ERR_DROP, "BG_CanItemBeGrabbed: IT_BAD" );
-        default:
+	case IT_BAD:
+		Com_Error( ERR_DROP, "BG_CanItemBeGrabbed: IT_BAD" );
+	default:
 #ifndef Q3_VM
-#ifndef NDEBUG // bk0001204
-          Com_Printf("BG_CanItemBeGrabbed: unknown enum %d\n", item->giType );
+#ifndef NDEBUG
+		Com_Printf("BG_CanItemBeGrabbed: unknown enum %d\n", item->giType );
 #endif
 #endif
-         break;
+		break;
 	}
 
 	return qfalse;
@@ -1195,7 +1615,7 @@ BG_EvaluateTrajectory
 
 ================
 */
-void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result ) {
+void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result, int gravity ) {
 	float		deltaTime;
 	float		phase;
 
@@ -1226,7 +1646,7 @@ void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result ) 
 	case TR_GRAVITY:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
-		result[2] -= 0.5 * DEFAULT_GRAVITY * deltaTime * deltaTime;		// FIXME: local gravity...
+		result[2] -= 0.5 * gravity * deltaTime * deltaTime;
 		break;
 	default:
 		Com_Error( ERR_DROP, "BG_EvaluateTrajectory: unknown trType: %i", tr->trTime );
@@ -1241,7 +1661,7 @@ BG_EvaluateTrajectoryDelta
 For determining velocity at a given time
 ================
 */
-void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t result ) {
+void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t result, int gravity ) {
 	float	deltaTime;
 	float	phase;
 
@@ -1269,7 +1689,7 @@ void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t resu
 	case TR_GRAVITY:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorCopy( tr->trDelta, result );
-		result[2] -= DEFAULT_GRAVITY * deltaTime;		// FIXME: local gravity...
+		result[2] -= gravity * deltaTime;
 		break;
 	default:
 		Com_Error( ERR_DROP, "BG_EvaluateTrajectoryDelta: unknown trType: %i", tr->trTime );
@@ -1352,11 +1772,14 @@ char *eventnames[] = {
 	"EV_DEATH1",
 	"EV_DEATH2",
 	"EV_DEATH3",
+	"EV_GURP",
+	"EV_DROWN",
 	"EV_OBITUARY",
 
 	"EV_POWERUP_QUAD",
 	"EV_POWERUP_BATTLESUIT",
 	"EV_POWERUP_REGEN",
+	"EV_POWERUP_BERSERKER",
 
 	"EV_GIB_PLAYER",			// gib a previously living player
 	"EV_SCOREPLUM",			// score plum
@@ -1408,6 +1831,16 @@ void BG_AddPredictableEventToPlayerstate( int newEvent, int eventParm, playerSta
 }
 
 /*
+===============
+BG_AddBGEvent
+===============
+*/
+void BG_AddBGEvent( int newEvent, playerState_t *ps ) {
+	bg_events[ps->clientNum].processed = 0;
+	bg_events[ps->clientNum].event = newEvent;
+}
+
+/*
 ========================
 BG_TouchJumpPad
 ========================
@@ -1438,6 +1871,7 @@ void BG_TouchJumpPad( playerState_t *ps, entityState_t *jumppad ) {
 		} else {
 			effectNum = 1;
 		}
+		ps->pm_flags |= PMF_JUMPPAD;
 		BG_AddPredictableEventToPlayerstate( EV_JUMP_PAD, effectNum, ps );
 	}
 	// remember hitting this jumppad this frame
@@ -1519,6 +1953,9 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 		}
 	}
 
+	s->time = ps->stats[STAT_TIME];
+	s->time2 = ps->stats[STAT_TIME2];
+	s->otherEntityNum = ps->weaponstate;
 	s->loopSound = ps->loopSound;
 	s->generic1 = ps->generic1;
 }
@@ -1599,6 +2036,51 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 		}
 	}
 
+	s->time = ps->stats[STAT_TIME];
+	s->time2 = ps->stats[STAT_TIME2];
+	s->otherEntityNum = ps->weaponstate;
 	s->loopSound = ps->loopSound;
 	s->generic1 = ps->generic1;
+}
+
+/*
+========================
+BG_CalcNormal
+========================
+*/
+void BG_CalcNormal( vec3_t a, vec3_t b, vec3_t c, vec3_t out ) {
+	vec3_t	v1, v2;
+
+	VectorSubtract( a, b, v1 );
+	VectorNormalize( v1 );
+	VectorSubtract( a, c, v2 );
+	VectorNormalize( v2 );
+	CrossProduct( v1, v2, out );
+	VectorNormalize( out );
+}
+
+/*
+========================
+BG_ProjectPointOnLine
+========================
+*/
+void BG_ProjectPointOnLine( vec3_t p, vec3_t a, vec3_t b, vec3_t out ) {
+	vec3_t	v1, v2;
+
+	VectorSubtract( p, a, v1 );
+	VectorSubtract( b, a, v2 );
+	VectorNormalize( v2 );
+	VectorMA( a, DotProduct( v1, v2 ), v2, out );
+}
+
+/*
+========================
+BG_Distance
+========================
+*/
+float BG_Distance( vec3_t a, vec3_t b ) {
+	vec3_t	v;
+
+	VectorSubtract( b, a, v );
+	return VectorLength( v );
 }

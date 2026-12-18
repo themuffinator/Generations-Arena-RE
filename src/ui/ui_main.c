@@ -35,6 +35,10 @@ USER INTERFACE MAIN
 
 uiInfo_t uiInfo;
 
+int lastRefreshModel;
+int lastQ3Model;
+int lastTeam;
+
 static const char *MonthAbbrev[] = {
 	"Jan","Feb","Mar",
 	"Apr","May","Jun",
@@ -51,6 +55,15 @@ static const char *skillLevels[] = {
   "Nightmare"
 };
 
+static const char *botClasses[] = {
+	"NULL",
+	"Earth",
+	"Doom",
+	"Slipgate",
+	"Strogg",
+	"Arena"
+};
+
 static const int numSkillLevels = sizeof(skillLevels) / sizeof(const char*);
 
 
@@ -64,12 +77,9 @@ static const int numNetSources = sizeof(netSources) / sizeof(const char*);
 
 static const serverFilter_t serverFilters[] = {
 	{"All", "" },
-	{"Quake 3 Arena", "" },
-	{"Team Arena", "missionpack" },
-	{"Rocket Arena", "arena" },
-	{"Alliance", "alliance20" },
+	{"Generations Arena", "generations" },
 	{"Weapons Factory Arena", "wfa" },
-	{"OSP", "osp" },
+	{"Quake 3 Arena", "" },
 };
 
 static const char *teamArenaGameTypes[] = {
@@ -77,11 +87,7 @@ static const char *teamArenaGameTypes[] = {
 	"TOURNAMENT",
 	"SP",
 	"TEAM DM",
-	"CTF",
-	"1FCTF",
-	"OVERLOAD",
-	"HARVESTER",
-	"TEAMTOURNAMENT"
+	"CTF"
 };
 
 static int const numTeamArenaGameTypes = sizeof(teamArenaGameTypes) / sizeof(const char*);
@@ -92,11 +98,7 @@ static const char *teamArenaGameNames[] = {
 	"Tournament",
 	"Single Player",
 	"Team Deathmatch",
-	"Capture the Flag",
-	"One Flag CTF",
-	"Overload",
-	"Harvester",
-	"Team Tournament",
+	"Capture the Flag"
 };
 
 static int const numTeamArenaGameNames = sizeof(teamArenaGameNames) / sizeof(const char*);
@@ -143,6 +145,7 @@ static void UI_ParseTeamInfo(const char *teamFile);
 static const char *UI_SelectedMap(int index, int *actual);
 static const char *UI_SelectedHead(int index, int *actual);
 static int UI_GetIndexFromSelection(int actual);
+static void UI_BuildQ3Model_List( void );
 
 int ProcessNewUI( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6 );
 
@@ -204,7 +207,7 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		  UI_DrawConnectScreen( arg0 );
 		  return 0;
 	  case UI_HASUNIQUECDKEY: // mod authors need to observe this
-	    return qtrue; // bk010117 - change this to qfalse for mods!
+	    return qfalse; // bk010117 - change this to qfalse for mods!
 
 	}
 
@@ -221,6 +224,7 @@ void AssetCache() {
 	//Com_Printf("Menu Size: %i bytes\n", sizeof(Menus));
 	uiInfo.uiDC.Assets.gradientBar = trap_R_RegisterShaderNoMip( ASSET_GRADIENTBAR );
 	uiInfo.uiDC.Assets.fxBasePic = trap_R_RegisterShaderNoMip( ART_FX_BASE );
+	uiInfo.uiDC.Assets.fxBasePic2 = trap_R_RegisterShaderNoMip( ART_FX_BASE );
 	uiInfo.uiDC.Assets.fxPic[0] = trap_R_RegisterShaderNoMip( ART_FX_RED );
 	uiInfo.uiDC.Assets.fxPic[1] = trap_R_RegisterShaderNoMip( ART_FX_YELLOW );
 	uiInfo.uiDC.Assets.fxPic[2] = trap_R_RegisterShaderNoMip( ART_FX_GREEN );
@@ -256,6 +260,89 @@ void _UI_DrawTopBottom(float x, float y, float w, float h, float size) {
 	size *= uiInfo.uiDC.yscale;
 	trap_R_DrawStretchPic( x, y, w, size, 0, 0, 0, 0, uiInfo.uiDC.whiteShader );
 	trap_R_DrawStretchPic( x, y + h - size, w, size, 0, 0, 0, 0, uiInfo.uiDC.whiteShader );
+}
+
+static void UI_StripModelSkin( const char *in, char *out ) {
+	while ( *in && *in != '/' ) {
+		*out++ = *in++;
+	}
+	*out = '\0';
+}
+
+static qboolean UI_ParseAnimation2( const char *filename ) {
+	char			*text_p, *prev;
+	int				len;
+	char			*token;
+	char			text[20000];
+	fileHandle_t	f;
+	int				skip;
+	int				notMatched;
+	int				count;
+
+	count = 0;
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( len <= 0 ) {
+		return qfalse;
+	}
+	if ( len >= sizeof( text ) - 1 ) {
+		return qfalse;
+	}
+	trap_FS_Read( text, len, f );
+	text[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	text_p = text;
+	skip = 0;
+	notMatched = 1;
+
+	while ( 1 ) {
+		prev = text_p;
+		token = COM_Parse( &text_p );
+		if ( !token ) {
+			break;
+		}
+		if ( !Q_stricmp( token, "class" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				return qfalse;
+			}
+			if ( !Q_stricmp( token, "earth" ) ) {
+				if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 1 ) {
+					notMatched = 0;
+				}
+			} else if ( !Q_stricmp( token, "doom" ) ) {
+				if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 2 ) {
+					notMatched = 0;
+				}
+			} else if ( !Q_stricmp( token, "slipgate" ) ) {
+				if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 3 ) {
+					notMatched = 0;
+				}
+			} else if ( !Q_stricmp( token, "strogg" ) ) {
+				if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 4 ) {
+					notMatched = 0;
+				}
+			} else if ( !Q_stricmp( token, "arena" ) ) {
+				if ( trap_Cvar_VariableValue( "ui_Q3Model" ) == 5 || trap_Cvar_VariableValue( "ui_Q3Model" ) == 0 ) {
+					notMatched = 0;
+				}
+			}
+			continue;
+		}
+		if ( notMatched == 1 ) {
+			return qfalse;
+		}
+		if ( token[0] >= '0' && token[0] <= '9' ) {
+			text_p = prev;
+			break;
+		}
+		if ( count > 5 ) {
+			return qfalse;
+		}
+		count++;
+	}
+
+	return qtrue;
 }
 /*
 ================
@@ -648,6 +735,10 @@ void _UI_Refresh( int realtime )
 		UI_DrawHandlePic( uiInfo.uiDC.cursorx-16, uiInfo.uiDC.cursory-16, 32, 32, uiInfo.uiDC.Assets.cursor);
 	}
 
+	if ( lastRefreshModel != trap_Cvar_VariableValue( "ui_Q3Model" ) ) {
+		lastRefreshModel = trap_Cvar_VariableValue( "ui_Q3Model" );
+	}
+
 #ifndef NDEBUG
 	if (uiInfo.uiDC.debug)
 	{
@@ -1007,7 +1098,7 @@ void UI_Load() {
 
 }
 
-static const char *handicapValues[] = {"None","95","90","85","80","75","70","65","60","55","50","45","40","35","30","25","20","15","10","5",NULL};
+static const char *handicapValues[] = {"None","95","90","85","80","75","70","65","60","55","50","45","40","35","30","25","20","15","10","5","0",NULL};
 #ifndef MISSIONPACK // bk001206
 static int numHandicaps = sizeof(handicapValues) / sizeof(const char*);
 #endif
@@ -1155,6 +1246,11 @@ static void UI_DrawTeamName(rectDef_t *rect, float scale, vec4_t color, qboolean
   i = UI_TeamIndexFromName(UI_Cvar_VariableString((blue) ? "ui_blueTeam" : "ui_redTeam"));
   if (i >= 0 && i < uiInfo.teamCount) {
     Text_Paint(rect->x, rect->y, scale, color, va("%s: %s", (blue) ? "Blue" : "Red", uiInfo.teamList[i].teamName),0, 0, textStyle);
+    if ( blue ) {
+      trap_Cvar_Set( "g_blueteam", uiInfo.teamList[i].teamName );
+    } else {
+      trap_Cvar_Set( "g_redteam", uiInfo.teamList[i].teamName );
+    }
   }
 }
 
@@ -1189,6 +1285,11 @@ static void UI_DrawTeamMember(rectDef_t *rect, float scale, vec4_t color, qboole
 static void UI_DrawEffects(rectDef_t *rect, float scale, vec4_t color) {
 	UI_DrawHandlePic( rect->x, rect->y - 14, 128, 8, uiInfo.uiDC.Assets.fxBasePic );
 	UI_DrawHandlePic( rect->x + uiInfo.effectsColor * 16 + 8, rect->y - 16, 16, 12, uiInfo.uiDC.Assets.fxPic[uiInfo.effectsColor] );
+}
+
+static void UI_DrawEffects2(rectDef_t *rect, float scale, vec4_t color) {
+	UI_DrawHandlePic( rect->x, rect->y - 14, 128, 8, uiInfo.uiDC.Assets.fxBasePic2 );
+	UI_DrawHandlePic( rect->x + uiInfo.effectsColor2 * 16 + 8, rect->y - 16, 16, 12, uiInfo.uiDC.Assets.fxPic[uiInfo.effectsColor2] );
 }
 
 static void UI_DrawMapPreview(rectDef_t *rect, float scale, vec4_t color, qboolean net) {
@@ -1275,25 +1376,86 @@ static void UI_DrawPlayerModel(rectDef_t *rect) {
 	char head[256];
 	vec3_t	viewangles;
 	vec3_t	moveangles;
+	int gametype;
+	int weapon;
 
-	  if (trap_Cvar_VariableValue("ui_Q3Model")) {
-	  strcpy(model, UI_Cvar_VariableString("model"));
-		strcpy(head, UI_Cvar_VariableString("headmodel"));
-		if (!q3Model) {
-			q3Model = qtrue;
-			updateModel = qtrue;
+	gametype = trap_Cvar_VariableValue("g_gametype");
+
+	if ( trap_Cvar_VariableValue("ui_Q3Model") == 0 ) {
+		weapon = WP_MACHINEGUN;
+		if ( gametype >= GT_TEAM ) {
+			strcpy(model, UI_Cvar_VariableString("arena_teammodel"));
+			strcpy(head, UI_Cvar_VariableString("arena_teammodel"));
+		} else {
+			strcpy(model, UI_Cvar_VariableString("arena_model"));
+			strcpy(head, UI_Cvar_VariableString("arena_model"));
 		}
-		team[0] = '\0';
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 1 ) {
+		weapon = WP_SHOTGUN;
+		if ( gametype >= GT_TEAM ) {
+			strcpy(model, UI_Cvar_VariableString("earth_teammodel"));
+			strcpy(head, UI_Cvar_VariableString("earth_teammodel"));
+		} else {
+			strcpy(model, UI_Cvar_VariableString("earth_model"));
+			strcpy(head, UI_Cvar_VariableString("earth_model"));
+		}
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 2 ) {
+		weapon = WP_PLASMAGUN;
+		if ( gametype >= GT_TEAM ) {
+			strcpy(model, UI_Cvar_VariableString("doom_teammodel"));
+			strcpy(head, UI_Cvar_VariableString("doom_teammodel"));
+		} else {
+			strcpy(model, UI_Cvar_VariableString("doom_model"));
+			strcpy(head, UI_Cvar_VariableString("doom_model"));
+		}
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 3 ) {
+		weapon = WP_LIGHTNING;
+		if ( gametype >= GT_TEAM ) {
+			strcpy(model, UI_Cvar_VariableString("slipgate_teammodel"));
+			strcpy(head, UI_Cvar_VariableString("slipgate_teammodel"));
+		} else {
+			strcpy(model, UI_Cvar_VariableString("slipgate_model"));
+			strcpy(head, UI_Cvar_VariableString("slipgate_model"));
+		}
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 4 ) {
+		weapon = WP_ROCKET_LAUNCHER;
+		if ( gametype >= GT_TEAM ) {
+			strcpy(model, UI_Cvar_VariableString("strogg_teammodel"));
+			strcpy(head, UI_Cvar_VariableString("strogg_teammodel"));
+		} else {
+			strcpy(model, UI_Cvar_VariableString("strogg_model"));
+			strcpy(head, UI_Cvar_VariableString("strogg_model"));
+		}
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 5 ) {
+		weapon = WP_MACHINEGUN;
+		strcpy(model, UI_Cvar_VariableString("arena_teammodel"));
+		strcpy(head, UI_Cvar_VariableString("arena_teammodel"));
+		if ( gametype >= GT_TEAM ) {
+		} else {
+			strcpy(model, UI_Cvar_VariableString("arena_model"));
+			strcpy(head, UI_Cvar_VariableString("arena_model"));
+		}
 	} else {
+		weapon = WP_MACHINEGUN;
+	}
 
-		strcpy(team, UI_Cvar_VariableString("ui_teamName"));
-		strcpy(model, UI_Cvar_VariableString("team_model"));
-		strcpy(head, UI_Cvar_VariableString("team_headmodel"));
-		if (q3Model) {
-			q3Model = qfalse;
-			updateModel = qtrue;
+	if ( gametype >= GT_TEAM ) {
+		if ( trap_Cvar_VariableValue("cg_team") == 2 ) {
+			strcat(model, "/blue");
+			strcat(head, "/blue");
+		} else {
+			strcat(model, "/red");
+			strcat(head, "/red");
 		}
 	}
+
+	if ( lastQ3Model != trap_Cvar_VariableValue("ui_Q3Model") || (lastTeam != trap_Cvar_VariableValue("cg_team") && gametype >= GT_TEAM) ) {
+		lastQ3Model = trap_Cvar_VariableValue("ui_Q3Model");
+		lastTeam = trap_Cvar_VariableValue("cg_team");
+		updateModel = qtrue;
+		UI_BuildQ3Model_List();
+	}
+
   if (updateModel) {
   	memset( &info, 0, sizeof(playerInfo_t) );
   	viewangles[YAW]   = 180 - 10;
@@ -1301,8 +1463,7 @@ static void UI_DrawPlayerModel(rectDef_t *rect) {
   	viewangles[ROLL]  = 0;
   	VectorClear( moveangles );
     UI_PlayerInfo_SetModel( &info, model, head, team);
-    UI_PlayerInfo_SetInfo( &info, LEGS_IDLE, TORSO_STAND, viewangles, vec3_origin, WP_MACHINEGUN, qfalse );
-//		UI_RegisterClientModelname( &info, model, head, team);
+    UI_PlayerInfo_SetInfo( &info, LEGS_IDLE, TORSO_STAND, viewangles, vec3_origin, weapon, qfalse );
     updateModel = qfalse;
   }
 
@@ -1311,7 +1472,7 @@ static void UI_DrawPlayerModel(rectDef_t *rect) {
 }
 
 static void UI_DrawNetSource(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
-	if (ui_netSource.integer < 0 || ui_netSource.integer > numNetSources) {
+	if (ui_netSource.integer < 0 || ui_netSource.integer > uiInfo.numGameTypes) {
 		ui_netSource.integer = 0;
 	}
   Text_Paint(rect->x, rect->y, scale, color, va("Source: %s", netSources[ui_netSource.integer]), 0, 0, textStyle);
@@ -1484,6 +1645,7 @@ static void UI_DrawOpponent(rectDef_t *rect) {
   char team[256];
 	vec3_t	viewangles;
 	vec3_t	moveangles;
+	int weapon;
   
 	if (updateOpponentModel) {
 		
@@ -1497,7 +1659,22 @@ static void UI_DrawOpponent(rectDef_t *rect) {
   	viewangles[ROLL]  = 0;
   	VectorClear( moveangles );
     UI_PlayerInfo_SetModel( &info2, model, headmodel, "");
-    UI_PlayerInfo_SetInfo( &info2, LEGS_IDLE, TORSO_STAND, viewangles, vec3_origin, WP_MACHINEGUN, qfalse );
+	if ( trap_Cvar_VariableValue("ui_Q3Model") == 0 ) {
+		weapon = WP_MACHINEGUN;
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 1 ) {
+		weapon = WP_PLASMAGUN;
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 2 ) {
+		weapon = WP_SHOTGUN;
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 3 ) {
+		weapon = WP_PLASMAGUN;
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 4 ) {
+		weapon = WP_ROCKET_LAUNCHER;
+	} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 5 ) {
+		weapon = WP_MACHINEGUN;
+	} else {
+		weapon = WP_MACHINEGUN;
+	}
+    UI_PlayerInfo_SetInfo( &info2, LEGS_IDLE, TORSO_STAND, viewangles, vec3_origin, weapon, qfalse );
 		UI_RegisterClientModelname( &info2, model, headmodel, team);
     updateOpponentModel = qfalse;
   }
@@ -1763,6 +1940,13 @@ static void UI_DrawBotName(rectDef_t *rect, float scale, vec4_t color, int textS
   Text_Paint(rect->x, rect->y, scale, color, text, 0, 0, textStyle);
 }
 
+static void UI_DrawBotClass(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
+	int value = uiInfo.botClassIndex;
+	const char *text = "";
+	text = botClasses[value];
+  Text_Paint(rect->x, rect->y, scale, color, text, 0, 0, textStyle);
+}
+
 static void UI_DrawBotSkill(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
 	if (uiInfo.skillIndex >= 0 && uiInfo.skillIndex < numSkillLevels) {
 	  Text_Paint(rect->x, rect->y, scale, color, skillLevels[uiInfo.skillIndex], 0, 0, textStyle);
@@ -1992,6 +2176,9 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
     case UI_EFFECTS:
       UI_DrawEffects(&rect, scale, color);
       break;
+    case UI_EFFECTS2:
+      UI_DrawEffects2(&rect, scale, color);
+      break;
     case UI_PLAYERMODEL:
       UI_DrawPlayerModel(&rect);
       break;
@@ -2113,6 +2300,9 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
 			break;
 		case UI_BOTNAME:
 			UI_DrawBotName(&rect, scale, color, textStyle);
+			break;
+		case UI_BOTCLASS:
+			UI_DrawBotClass(&rect, scale, color, textStyle);
 			break;
 		case UI_BOTSKILL:
 			UI_DrawBotSkill(&rect, scale, color, textStyle);
@@ -2267,7 +2457,7 @@ static qboolean UI_Handicap_HandleKey(int flags, float *special, int key) {
 		}
     if (h > 100) {
       h = 5;
-    } else if (h < 0) {
+    } else if (h < 5) {
 			h = 100;
 		}
   	trap_Cvar_Set( "handicap", va( "%i", h) );
@@ -2292,6 +2482,28 @@ static qboolean UI_Effects_HandleKey(int flags, float *special, int key) {
 		}
 
 	  trap_Cvar_SetValue( "color1", uitogamecode[uiInfo.effectsColor] );
+	  trap_Cvar_SetValue( "color2", uitogamecode[uiInfo.effectsColor2] );
+    return qtrue;
+  }
+  return qfalse;
+}
+
+static qboolean UI_Effects2_HandleKey(int flags, float *special, int key) {
+  if (key == K_MOUSE1 || key == K_MOUSE2 || key == K_ENTER || key == K_KP_ENTER) {
+
+		if (key == K_MOUSE2) {
+	    uiInfo.effectsColor2--;
+		} else {
+	    uiInfo.effectsColor2++;
+		}
+
+    if( uiInfo.effectsColor2 > 6 ) {
+	  	uiInfo.effectsColor2 = 0;
+		} else if (uiInfo.effectsColor2 < 0) {
+	  	uiInfo.effectsColor2 = 6;
+		}
+
+	  trap_Cvar_SetValue( "color2", uitogamecode[uiInfo.effectsColor2] );
     return qtrue;
   }
   return qfalse;
@@ -2497,12 +2709,8 @@ static qboolean UI_NetSource_HandleKey(int flags, float *special, int key) {
 		
 		if (key == K_MOUSE2) {
 			ui_netSource.integer--;
-			if (ui_netSource.integer == AS_MPLAYER)
-				ui_netSource.integer--;
 		} else {
 			ui_netSource.integer++;
-			if (ui_netSource.integer == AS_MPLAYER)
-				ui_netSource.integer++;
 		}
     
 		if (ui_netSource.integer >= numNetSources) {
@@ -2551,6 +2759,26 @@ static qboolean UI_OpponentName_HandleKey(int flags, float *special, int key) {
     return qtrue;
   }
   return qfalse;
+}
+
+static qboolean UI_BotClass_HandleKey(int flags, float *special, int key) {
+  if (key == K_MOUSE1 || key == K_MOUSE2 || key == K_ENTER || key == K_KP_ENTER) {
+		int value = uiInfo.botClassIndex;
+		if (key == K_MOUSE2) {
+			value--;
+		} else {
+			value++;
+		}
+		if (value > 4) {
+			value = 0;
+		}
+		if (value < 0) {
+			value = 4;
+		}
+		uiInfo.botClassIndex = value;
+    return qtrue;
+  }
+	return qfalse;
 }
 
 static qboolean UI_BotName_HandleKey(int flags, float *special, int key) {
@@ -2669,6 +2897,12 @@ static qboolean UI_OwnerDrawHandleKey(int ownerDraw, int flags, float *special, 
       break;
     case UI_EFFECTS:
       return UI_Effects_HandleKey(flags, special, key);
+      break;
+    case UI_EFFECTS2:
+      return UI_Effects2_HandleKey(flags, special, key);
+      break;
+    case UI_BOTCLASS:
+      return UI_BotClass_HandleKey(flags, special, key);
       break;
     case UI_CLANNAME:
       return UI_ClanName_HandleKey(flags, special, key);
@@ -3404,9 +3638,9 @@ static void UI_RunMenuScript(char **args) {
 			}
 		} else if (Q_stricmp(name, "addBot") == 0) {
 			if (trap_Cvar_VariableValue("g_gametype") >= GT_TEAM) {
-				trap_Cmd_ExecuteText( EXEC_APPEND, va("addbot %s %i %s\n", uiInfo.characterList[uiInfo.botIndex].name, uiInfo.skillIndex+1, (uiInfo.redBlue == 0) ? "Red" : "Blue") );
+				trap_Cmd_ExecuteText( EXEC_APPEND, va("addbot %s %s %i %s\n", uiInfo.characterList[uiInfo.botIndex].name, botClasses[uiInfo.botClassIndex], uiInfo.skillIndex+1, (uiInfo.redBlue == 0) ? "Red" : "Blue") );
 			} else {
-				trap_Cmd_ExecuteText( EXEC_APPEND, va("addbot %s %i %s\n", UI_GetBotNameByNumber(uiInfo.botIndex), uiInfo.skillIndex+1, (uiInfo.redBlue == 0) ? "Red" : "Blue") );
+				trap_Cmd_ExecuteText( EXEC_APPEND, va("addbot %s %s %i %s\n", UI_GetBotNameByNumber(uiInfo.botIndex), botClasses[uiInfo.botClassIndex], uiInfo.skillIndex+1, (uiInfo.redBlue == 0) ? "Red" : "Blue") );
 			}
 		} else if (Q_stricmp(name, "addFavorite") == 0) {
 			if (ui_netSource.integer != AS_FAVORITES) {
@@ -3526,13 +3760,9 @@ static void UI_RunMenuScript(char **args) {
 			if (String_Parse(args, &name2)) {
 				UI_Update(name2);
 			}
-		} else if (Q_stricmp(name, "setPbClStatus") == 0) {
-			int stat;
-			if ( Int_Parse( args, &stat ) )
-				trap_SetPbClStatus( stat );
-		}
-		else {
-			Com_Printf("unknown UI script %s\n", name);
+			else {
+				Com_Printf("unknown UI script %s\n", name);
+			}
 		}
 	}
 }
@@ -3746,7 +3976,7 @@ static void UI_BuildServerDisplayList(qboolean force) {
 	trap_Cvar_VariableStringBuffer( "cl_motdString", uiInfo.serverStatus.motd, sizeof(uiInfo.serverStatus.motd) );
 	len = strlen(uiInfo.serverStatus.motd);
 	if (len == 0) {
-		strcpy(uiInfo.serverStatus.motd, "Welcome to Team Arena!");
+		strcpy(uiInfo.serverStatus.motd, "Welcome to Generations Arena!");
 		len = strlen(uiInfo.serverStatus.motd);
 	} 
 	if (len != uiInfo.serverStatus.motdLen) {
@@ -3789,7 +4019,6 @@ static void UI_BuildServerDisplayList(qboolean force) {
 			trap_LAN_GetServerInfo(ui_netSource.integer, i, info, MAX_STRING_CHARS);
 
 			clients = atoi(Info_ValueForKey(info, "clients"));
-			uiInfo.serverStatus.numPlayersOnServers += clients;
 
 			if (ui_browserShowEmpty.integer == 0) {
 				if (clients == 0) {
@@ -3813,7 +4042,8 @@ static void UI_BuildServerDisplayList(qboolean force) {
 					continue;
 				}
 			}
-				
+
+			ui_serverFilterType.integer = 1;
 			if (ui_serverFilterType.integer > 0) {
 				if (Q_stricmp(Info_ValueForKey(info, "game"), serverFilters[ui_serverFilterType.integer].basedir) != 0) {
 					trap_LAN_MarkServerVisible(ui_netSource.integer, i, qfalse);
@@ -3831,6 +4061,7 @@ static void UI_BuildServerDisplayList(qboolean force) {
 				trap_LAN_MarkServerVisible(ui_netSource.integer, i, qfalse);
 				numinvisible++;
 			}
+			uiInfo.serverStatus.numPlayersOnServers += clients;
 		}
 	}
 
@@ -4296,7 +4527,7 @@ static const char *UI_FeederItemText(float feederID, int index, int column, qhan
 		return UI_SelectedMap(index, &actual);
 	} else if (feederID == FEEDER_SERVERS) {
 		if (index >= 0 && index < uiInfo.serverStatus.numDisplayServers) {
-			int ping, game, punkbuster;
+			int ping, game;
 			if (lastColumn != column || lastTime > uiInfo.uiDC.realTime + 5000) {
 				trap_LAN_GetServerInfo(ui_netSource.integer, uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
 				lastColumn = column;
@@ -4319,7 +4550,11 @@ static const char *UI_FeederItemText(float feederID, int index, int column, qhan
 							return hostname;
 						}
 						else {
-							Com_sprintf( hostname, sizeof(hostname), "%s", Info_ValueForKey(info, "hostname"));
+							if ( atoi(Info_ValueForKey(info, "sv_allowAnonymous")) ) {
+								Com_sprintf( hostname, sizeof(hostname), "(A) %s", Info_ValueForKey(info, "hostname"));
+							} else {
+								Com_sprintf( hostname, sizeof(hostname), "%s", Info_ValueForKey(info, "hostname"));
+							}
 							return hostname;
 						}
 					}
@@ -4339,13 +4574,6 @@ static const char *UI_FeederItemText(float feederID, int index, int column, qhan
 						return "...";
 					} else {
 						return Info_ValueForKey(info, "ping");
-					}
-				case SORT_PUNKBUSTER:
-					punkbuster = atoi(Info_ValueForKey(info, "punkbuster"));
-					if ( punkbuster ) {
-						return "Yes";
-					} else {
-						return "No";
 					}
 			}
 		}
@@ -4420,19 +4648,68 @@ static qhandle_t UI_FeederItemImage(float feederID, int index) {
 
 static void UI_FeederSelection(float feederID, int index) {
 	static char info[MAX_STRING_CHARS];
+	int gametype;
+	char model[MAX_QPATH];
+
+	gametype = trap_Cvar_VariableValue("g_gametype");
   if (feederID == FEEDER_HEADS) {
 	int actual;
 	UI_SelectedHead(index, &actual);
 	index = actual;
     if (index >= 0 && index < uiInfo.characterCount) {
 		trap_Cvar_Set( "team_model", va("%s", uiInfo.characterList[index].base));
-		trap_Cvar_Set( "team_headmodel", va("*%s", uiInfo.characterList[index].name)); 
 		updateModel = qtrue;
     }
   } else if (feederID == FEEDER_Q3HEADS) {
     if (index >= 0 && index < uiInfo.q3HeadCount) {
-      trap_Cvar_Set( "model", uiInfo.q3HeadNames[index]);
-      trap_Cvar_Set( "headmodel", uiInfo.q3HeadNames[index]);
+		strcpy( model, uiInfo.q3HeadNames[index] );
+		if ( gametype >= GT_TEAM ) {
+			UI_StripModelSkin( model, model );
+		}
+		if ( trap_Cvar_VariableValue("ui_Q3Model") == 0 ) {
+			if ( gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "arena_teammodel", model );
+			} else {
+				trap_Cvar_Set( "arena_model", model );
+			}
+		} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 1 ) {
+			if ( gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "earth_teammodel", model );
+			} else {
+				trap_Cvar_Set( "earth_model", model );
+			}
+		} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 2 ) {
+			if ( gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "doom_teammodel", model );
+			} else {
+				trap_Cvar_Set( "doom_model", model );
+			}
+		} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 3 ) {
+			if ( gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "slipgate_teammodel", model );
+			} else {
+				trap_Cvar_Set( "slipgate_model", model );
+			}
+		} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 4 ) {
+			if ( gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "strogg_teammodel", model );
+			} else {
+				trap_Cvar_Set( "strogg_model", model );
+			}
+		} else if ( trap_Cvar_VariableValue("ui_Q3Model") == 5 ) {
+			if ( gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "arena_teammodel", model );
+			} else {
+				trap_Cvar_Set( "arena_model", model );
+			}
+		}
+		if ( gametype >= GT_TEAM ) {
+			trap_Cvar_Set( "team_model", model );
+			trap_Cvar_Set( "team_headmodel", model );
+		} else {
+			trap_Cvar_Set( "model", model );
+			trap_Cvar_Set( "headmodel", model );
+		}
 			updateModel = qtrue;
 		}
   } else if (feederID == FEEDER_MAPS || feederID == FEEDER_ALLMAPS) {
@@ -4960,13 +5237,16 @@ static void UI_BuildQ3Model_List( void )
 	char	filelist[2048];
 	char	skinname[64];
 	char	scratch[256];
+	char	animfile[64];
 	char*	dirptr;
 	char*	fileptr;
 	int		i;
 	int		j, k, dirty;
 	int		dirlen;
 	int		filelen;
+	int		gametype;
 
+	gametype = trap_Cvar_VariableValue("g_gametype");
 	uiInfo.q3HeadCount = 0;
 
 	// iterate directory of all player models
@@ -4980,6 +5260,10 @@ static void UI_BuildQ3Model_List( void )
 
 		if (!strcmp(dirptr,".") || !strcmp(dirptr,".."))
 			continue;
+
+		Com_sprintf( animfile, sizeof(animfile), "models/players/%s/animation2.cfg", dirptr );
+		if ( !UI_ParseAnimation2( animfile ) )
+			continue;
 			
 		// iterate all skin files in directory
 		numfiles = trap_FS_GetFileList( va("models/players/%s",dirptr), "tga", filelist, 2048 );
@@ -4990,24 +5274,47 @@ static void UI_BuildQ3Model_List( void )
 
 			COM_StripExtension(fileptr,skinname);
 
-			// look for icon_????
-			if (Q_stricmpn(skinname, "icon_", 5) == 0 && !(Q_stricmp(skinname,"icon_blue") == 0 || Q_stricmp(skinname,"icon_red") == 0))
-			{
-				if (Q_stricmp(skinname, "icon_default") == 0) {
-					Com_sprintf( scratch, sizeof(scratch), dirptr);
-				} else {
-					Com_sprintf( scratch, sizeof(scratch), "%s/%s",dirptr, skinname + 5);
-				}
-				dirty = 0;
-				for(k=0;k<uiInfo.q3HeadCount;k++) {
-					if (!Q_stricmp(scratch, uiInfo.q3HeadNames[uiInfo.q3HeadCount])) {
-						dirty = 1;
-						break;
+			if ( gametype >= GT_TEAM ) {
+				int team = trap_Cvar_VariableValue("cg_team");
+				if (Q_stricmpn(skinname, "icon_", 5) == 0 && ((Q_stricmp(skinname,"icon_blue") == 0 && team == 2) || (Q_stricmp(skinname,"icon_red") == 0 && team != 2)))
+				{
+					if (Q_stricmp(skinname, "icon_default") == 0) {
+						Com_sprintf( scratch, sizeof(scratch), dirptr);
+					} else {
+						Com_sprintf( scratch, sizeof(scratch), "%s/%s",dirptr, skinname + 5);
+					}
+					dirty = 0;
+					for(k=0;k<uiInfo.q3HeadCount;k++) {
+						if (!Q_stricmp(scratch, uiInfo.q3HeadNames[uiInfo.q3HeadCount])) {
+							dirty = 1;
+							break;
+						}
+					}
+					if (!dirty) {
+						Com_sprintf( uiInfo.q3HeadNames[uiInfo.q3HeadCount], sizeof(uiInfo.q3HeadNames[uiInfo.q3HeadCount]), scratch);
+						uiInfo.q3HeadIcons[uiInfo.q3HeadCount++] = trap_R_RegisterShaderNoMip(va("models/players/%s/%s",dirptr,skinname));
 					}
 				}
-				if (!dirty) {
-					Com_sprintf( uiInfo.q3HeadNames[uiInfo.q3HeadCount], sizeof(uiInfo.q3HeadNames[uiInfo.q3HeadCount]), scratch);
-					uiInfo.q3HeadIcons[uiInfo.q3HeadCount++] = trap_R_RegisterShaderNoMip(va("models/players/%s/%s",dirptr,skinname));
+			} else {
+				// look for icon_????
+				if (Q_stricmpn(skinname, "icon_", 5) == 0)
+				{
+					if (Q_stricmp(skinname, "icon_default") == 0) {
+						Com_sprintf( scratch, sizeof(scratch), dirptr);
+					} else {
+						Com_sprintf( scratch, sizeof(scratch), "%s/%s",dirptr, skinname + 5);
+					}
+					dirty = 0;
+					for(k=0;k<uiInfo.q3HeadCount;k++) {
+						if (!Q_stricmp(scratch, uiInfo.q3HeadNames[uiInfo.q3HeadCount])) {
+							dirty = 1;
+							break;
+						}
+					}
+					if (!dirty) {
+						Com_sprintf( uiInfo.q3HeadNames[uiInfo.q3HeadCount], sizeof(uiInfo.q3HeadNames[uiInfo.q3HeadCount]), scratch);
+						uiInfo.q3HeadIcons[uiInfo.q3HeadCount++] = trap_R_RegisterShaderNoMip(va("models/players/%s/%s",dirptr,skinname));
+					}
 				}
 			}
 
@@ -5031,6 +5338,14 @@ void _UI_Init( qboolean inGameLoad ) {
 
 	UI_RegisterCvars();
 	UI_InitMemory();
+
+	if ( inGameLoad ) {
+		trap_Cvar_Set( "UI_Q3Model", "0" );
+	}
+	if ( !inGameLoad ) {
+		trap_Cvar_Set( "ui_netGameType", "0" );
+		trap_Cvar_Set( "ui_actualNetGametype", "0" );
+	}
 
 	// cache redundant calulations
 	trap_GetGlconfig( &uiInfo.uiDC.glconfig );
@@ -5104,7 +5419,6 @@ void _UI_Init( qboolean inGameLoad ) {
 
 	String_Init();
   
-	uiInfo.uiDC.cursor	= trap_R_RegisterShaderNoMip( "menu/art/3_cursor2" );
 	uiInfo.uiDC.whiteShader = trap_R_RegisterShaderNoMip( "white" );
 
 	AssetCache();
@@ -5148,6 +5462,8 @@ void _UI_Init( qboolean inGameLoad ) {
 	UI_LoadBots();
 
 	// sets defaults for ui temp cvars
+	uiInfo.effectsColor2 = gamecodetoui[(int)trap_Cvar_VariableValue("color2")-1];
+	uiInfo.effectsColor = gamecodetoui[(int)trap_Cvar_VariableValue("color1")-1];
 	uiInfo.effectsColor = gamecodetoui[(int)trap_Cvar_VariableValue("color1")-1];
 	uiInfo.currentCrosshair = (int)trap_Cvar_VariableValue("cg_drawCrosshair");
 	trap_Cvar_Set("ui_mousePitch", (trap_Cvar_VariableValue("m_pitch") >= 0) ? "0" : "1");
@@ -5347,62 +5663,6 @@ void Text_PaintCenter(float x, float y, float scale, vec4_t color, const char *t
 	Text_Paint(x - len / 2, y, scale, color, text, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
 }
 
-void Text_PaintCenter_AutoWrapped(float x, float y, float xmax, float ystep, float scale, vec4_t color, const char *str, float adjust) {
-	int width;
-	char *s1,*s2,*s3;
-	char c_bcp;
-	char buf[1024];
-
-	if (!str || str[0]=='\0')
-		return;
-
-	Q_strncpyz(buf, str, sizeof(buf));
-	s1 = s2 = s3 = buf;
-
-	while (1) {
-		do {
-			s3++;
-		} while (*s3!=' ' && *s3!='\0');
-		c_bcp = *s3;
-		*s3 = '\0';
-		width = Text_Width(s1, scale, 0);
-		*s3 = c_bcp;
-		if (width > xmax) {
-			if (s1==s2)
-			{
-				// fuck, don't have a clean cut, we'll overflow
-				s2 = s3;
-			}
-			*s2 = '\0';
-			Text_PaintCenter(x, y, scale, color, s1, adjust);
-			y += ystep;
-			if (c_bcp == '\0')
-      {
-				// that was the last word
-        // we could start a new loop, but that wouldn't be much use
-        // even if the word is too long, we would overflow it (see above)
-        // so just print it now if needed
-        s2++;
-        if (*s2 != '\0') // if we are printing an overflowing line we have s2 == s3
-          Text_PaintCenter(x, y, scale, color, s2, adjust);
-        break;
-      }
-			s2++;
-			s1 = s2;
-			s3 = s2;
-		}
-		else
-		{
-			s2 = s3;
-			if (c_bcp == '\0') // we reached the end
-			{
-				Text_PaintCenter(x, y, scale, color, s1, adjust);
-				break;
-			}
-		}
-	}
-}
-
 static void UI_DisplayDownloadInfo( const char *downloadName, float centerPoint, float yStart, float scale ) {
 	static char dlText[]	= "Downloading:";
 	static char etaText[]	= "Estimated time left:";
@@ -5524,7 +5784,7 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	Text_PaintCenter(centerPoint, 600, scale, colorWhite, Info_ValueForKey( cstate.updateInfoString, "motd" ), 0);
 	// print any server info (server full, bad version, etc)
 	if ( cstate.connState < CA_CONNECTED ) {
-		Text_PaintCenter_AutoWrapped(centerPoint, yStart + 176, 630, 20, scale, colorWhite, cstate.messageString, 0);
+		Text_PaintCenter(centerPoint, yStart + 176, scale, colorWhite, cstate.messageString, 0);
 	}
 
 	if ( lastConnState > cstate.connState ) {
@@ -5579,6 +5839,9 @@ typedef struct {
 	char		*defaultString;
 	int			cvarFlags;
 } cvarTable_t;
+
+int			bg_pmove_pad[5];
+bg_event_t	bg_events[MAX_CLIENTS];
 
 vmCvar_t	ui_ffa_fraglimit;
 vmCvar_t	ui_ffa_timelimit;
@@ -5759,10 +6022,10 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_new, "ui_new", "0", CVAR_TEMP },
 	{ &ui_debug, "ui_debug", "0", CVAR_TEMP },
 	{ &ui_initialized, "ui_initialized", "0", CVAR_TEMP },
-	{ &ui_teamName, "ui_teamName", "Pagans", CVAR_ARCHIVE },
-	{ &ui_opponentName, "ui_opponentName", "Stroggs", CVAR_ARCHIVE },
-	{ &ui_redteam, "ui_redteam", "Pagans", CVAR_ARCHIVE },
-	{ &ui_blueteam, "ui_blueteam", "Stroggs", CVAR_ARCHIVE },
+	{ &ui_teamName, "ui_teamName", "Doom", CVAR_ARCHIVE },
+	{ &ui_opponentName, "ui_opponentName", "Strogg", CVAR_ARCHIVE },
+	{ &ui_redteam, "ui_redteam", "Doom", CVAR_ARCHIVE },
+	{ &ui_blueteam, "ui_blueteam", "Strogg", CVAR_ARCHIVE },
 	{ &ui_dedicated, "ui_dedicated", "0", CVAR_ARCHIVE },
 	{ &ui_gameType, "ui_gametype", "3", CVAR_ARCHIVE },
 	{ &ui_joinGameType, "ui_joinGametype", "0", CVAR_ARCHIVE },
@@ -5778,7 +6041,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_blueteam3, "ui_blueteam3", "0", CVAR_ARCHIVE },
 	{ &ui_blueteam4, "ui_blueteam4", "0", CVAR_ARCHIVE },
 	{ &ui_blueteam5, "ui_blueteam5", "0", CVAR_ARCHIVE },
-	{ &ui_netSource, "ui_netSource", "0", CVAR_ARCHIVE },
+	{ &ui_netSource, "ui_netSource", "2", CVAR_ARCHIVE },
 	{ &ui_menuFiles, "ui_menuFiles", "ui/menus.txt", CVAR_ARCHIVE },
 	{ &ui_currentTier, "ui_currentTier", "0", CVAR_ARCHIVE },
 	{ &ui_currentMap, "ui_currentMap", "0", CVAR_ARCHIVE },
@@ -5812,7 +6075,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_smallFont, "ui_smallFont", "0.25", CVAR_ARCHIVE},
 	{ &ui_bigFont, "ui_bigFont", "0.4", CVAR_ARCHIVE},
 	{ &ui_findPlayer, "ui_findPlayer", "Sarge", CVAR_ARCHIVE},
-	{ &ui_Q3Model, "ui_q3model", "0", CVAR_ARCHIVE},
+	{ &ui_Q3Model, "ui_q3model", "0", CVAR_TEMP},
 	{ &ui_hudFiles, "cg_hudFiles", "ui/hud.txt", CVAR_ARCHIVE},
 	{ &ui_recordSPDemo, "ui_recordSPDemo", "0", CVAR_ARCHIVE},
 	{ &ui_teamArenaFirstRun, "ui_teamArenaFirstRun", "0", CVAR_ARCHIVE},
@@ -5848,9 +6111,15 @@ UI_UpdateCvars
 void UI_UpdateCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
+	int			hunkmegs;
 
 	for ( i = 0, cv = cvarTable ; i < cvarTableSize ; i++, cv++ ) {
 		trap_Cvar_Update( cv->vmCvar );
+	}
+
+	hunkmegs = trap_Cvar_VariableValue( "com_hunkmegs" );
+	if ( hunkmegs < 128 ) {
+		trap_Cvar_Set( "com_hunkmegs", "128" );
 	}
 }
 

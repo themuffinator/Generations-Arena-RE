@@ -346,7 +346,7 @@ static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
 	startTime = ent->trailTime;
 	t = step * ( (startTime + step) / step );
 
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
+	BG_EvaluateTrajectory( &es->pos, cg.time, origin, DEFAULT_GRAVITY );
 	contents = CG_PointContents( origin, -1 );
 
 	// if object (e.g. grenade) is stationary, don't toss up smoke
@@ -355,7 +355,7 @@ static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
 		return;
 	}
 
-	BG_EvaluateTrajectory( &es->pos, ent->trailTime, lastPos );
+	BG_EvaluateTrajectory( &es->pos, ent->trailTime, lastPos, DEFAULT_GRAVITY );
 	lastContents = CG_PointContents( lastPos, -1 );
 
 	ent->trailTime = cg.time;
@@ -368,7 +368,7 @@ static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
 	}
 
 	for ( ; t <= ent->trailTime ; t += step ) {
-		BG_EvaluateTrajectory( &es->pos, t, lastPos );
+		BG_EvaluateTrajectory( &es->pos, t, lastPos, DEFAULT_GRAVITY );
 
 		smoke = CG_SmokePuff( lastPos, up, 
 					  wi->trailRadius, 
@@ -414,7 +414,7 @@ static void CG_NailTrail( centity_t *ent, const weaponInfo_t *wi ) {
 	startTime = ent->trailTime;
 	t = step * ( (startTime + step) / step );
 
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
+	BG_EvaluateTrajectory( &es->pos, cg.time, origin, DEFAULT_GRAVITY );
 	contents = CG_PointContents( origin, -1 );
 
 	// if object (e.g. grenade) is stationary, don't toss up smoke
@@ -423,7 +423,7 @@ static void CG_NailTrail( centity_t *ent, const weaponInfo_t *wi ) {
 		return;
 	}
 
-	BG_EvaluateTrajectory( &es->pos, ent->trailTime, lastPos );
+	BG_EvaluateTrajectory( &es->pos, ent->trailTime, lastPos, DEFAULT_GRAVITY );
 	lastContents = CG_PointContents( lastPos, -1 );
 
 	ent->trailTime = cg.time;
@@ -436,7 +436,7 @@ static void CG_NailTrail( centity_t *ent, const weaponInfo_t *wi ) {
 	}
 
 	for ( ; t <= ent->trailTime ; t += step ) {
-		BG_EvaluateTrajectory( &es->pos, t, lastPos );
+		BG_EvaluateTrajectory( &es->pos, t, lastPos, DEFAULT_GRAVITY );
 
 		smoke = CG_SmokePuff( lastPos, up, 
 					  wi->trailRadius, 
@@ -479,7 +479,7 @@ static void CG_PlasmaTrail( centity_t *cent, const weaponInfo_t *wi ) {
 	startTime = cent->trailTime;
 	t = step * ( (startTime + step) / step );
 
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
+	BG_EvaluateTrajectory( &es->pos, cg.time, origin, DEFAULT_GRAVITY );
 
 	le = CG_AllocLocalEntity();
 	re = &le->refEntity;
@@ -561,7 +561,7 @@ void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi ) {
 
 	es = &ent->currentState;
 
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
+	BG_EvaluateTrajectory( &es->pos, cg.time, origin, DEFAULT_GRAVITY );
 	ent->trailTime = cg.time;
 
 	memset( &beam, 0, sizeof( beam ) );

@@ -843,6 +843,9 @@ typedef struct {
 
 	qboolean inGameLoad;
 
+	int effectsColor2;
+	int botClassIndex;
+
 }	uiInfo_t;
 
 extern uiInfo_t uiInfo;
@@ -996,8 +999,6 @@ void			trap_CIN_SetExtents (int handle, int x, int y, int w, int h);
 int				trap_RealTime(qtime_t *qtime);
 void			trap_R_RemapShader( const char *oldShader, const char *newShader, const char *timeOffset );
 qboolean		trap_VerifyCDKey( const char *key, const char *chksum);
-
-void			trap_SetPbClStatus( int status );
 
 //
 // ui_addbots.c

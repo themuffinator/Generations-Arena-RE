@@ -24,6 +24,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "ui_shared.h"
 
+extern void trap_Cvar_Set( const char *var_name, const char *value );
+extern void trap_Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize );
+
 #define SCROLL_TIME_START					500
 #define SCROLL_TIME_ADJUST				150
 #define SCROLL_TIME_ADJUSTOFFSET	40
@@ -79,6 +82,9 @@ static qboolean Menu_OverActiveItem(menuDef_t *menu, float x, float y);
 #else
 #define MEM_POOL_SIZE  1024 * 1024
 #endif
+
+int lbCurQ3Model;
+int lbLastQ3Model;
 
 static char		memoryPool[MEM_POOL_SIZE];
 static int		allocPoint, outOfMemory;
@@ -1078,22 +1084,6 @@ void Script_Open(itemDef_t *item, char **args) {
   }
 }
 
-void Script_ConditionalOpen(itemDef_t *item, char **args) {
-	const char *cvar;
-	const char *name1;
-	const char *name2;
-	float           val;
-
-	if ( String_Parse(args, &cvar) && String_Parse(args, &name1) && String_Parse(args, &name2) ) {
-		val = DC->getCVarValue( cvar );
-		if ( val == 0.f ) {
-			Menus_OpenByName(name2);
-		} else {
-			Menus_OpenByName(name1);
-		}
-	}
-}
-
 void Script_Close(itemDef_t *item, char **args) {
   const char *name;
   if (String_Parse(args, &name)) {
@@ -1198,7 +1188,7 @@ void Script_SetPlayerModel(itemDef_t *item, char **args) {
 void Script_SetPlayerHead(itemDef_t *item, char **args) {
   const char *name;
   if (String_Parse(args, &name)) {
-    DC->setCVar("team_headmodel", name);
+    //DC->setCVar("team_headmodel", name);
   }
 }
 
@@ -1241,7 +1231,6 @@ commandDef_t commandList[] =
   {"hide", &Script_Hide},                       // group/name
   {"setcolor", &Script_SetColor},               // works on this
   {"open", &Script_Open},                       // menu
-	{"conditionalopen", &Script_ConditionalOpen},	// menu
   {"close", &Script_Close},                     // menu
   {"setasset", &Script_SetAsset},               // works on this
   {"setbackground", &Script_SetBackground},     // works on this
@@ -1425,6 +1414,16 @@ int Item_ListBox_MaxScroll(itemDef_t *item) {
 int Item_ListBox_ThumbPosition(itemDef_t *item) {
 	float max, pos, size;
 	listBoxDef_t *listPtr = (listBoxDef_t*)item->typeData;
+
+	if ( item->special == FEEDER_Q3HEADS ) {
+		char buff[64];
+		trap_Cvar_VariableStringBuffer( "ui_Q3Model", buff, sizeof(buff) );
+		lbCurQ3Model = atoi( buff );
+		if ( lbLastQ3Model != lbCurQ3Model ) {
+			lbLastQ3Model = lbCurQ3Model;
+			listPtr->startPos = 0;
+		}
+	}
 
 	max = Item_ListBox_MaxScroll(item);
 	if (item->window.flags & WINDOW_HORIZONTAL) {
@@ -1930,6 +1929,7 @@ qboolean Item_YesNo_HandleKey(itemDef_t *item, int key) {
   if (Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory) && item->window.flags & WINDOW_HASFOCUS && item->cvar) {
 		if (key == K_MOUSE1 || key == K_ENTER || key == K_MOUSE2 || key == K_MOUSE3) {
 	    DC->setCVar(item->cvar, va("%i", !DC->getCVarValue(item->cvar)));
+		  Com_Printf("%i", !DC->getCVarValue(item->cvar));
 		  return qtrue;
 		}
   }
@@ -2007,6 +2007,73 @@ qboolean Item_Multi_HandleKey(itemDef_t *item, int key) {
 				int max = Item_Multi_CountSettings(item);
 				if ( current < 0 || current >= max ) {
 					current = 0;
+				}
+				if (multiPtr->strDef) {
+					DC->setCVar(item->cvar, multiPtr->cvarStr[current]);
+				} else {
+					float value = multiPtr->cvarValue[current];
+					if (((float)((int) value)) == value) {
+						DC->setCVar(item->cvar, va("%i", (int) value ));
+					}
+					else {
+						DC->setCVar(item->cvar, va("%f", value ));
+					}
+				}
+				return qtrue;
+			}
+		}
+	}
+  return qfalse;
+}
+
+qboolean Item_PlayerClass_HandleKey(itemDef_t *item, int key) {
+	multiDef_t *multiPtr = (multiDef_t*)item->typeData;
+	int classNum;
+	if (multiPtr) {
+	  if (Rect_ContainsPoint(&item->window.rect, DC->cursorx, DC->cursory) && item->window.flags & WINDOW_HASFOCUS && item->cvar) {
+			if (key == K_MOUSE1 || key == K_ENTER || key == K_MOUSE2 || key == K_MOUSE3) {
+				int current = Item_Multi_FindCvarByValue(item) + 1;
+				int max = Item_Multi_CountSettings(item);
+				if ( current < 0 || current >= max ) {
+					current = 0;
+				}
+				switch ( classNum ) {
+				case 1:
+					DC->setCVar("playerclass", "earth");
+					DC->setCVar("model", "sarge/default");
+					DC->setCVar("headmodel", "sarge");
+					trap_Cvar_Set("ui_Q3Model", "1");
+					break;
+				case 2:
+					DC->setCVar("playerclass", "doom");
+					DC->setCVar("model", "doom/default");
+					DC->setCVar("headmodel", "doom");
+					trap_Cvar_Set("ui_Q3Model", "2");
+					break;
+				case 3:
+					DC->setCVar("playerclass", "slipgate");
+					DC->setCVar("model", "ranger/default");
+					DC->setCVar("headmodel", "ranger");
+					trap_Cvar_Set("ui_Q3Model", "3");
+					break;
+				case 4:
+					DC->setCVar("playerclass", "strogg");
+					DC->setCVar("model", "grunt/default");
+					DC->setCVar("headmodel", "grunt");
+					trap_Cvar_Set("ui_Q3Model", "4");
+					break;
+				case 5:
+					DC->setCVar("playerclass", "arena");
+					DC->setCVar("model", "visor/default");
+					DC->setCVar("headmodel", "visor");
+					trap_Cvar_Set("ui_Q3Model", "5");
+					break;
+				default:
+					DC->setCVar("playerclass", "arena");
+					DC->setCVar("model", "visor/default");
+					DC->setCVar("headmodel", "visor");
+					trap_Cvar_Set("ui_Q3Model", "0");
+					break;
 				}
 				if (multiPtr->strDef) {
 					DC->setCVar(item->cvar, multiPtr->cvarStr[current]);
@@ -2410,6 +2477,9 @@ qboolean Item_HandleKey(itemDef_t *item, int key, qboolean down) {
       break;
     case ITEM_TYPE_MULTI:
       return Item_Multi_HandleKey(item, key);
+      break;
+    case ITEM_TYPE_PLAYERCLASS:
+      return Item_PlayerClass_HandleKey(item, key);
       break;
     case ITEM_TYPE_OWNERDRAW:
       return Item_OwnerDraw_HandleKey(item, key);
@@ -4042,6 +4112,9 @@ void Item_Paint(itemDef_t *item) {
     case ITEM_TYPE_MULTI:
       Item_Multi_Paint(item);
       break;
+    case ITEM_TYPE_PLAYERCLASS:
+      Item_Multi_Paint(item);
+      break;
     case ITEM_TYPE_BIND:
       Item_Bind_Paint(item);
       break;
@@ -4300,6 +4373,8 @@ void Item_ValidateTypeData(itemDef_t *item) {
 			}
 		}
 	} else if (item->type == ITEM_TYPE_MULTI) {
+		item->typeData = UI_Alloc(sizeof(multiDef_t));
+	} else if (item->type == ITEM_TYPE_PLAYERCLASS) {
 		item->typeData = UI_Alloc(sizeof(multiDef_t));
 	} else if (item->type == ITEM_TYPE_MODEL) {
 		item->typeData = UI_Alloc(sizeof(modelDef_t));

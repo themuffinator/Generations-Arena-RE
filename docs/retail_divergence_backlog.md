@@ -8,21 +8,21 @@ Status key: `OPEN` (mapped, not yet implemented in `src/`), `IN_PROGRESS`, `VERI
 
 | ID | Subsystem | Retail Evidence / Anchors | Delta Summary | Status |
 | --- | --- | --- | --- | --- |
-| `BG-01` | `ui/menudef.h` | `ref/Generations/pk3_text/ui/menudef.h` | Add `ITEM_TYPE_PLAYERCLASS=14`, `CG_SHOW_REDTEAM/BLUETEAM`, `UI_EFFECTS2=257`, `UI_BOTCLASS=258` | `OPEN` |
-| `BG-02` | `bg_public.h` enums & configstrings | `generations_enums.json`, `SP_worldspawn` (`fn#900`), `CG_Init` (`fn#43`) | Add 28-entry `entityType_t`, 95-entry `meansOfDeath_t`, 148+-entry `entity_event_t`, `weapon_t` (`11..13`), `IT_BACKPACK=9`, `PW_AMPLIFIER..TIMEACCEL`, `STAT_PLAYERCLASS=9`, class IDs `1..5`, `dmflags`/`genflags` bits, `CS_28..31` | `OPEN` |
-| `BG-03` | `gitem_t` & `bg_itemlist[]` | `{qagame,cgame,ui}_itemlist.json` | Expand `MAX_ITEM_MODELS` 4 → 10 (`sizeof(gitem_t) = 76 B`), disable Missionpack items 45..51, add all 44 Generations items & per-class world models | `OPEN` |
-| `BG-04` | `BG_CanItemBeGrabbed` | `qagame fn#44`, `cgame fn#668`, `ui fn#479` (1,895 insns vs 305 stock) | 4-argument signature `(gametype, dmflags, ent, ps)`, per-class ammo caps, armor/health/backpack/tech pickup rules, Fully Loaded & Infinite Ammo | `OPEN` |
-| `BG-05` | `BG_EvaluateTrajectory*` & Q1/Q2 physics | `ui fn#480..481`, `qagame fn#51`, `cgame fn#617` (`PM_GroundTrace`) | Quake 1 & Quake 2 missile flight/bounce/roll dynamics and Slipgate/Strogg viewheights & waterlevel handling | `OPEN` |
+| `BG-01` | `ui/menudef.h` | `ref/Generations/pk3_text/ui/menudef.h` | Add `ITEM_TYPE_PLAYERCLASS=14`, `CG_SHOW_REDTEAM/BLUETEAM`, `UI_EFFECTS2=257`, `UI_BOTCLASS=258` | `VERIFIED` |
+| `BG-02` | `bg_public.h` enums & configstrings | `generations_enums.json`, `SP_worldspawn` (`fn#900`), `CG_Init` (`fn#43`) | Add 28-entry `entityType_t`, 95-entry `meansOfDeath_t`, 149-entry `entity_event_t`, `weapon_t` (`11..13`), `IT_BACKPACK=9`, `PW_QUAD=0..PW_TIMEACCEL=15`, `STAT_PLAYERCLASS=9`, `STAT_ARMORTYPE=10`, class IDs `1..5`, `CS_28..31`, `bg_event_t` (156 B) | `VERIFIED` |
+| `BG-03` | `gitem_t` & `bg_itemlist[]` | `{qagame,cgame,ui}_itemlist.json` | Expand `MAX_ITEM_MODELS` 4 → 10 (`sizeof(gitem_t) = 76 B`), remove Missionpack items 45..51, reconstruct all 44 Generations items & per-class world models (0 diffs across all 3 modules) | `VERIFIED` |
+| `BG-04` | `BG_CanItemBeGrabbed` | `qagame fn#44`, `cgame fn#668`, `ui fn#479` (1,903 insns vs 305 stock) | 4-argument signature `(gametype, dmflags, ent, ps)`, per-class ammo caps, armor/health/backpack/tech pickup rules, Fully Loaded & Infinite Ammo (bit-exact in `ui.qvm`) | `VERIFIED` |
+| `BG-05` | `bg_misc.c` trajectory, events & vector helpers | `ui fn#478, 480..489` | `gravity` parameter on `BG_PlayerTouchesItem` / `BG_EvaluateTrajectory*`, `BG_AddBGEvent`, `PMF_JUMPPAD` in `BG_TouchJumpPad`, `s->time/time2/otherEntityNum` in `BG_PlayerStateToEntityState*`, `BG_CalcNormal`, `BG_ProjectPointOnLine`, `BG_Distance` (bit-exact in `ui.qvm`) | `VERIFIED` |
 | `BG-06` | `bg_pmove.c` per-class weapon/move state machines | `qagame fn#121..125, 131..133` & `cgame fn#625..628` (10,600+ insns shared) | Per-class `PM_Weapon_*` state machines (Earth, Doom, Slipgate, Strogg, Arena), weapon switching, reload/spin-down, offhand grapple, handgrenade priming | `OPEN` |
 
-## 2. User Interface (`src/ui/`) — Closest to 100% Parity
+## 2. User Interface (`src/ui/`) — 100.00% Bit-Exact SHA-256 Match
 
 | ID | Subsystem | Retail Evidence / Anchors | Delta Summary | Status |
 | --- | --- | --- | --- | --- |
-| `UI-01` | `ui_main.c` cvars & `com_hunkmegs` | `ui_cvars.json`, `UI_UpdateCvars` (`fn#156`), `_UI_Init` (`fn#144`) | Update 6 cvar defaults/flags (`ui_netSource="2"`, `ui_redteam/teamName="Doom"`, `ui_blueteam/opponentName="Strogg"`, `ui_q3model` flags `0x100`), enforce `com_hunkmegs >= 128` | `OPEN` |
-| `UI-02` | `ui_shared.c` / `ITEM_TYPE_PLAYERCLASS` | `ui fn#279, 296, 304, 341, 352` | Support `ITEM_TYPE_PLAYERCLASS` control (`playerclass` / class-default model switching) and listbox/slider fixes | `OPEN` |
-| `UI-03` | `ui_main.c` ownerdraws & feeders | `ui fn#43, 54, 57..62, 77, 80..81, 88, 128..130, 143` | Implement `UI_EFFECTS2`, `UI_BOTCLASS`, class model memory (`*_model` / `*_teammodel`), class-filtered `UI_BuildQ3Model_List`, server browser empty/full fix, driverinfo fix | `OPEN` |
-| `UI-04` | `ui_players.c` class weapon preview | `UI_PlayerInfo_SetWeapon` (`fn#184`, +669 insns) | Per-class player preview weapon models (`rocketlslip.md3`, etc.) and class-model preview behavior | `OPEN` |
+| `UI-01` | `ui_main.c` cvars, syscalls & `com_hunkmegs` | `ui_cvars.json`, `UI_UpdateCvars` (`fn#156`), `_UI_Init` (`fn#144`), `ui_syscalls.asm` | Update 6 cvar defaults/flags (`ui_netSource="2"`, `ui_redteam/teamName="Doom"`, `ui_blueteam/opponentName="Strogg"`, `ui_q3model` `CVAR_TEMP`), enforce `com_hunkmegs >= 128`, remove 1.32 PunkBuster syscall/UI code, `UI_HASUNIQUECDKEY` → `qfalse` | `VERIFIED` |
+| `UI-02` | `ui_shared.c` / `ITEM_TYPE_PLAYERCLASS` | `ui fn#270, 279, 291, 296, 304, 341, 352` | Implement `ITEM_TYPE_PLAYERCLASS` (`Item_PlayerClass_HandleKey`, paint/validate/handlekey), `FEEDER_Q3HEADS` scroll reset on `ui_Q3Model` change, `Item_YesNo_HandleKey` print, `Script_SetPlayerHead` no-op, remove `Script_ConditionalOpen`, add `fxBasePic2` | `VERIFIED` |
+| `UI-03` | `ui_main.c` ownerdraws & feeders | `ui fn#1, 4, 5, 15, 36, 38..39, 43..44, 54, 67, 77, 79..81, 89, 92, 98, 109, 117, 128, 130, 143..144, 154` | Implement `UI_EFFECTS2`, `UI_BOTCLASS`, `UI_StripModelSkin`, `UI_ParseAnimation2` (`animation2.cfg`), class model memory (`*_model` / `*_teammodel`), class-filtered `UI_BuildQ3Model_List`, server browser/MOTD/anonymous display, `UI_DrawConnectScreen` overlay early return | `VERIFIED` |
+| `UI-04` | `ui_players.c` class weapon preview | `UI_PlayerInfo_SetWeapon` (`fn#184`, 1,118 insns) | Per-class player preview weapon/barrel/flash models (`earth`, `doom`, `slip`, `strogg`, Arena default) keyed off `ui_Q3Model` | `VERIFIED` |
 
 ## 3. Server Game (`src/game/`)
 

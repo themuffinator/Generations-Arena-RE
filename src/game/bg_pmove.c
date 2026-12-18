@@ -29,6 +29,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 pmove_t		*pm;
 pml_t		pml;
+bg_event_t	bg_events[MAX_CLIENTS];
+int			bg_pmove_pad[5];
 
 // movement parameters
 float	pm_stopspeed = 100.0f;

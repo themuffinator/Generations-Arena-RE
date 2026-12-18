@@ -304,6 +304,7 @@ typedef struct {
   qboolean fontRegistered;
 
   // player settings
+	qhandle_t fxBasePic2;
 	qhandle_t fxBasePic;
   qhandle_t fxPic[7];
 	qhandle_t	crosshairShader[NUM_CROSSHAIRS];

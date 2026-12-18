@@ -2,20 +2,21 @@
 
 Scope: `src/{game,cgame,ui}/` (seeded from official id Software Quake III Arena 1.32b GPL source) measured against retail **Generations Arena v0.99f** QVM ground truth (`ref/QVM/Generations_099f/{qagame,cgame,ui}.qvm`).
 
-## Build & Parity Status (Round 1 Baseline)
+## Build & Parity Status (Round 2 — `ui.qvm` 100% Bit-Exact + Shared `bg_misc.c`)
 
-All three baseline QVM modules compile cleanly via `lcc` + `q3asm` (`python reverse_engineering/tools/build_qvms.py`). No Generations Arena code deltas have been applied to `src/` yet; this table records the exact Round 1 baseline before reconstruction edits begin:
+All three QVM modules compile cleanly via `lcc` + `q3asm` (`python reverse_engineering/tools/build_qvms.py`). Round 2 reconstructed `ui/menudef.h`, `src/game/bg_public.h`, `src/game/bg_misc.c`, and all of `src/ui/`, bringing `ui.qvm` to **100.00% bit-for-bit SHA-256 identity** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) and achieving **44/44 `bg_itemlist` parity (76 B)** across all three modules:
 
-| Module | Retail QVM | Built QVM | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
-| --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 469,796 B | 146,672 / 250,106 (58.64%) | 856 / 1,093 | 46 / 66 (24 diffs) | 35 / 44 (52 / 76 B) | 1,210 / 1,808 (66.92%) |
-| `cgame` | 850,924 B | 488,144 B | 148,840 / 260,740 (57.08%) | 888 / 1,039 | 101 / 141 (43 diffs) | 51 / 44 (52 / 76 B) | 1,355 / 2,460 (55.08%) |
-| `ui` | 300,372 B | 279,316 B | 82,636 / 87,401 (94.55%) | 611 / 620 | 110 / 110 (6 diffs) | 51 / 44 (52 / 76 B) | 1,108 / 1,343 (82.50%) |
-| **Total** | **1,943,740 B** | **1,237,256 B** | **378,148 / 598,247 (63.21%)** | **2,355 / 2,752** | **257 / 317 (73 diffs)** | **44 items, 76 B** | **3,673 / 5,611 (65.46%)** |
+| Module | Retail QVM | Built (R1 → R2) | Instructions (R1 → R2) | Functions (R1 → R2) | Cvars (R1 → R2) | `bg_itemlist` (R1 → R2) | Compiled `.lit` Strings (R1 → R2) |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| `qagame` | 792,444 B | 469,796 → 484,868 B | 58.64% → 59.51% (148,840 / 250,106) | 856 → 860 / 1,093 | 46 / 66 (24 diffs) | 35 → **44 / 44 (76 B)** | 66.92% → **76.83%** (1,389 / 1,808) |
+| `cgame` | 850,924 B | 488,144 → 502,044 B | 57.08% → 58.07% (151,399 / 260,740) | 888 → 892 / 1,039 | 101 / 141 (43 diffs) | 51 → **44 / 44 (76 B)** | 55.08% → **62.76%** (1,544 / 2,460) |
+| `ui` | 300,372 B | 279,316 → **300,372 B** | 94.55% → **100.00%** (87,401 / 87,401) | 611 → **620 / 620** | 6 → **0 diffs (110/110)** | 51 → **44 / 44 (76 B)** | 82.50% → **100.00%** (1,343 / 1,343) |
+| **Total** | **1,943,740 B** | **1,237,256 → 1,287,284 B** | **63.21% → 64.80%** (387,640 / 598,247) | **2,355 → 2,372 / 2,752** | **73 → 67 diffs** | **44/44 (76 B) × 3** | **65.46% → 76.21%** (4,276 / 5,611) |
 
-Additional structural baselines:
-- `qagame` `spawns[]`: 48 / 93 (45 Generations entities unimplemented)
-- `cgame` `commands[]`: 47 / 54 (7 Generations commands unimplemented)
+Additional structural status:
+- `ui.qvm`: **100.00% bit-for-bit SHA-256 match** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`), 0 parity gaps.
+- `qagame` `spawns[]`: 48 / 93 (45 Generations entities remaining)
+- `cgame` `commands[]`: 47 / 54 (7 Generations commands remaining)
 - Syscalls: 0 unknown across all 3 modules (`qagame`: 155, `cgame`: 83, `ui`: 72)
 
 ## Round 1 Evidence Artifacts Generated (`reverse_engineering/analysis/`)

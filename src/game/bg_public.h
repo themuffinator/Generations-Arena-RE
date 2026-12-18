@@ -25,7 +25,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // because games can change separately from the main system version, we need a
 // second version that must match between game and cgame
 
-#define	GAME_VERSION		"baseq3-1"
+#define	GAME_VERSION		"generations"
+#define	GEN_VERSION			"99f"
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -81,6 +82,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define CS_BOTINFO				25
 
 #define	CS_ITEMS				27		// string of 0's and 1's that tell which items are present
+#define	CS_ATMOSEFFECT			28		// atmospheric effect string
+#define	CS_ITEMRAINSPAWN		29		// item rain / spawn configstring
+#define	CS_MOTD_FILE			30		// server MOTD file
+#define	CS_GEN_VERSION			31		// Generations Arena version string ("99f")
 
 #define	CS_MODELS				32
 #define	CS_SOUNDS				(CS_MODELS+MAX_MODELS)
@@ -153,6 +158,7 @@ typedef enum {
 #define PMF_FOLLOW			4096	// spectate following another player
 #define PMF_SCOREBOARD		8192	// spectate as a scoreboard
 #define PMF_INVULEXPAND		16384	// invulnerability sphere set to full size
+#define PMF_JUMPPAD			32768	// launched by a jump pad
 
 #define	PMF_ALL_TIMES	(PMF_TIME_WATERJUMP|PMF_TIME_LAND|PMF_TIME_KNOCKBACK)
 
@@ -203,15 +209,35 @@ void Pmove (pmove_t *pmove);
 typedef enum {
 	STAT_HEALTH,
 	STAT_HOLDABLE_ITEM,
-#ifdef MISSIONPACK
 	STAT_PERSISTANT_POWERUP,
-#endif
 	STAT_WEAPONS,					// 16 bit fields
-	STAT_ARMOR,				
+	STAT_ARMOR,
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
-	STAT_MAX_HEALTH					// health / armor limit, changable by handicap
+	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
+	STAT_CLASS_SELECTED,			// pending/selected class index
+	STAT_PLAYERCLASS,				// active Generations Arena player class (1..5)
+	STAT_ARMORTYPE,					// active armor tier/protection bitmask
+	STAT_11,						// reserved/class-specific state
+	STAT_TIME,						// replicated into entityState_t->time
+	STAT_TIME2						// replicated into entityState_t->time2
 } statIndex_t;
+
+typedef enum {
+	CLASS_NONE = 0,
+	CLASS_EARTH = 1,
+	CLASS_DOOM = 2,
+	CLASS_SLIPGATE = 3,
+	CLASS_STROGG = 4,
+	CLASS_ARENA = 5,
+	CLASS_RANDOM = 6,
+	CLASS_SPECTATOR = 7
+} playerClass_t;
+
+#define ARMOR_RED		16
+#define ARMOR_YELLOW	32
+#define ARMOR_GREEN		64
+#define ARMOR_SHARD		128
 
 
 // player_state->persistant[] indexes
@@ -265,8 +291,6 @@ typedef enum {
 
 // NOTE: may not have more than 16
 typedef enum {
-	PW_NONE,
-
 	PW_QUAD,
 	PW_BATTLESUIT,
 	PW_HASTE,
@@ -278,15 +302,25 @@ typedef enum {
 	PW_BLUEFLAG,
 	PW_NEUTRALFLAG,
 
-	PW_SCOUT,
-	PW_GUARD,
-	PW_DOUBLER,
-	PW_AMMOREGEN,
-	PW_INVULNERABILITY,
+	PW_BERSERKER,
+	PW_SPAWNPROTECT,
+	PW_VENGEANCE,
+
+	PW_AMPLIFIER,
+	PW_AUTODOC,
+	PW_DISRUPTOR,
+	PW_TIMEACCEL,
 
 	PW_NUM_POWERUPS
 
 } powerup_t;
+
+// Transitional aliases for un-reconstructed Missionpack cgame references
+#define PW_SCOUT			PW_AMPLIFIER
+#define PW_GUARD			PW_AUTODOC
+#define PW_DOUBLER			PW_DISRUPTOR
+#define PW_AMMOREGEN		PW_TIMEACCEL
+#define PW_INVULNERABILITY	PW_VENGEANCE
 
 typedef enum {
 	HI_NONE,
@@ -314,14 +348,17 @@ typedef enum {
 	WP_PLASMAGUN,
 	WP_BFG,
 	WP_GRAPPLING_HOOK,
-#ifdef MISSIONPACK
-	WP_NAILGUN,
-	WP_PROX_LAUNCHER,
-	WP_CHAINGUN,
-#endif
+	WP_BOOMSTICK,
+	WP_PISTOL,
+	WP_HANDGRENADES,
 
 	WP_NUM_WEAPONS
 } weapon_t;
+
+// Transitional aliases for un-reconstructed Missionpack cgame references
+#define WP_NAILGUN			WP_BOOMSTICK
+#define WP_PROX_LAUNCHER	WP_PISTOL
+#define WP_CHAINGUN			WP_HANDGRENADES
 
 
 // reward sounds (stored in ps->persistant[PERS_PLAYEREVENTS])
@@ -419,13 +456,18 @@ typedef enum {
 	EV_DEATH1,
 	EV_DEATH2,
 	EV_DEATH3,
+	EV_GURP,
+	EV_DROWN,
 	EV_OBITUARY,
 
 	EV_POWERUP_QUAD,
 	EV_POWERUP_BATTLESUIT,
 	EV_POWERUP_REGEN,
+	EV_POWERUP_BERSERKER,
 
 	EV_GIB_PLAYER,			// gib a previously living player
+	EV_BREAK_GLASS,
+	EV_EXPLODE_BARREL,
 	EV_SCOREPLUM,			// score plum
 
 //#ifdef MISSIONPACK
@@ -447,7 +489,70 @@ typedef enum {
 	EV_TAUNT_FOLLOWME,
 	EV_TAUNT_GETFLAG,
 	EV_TAUNT_GUARDBASE,
-	EV_TAUNT_PATROL
+	EV_TAUNT_PATROL,
+
+	// Generations Arena events (88..148)
+	EV_PRIME_GRENADE,
+	EV_TICK_GRENADE,
+	EV_DOOMSAW_HITFLESH,
+	EV_DOOMSAW_MISS,
+	EV_DOOM_BULLET_HIT_FLESH,
+	EV_DOOM_BULLET_HIT_WALL,
+	EV_DOOM_SHOTPELLET_HIT_FLESH,
+	EV_DOOM_SHOTPELLET_HIT_WALL,
+	EV_DOOM_SHOTGUN,
+	EV_DOOM_BOOMSTICK,
+	EV_DOOM_MISSILEMISS,
+	EV_DOOM_MISSILEMISSMETAL,
+	EV_DOOM_MISSILEHIT,
+	EV_DOOM_FIRE_WEAPON,
+	EV_DOOM_BFG_CHARGE,
+	EV_DOOM_BFG_FLASH,
+	EV_STROGG_RAILTRAIL,
+	EV_STROGG_BULLET_HIT_WALL,
+	EV_STROGG_BULLET_HIT_FLESH,
+	EV_STROGG_SHOTGUN,
+	EV_STROGG_BOOMSTICK,
+	EV_BFGCHARGE,
+	EV_BFGLASER,
+	EV_BFG10K_FLASH,
+	EV_STROGG_MISSILEMISS,
+	EV_STROGG_MISSILEMISSMETAL,
+	EV_STROGG_MISSILEHIT,
+	EV_STROGG_BOUNCE,
+	EV_STROGG_CHAINGUN_3,
+	EV_STROGG_CHAINGUN_2,
+	EV_STROGG_CHAINGUN_1,
+	EV_SLIPGATE_MISSILEMISS,
+	EV_SLIPGATE_MISSILEMISSMETAL,
+	EV_SLIPGATE_MISSILEHIT,
+	EV_SLIPGATE_SHOTGUN,
+	EV_SLIPGATE_BOOMSTICK,
+	EV_LIGHTNING_DISCHARGE,
+	EV_SLIPGATE_BOUNCE,
+	EV_EARTH_BULLET_HIT_WALL,
+	EV_EARTH_BULLET_HIT_FLESH,
+	EV_EARTH_MISSILEMISS,
+	EV_EARTH_MISSILEMISSMETAL,
+	EV_EARTH_MISSILEHIT,
+	EV_EARTH_FLAME,
+	EV_EARTH_SINGE,
+	EV_GATLING_2,
+	EV_GATLING_1,
+	EV_DUALGATS_2,
+	EV_DUALGATS_1,
+	EV_RANDOMCLASS,
+	EV_AUTODOC,
+	EV_TIMEACCEL,
+	EV_DISRUPTOR,
+	EV_DOUBLE_FIRE,
+	EV_TRIPLE_FIRE,
+	EV_MUZZLE_FLASH,
+	EV_HOLYSHIT,
+	EV_BFG_PARTICLE_BLAST,
+	EV_BFG_PARTICLE_HIT,
+	EV_Q3BFG_FLASH,
+	EV_VENGEANCE_SUMMON
 
 } entity_event_t;
 
@@ -593,15 +698,86 @@ typedef enum {
 	MOD_SUICIDE,
 	MOD_TARGET_LASER,
 	MOD_TRIGGER_HURT,
-#ifdef MISSIONPACK
-	MOD_NAIL,
-	MOD_CHAINGUN,
-	MOD_PROXIMITY_MINE,
-	MOD_KAMIKAZE,
-	MOD_JUICED,
-#endif
-	MOD_GRAPPLE
+	MOD_GRAPPLE,
+	MOD_EARTH_KNIFE,
+	MOD_EARTH_LUGER,
+	MOD_EARTH_MACHINEGUN,
+	MOD_EARTH_GATLING_GUN,
+	MOD_EARTH_DUALGATS,
+	MOD_EARTH_MORTAR,
+	MOD_EARTH_MORTAR_GIB,
+	MOD_EARTH_MORTAR_SPLASH,
+	MOD_EARTH_RIFLE,
+	MOD_EARTH_RIFLE_RICOCHET,
+	MOD_EARTH_FLAMETHROWER,
+	MOD_EARTH_NAPALM,
+	MOD_EARTH_BURN,
+	MOD_EARTH_HG,
+	MOD_EARTH_HG_SPLASH,
+	MOD_EARTH_HG_HOLD,
+	MOD_EARTH_HG_SHRAPNEL,
+	MOD_FIST,
+	MOD_CHAINSAW,
+	MOD_DOOM_PISTOL,
+	MOD_DOOM_BOOMSTICK,
+	MOD_DOOM_SHOTGUN,
+	MOD_DOOM_CHAINGUN,
+	MOD_DOOM_ROCKET,
+	MOD_DOOM_ROCKET_GIB,
+	MOD_DOOM_ROCKET_SPLASH,
+	MOD_DOOM_PLASMA,
+	MOD_BFG9000,
+	MOD_BFG9000_FLASH,
+	MOD_SLIPGATE_LIGHTNING_DISCHARGE_LAVA,
+	MOD_SLIPGATE_LIGHTNING_DISCHARGE_SLIME,
+	MOD_SLIPGATE_LIGHTNING_DISCHARGE,
+	MOD_SLIPGATE_AXE,
+	MOD_SLIPGATE_SHOTGUN,
+	MOD_SLIPGATE_SSG,
+	MOD_SLIPGATE_NAILGUN,
+	MOD_SLIPGATE_SNG,
+	MOD_SLIPGATE_GRENADE,
+	MOD_SLIPGATE_GRENADE_GIB,
+	MOD_SLIPGATE_GRENADE_SPLASH,
+	MOD_SLIPGATE_ROCKET,
+	MOD_SLIPGATE_ROCKET_GIB,
+	MOD_SLIPGATE_ROCKET_SPLASH,
+	MOD_SLIPGATE_SHAFT,
+	MOD_STROGG_BLASTER,
+	MOD_STROGG_SHOTGUN,
+	MOD_STROGG_SSG,
+	MOD_STROGG_MACHINEGUN,
+	MOD_STROGG_CHAINGUN,
+	MOD_STROGG_GRENADE,
+	MOD_STROGG_GRENADE_SPLASH,
+	MOD_STROGG_ROCKET,
+	MOD_STROGG_ROCKET_SPLASH,
+	MOD_STROGG_RAILGUN,
+	MOD_STROGG_HYPERBLASTER,
+	MOD_BFG10K,
+	MOD_BFG10K_SPLASH,
+	MOD_BFG10K_LASER,
+	MOD_BFG10K_FLASH,
+	MOD_STROGG_HG,
+	MOD_STROGG_HG_SPLASH,
+	MOD_STROGG_HG_HOLD,
+	MOD_VENGEANCE,
+	MOD_VENGEANCE_SPLASH,
+	MOD_VENGEANCE_SUICIDE,
+	MOD_KEEN_BFG,
+	MOD_KEEN_BFG_SPLASH,
+	MOD_BARREL,
+	MOD_LAVABALL,
+	MOD_BFG_PARTICLE,
+	MOD_Q3BFG_FLASH
 } meansOfDeath_t;
+
+// Transitional aliases for un-reconstructed Missionpack cgame references
+#define MOD_NAIL			MOD_KEEN_BFG
+#define MOD_CHAINGUN		MOD_KEEN_BFG_SPLASH
+#define MOD_PROXIMITY_MINE	MOD_VENGEANCE_SPLASH
+#define MOD_KAMIKAZE		MOD_VENGEANCE
+#define MOD_JUICED			MOD_VENGEANCE_SUICIDE
 
 
 //---------------------------------------------------------
@@ -618,10 +794,11 @@ typedef enum {
 	IT_HOLDABLE,			// single use, holdable item
 							// EFX: rotate + bob
 	IT_PERSISTANT_POWERUP,
-	IT_TEAM
+	IT_TEAM,
+	IT_BACKPACK
 } itemType_t;
 
-#define MAX_ITEM_MODELS 4
+#define MAX_ITEM_MODELS 10
 
 typedef struct gitem_s {
 	char		*classname;	// spawning name
@@ -650,7 +827,7 @@ gitem_t	*BG_FindItemForPowerup( powerup_t pw );
 gitem_t	*BG_FindItemForHoldable( holdable_t pw );
 #define	ITEM_INDEX(x) ((x)-bg_itemlist)
 
-qboolean	BG_CanItemBeGrabbed( int gametype, const entityState_t *ent, const playerState_t *ps );
+qboolean	BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *ent, const playerState_t *ps );
 
 
 // g_dmflags->integer flags
@@ -685,25 +862,52 @@ typedef enum {
 	ET_INVISIBLE,
 	ET_GRAPPLE,				// grapple hooked on wall
 	ET_TEAM,
+	ET_BREAKABLE,
+	ET_EXPLODEBARREL,
+	ET_EARTHMISSILE,
+	ET_DOOMMISSILE,
+	ET_SLIPGATEMISSILE,
+	ET_STROGGMISSILE,
+	ET_VENGEANCEMISSILE,
+	ET_GENERICMISSILE1,
+	ET_EARTH_SHOOTER,
+	ET_DOOM_SHOOTER,
+	ET_SLIPGATE_SHOOTER,
+	ET_STROGG_SHOOTER,
+	ET_SHOOTER,
+	ET_SHOOTER2,
 
 	ET_EVENTS				// any of the EV_* events can be added freestanding
 							// by setting eType to ET_EVENTS + eventNum
 							// this avoids having to set eFlags and eventNum
 } entityType_t;
 
+typedef struct bg_event_s {
+	int		reserved0[36];	// +0..+143 (class/pmove client state)
+	int		processed;		// +144
+	int		event;			// +148
+	int		reserved1;		// +152 (156 bytes total per client)
+} bg_event_t;
 
+extern int bg_pmove_pad[5];
+extern bg_event_t bg_events[MAX_CLIENTS];
 
-void	BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result );
-void	BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t result );
+void	BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result, int gravity );
+void	BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t result, int gravity );
 
 void	BG_AddPredictableEventToPlayerstate( int newEvent, int eventParm, playerState_t *ps );
+void	BG_AddBGEvent( int newEvent, playerState_t *ps );
 
 void	BG_TouchJumpPad( playerState_t *ps, entityState_t *jumppad );
 
 void	BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean snap );
 void	BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s, int time, qboolean snap );
 
-qboolean	BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTime );
+qboolean	BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTime, int gravity );
+
+void	BG_CalcNormal( vec3_t a, vec3_t b, vec3_t c, vec3_t out );
+void	BG_ProjectPointOnLine( vec3_t p, vec3_t a, vec3_t b, vec3_t out );
+float	BG_Distance( vec3_t a, vec3_t b );
 
 
 #define ARENAS_PER_TIER		4
