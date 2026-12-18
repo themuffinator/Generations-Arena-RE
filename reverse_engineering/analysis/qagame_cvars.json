@@ -1,0 +1,1395 @@
+{
+  "entry_size": 28,
+  "generations_099f": [
+    {
+      "data_offset": 4,
+      "vmcvar_ptr": 133168,
+      "name": "sv_cheats",
+      "default": "",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 32,
+      "vmcvar_ptr": 0,
+      "name": "gamename",
+      "default": "generations",
+      "flags": 68,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 60,
+      "vmcvar_ptr": 0,
+      "name": "gamedate",
+      "default": "Jan 21 2005",
+      "flags": 64,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 88,
+      "vmcvar_ptr": 132352,
+      "name": "g_restarted",
+      "default": "0",
+      "flags": 64,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 116,
+      "vmcvar_ptr": 132080,
+      "name": "g_newlevel",
+      "default": "0",
+      "flags": 64,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 144,
+      "vmcvar_ptr": 0,
+      "name": "sv_mapname",
+      "default": "",
+      "flags": 68,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 172,
+      "vmcvar_ptr": 133712,
+      "name": "g_gametype",
+      "default": "0",
+      "flags": 38,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 200,
+      "vmcvar_ptr": 132896,
+      "name": "sv_maxclients",
+      "default": "8",
+      "flags": 37,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 228,
+      "vmcvar_ptr": 132624,
+      "name": "g_maxGameClients",
+      "default": "0",
+      "flags": 37,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 256,
+      "vmcvar_ptr": 131808,
+      "name": "dmflags",
+      "default": "64",
+      "flags": 37,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 284,
+      "vmcvar_ptr": 131536,
+      "name": "fraglimit",
+      "default": "20",
+      "flags": 1029,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 312,
+      "vmcvar_ptr": 131264,
+      "name": "timelimit",
+      "default": "0",
+      "flags": 1029,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 340,
+      "vmcvar_ptr": 130992,
+      "name": "capturelimit",
+      "default": "8",
+      "flags": 1029,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 368,
+      "vmcvar_ptr": 130720,
+      "name": "matchlimit",
+      "default": "5",
+      "flags": 1029,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 396,
+      "vmcvar_ptr": 122288,
+      "name": "genflags",
+      "default": "0",
+      "flags": 37,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 424,
+      "vmcvar_ptr": 123920,
+      "name": "g_redteam",
+      "default": "Doom",
+      "flags": 39,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 1
+    },
+    {
+      "data_offset": 452,
+      "vmcvar_ptr": 123648,
+      "name": "g_blueteam",
+      "default": "Strogg",
+      "flags": 39,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 1
+    },
+    {
+      "data_offset": 480,
+      "vmcvar_ptr": 122016,
+      "name": "g_hookpull",
+      "default": "650",
+      "flags": 5,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 508,
+      "vmcvar_ptr": 121744,
+      "name": "g_hookthrow",
+      "default": "650",
+      "flags": 5,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 536,
+      "vmcvar_ptr": 121472,
+      "name": "g_hookdamage",
+      "default": "0",
+      "flags": 5,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 564,
+      "vmcvar_ptr": 121200,
+      "name": "g_botsOff",
+      "default": "0",
+      "flags": 36,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 592,
+      "vmcvar_ptr": 120928,
+      "name": "g_noweapons",
+      "default": "0",
+      "flags": 36,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 620,
+      "vmcvar_ptr": 120656,
+      "name": "g_mapsort",
+      "default": "0",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 648,
+      "vmcvar_ptr": 120384,
+      "name": "g_useMapLists",
+      "default": "1",
+      "flags": 33,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 676,
+      "vmcvar_ptr": 120112,
+      "name": "g_ffaMapList",
+      "default": "gen_ffa_maplist.cfg",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 704,
+      "vmcvar_ptr": 119840,
+      "name": "g_tourneyMapList",
+      "default": "gen_tourney_maplist.cfg",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 732,
+      "vmcvar_ptr": 119296,
+      "name": "teamdmMapList",
+      "default": "gen_teamdm_maplist.cfg",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 760,
+      "vmcvar_ptr": 119568,
+      "name": "g_ctfMapList",
+      "default": "gen_ctf_maplist.cfg",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 788,
+      "vmcvar_ptr": 130448,
+      "name": "g_friendlyFire",
+      "default": "0",
+      "flags": 5,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 816,
+      "vmcvar_ptr": 129632,
+      "name": "g_gravity",
+      "default": "800",
+      "flags": 5,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 844,
+      "vmcvar_ptr": 119024,
+      "name": "g_spawnprotect",
+      "default": "0",
+      "flags": 5,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 872,
+      "vmcvar_ptr": 118752,
+      "name": "g_invulnFactor",
+      "default": "66",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 900,
+      "vmcvar_ptr": 118480,
+      "name": "g_invulnSplashFactor",
+      "default": "66",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 928,
+      "vmcvar_ptr": 126640,
+      "name": "g_synchronousClients",
+      "default": "0",
+      "flags": 8,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 956,
+      "vmcvar_ptr": 130448,
+      "name": "g_friendlyFire",
+      "default": "0",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 984,
+      "vmcvar_ptr": 125008,
+      "name": "g_teamAutoJoin",
+      "default": "0",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1012,
+      "vmcvar_ptr": 124736,
+      "name": "g_teamForceBalance",
+      "default": "0",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1040,
+      "vmcvar_ptr": 126096,
+      "name": "g_warmup",
+      "default": "20",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1068,
+      "vmcvar_ptr": 125824,
+      "name": "g_doWarmup",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1096,
+      "vmcvar_ptr": 55484,
+      "name": "g_log",
+      "default": "games.log",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1124,
+      "vmcvar_ptr": 55212,
+      "name": "g_logSync",
+      "default": "0",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1152,
+      "vmcvar_ptr": 130176,
+      "name": "g_password",
+      "default": "",
+      "flags": 2,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1180,
+      "vmcvar_ptr": 124464,
+      "name": "g_banIPs",
+      "default": "",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1208,
+      "vmcvar_ptr": 124192,
+      "name": "g_filterBan",
+      "default": "1",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1236,
+      "vmcvar_ptr": 129904,
+      "name": "g_needpass",
+      "default": "0",
+      "flags": 68,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1264,
+      "vmcvar_ptr": 133440,
+      "name": "dedicated",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1292,
+      "vmcvar_ptr": 129360,
+      "name": "g_speed",
+      "default": "320",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1320,
+      "vmcvar_ptr": 129088,
+      "name": "g_knockback",
+      "default": "1000",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1348,
+      "vmcvar_ptr": 128816,
+      "name": "g_quadfactor",
+      "default": "4",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1376,
+      "vmcvar_ptr": 127184,
+      "name": "g_weaponrespawn",
+      "default": "5",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1404,
+      "vmcvar_ptr": 126912,
+      "name": "g_weaponTeamRespawn",
+      "default": "30",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1432,
+      "vmcvar_ptr": 128544,
+      "name": "g_forcerespawn",
+      "default": "20",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1460,
+      "vmcvar_ptr": 128272,
+      "name": "g_inactivity",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 1,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1488,
+      "vmcvar_ptr": 128000,
+      "name": "g_debugMove",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1516,
+      "vmcvar_ptr": 127456,
+      "name": "g_debugDamage",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1544,
+      "vmcvar_ptr": 127728,
+      "name": "g_debugAlloc",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1572,
+      "vmcvar_ptr": 126368,
+      "name": "g_motd",
+      "default": "",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1600,
+      "vmcvar_ptr": 125552,
+      "name": "com_blood",
+      "default": "1",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1628,
+      "vmcvar_ptr": 54940,
+      "name": "g_podiumDist",
+      "default": "80",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1656,
+      "vmcvar_ptr": 54668,
+      "name": "g_podiumDrop",
+      "default": "70",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1684,
+      "vmcvar_ptr": 125280,
+      "name": "g_allowVote",
+      "default": "1",
+      "flags": 1,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1712,
+      "vmcvar_ptr": 54396,
+      "name": "g_listEntity",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1740,
+      "vmcvar_ptr": 123376,
+      "name": "g_smoothClients",
+      "default": "1",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1768,
+      "vmcvar_ptr": 123104,
+      "name": "pmove_fixed",
+      "default": "0",
+      "flags": 8,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1796,
+      "vmcvar_ptr": 122832,
+      "name": "pmove_msec",
+      "default": "8",
+      "flags": 8,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    },
+    {
+      "data_offset": 1824,
+      "vmcvar_ptr": 122560,
+      "name": "g_rankings",
+      "default": "0",
+      "flags": 0,
+      "modification_count": 0,
+      "track_change": 0,
+      "team_shader": 0
+    }
+  ],
+  "diff_vs_baseq3_132b": {
+    "generations_count": 66,
+    "stock_count": 46,
+    "added_count": 19,
+    "removed_count": 0,
+    "changed_count": 5,
+    "added": [
+      {
+        "data_offset": 452,
+        "vmcvar_ptr": 123648,
+        "name": "g_blueteam",
+        "default": "Strogg",
+        "flags": 39,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 1
+      },
+      {
+        "data_offset": 564,
+        "vmcvar_ptr": 121200,
+        "name": "g_botsOff",
+        "default": "0",
+        "flags": 36,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 760,
+        "vmcvar_ptr": 119568,
+        "name": "g_ctfMapList",
+        "default": "gen_ctf_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 676,
+        "vmcvar_ptr": 120112,
+        "name": "g_ffaMapList",
+        "default": "gen_ffa_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 536,
+        "vmcvar_ptr": 121472,
+        "name": "g_hookdamage",
+        "default": "0",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 480,
+        "vmcvar_ptr": 122016,
+        "name": "g_hookpull",
+        "default": "650",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 508,
+        "vmcvar_ptr": 121744,
+        "name": "g_hookthrow",
+        "default": "650",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 872,
+        "vmcvar_ptr": 118752,
+        "name": "g_invulnFactor",
+        "default": "66",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 900,
+        "vmcvar_ptr": 118480,
+        "name": "g_invulnSplashFactor",
+        "default": "66",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 620,
+        "vmcvar_ptr": 120656,
+        "name": "g_mapsort",
+        "default": "0",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 116,
+        "vmcvar_ptr": 132080,
+        "name": "g_newlevel",
+        "default": "0",
+        "flags": 64,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 592,
+        "vmcvar_ptr": 120928,
+        "name": "g_noweapons",
+        "default": "0",
+        "flags": 36,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 424,
+        "vmcvar_ptr": 123920,
+        "name": "g_redteam",
+        "default": "Doom",
+        "flags": 39,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 1
+      },
+      {
+        "data_offset": 844,
+        "vmcvar_ptr": 119024,
+        "name": "g_spawnprotect",
+        "default": "0",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 704,
+        "vmcvar_ptr": 119840,
+        "name": "g_tourneyMapList",
+        "default": "gen_tourney_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 648,
+        "vmcvar_ptr": 120384,
+        "name": "g_useMapLists",
+        "default": "1",
+        "flags": 33,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 396,
+        "vmcvar_ptr": 122288,
+        "name": "genflags",
+        "default": "0",
+        "flags": 37,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 368,
+        "vmcvar_ptr": 130720,
+        "name": "matchlimit",
+        "default": "5",
+        "flags": 1029,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 732,
+        "vmcvar_ptr": 119296,
+        "name": "teamdmMapList",
+        "default": "gen_teamdm_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      }
+    ],
+    "removed": [],
+    "changed": [
+      {
+        "name": "dmflags",
+        "diffs": {
+          "default": {
+            "stock": "0",
+            "generations": "64"
+          },
+          "flags": {
+            "stock": 5,
+            "generations": 37
+          }
+        }
+      },
+      {
+        "name": "g_gravity",
+        "diffs": {
+          "flags": {
+            "stock": 0,
+            "generations": 5
+          }
+        }
+      },
+      {
+        "name": "g_quadfactor",
+        "diffs": {
+          "default": {
+            "stock": "3",
+            "generations": "4"
+          }
+        }
+      },
+      {
+        "name": "gamedate",
+        "diffs": {
+          "default": {
+            "stock": "Sep 30 2002",
+            "generations": "Jan 21 2005"
+          }
+        }
+      },
+      {
+        "name": "gamename",
+        "diffs": {
+          "default": {
+            "stock": "baseq3",
+            "generations": "generations"
+          }
+        }
+      }
+    ]
+  },
+  "diff_vs_missionpack_132b": {
+    "generations_count": 66,
+    "stock_count": 57,
+    "added_count": 17,
+    "removed_count": 9,
+    "changed_count": 7,
+    "added": [
+      {
+        "data_offset": 564,
+        "vmcvar_ptr": 121200,
+        "name": "g_botsOff",
+        "default": "0",
+        "flags": 36,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 760,
+        "vmcvar_ptr": 119568,
+        "name": "g_ctfMapList",
+        "default": "gen_ctf_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 676,
+        "vmcvar_ptr": 120112,
+        "name": "g_ffaMapList",
+        "default": "gen_ffa_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 536,
+        "vmcvar_ptr": 121472,
+        "name": "g_hookdamage",
+        "default": "0",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 480,
+        "vmcvar_ptr": 122016,
+        "name": "g_hookpull",
+        "default": "650",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 508,
+        "vmcvar_ptr": 121744,
+        "name": "g_hookthrow",
+        "default": "650",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 872,
+        "vmcvar_ptr": 118752,
+        "name": "g_invulnFactor",
+        "default": "66",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 900,
+        "vmcvar_ptr": 118480,
+        "name": "g_invulnSplashFactor",
+        "default": "66",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 620,
+        "vmcvar_ptr": 120656,
+        "name": "g_mapsort",
+        "default": "0",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 116,
+        "vmcvar_ptr": 132080,
+        "name": "g_newlevel",
+        "default": "0",
+        "flags": 64,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 592,
+        "vmcvar_ptr": 120928,
+        "name": "g_noweapons",
+        "default": "0",
+        "flags": 36,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 844,
+        "vmcvar_ptr": 119024,
+        "name": "g_spawnprotect",
+        "default": "0",
+        "flags": 5,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 704,
+        "vmcvar_ptr": 119840,
+        "name": "g_tourneyMapList",
+        "default": "gen_tourney_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 648,
+        "vmcvar_ptr": 120384,
+        "name": "g_useMapLists",
+        "default": "1",
+        "flags": 33,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 396,
+        "vmcvar_ptr": 122288,
+        "name": "genflags",
+        "default": "0",
+        "flags": 37,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 368,
+        "vmcvar_ptr": 130720,
+        "name": "matchlimit",
+        "default": "5",
+        "flags": 1029,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 732,
+        "vmcvar_ptr": 119296,
+        "name": "teamdmMapList",
+        "default": "gen_teamdm_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      }
+    ],
+    "removed": [
+      {
+        "data_offset": 1292,
+        "vmcvar_ptr": 96264,
+        "name": "g_cubeTimeout",
+        "default": "30",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1432,
+        "vmcvar_ptr": 94088,
+        "name": "g_enableBreath",
+        "default": "0",
+        "flags": 4,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1404,
+        "vmcvar_ptr": 94360,
+        "name": "g_enableDust",
+        "default": "0",
+        "flags": 4,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1180,
+        "vmcvar_ptr": 97352,
+        "name": "g_obeliskHealth",
+        "default": "2500",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1236,
+        "vmcvar_ptr": 96808,
+        "name": "g_obeliskRegenAmount",
+        "default": "15",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1208,
+        "vmcvar_ptr": 97080,
+        "name": "g_obeliskRegenPeriod",
+        "default": "1",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1264,
+        "vmcvar_ptr": 96536,
+        "name": "g_obeliskRespawnDelay",
+        "default": "10",
+        "flags": 4,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1460,
+        "vmcvar_ptr": 93544,
+        "name": "g_proxMineTimeout",
+        "default": "20000",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 1376,
+        "vmcvar_ptr": 93816,
+        "name": "ui_singlePlayerActive",
+        "default": "",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      }
+    ],
+    "changed": [
+      {
+        "name": "dmflags",
+        "diffs": {
+          "default": {
+            "stock": "0",
+            "generations": "64"
+          },
+          "flags": {
+            "stock": 5,
+            "generations": 37
+          }
+        }
+      },
+      {
+        "name": "g_blueteam",
+        "diffs": {
+          "default": {
+            "stock": "Pagans",
+            "generations": "Strogg"
+          },
+          "flags": {
+            "stock": 7,
+            "generations": 39
+          }
+        }
+      },
+      {
+        "name": "g_gravity",
+        "diffs": {
+          "flags": {
+            "stock": 0,
+            "generations": 5
+          }
+        }
+      },
+      {
+        "name": "g_quadfactor",
+        "diffs": {
+          "default": {
+            "stock": "3",
+            "generations": "4"
+          }
+        }
+      },
+      {
+        "name": "g_redteam",
+        "diffs": {
+          "default": {
+            "stock": "Stroggs",
+            "generations": "Doom"
+          },
+          "flags": {
+            "stock": 7,
+            "generations": 39
+          }
+        }
+      },
+      {
+        "name": "gamedate",
+        "diffs": {
+          "default": {
+            "stock": "Sep 30 2002",
+            "generations": "Jan 21 2005"
+          }
+        }
+      },
+      {
+        "name": "gamename",
+        "diffs": {
+          "default": {
+            "stock": "baseq3",
+            "generations": "generations"
+          }
+        }
+      }
+    ]
+  },
+  "diff_099f_vs_099e": {
+    "generations_count": 66,
+    "stock_count": 60,
+    "added_count": 8,
+    "removed_count": 2,
+    "changed_count": 2,
+    "added": [
+      {
+        "data_offset": 760,
+        "vmcvar_ptr": 119568,
+        "name": "g_ctfMapList",
+        "default": "gen_ctf_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 676,
+        "vmcvar_ptr": 120112,
+        "name": "g_ffaMapList",
+        "default": "gen_ffa_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 872,
+        "vmcvar_ptr": 118752,
+        "name": "g_invulnFactor",
+        "default": "66",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 900,
+        "vmcvar_ptr": 118480,
+        "name": "g_invulnSplashFactor",
+        "default": "66",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 1,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 620,
+        "vmcvar_ptr": 120656,
+        "name": "g_mapsort",
+        "default": "0",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 704,
+        "vmcvar_ptr": 119840,
+        "name": "g_tourneyMapList",
+        "default": "gen_tourney_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 648,
+        "vmcvar_ptr": 120384,
+        "name": "g_useMapLists",
+        "default": "1",
+        "flags": 33,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 732,
+        "vmcvar_ptr": 119296,
+        "name": "teamdmMapList",
+        "default": "gen_teamdm_maplist.cfg",
+        "flags": 1,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      }
+    ],
+    "removed": [
+      {
+        "data_offset": 620,
+        "vmcvar_ptr": 118324,
+        "name": "g_backoff",
+        "default": "1.5",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      },
+      {
+        "data_offset": 648,
+        "vmcvar_ptr": 118052,
+        "name": "g_offset",
+        "default": "1.0",
+        "flags": 0,
+        "modification_count": 0,
+        "track_change": 0,
+        "team_shader": 0
+      }
+    ],
+    "changed": [
+      {
+        "name": "g_spawnprotect",
+        "diffs": {
+          "track_change": {
+            "stock": 0,
+            "generations": 1
+          }
+        }
+      },
+      {
+        "name": "gamedate",
+        "diffs": {
+          "default": {
+            "stock": "Aug 03 2004",
+            "generations": "Jan 21 2005"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1322 @@
+{
+  "entry_size": 16,
+  "generations_099f": [
+    {
+      "data_offset": 1272,
+      "vmcvar_ptr": 243900,
+      "name": "ui_ffa_fraglimit",
+      "default": "20",
+      "flags": 1
+    },
+    {
+      "data_offset": 1288,
+      "vmcvar_ptr": 243628,
+      "name": "ui_ffa_timelimit",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 1304,
+      "vmcvar_ptr": 243356,
+      "name": "ui_tourney_fraglimit",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 1320,
+      "vmcvar_ptr": 243084,
+      "name": "ui_tourney_timelimit",
+      "default": "15",
+      "flags": 1
+    },
+    {
+      "data_offset": 1336,
+      "vmcvar_ptr": 242812,
+      "name": "ui_team_fraglimit",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 1352,
+      "vmcvar_ptr": 242540,
+      "name": "ui_team_timelimit",
+      "default": "20",
+      "flags": 1
+    },
+    {
+      "data_offset": 1368,
+      "vmcvar_ptr": 242268,
+      "name": "ui_team_friendly",
+      "default": "1",
+      "flags": 1
+    },
+    {
+      "data_offset": 1384,
+      "vmcvar_ptr": 241996,
+      "name": "ui_ctf_capturelimit",
+      "default": "8",
+      "flags": 1
+    },
+    {
+      "data_offset": 1400,
+      "vmcvar_ptr": 241724,
+      "name": "ui_ctf_timelimit",
+      "default": "30",
+      "flags": 1
+    },
+    {
+      "data_offset": 1416,
+      "vmcvar_ptr": 241452,
+      "name": "ui_ctf_friendly",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 1432,
+      "vmcvar_ptr": 241180,
+      "name": "g_arenasFile",
+      "default": "",
+      "flags": 80
+    },
+    {
+      "data_offset": 1448,
+      "vmcvar_ptr": 240908,
+      "name": "g_botsFile",
+      "default": "",
+      "flags": 80
+    },
+    {
+      "data_offset": 1464,
+      "vmcvar_ptr": 240636,
+      "name": "g_spScores1",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1480,
+      "vmcvar_ptr": 240364,
+      "name": "g_spScores2",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1496,
+      "vmcvar_ptr": 240092,
+      "name": "g_spScores3",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1512,
+      "vmcvar_ptr": 239820,
+      "name": "g_spScores4",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1528,
+      "vmcvar_ptr": 239548,
+      "name": "g_spScores5",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1544,
+      "vmcvar_ptr": 239276,
+      "name": "g_spAwards",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1560,
+      "vmcvar_ptr": 239004,
+      "name": "g_spVideos",
+      "default": "",
+      "flags": 65
+    },
+    {
+      "data_offset": 1576,
+      "vmcvar_ptr": 238732,
+      "name": "g_spSkill",
+      "default": "2",
+      "flags": 1
+    },
+    {
+      "data_offset": 1592,
+      "vmcvar_ptr": 238460,
+      "name": "ui_spSelection",
+      "default": "",
+      "flags": 64
+    },
+    {
+      "data_offset": 1608,
+      "vmcvar_ptr": 238188,
+      "name": "ui_browserMaster",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 1624,
+      "vmcvar_ptr": 237916,
+      "name": "ui_browserGameType",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 1640,
+      "vmcvar_ptr": 237644,
+      "name": "ui_browserSortKey",
+      "default": "4",
+      "flags": 1
+    },
+    {
+      "data_offset": 1656,
+      "vmcvar_ptr": 237372,
+      "name": "ui_browserShowFull",
+      "default": "1",
+      "flags": 1
+    },
+    {
+      "data_offset": 1672,
+      "vmcvar_ptr": 237100,
+      "name": "ui_browserShowEmpty",
+      "default": "1",
+      "flags": 1
+    },
+    {
+      "data_offset": 1688,
+      "vmcvar_ptr": 236828,
+      "name": "cg_brassTime",
+      "default": "2500",
+      "flags": 1
+    },
+    {
+      "data_offset": 1704,
+      "vmcvar_ptr": 236556,
+      "name": "cg_drawCrosshair",
+      "default": "4",
+      "flags": 1
+    },
+    {
+      "data_offset": 1720,
+      "vmcvar_ptr": 236284,
+      "name": "cg_drawCrosshairNames",
+      "default": "1",
+      "flags": 1
+    },
+    {
+      "data_offset": 1736,
+      "vmcvar_ptr": 236012,
+      "name": "cg_marks",
+      "default": "1",
+      "flags": 1
+    },
+    {
+      "data_offset": 1752,
+      "vmcvar_ptr": 235740,
+      "name": "server1",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1768,
+      "vmcvar_ptr": 235468,
+      "name": "server2",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1784,
+      "vmcvar_ptr": 235196,
+      "name": "server3",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1800,
+      "vmcvar_ptr": 234924,
+      "name": "server4",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1816,
+      "vmcvar_ptr": 234652,
+      "name": "server5",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1832,
+      "vmcvar_ptr": 234380,
+      "name": "server6",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1848,
+      "vmcvar_ptr": 234108,
+      "name": "server7",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1864,
+      "vmcvar_ptr": 233836,
+      "name": "server8",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1880,
+      "vmcvar_ptr": 233564,
+      "name": "server9",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1896,
+      "vmcvar_ptr": 233292,
+      "name": "server10",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1912,
+      "vmcvar_ptr": 233020,
+      "name": "server11",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1928,
+      "vmcvar_ptr": 232748,
+      "name": "server12",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1944,
+      "vmcvar_ptr": 232476,
+      "name": "server13",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1960,
+      "vmcvar_ptr": 232204,
+      "name": "server14",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1976,
+      "vmcvar_ptr": 231932,
+      "name": "server15",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 1992,
+      "vmcvar_ptr": 231660,
+      "name": "server16",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 2008,
+      "vmcvar_ptr": 231388,
+      "name": "ui_cdkeychecked",
+      "default": "0",
+      "flags": 64
+    },
+    {
+      "data_offset": 2024,
+      "vmcvar_ptr": 83300,
+      "name": "ui_new",
+      "default": "0",
+      "flags": 256
+    },
+    {
+      "data_offset": 2040,
+      "vmcvar_ptr": 83028,
+      "name": "ui_debug",
+      "default": "0",
+      "flags": 256
+    },
+    {
+      "data_offset": 2056,
+      "vmcvar_ptr": 82756,
+      "name": "ui_initialized",
+      "default": "0",
+      "flags": 256
+    },
+    {
+      "data_offset": 2072,
+      "vmcvar_ptr": 77916,
+      "name": "ui_teamName",
+      "default": "Doom",
+      "flags": 1
+    },
+    {
+      "data_offset": 2088,
+      "vmcvar_ptr": 228668,
+      "name": "ui_opponentName",
+      "default": "Strogg",
+      "flags": 1
+    },
+    {
+      "data_offset": 2104,
+      "vmcvar_ptr": 81180,
+      "name": "ui_redteam",
+      "default": "Doom",
+      "flags": 1
+    },
+    {
+      "data_offset": 2120,
+      "vmcvar_ptr": 79548,
+      "name": "ui_blueteam",
+      "default": "Strogg",
+      "flags": 1
+    },
+    {
+      "data_offset": 2136,
+      "vmcvar_ptr": 228940,
+      "name": "ui_dedicated",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2152,
+      "vmcvar_ptr": 230572,
+      "name": "ui_gametype",
+      "default": "3",
+      "flags": 1
+    },
+    {
+      "data_offset": 2168,
+      "vmcvar_ptr": 229756,
+      "name": "ui_joinGametype",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2184,
+      "vmcvar_ptr": 230300,
+      "name": "ui_netGametype",
+      "default": "3",
+      "flags": 1
+    },
+    {
+      "data_offset": 2200,
+      "vmcvar_ptr": 230028,
+      "name": "ui_actualNetGametype",
+      "default": "3",
+      "flags": 1
+    },
+    {
+      "data_offset": 2216,
+      "vmcvar_ptr": 80908,
+      "name": "ui_redteam1",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2232,
+      "vmcvar_ptr": 80636,
+      "name": "ui_redteam2",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2248,
+      "vmcvar_ptr": 80364,
+      "name": "ui_redteam3",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2264,
+      "vmcvar_ptr": 80092,
+      "name": "ui_redteam4",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2280,
+      "vmcvar_ptr": 79820,
+      "name": "ui_redteam5",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2296,
+      "vmcvar_ptr": 79276,
+      "name": "ui_blueteam1",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2312,
+      "vmcvar_ptr": 79004,
+      "name": "ui_blueteam2",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2328,
+      "vmcvar_ptr": 78732,
+      "name": "ui_blueteam3",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2344,
+      "vmcvar_ptr": 78460,
+      "name": "ui_blueteam4",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2360,
+      "vmcvar_ptr": 78188,
+      "name": "ui_blueteam5",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2376,
+      "vmcvar_ptr": 229484,
+      "name": "ui_netSource",
+      "default": "2",
+      "flags": 1
+    },
+    {
+      "data_offset": 2392,
+      "vmcvar_ptr": 228396,
+      "name": "ui_menuFiles",
+      "default": "ui/menus.txt",
+      "flags": 1
+    },
+    {
+      "data_offset": 2408,
+      "vmcvar_ptr": 228124,
+      "name": "ui_currentTier",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2424,
+      "vmcvar_ptr": 227852,
+      "name": "ui_currentMap",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2440,
+      "vmcvar_ptr": 227580,
+      "name": "ui_currentNetMap",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2456,
+      "vmcvar_ptr": 227308,
+      "name": "ui_mapIndex",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2472,
+      "vmcvar_ptr": 227036,
+      "name": "ui_currentOpponent",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2488,
+      "vmcvar_ptr": 226764,
+      "name": "cg_selectedPlayer",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2504,
+      "vmcvar_ptr": 226492,
+      "name": "cg_selectedPlayerName",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 2520,
+      "vmcvar_ptr": 226220,
+      "name": "ui_lastServerRefresh_0",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 2536,
+      "vmcvar_ptr": 225948,
+      "name": "ui_lastServerRefresh_1",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 2552,
+      "vmcvar_ptr": 225676,
+      "name": "ui_lastServerRefresh_2",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 2568,
+      "vmcvar_ptr": 225404,
+      "name": "ui_lastServerRefresh_3",
+      "default": "",
+      "flags": 1
+    },
+    {
+      "data_offset": 2584,
+      "vmcvar_ptr": 225132,
+      "name": "ui_singlePlayerActive",
+      "default": "0",
+      "flags": 0
+    },
+    {
+      "data_offset": 2600,
+      "vmcvar_ptr": 224860,
+      "name": "ui_scoreAccuracy",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2616,
+      "vmcvar_ptr": 224588,
+      "name": "ui_scoreImpressives",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2632,
+      "vmcvar_ptr": 224316,
+      "name": "ui_scoreExcellents",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2648,
+      "vmcvar_ptr": 77644,
+      "name": "ui_scoreCaptures",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2664,
+      "vmcvar_ptr": 224044,
+      "name": "ui_scoreDefends",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2680,
+      "vmcvar_ptr": 223772,
+      "name": "ui_scoreAssists",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2696,
+      "vmcvar_ptr": 223500,
+      "name": "ui_scoreGauntlets",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2712,
+      "vmcvar_ptr": 223228,
+      "name": "ui_scoreScore",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2728,
+      "vmcvar_ptr": 222956,
+      "name": "ui_scorePerfect",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2744,
+      "vmcvar_ptr": 222684,
+      "name": "ui_scoreTeam",
+      "default": "0 to 0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2760,
+      "vmcvar_ptr": 222412,
+      "name": "ui_scoreBase",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2776,
+      "vmcvar_ptr": 221324,
+      "name": "ui_scoreTime",
+      "default": "00:00",
+      "flags": 1
+    },
+    {
+      "data_offset": 2792,
+      "vmcvar_ptr": 222140,
+      "name": "ui_scoreTimeBonus",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2808,
+      "vmcvar_ptr": 221868,
+      "name": "ui_scoreSkillBonus",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2824,
+      "vmcvar_ptr": 221596,
+      "name": "ui_scoreShutoutBonus",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2840,
+      "vmcvar_ptr": 230844,
+      "name": "ui_fragLimit",
+      "default": "10",
+      "flags": 0
+    },
+    {
+      "data_offset": 2856,
+      "vmcvar_ptr": 231116,
+      "name": "ui_captureLimit",
+      "default": "5",
+      "flags": 0
+    },
+    {
+      "data_offset": 2872,
+      "vmcvar_ptr": 221052,
+      "name": "ui_smallFont",
+      "default": "0.25",
+      "flags": 1
+    },
+    {
+      "data_offset": 2888,
+      "vmcvar_ptr": 220780,
+      "name": "ui_bigFont",
+      "default": "0.4",
+      "flags": 1
+    },
+    {
+      "data_offset": 2904,
+      "vmcvar_ptr": 77372,
+      "name": "ui_findPlayer",
+      "default": "Sarge",
+      "flags": 1
+    },
+    {
+      "data_offset": 2920,
+      "vmcvar_ptr": 77100,
+      "name": "ui_q3model",
+      "default": "0",
+      "flags": 256
+    },
+    {
+      "data_offset": 2936,
+      "vmcvar_ptr": 76828,
+      "name": "cg_hudFiles",
+      "default": "ui/hud.txt",
+      "flags": 1
+    },
+    {
+      "data_offset": 2952,
+      "vmcvar_ptr": 76556,
+      "name": "ui_recordSPDemo",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2968,
+      "vmcvar_ptr": 82484,
+      "name": "ui_teamArenaFirstRun",
+      "default": "0",
+      "flags": 1
+    },
+    {
+      "data_offset": 2984,
+      "vmcvar_ptr": 76012,
+      "name": "g_warmup",
+      "default": "20",
+      "flags": 1
+    },
+    {
+      "data_offset": 3000,
+      "vmcvar_ptr": 76284,
+      "name": "capturelimit",
+      "default": "8",
+      "flags": 1029
+    },
+    {
+      "data_offset": 3016,
+      "vmcvar_ptr": 220508,
+      "name": "ui_serverStatusTimeOut",
+      "default": "7000",
+      "flags": 1
+    }
+  ],
+  "diff_vs_baseq3_132b": {
+    "generations_count": 110,
+    "stock_count": 47,
+    "added_count": 63,
+    "removed_count": 0,
+    "changed_count": 1,
+    "added": [
+      {
+        "data_offset": 3000,
+        "vmcvar_ptr": 76284,
+        "name": "capturelimit",
+        "default": "8",
+        "flags": 1029
+      },
+      {
+        "data_offset": 2936,
+        "vmcvar_ptr": 76828,
+        "name": "cg_hudFiles",
+        "default": "ui/hud.txt",
+        "flags": 1
+      },
+      {
+        "data_offset": 2488,
+        "vmcvar_ptr": 226764,
+        "name": "cg_selectedPlayer",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2504,
+        "vmcvar_ptr": 226492,
+        "name": "cg_selectedPlayerName",
+        "default": "",
+        "flags": 1
+      },
+      {
+        "data_offset": 2984,
+        "vmcvar_ptr": 76012,
+        "name": "g_warmup",
+        "default": "20",
+        "flags": 1
+      },
+      {
+        "data_offset": 2200,
+        "vmcvar_ptr": 230028,
+        "name": "ui_actualNetGametype",
+        "default": "3",
+        "flags": 1
+      },
+      {
+        "data_offset": 2888,
+        "vmcvar_ptr": 220780,
+        "name": "ui_bigFont",
+        "default": "0.4",
+        "flags": 1
+      },
+      {
+        "data_offset": 2120,
+        "vmcvar_ptr": 79548,
+        "name": "ui_blueteam",
+        "default": "Strogg",
+        "flags": 1
+      },
+      {
+        "data_offset": 2296,
+        "vmcvar_ptr": 79276,
+        "name": "ui_blueteam1",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2312,
+        "vmcvar_ptr": 79004,
+        "name": "ui_blueteam2",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2328,
+        "vmcvar_ptr": 78732,
+        "name": "ui_blueteam3",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2344,
+        "vmcvar_ptr": 78460,
+        "name": "ui_blueteam4",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2360,
+        "vmcvar_ptr": 78188,
+        "name": "ui_blueteam5",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2856,
+        "vmcvar_ptr": 231116,
+        "name": "ui_captureLimit",
+        "default": "5",
+        "flags": 0
+      },
+      {
+        "data_offset": 2424,
+        "vmcvar_ptr": 227852,
+        "name": "ui_currentMap",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2440,
+        "vmcvar_ptr": 227580,
+        "name": "ui_currentNetMap",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2472,
+        "vmcvar_ptr": 227036,
+        "name": "ui_currentOpponent",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2408,
+        "vmcvar_ptr": 228124,
+        "name": "ui_currentTier",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2040,
+        "vmcvar_ptr": 83028,
+        "name": "ui_debug",
+        "default": "0",
+        "flags": 256
+      },
+      {
+        "data_offset": 2136,
+        "vmcvar_ptr": 228940,
+        "name": "ui_dedicated",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2904,
+        "vmcvar_ptr": 77372,
+        "name": "ui_findPlayer",
+        "default": "Sarge",
+        "flags": 1
+      },
+      {
+        "data_offset": 2840,
+        "vmcvar_ptr": 230844,
+        "name": "ui_fragLimit",
+        "default": "10",
+        "flags": 0
+      },
+      {
+        "data_offset": 2152,
+        "vmcvar_ptr": 230572,
+        "name": "ui_gametype",
+        "default": "3",
+        "flags": 1
+      },
+      {
+        "data_offset": 2056,
+        "vmcvar_ptr": 82756,
+        "name": "ui_initialized",
+        "default": "0",
+        "flags": 256
+      },
+      {
+        "data_offset": 2168,
+        "vmcvar_ptr": 229756,
+        "name": "ui_joinGametype",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2520,
+        "vmcvar_ptr": 226220,
+        "name": "ui_lastServerRefresh_0",
+        "default": "",
+        "flags": 1
+      },
+      {
+        "data_offset": 2536,
+        "vmcvar_ptr": 225948,
+        "name": "ui_lastServerRefresh_1",
+        "default": "",
+        "flags": 1
+      },
+      {
+        "data_offset": 2552,
+        "vmcvar_ptr": 225676,
+        "name": "ui_lastServerRefresh_2",
+        "default": "",
+        "flags": 1
+      },
+      {
+        "data_offset": 2568,
+        "vmcvar_ptr": 225404,
+        "name": "ui_lastServerRefresh_3",
+        "default": "",
+        "flags": 1
+      },
+      {
+        "data_offset": 2456,
+        "vmcvar_ptr": 227308,
+        "name": "ui_mapIndex",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2392,
+        "vmcvar_ptr": 228396,
+        "name": "ui_menuFiles",
+        "default": "ui/menus.txt",
+        "flags": 1
+      },
+      {
+        "data_offset": 2184,
+        "vmcvar_ptr": 230300,
+        "name": "ui_netGametype",
+        "default": "3",
+        "flags": 1
+      },
+      {
+        "data_offset": 2376,
+        "vmcvar_ptr": 229484,
+        "name": "ui_netSource",
+        "default": "2",
+        "flags": 1
+      },
+      {
+        "data_offset": 2024,
+        "vmcvar_ptr": 83300,
+        "name": "ui_new",
+        "default": "0",
+        "flags": 256
+      },
+      {
+        "data_offset": 2088,
+        "vmcvar_ptr": 228668,
+        "name": "ui_opponentName",
+        "default": "Strogg",
+        "flags": 1
+      },
+      {
+        "data_offset": 2920,
+        "vmcvar_ptr": 77100,
+        "name": "ui_q3model",
+        "default": "0",
+        "flags": 256
+      },
+      {
+        "data_offset": 2952,
+        "vmcvar_ptr": 76556,
+        "name": "ui_recordSPDemo",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2104,
+        "vmcvar_ptr": 81180,
+        "name": "ui_redteam",
+        "default": "Doom",
+        "flags": 1
+      },
+      {
+        "data_offset": 2216,
+        "vmcvar_ptr": 80908,
+        "name": "ui_redteam1",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2232,
+        "vmcvar_ptr": 80636,
+        "name": "ui_redteam2",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2248,
+        "vmcvar_ptr": 80364,
+        "name": "ui_redteam3",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2264,
+        "vmcvar_ptr": 80092,
+        "name": "ui_redteam4",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2280,
+        "vmcvar_ptr": 79820,
+        "name": "ui_redteam5",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2600,
+        "vmcvar_ptr": 224860,
+        "name": "ui_scoreAccuracy",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2680,
+        "vmcvar_ptr": 223772,
+        "name": "ui_scoreAssists",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2760,
+        "vmcvar_ptr": 222412,
+        "name": "ui_scoreBase",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2648,
+        "vmcvar_ptr": 77644,
+        "name": "ui_scoreCaptures",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2664,
+        "vmcvar_ptr": 224044,
+        "name": "ui_scoreDefends",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2632,
+        "vmcvar_ptr": 224316,
+        "name": "ui_scoreExcellents",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2696,
+        "vmcvar_ptr": 223500,
+        "name": "ui_scoreGauntlets",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2616,
+        "vmcvar_ptr": 224588,
+        "name": "ui_scoreImpressives",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2728,
+        "vmcvar_ptr": 222956,
+        "name": "ui_scorePerfect",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2712,
+        "vmcvar_ptr": 223228,
+        "name": "ui_scoreScore",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2824,
+        "vmcvar_ptr": 221596,
+        "name": "ui_scoreShutoutBonus",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2808,
+        "vmcvar_ptr": 221868,
+        "name": "ui_scoreSkillBonus",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2744,
+        "vmcvar_ptr": 222684,
+        "name": "ui_scoreTeam",
+        "default": "0 to 0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2776,
+        "vmcvar_ptr": 221324,
+        "name": "ui_scoreTime",
+        "default": "00:00",
+        "flags": 1
+      },
+      {
+        "data_offset": 2792,
+        "vmcvar_ptr": 222140,
+        "name": "ui_scoreTimeBonus",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 3016,
+        "vmcvar_ptr": 220508,
+        "name": "ui_serverStatusTimeOut",
+        "default": "7000",
+        "flags": 1
+      },
+      {
+        "data_offset": 2584,
+        "vmcvar_ptr": 225132,
+        "name": "ui_singlePlayerActive",
+        "default": "0",
+        "flags": 0
+      },
+      {
+        "data_offset": 2872,
+        "vmcvar_ptr": 221052,
+        "name": "ui_smallFont",
+        "default": "0.25",
+        "flags": 1
+      },
+      {
+        "data_offset": 2968,
+        "vmcvar_ptr": 82484,
+        "name": "ui_teamArenaFirstRun",
+        "default": "0",
+        "flags": 1
+      },
+      {
+        "data_offset": 2072,
+        "vmcvar_ptr": 77916,
+        "name": "ui_teamName",
+        "default": "Doom",
+        "flags": 1
+      }
+    ],
+    "removed": [],
+    "changed": [
+      {
+        "name": "g_spSkill",
+        "diffs": {
+          "flags": {
+            "stock": 33,
+            "generations": 1
+          }
+        }
+      }
+    ]
+  },
+  "diff_vs_missionpack_132b": {
+    "generations_count": 110,
+    "stock_count": 110,
+    "added_count": 0,
+    "removed_count": 0,
+    "changed_count": 6,
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "name": "ui_blueteam",
+        "diffs": {
+          "default": {
+            "stock": "Stroggs",
+            "generations": "Strogg"
+          }
+        }
+      },
+      {
+        "name": "ui_netSource",
+        "diffs": {
+          "default": {
+            "stock": "0",
+            "generations": "2"
+          }
+        }
+      },
+      {
+        "name": "ui_opponentName",
+        "diffs": {
+          "default": {
+            "stock": "Stroggs",
+            "generations": "Strogg"
+          }
+        }
+      },
+      {
+        "name": "ui_q3model",
+        "diffs": {
+          "flags": {
+            "stock": 1,
+            "generations": 256
+          }
+        }
+      },
+      {
+        "name": "ui_redteam",
+        "diffs": {
+          "default": {
+            "stock": "Pagans",
+            "generations": "Doom"
+          }
+        }
+      },
+      {
+        "name": "ui_teamName",
+        "diffs": {
+          "default": {
+            "stock": "Pagans",
+            "generations": "Doom"
+          }
+        }
+      }
+    ]
+  },
+  "diff_099f_vs_099e": {
+    "generations_count": 110,
+    "stock_count": 110,
+    "added_count": 0,
+    "removed_count": 0,
+    "changed_count": 1,
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "name": "ui_netSource",
+        "diffs": {
+          "default": {
+            "stock": "0",
+            "generations": "2"
+          }
+        }
+      }
+    ]
+  }
+}

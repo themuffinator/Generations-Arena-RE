@@ -1,0 +1,391 @@
+#include "ui/menudef.h"
+
+{
+\\ score_menu \\
+
+  menuDef {
+    	name "score_menu"
+    	visible 0
+    	fullscreen 0
+    	rect 0 0 640 480
+    	focusColor 1 1 1 1
+    	style 0
+    	border 1
+
+
+// GAMETYPE BAR	//
+
+itemDef {
+	name background
+	rect 10 50 620 415 
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	//backcolor 0 0 0 .8
+	backcolor 0 0 0 0.4
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name topbar
+      	style WINDOW_STYLE_SHADER
+      	background "ui/assets/ingame_bg.jpg"
+	rect 10 40 620 30
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name bottombar
+      	style WINDOW_STYLE_SHADER
+      	background "ui/assets/ingame_bg3.jpg"
+	rect 10 438 620 30
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name gen_logo_graphic
+  	style WINDOW_STYLE_SHADER
+	background "ui/assets/genlogo.tga"
+	rect 12 42 256 28
+	visible 1
+	decoration
+   	}
+
+itemDef 
+	{
+      	name gametype
+	ownerdraw CG_GAME_TYPE
+	textscale .3
+      	style 0	
+      	rect 500 35 120 30 
+      	textalign 2
+	textalignx 0
+	textaligny 13
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+		decoration	  
+	}
+
+
+itemDef {
+      	name score
+	text " "
+	ownerdraw CG_GAME_STATUS
+      	textscale .3
+      	style 0	
+	rect 20 433 200 30
+      	textalign 0
+	textalignx 0
+	textaligny 13
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+	decoration	  
+	}
+
+itemDef {
+      	name score
+	text " "
+	ownerdraw CG_KILLER
+      	textscale .3
+      	style 0	
+      	rect 315 433 210 30 
+      	textalign 2		
+	textalignx 20
+	textaligny 24
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+	decoration	  
+	}
+
+
+
+
+//   PLAYER HEADINGS	//
+
+// New columns
+/*
+itemDef {
+	name columnWindow
+      	rect 14 75 40 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}	  
+*/
+// end new columns
+
+itemDef {
+      	name teamheadings
+      	text "Class"
+	textscale .35
+      	style 0	
+      	rect 24 75 30 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 22        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 
+	}
+
+itemDef {
+	name columnWindow
+      	rect 14 75 70 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}	  
+    	
+itemDef {
+      	name teamheadings
+      	text "Status"
+	textscale .35
+      	style 0	
+      	rect 94 75 64 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 22        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+	name columnWindow
+      	rect 84 75 70 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name teamheadings
+      	text "Name"
+	textscale .35
+      	style 0	
+      	rect 164 75 64 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 22        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+	name columnWindow
+      	rect 154 75 261 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name teamheadings
+      	text "Score"
+      	textscale .35
+      	style 0	
+      	rect 425 75 64 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 22        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+	name columnWindow
+      	rect 415 75 70 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name teamheadings
+      	text "Time"
+      	textscale .35
+      	style 0	
+      	rect 495 75 64 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 22        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+	name columnWindow
+      	rect 485 75 70 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name teamheadings
+      	text "Ping"
+      	textscale .35
+      	style 0	
+      	rect 565 75 56 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 22        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+	name columnWindow
+      	rect 555 75 70 315
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+
+//	PLAYER LIST BORDER	//
+
+itemDef {
+	name window
+	rect 14 99 610 291	
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	//backcolor 0 0 0 .5
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+
+
+itemDef {
+	name window
+      	rect 605 100 1 290	
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+//	LIST	//
+
+itemDef	 {
+      	name playerlist
+      	rect 14 100 610 290 
+	forecolor .75 .75 .75 1
+      	visible 1 
+	type ITEM_TYPE_LISTBOX
+	elementwidth 592
+	elementheight 20
+	textscale .25
+	elementtype LISTBOX_TEXT
+	feeder FEEDER_SCOREBOARD
+	notselectable
+	//columns 7 5 20 20 5 20 20 65 50 50 150 100 40 365 20 20 463 20 20 532 20 20
+	columns 7 5 20 20 37 20 20 75 50 50 145 100 40 405 20 20 465 20 20 535 20 20
+
+	}
+
+//	AWARDS	 //
+
+
+itemdef {
+	name medal_accuracy
+	ownerdraw CG_ACCURACY
+   	rect 64 393 32 32
+   	background "ui/assets/medal_accuracy.tga"
+	forecolor 1 1 1 .5
+   	visible 1 
+	decoration
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_gauntlet
+	ownerdraw CG_GAUNTLET
+      	rect 224 393 32 32
+      	background "ui/assets/medal_gauntlet.tga"
+	forecolor 1 1 1 .5
+      	visible 1 
+      	decoration 
+	textscale 0.25
+	}
+
+
+itemdef {
+	name medal_excellent
+	ownerdraw CG_EXCELLENT
+      	rect 384 393 32 32
+      	background "ui/assets/medal_excellent.tga"
+	forecolor 1 1 1 .5
+      	visible 1 
+      	decoration 
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_impressive
+	ownerdraw CG_IMPRESSIVE
+   	rect 544 393 32 32
+   	background "ui/assets/medal_impressive.tga"
+	forecolor 1 1 1 .5
+   	visible 1
+   	decoration 
+	textscale 0.25	
+	}
+
+
+
+}
+}

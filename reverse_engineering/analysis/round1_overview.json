@@ -1,0 +1,68 @@
+[
+  {
+    "module": "qagame",
+    "file_size": 792444,
+    "insns": 250106,
+    "funcs": 1093,
+    "cvars": 66,
+    "items": 44,
+    "sizeof_gitem_t": 76,
+    "syscalls_used": 155,
+    "unknown_syscalls": 0,
+    "match_stats": {
+      "retail_function_count": 1093,
+      "stock_function_count": 856,
+      "matched_total": 789,
+      "exact_match_to_stock": 629,
+      "matched_but_modified_vs_stock": 115,
+      "matched_new_table_entries": 45,
+      "unmatched_functions": 304
+    },
+    "changed_in_099f": 72,
+    "gen_new_lits": 592
+  },
+  {
+    "module": "cgame",
+    "file_size": 850924,
+    "insns": 260740,
+    "funcs": 1039,
+    "cvars": 141,
+    "items": 44,
+    "sizeof_gitem_t": 76,
+    "syscalls_used": 83,
+    "unknown_syscalls": 0,
+    "match_stats": {
+      "retail_function_count": 1039,
+      "stock_function_count": 888,
+      "matched_total": 727,
+      "exact_match_to_stock": 607,
+      "matched_but_modified_vs_stock": 112,
+      "matched_new_table_entries": 8,
+      "unmatched_functions": 312
+    },
+    "changed_in_099f": 48,
+    "gen_new_lits": 1103
+  },
+  {
+    "module": "ui",
+    "file_size": 300372,
+    "insns": 87401,
+    "funcs": 620,
+    "cvars": 110,
+    "items": 44,
+    "sizeof_gitem_t": 76,
+    "syscalls_used": 72,
+    "unknown_syscalls": 0,
+    "match_stats": {
+      "retail_function_count": 620,
+      "stock_function_count": 611,
+      "matched_total": 539,
+      "exact_match_to_stock": 502,
+      "matched_but_modified_vs_stock": 37,
+      "matched_new_table_entries": 0,
+      "unmatched_functions": 81
+    },
+    "changed_in_099f": 31,
+    "gen_new_lits": 231
+  }
+]

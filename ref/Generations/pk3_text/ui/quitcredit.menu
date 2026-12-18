@@ -1,0 +1,335 @@
+#include "ui/menudef.h"
+
+{
+\\ QUIT CREDIT \\
+
+  menuDef {
+    	name "quitCredit"
+    	visible 0
+    	fullscreen 1
+    	rect 0 0 640 480
+    	background "ui/assets/gen_menuback.tga"
+    	focusColor 1 1 1 1
+    	style 1
+    	border 1
+	onEsc { uiScript "quit" }
+
+// BLACK TOP BAR    //
+itemDef {
+	name window
+	rect -5 -6 650 76	
+	style 1
+	border 0
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+// BLACK BOTTOM BAR    //
+itemDef {
+	name window
+	rect -5 410 650 76	
+	style 1
+	border 0
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+
+itemDef {
+      	name gen_logo_graphic
+  	style WINDOW_STYLE_SHADER
+	background "ui/assets/genlogo.tga"
+	rect 0 0 640 64
+	visible 1
+//     	forecolor .25 .25 .25 1
+	decoration
+   	}
+
+// UI ANIMATIONS	//
+
+itemDef {
+      	name ui_lines1					
+     	style WINDOW_STYLE_SHADER
+     	rect 0 0 640 64
+     	visible 1
+     	background "ui_lines1"
+    	decoration 
+	}
+
+
+//   COPYRIGHT TEXT	//
+
+itemDef {
+      	name copyright
+      	text "Generations Arena Modification (c) WireHead Studios"
+      	style 0
+      	textscale .2
+      	rect 0 400 640 40
+//     	textalign 1	
+      	textaligny 32
+      	textalignx 10 
+      	visible 1 
+      	decoration 
+	}
+
+itemDef {
+      	name copyright
+      	text "Quake III Arena (c) id Software, inc. All Rights Reserved"
+      	style 0
+      	textscale .2
+      	rect 0 415 640 40
+//     	textalign 1	
+      	textaligny 32
+      	textalignx 10 
+      	visible 1 
+      	decoration 
+	}
+
+itemDef {
+      	name version
+      	text "BETA Version 0.99f"
+      	style 0
+      	textscale .2
+      	rect 0 400 640 40
+     	textalign 1	
+      	textaligny 32
+      	textalignx 550
+      	visible 1 
+      	decoration 
+	}
+
+itemDef {
+      	name version
+      	text "January 28th, 2005"
+      	style 0
+      	textscale .2
+      	rect 0 415 640 40
+     	textalign 1	
+      	textaligny 32
+      	textalignx 550
+      	visible 1 
+      	decoration 
+	}
+
+//  WIREHEAD CREDITS		//
+
+
+itemDef {
+	name window
+	rect 20 80 600 320	
+	style 1
+	border 0
+	backcolor 0 0 0 .8
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+itemDef {
+	name window
+	rect 20 80 600 320	
+	style 1
+	border 0
+	backcolor 0 0 .55 .5
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+itemDef {
+	name credits
+//	text "WireHead Studios is:"
+//	textscale .33
+//	textalignx 10
+//	textaligny 38
+	rect 20 80 600 42	
+	style 1
+	visible 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	decoration
+	}
+
+itemDef {
+      	name sid_logo_graphic
+  	style WINDOW_STYLE_SHADER
+	background "ui/assets/fs_whs_logo.jpg"
+	rect 22 82 123 40
+	visible 1
+//     	forecolor .25 .25 .25 1
+	decoration
+   	}
+
+itemDef {
+	name credits
+	text "[ Hit Escape To Exit ]"
+	textscale .33
+	textalign 2
+	textalignx 595
+	textaligny 38
+	rect 20 80 600 42	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+
+itemDef {
+	name credits
+	wrapped
+	text "Lee'Mon\r"
+	     "Phoenix\r"
+	     "Warden\r"
+	     "Tabun\r"
+	     "ConfusedUs\r"
+	     "ReBoOt\r"
+	     "HedHunta\r"
+	     "Dicion\r"
+	     "Kenny.exe\r"
+	     "Lt.Jones\r"
+	     "Nirrad\r"
+	     "Carnage\r"
+	textscale .23
+	textalignx 0
+	textaligny 18
+	rect 30 130 185 20	//200
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name credits
+	wrapped
+	text "Producer, Manager, Design\r"
+	     "Head Coder, Modeler, Team Lead\r"
+	     "Coder, Network Support\r"
+	     "Head Skinner, Modeler\r"
+	     "News, Web Maintenance, PR\r"
+	     "Mapper\r"
+	     "Assistant Modeler\r"
+	     "Networking, European PR\r"
+	     "PR, Biz\r"
+	     "Installation support\r"
+	     "Artist\r"
+	     "Mod Founder, Original Coder\r"
+	textscale .23
+	textalignx 0
+	textaligny 18
+	rect 120 130 225 20
+	style 1
+	forecolor .5 .5 .5 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+//  RIGHT ROW		//
+
+
+itemDef {
+	name credits
+	wrapped
+	text 
+	     "Lilazzkicker\r"
+	     "Angst\r"
+	     "l4mby\r"
+	     "Footman\r"
+	     "Omega-X\r"
+	     "Tekhead\r"
+           "fyre[OS]\r"
+           "Makou\r"
+	textscale .23
+	textalignx 0
+	textaligny 18
+	rect 325 130 185 20	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name credits
+	wrapped
+	text 
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	     "Beta Tester\r"
+	textscale .23
+	textalignx 0
+	textaligny 18
+	rect 410 130 185 20	
+	style 1
+	forecolor .5 .5 .5 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+
+itemdef
+	{
+	name next
+	rect 535 360 75 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { close quitcredit ; open specialcredit }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+	mouseExit { setcolor backcolor 0 0 0 1 }
+	}
+
+itemdef
+	{
+	name next
+	rect 535 360 75 30
+	type 0
+	text "Next"
+	textscale .25
+	textalign 2
+	textalignx 71
+	textaligny 26
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+}
+
+}
+}

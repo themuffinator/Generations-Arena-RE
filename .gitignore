@@ -1,0 +1,61 @@
+# QVM & local build outputs
+/build/
+/src/*/vm/
+
+# C/C++ build artifacts
+*.d
+*.o
+*.obj
+*.elf
+*.ilk
+*.map
+*.exp
+*.gch
+*.pch
+*.lib
+*.a
+*.la
+*.lo
+*.dll
+*.so
+*.so.*
+*.dylib
+*.exe
+*.out
+*.app
+*.dSYM/
+*.idb
+*.pdb
+
+# Visual Studio / IDE artifacts
+.vs/
+*.user
+*.vcxproj.user
+*.plg
+*.suo
+*.ncb
+*.opt
+*.aps
+*.sdf
+*.opensdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# OS metadata
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Local heavy generated disassemblies, Ghidra projects, and external Q3A source checkout
+reverse_engineering/reference/
+reverse_engineering/analysis/*_disasm*.txt
+reverse_engineering/analysis/*_decompiled*.c
+ref/ghidra/
+ref/pk3/
+
+# Agentic work files
+.agents/temp/

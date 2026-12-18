@@ -1,0 +1,852 @@
+<!--INSERTADTHISPAGE -->
+<html>
+
+<head>
+<meta http-equiv="Content-Type"
+content="text/html; charset=iso-8859-1">
+<meta http-equiv="Content-Language" content="en-us">
+<meta name="GENERATOR" content="Microsoft FrontPage Express 2.0">
+<title>Generations Arena</title>
+</head>
+
+<body bgcolor="#151829" text="#FFFFFF" link="#468CCB"
+vlink="#3B6CB5" alink="#FFFFFF" topmargin="0" leftmargin="0">
+<font size="2"><!--Header--></font><div align="left">
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td><font size="1" face="Verdana"><img
+                src="images/toptitle.gif" width="430" height="86"></font></td>
+                <td width="100%" background="images/toploop.gif">&nbsp;</td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo1.gif" width="207" height="86"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td><font size="1" face="Verdana"><img
+        src="images/toplogo2.gif" width="142" height="86"></font></td>
+    </tr>
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center" width="100%"><font size="2"><!--ACCIPITERADINSERT /site=PQ/AAMSZ=IAB_FULL_BANNER/AREA=HOME--> </font></td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo3.gif" width="83" height="117"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td><font size="1" face="Verdana"><img
+        src="images/toplogo4.gif" width="142" height="117"></font></td>
+    </tr>
+    <tr>
+        <td valign="top" width="100%"><font size="1"
+        face="Verdana"><!--Begin Page Text--> <b>Server Administration/Setup</b><br>
+        <br>
+        A dedicated server is useful for servers that will be run
+        on the internet or LAN for extended periods of time
+        and/or will experience a high number of attached clients.
+        The following lists the most commonly used settings for a
+        dedicated server. <br>
+        <br>
+        <b>Starting the Server</b><br>
+        <br>
+        To start a server that does not report to the master
+        server, use the following command line convention: <br>
+        <br>
+        quake3.exe +set dedicated 1 +set fs_game generations<br>
+        <br>
+        To start a server that notifies the master server of its
+        presence, use the following command line convention:<br>
+        <br>
+        quake3.exe +set dedicated 2 +set fs_game generations<br>
+        <br>
+        <b>Server Admin Concerns</b>:<br>
+        <br>
+        Due to memory requirements within Quake 3, server
+        performance will degrade over time unless the server is
+        periodically restarted. Symptoms will include
+        non-animating shaders, choppy item movement, and jerky
+        animation. This is something internal to Quake 3, we've
+        consulted with several server admins and even standard
+        Quake 3 FFA games do this over time. Owing to Gen's
+        larger memory requirements it tends to just happen
+        sooner. It is a good idea to use an automated script such
+        as Cron for linux or BSD, or the Task Scheduler for
+        Windows based machines to facilitate an automatic restart
+        of a dedicated server. For cleanest gameplay, once a day
+        is recommended, preferably at a time when server activity
+        would be at an absolute minimum. If you need assistance
+        with this kind of setup please contact the Wirehead team
+        and we'll be more than happy to help.<br>
+        <br>
+        Server admins running punkbuster should be aware that we
+        have hardcoded the r_znear cvar to be set to
+        &quot;1&quot;. This is mandatory for the client to render
+        certain things properly. Please DO NOT try to force
+        clients to set the r_znear cvar to any value higher than
+        1 or your server will be unplayable. Forcing the value to
+        be within a range of one to any number greater than one
+        is fine.<br>
+        <br>
+        </font><font size="2"><br>
+        </font><font size="1" face="Verdana"><br>
+        <br>
+        <b>Command Line Options</b> <br>
+        <br>
+        Command line options must be set on the command line and
+        will not work if executed in a config file.<br>
+        <br>
+        <b>com_hunkmegs</b> <br>
+        <br>
+        com_hunkmegs - allocates a certain amount of memory for
+        map and item loading. The default of 128 is required for
+        the client but is overkill for a dedicated server, and
+        thus wasting precious server memory. For general use free
+        for all, tournament maps, and team deathmatch, a
+        com_hunkmegs setting of 32 is usually sufficient. Using
+        the included tournament maps only, a com_hunkmegs setting
+        of 24 may be used to conserve more memory. Servers may
+        benefit from higher com_hunkmegs settings if using all 3
+        mappacks, but 56 should be more than sufficient in
+        extreme cases. <br>
+        <br>
+        NOTE: If you receive an ERROR: Hunk_Alloc failed then try
+        increasing the com_hunkmegs setting in increments of 2
+        until the map successfully loads.<br>
+        <br>
+        Usage: +set com_hunkmegs <##><br>
+        Sample: quake3.exe +set dedicated 1 +set fs_game
+        generations +set com_hunkmegs 32<br>
+        <br>
+        <b>net_ip</b> <br>
+        <br>
+        If you are on a multi-homed server and the default IP is
+        not what you want to use for your Quake 3 server, the
+        net_ip command will need to be used. This must be set on
+        the command line in the following form. <br>
+        <br>
+        Usage: +set net_ip <ip address> <br>
+        Sample: quake3.exe +set dedicated 1 +set fs_game
+        generations +set net_ip 192.168.0.0 <br>
+        <br>
+        <b>net_port</b> <br>
+        <br>
+        Changing the default server port requires the net_port
+        command be run on the command line. It is useful for
+        running multiple servers on the same computer or making
+        the server somewhat more private. The default port is
+        27960 and is incremented automatically by 1 if another
+        server is started without a specified port. <br>
+        <br>
+        Usage: +set net_port <port> <br>
+        Sample: quake3.exe +set dedicated 1 +set fs_game
+        generations +set net_port 27961 <br>
+        <br>
+        <strong>Maplists</strong><br>
+        <br>
+        Generations Arena now supports a scripted list-style map
+        rotation system. By default, maplists are enabled. Any
+        time the server changes gametype the maplist
+        corresponding to that gametype will be loaded into
+        memory. This is to make certain that a Capture the Flag
+        game only runs Capture the Flag maps, etc. All map
+        rotation files are stored in the &quot;rotations&quot;
+        subfolder. There are four main default map rotation files
+        included with Generations Arena. Along with these are
+        several sample gametype rotations for custom play. The
+        main rotation files are as follows:<br>
+        <br>
+        gen_ffa_maplist.cfg<br>
+        gen_tourney_maplist.cfg<br>
+        gen_teamdm_maplist.cfg<br>
+        gen_ctf_maplist.cfg<br>
+        <br>
+        <strong>Maplist control cvars</strong><br>
+        <br>
+        If you prefer the old-style of map rotation, you can
+        disable maplists using the following cvar:<br>
+        <br>
+        <strong>g_usemaplists</strong> - cvar to enable or
+        disable use of rotation files.</font><blockquote>
+            <p><font size="1" face="Verdana">0 - disable loading
+            of map rotation files.<br>
+            1 - enable loading of map rotation files</font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana">You can specify
+        alternate maplists using the following cvars. Don't worry
+        about pathing, as long as your maplist file is in your
+        generations or the rotations subfolder the game will find
+        it. Maplist files must end in .cfg, and for clarity's
+        sake should end in _maplist.cfg to keep them from being
+        confused with executable .cfg files. Please note that you
+        do not &quot;exec&quot; a maplist file.<br>
+        <br>
+        <strong>g_ffamaplist</strong> - specifies which maplist
+        is loaded during FFA play. Default
+        &quot;gen_ffa_maplist.cfg&quot;<br>
+        <strong>g_tourneymaplist</strong> - specifies which
+        maplist is loaded during FFA play. Default
+        &quot;gen_tourney_maplist.cfg&quot;<br>
+        <strong>g_teamdmmaplist</strong> - specifies which
+        maplist is loaded during FFA play. Default
+        &quot;gen_teamdm_maplist.cfg&quot;<br>
+        <strong>g_ctfmaplist</strong> - specifies which maplist
+        is loaded during FFA play. Default
+        &quot;gen_ctf_maplist.cfg&quot;<br>
+        <br>
+        In addition, this style of maplist can be cycled
+        according to the following cvar:<br>
+        <br>
+        <strong>g_mapsort</strong> - controls how maps cycle when
+        maplists are enabled.</font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">0 - Normal map
+            order.<br>
+            1 - Random start point. Maps will cycle normally, but
+            from a random start point in the list.<br>
+            2 - Randomized map order. No map will repeat until
+            all maps have been played, then they will be shuffled
+            again.</font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana">After a gametype change
+        is issued, the new maplist will load into memory prior to
+        level exit. If you've requested a specific map after
+        requesting a gametype change this map will take
+        precedence over the maplist. In addition, server commands
+        can be issued upon map execution by encapsulating them
+        with brackets, as follows:<br>
+        <br>
+        mapname<br>
+        {</font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">fraglimit 20<br>
+            timelimit 0<br>
+            dmflags 64</font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana">}</font></p>
+        <p><font size="1" face="Verdana">You can include up to 32
+        commands, which will execute immediately preceeding the
+        map's loading. This allows you to customize maps for
+        number of players, timelimit, fraglimit, capturelimit,
+        dmflags, genflags, etc. We do not recommend gametype
+        changes or maplist changes to be issued from within a
+        maplist. A sample file is included in the rotations
+        folder to demonstrate how this system works in full.<br>
+        <br>
+        So what's the advantage of this system? First, you can
+        specify any maplist using the maplist cvars. That means
+        you don't have to run the same maps over and over, or
+        write complex vstr statements that are prone to mistakes.
+        Just change the cvar to point to the maplist you want,
+        and those are the maps you'll play. You do have to
+        specify an initial map using the &quot;map&quot; command
+        at server start, but after that the game will load
+        whatever maps you've ordered. All you have to do is write
+        an initial config to set timelimit, fraglimit, etc, call
+        the map, and it'll take care of itself. We've included
+        some default .cfg's that you can use for quick server
+        setup.<br>
+        <br>
+        <b>Configuration Files</b> <br>
+        <br>
+        To simplify setting up a dedicated server, several
+        configs files are used to handle map rotation. You may
+        run these config files from the console at server start,
+        assuming com_hunkmegs is sufficient for each game type.
+        Use the following console command convention to run
+        configs. Please bear in mind the com_hunkmegs setting
+        provided is ONLY for a dedicated server. Clients should
+        use the recommended 128 or higher.<br>
+        <br>
+        The following are sample command lines to get you quickly
+        up and running for each game type. There are even more
+        custom configs located in the rotations folder, and you
+        can always create your own.<br>
+        <br>
+        <b>Free For All</b> <br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_ffa.cfg <br>
+        <br>
+        <b>Tournament</b> <br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_tourney.cfg <br>
+        <br>
+        <b>Team Deathmatch</b> <br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_teamdm.cfg<br>
+        <br>
+        <b>Capture The Flag</b> <br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_ctf.cfg <br>
+        <br>
+        <b>Runes Capture The Flag</b> <br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_runes_ctf.cfg <br>
+        <br>
+        <b>Hook Capture The Flag</b> <br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_hook_ctf.cfg <br>
+        <br>
+        <b>Full Capture The Flag</b> (Hook and Runes)<br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec gen_full_ctf.cfg <br>
+        <br>
+        <br>
+        <b>Fully-Loaded Insanity Free For All</b><br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec rotations/gen_loaded_ffa.cfg <br>
+        <br>
+        <b>Fully-Loaded Insanity Tournament</b><br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec rotations/gen_loaded_tourney.cfg <br>
+        <br>
+        <b>Fully-Loaded Insanity Teamplay</b><br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec rotations/gen_loaded_teamdm.cfg <br>
+        <br>
+        <b>Fully-Loaded Insanity CTF</b><br>
+        quake3.exe +set dedicated 2 +set fs_game generations +set
+        com_hunkmegs 32 +exec rotations/gen_loaded_ctf.cfg <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana"><b>Map Packs<br>
+        <br>
+        </b>If you have installed either the Generations .99e FFA
+        or CTF map packs the map rotation files included with the
+        mod itself will be replaced with new ones that accompany
+        the map pack. Feel free to edit these four rotation files
+        to include any maps in any order you desire.<br>
+        <br>
+        <br>
+        <b>Server Only Settings</b> <br>
+        <br>
+        Server settings are only used only on the server and may
+        be used at the console or command line. Command line
+        usage requires a +set before each command.<br>
+        <br>
+        For example: +set sv_maxclients 16 <br>
+        <br>
+        <b>sv_maxclients</b><br>
+        sv_maxclients - sets the maximum amount of clients that
+        can connect to the server. The default setting is 8.
+        Setting should be increased for large free for all, team
+        deathmatch, or CTF maps. <br>
+        <br>
+        Usage: sv_maxclients <##> <br>
+        <br>
+        <b>sv_privatePassword</b> <br>
+        sv_privatePassword - sets a password on the server so
+        only clients that know the password can connect to the
+        server. Clients use the \password command. The default is
+        for no password required. Set to &quot;&quot; for no
+        password. <br>
+        <br>
+        Usage: sv_privatePassword &quot;<password>&quot; <br>
+        <br>
+        <b>sv_hostname</b> <br>
+        sv_hostname - sets the server name that will show up in
+        the master server list. The name must be enclosed in
+        quotes if a space is in the name.<br>
+        <br>
+        Usage: sv_hostname &quot;<servername>&quot; <br>
+        <br>
+        <b>sv_master1</b> <br>
+        sv_master1 - sets the primary master server to which your
+        server reports. The default is master3.idsoftware.com and
+        it is not recommended that this be changed. Additional
+        master servers can be added with the sv_master2 through 5
+        command. The maximum number of masters that can be
+        reported to is 5. <br>
+        <br>
+        Usage: sv_master2 <master.domain.com> <br>
+        <br>
+        <b>sv_maxRate</b> <br>
+        sv_maxRate - sets the maximum allowable rate a client may
+        have set when connected to the server. The default is 0,
+        which is no limit. A suggested setting is 8000 or 10000
+        so server bandwidth is not used up by high speed clients,
+        thus allowing modem players to have a smoother game. <br>
+        <br>
+        Usage: sv_maxRate <#####> <br>
+        <br>
+        <b>sv_pure </b><br>
+        sv_pure - controls crc/zip check of client pk3 files to
+        make sure the pk3 file has not been modified for cheating
+        or other purposes. Client pk3 files must match that of
+        the server to connect. The default is set to 1, or on.
+        Set to 0 to turn off check.<br>
+        <br>
+        Usage: sv_pure 1 <br>
+        <br>
+        <br>
+        <b>sv_floodprotect</b> - This command is normally used in
+        Quake3 to prevent players from flooding the server,
+        usually with chat messages. However, it must be disabled
+        in Generations in order for players to use the +/-
+        system. Server admins may leave it enabled, however, if
+        they feel such aliases should not be allowed; however,
+        players will not be able to use the +hook config (see
+        Console Commands) to utilize the offhand hook
+        effectively. The default in Generations Arena is to
+        enable sv_floodprotect for multiplayer servers unless the
+        offhand hook is being used.<br>
+        <br>
+        <br>
+        <br>
+        <b>Server Console Commands</b><br>
+        <br>
+        Server console commands are used from the server console
+        or the remote console. <br>
+        <br>
+        <b>status</b> <br>
+        status - shows the client number (num), score, ping,
+        player name (name), client IP address (address), and port
+        connected through (qport). Client number is used in
+        conjunction with the kick command. <br>
+        <br>
+        Usage: status <br>
+        <br>
+        <b>kick</b> <br>
+        kick - removes a player from the server. Particularly
+        useful for removing disruptive players. To kick a player,
+        first find the number (num) associated with the player
+        name via the status command. <br>
+        <br>
+        Usage: kick <num> <br>
+        <br>
+        <b>capturelimit</b> <br>
+        capturelimit - sets the number of flag captures that must
+        be reached before the level ends and the next level
+        starts in CTF. Setting capturelimit only has an effect if
+        the server is in CTF mode. <br>
+        <br>
+        Usage: capturelimit <##> <br>
+        <br>
+        <b>fraglimit</b> <br>
+        fraglimit - sets the amount of frags that much be reached
+        before the level ends and the next level starts. Setting
+        fraglimit to 0 results in no fraglimit.<br>
+        <br>
+        Usage: fraglimit <##> <br>
+        <br>
+        <b>matchlimit</b> <br>
+        matchlimit - sets the number of matches needed to win in
+        order to advance to the next level. This value is only
+        relevant for Tournament gameplay. Setting matchlimit to 0
+        results in no matchlimit.<br>
+        <br>
+        Usage: matchlimit <##> <br>
+        <br>
+        <b>timelimit </b><br>
+        timelimit - sets the number of minutes that must be
+        reached before the level ends and the next level starts.
+        Setting timelimit to 0 results in no fraglimit.<br>
+        <br>
+        Usage: timelimit <#min> <br>
+        <br>
+        <b>rconpassword</b><br>
+        rconpassword - sets remote console password so clients
+        may change server settings without direct access to the
+        server console. The default is set to none. Client can
+        control the server by entering commands on the console
+        with the format of \rconpassword mypass and then adding
+        server commands after the \rcon command. <br>
+        <br>
+        Usage: rconpassword <serverpassword> <br>
+        <br>
+        <b>killserver</b> <br>
+        killserver - will stop all server services from running
+        but leaves the Quake III Arena executable running on the
+        server. <br>
+        <br>
+        Usage: killserver <br>
+        <br>
+        <br>
+        <b>Game Commands</b> <br>
+        <br>
+        Generally, all game commands must be entered after the
+        level loads either in the config file or on the command
+        line/console. Exceptions include the g_gametype and
+        g_motd command. The following are the most useful game
+        commands for a dedicated server. <br>
+        <br>
+        <b>g_spawnprotect<br>
+        </b>g_spawnprotect - sets the amount of time in seconds
+        that players will be protected from harm after
+        respawning. Spawnprotection will disappear if a weapon is
+        fired by the player. Default is disabled. Recommended
+        settings are between 3-5 seconds (long enough to get a
+        gun).<b><br>
+        </b><br>
+        Usage: g_spawnprotect <#seconds> <b><br>
+        <br>
+        g_invulnFactor<br>
+        </b>g_invulnFactor - controls what percentage of
+        direct-hit damage the invulnerability artifact provides.
+        Default value is 66%. <b><br>
+        </b><br>
+        Usage: g_invulnFactor &lt;#&gt; <b><br>
+        <br>
+        g_invulnSplashFactor<br>
+        </b>g_invulnFactor - controls what percentage of splash
+        damage the invulnerability artifact provides. Default
+        value is 66%. <b><br>
+        </b><br>
+        Usage: g_invulnSplashFactor &lt;#&gt; <b><br>
+        <br>
+        g_warmup</b> <br>
+        g_warmup - sets the amount of time in seconds that
+        players may practice before the actual tournament match
+        starts. The default is 20 seconds. <br>
+        <br>
+        Usage: g_warmup <#seconds> <br>
+        <br>
+        <b>g_friendlyFire </b><br>
+        g_friendlyFire - determines if players can damage their
+        own teammates. Set to 1 to allow players to damage their
+        own teammates. Set to 0 so players can not damage their
+        own teammates. Setting has no effect for free-for-all or
+        tournament modes.<br>
+        <br>
+        Usage: g_friendlyFire 1<br>
+        <br>
+        <b>g_gametype </b><br>
+        g_gametype - controls the type of gameplay (free for all,
+        tournament, team deathmatch, CTF). The default is 0,
+        which is for free for all. Set to 1 for tournament 1 on 1
+        mode. Set to 3 for team deathmatch mode. Set to 4 for CTF
+        mode. <br>
+        <br>
+        Usage: g_gametype <#> <br>
+        <br>
+        <b>g_motd</b> <br>
+        g_motd - sets the message that clients will see when they
+        first connect to your server. Please review the motd.cfg
+        file as well. You can modify the motd file for custom
+        messages to display to connecting clients.<br>
+        <br>
+        Usage: g_motd &quot;message of the day&quot;<br>
+        <br>
+        <b>g_log</b> <br>
+        g_log - sets the name of the server log file. The default
+        is games.log and does not need to be modified unless
+        running multiple dedicated servers on the same computer. <br>
+        <br>
+        Usage: g_log <filename.ext> <br>
+        <br>
+        <b>g_quadfactor</b> <br>
+        g_quadfactor - used to set multiples of damage caused by
+        the quad damage powerup. The default is 4 times damage,
+        with 1 being equal to no quad damage powerup. Decimals
+        may be used (e.g. 0.25).<br>
+        <br>
+        Usage: g_quadfactor <#> <br>
+        <br>
+        <b>g_syncronousclients</b> <br>
+        g_syncronousclients - syncs all clients up to allow demo
+        recording. The default is the more desired 0 which allows
+        smoother net play. Set to 1 to allow client demo
+        recording. Generations Arena does support asynchronous
+        demo recording, so this is best used for LAN play.<br>
+        <br>
+        Usage: g_syncronousclients 0 <br>
+        <br>
+        <b>g_weaponsrespawn</b> <br>
+        g_weaponsrespawn - used to set the number of seconds
+        between the time a weapon is picked up and the time it
+        respawns. The default is 5 seconds in free for all and
+        should only be modified if a free for all server has a
+        large number of players on it, in which case lower it
+        slightly. It is not recommend that it be set to 0 or
+        modified for other game types. <br>
+        <br>
+        Usage: g_weaponrespawn <#seconds> <br>
+        <br>
+        <b>g_allowvote</b> <br>
+        g_allowvote - enable players connected to the server to
+        call for and vote on changes including: map, map restart,
+        kick, and g_gametype. The default is 1, which is on. Set
+        to 0 to turn off voting. <br>
+        <br>
+        Usage: g_allowvote 1<br>
+        <br>
+        <b>g_hookthrow</b> <br>
+        g_hookthrow - controls speed of grappling hook launch.
+        Values can vary, but here's some examples of common
+        speeds.<br>
+        <br>
+        650 - default speed.<br>
+        700 - Doom rocket speed.<br>
+        1000 - Slipgate rocket speed. (insanely fast!)<br>
+        <br>
+        <strong>g_hookpull</strong><br>
+        g_hookpull - controls speed in which a player is reeled
+        in once the hook latches. Speeds are same as above.<br>
+        <br>
+        <b>g_redteam, g_blueteam</b><br>
+        g_redteam, g_blueteam - controls what class is assigned
+        to a team if Genflags 64 is used during teamplay(see
+        below). <br>
+        <br>
+        Usage: g_redteam doom, g_redteam earth, g_redteam strogg,
+        g_redteam earth, g_redteam arena, g_blueteam strogg, etc.<br>
+        <br>
+        <br>
+        <b>DMFLAGS and GENFLAGS</b><br>
+        <br>
+        Generations Arena has expanded the original DMFLAGS
+        variable to encompass much greater functionality than was
+        originally present in Quake3. In addition, the GENFLAGS
+        variable can be used to restrict the classes in game.<br>
+        <br>
+        <b>DMFLAGS</b><br>
+        dmflags - used to set numerous gameplay settings. Each
+        setting has a value. Add together the values of the
+        desired settings to get the present value for DMFLAGS.
+        Dmflags are &quot;latched&quot; and any changes will not
+        take effect until the map cycles or a warmup completes.<br>
+        <br>
+        <i>Example</i>: PowerUps Drop (64) + Force Respawn (128)
+        = 192<br>
+        <br>
+        1 No health<br>
+        2 No powerups<br>
+        4 No armor<br>
+        8 No falling damage<br>
+        16 Fully Loaded<br>
+        32 Infinite Ammo<br>
+        64 PowerUps Drop<br>
+        128 Spawn Farthest<br>
+        256 Force Respawn<br>
+        512 Fixed FOV<br>
+        1024 Enable old Q3 BFG<br>
+        2048 Enable CTF techs<br>
+        4096 Allow Grapple to sky<br>
+        8192 Allow Grapple<br>
+        16384 Offhand Grapple<br>
+        32768 No Footsteps Sound<br>
+        <br>
+        <i>NOTES</i><br>
+        &quot;Weapon Grapple&quot; and &quot;Offhand
+        Grapple&quot; are mutually exclusive. If both are
+        enabled, only the Offhand Grapple will work.<br>
+        <br>
+        /callvote dmflags # will allow voting on the server if
+        g_allowvote is enabled <br>
+        <br>
+        <br>
+        <b>GENflags</b> - used to restrict certain classes. If a
+        player attempts to choose a restricted class, they will
+        be unable to. Default value is 0. Genflags are
+        &quot;latched&quot; and any changes will not take effect
+        until the map cycles or a warmup completes. If genflags
+        are changed and your class is no longer allowed you will
+        be put back into spectator mode and allowed to choose a
+        new class. If random class is required on a server you
+        will automatically randomize after a map change. Setting
+        63 (everything banned) has a failsafe and will force back
+        to the default 0.<br>
+        <br>
+        0 - standard, all classes allowed<br>
+        1 - No Earth<br>
+        2 - No Doom<br>
+        4 - No Slipgate<br>
+        8 - No Strogg<br>
+        16 - No Arena<br>
+        32 - No Random<br>
+        64 - Enable Class-based Teams<br>
+        <br>
+        <b>Single-class server setup</b><br>
+        <br>
+        62/30 - Earth Only<br>
+        61/29 - Doom Only<br>
+        59/27 - Slipgate Only<br>
+        55/23 - Strogg Only<br>
+        47/15 - Arena Only<br>
+        31 - Random Only<br>
+        <br>
+        You can set up a server to only allow one specific class,
+        like only Doom Warriors or only Earth Soldiers. Instead
+        of figuring the values all out by hand, we've done that
+        for you. Either of the two values listed will work as
+        Random Class is automatically disabled when only a single
+        class is permitted. While Arena-only may seem kind of
+        pointless (after all, why not just play Q3?) remember
+        that you still have access to Gen's other nifty features,
+        like the CTF techs and the Lost Soul of Vengeance.
+        Setting 31 enables all 5 classes and forces randomized
+        class, for some REALLY chaotic action!<br>
+        <br>
+        If you set the server for class-based teams then teams
+        will be restricted to a single class based on the
+        g_redteam and g_blueteam cvars. Please be sure that you
+        do not enable any other Genflags if class-based teams are
+        enabled as they will override g_redteam and g_blueteam if
+        they conflict.<br>
+        <br>
+        /callvote Genflags # will allow voting on the server if
+        g_allowvote is enabled. <br>
+        <br>
+        <br>
+<!--End Page Text--><!--Footer-->        </font></p>
+        </td>
+        <td align="right" valign="top"><div align="right"><table
+        border="0" cellpadding="0" cellspacing="0" width="141">
+            <tr>
+                <td valign="top" width="100%"><font size="1"
+                face="Verdana"><img src="images/menu1.gif"
+                width="142" height="103"></font></td>
+            </tr>
+            <tr>
+                <td width="100%" background="images/menu2.gif"><p
+                align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Introduction<br>
+                </b>- </font><a href="intro.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Intro</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="overview.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Overview</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="features.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Features</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="info.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Story</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Info/About<br>
+                </b>- </font><a href="gettingstarted.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Getting
+                Started</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b><br>
+                </b>- </font><a href="gamemodes.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Game
+                Modes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="console.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Console
+                Commands</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="server.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Server
+                Setup</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="technical.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Technical
+                Info</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="comingsoon.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Coming
+                Soon</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>The
+                Classes<br>
+                </b>- </font><a href="earth.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Earth
+                Soldiers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="doom.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Doom
+                Warriors</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="slipgate.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Slipgaters</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="strogg.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Strogg
+                Troopers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="arena.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Arena
+                Gladiators</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Credits/Thanks</b><br>
+                - </font><a href="team.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">The
+                Team</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="thanks.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Special
+                Thanks</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="legal.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Legal</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><strong>Help</strong></font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">- </font><a
+                href="changes.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">List
+                of Changes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="troubleshooting.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Troubleshooting</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="faq.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">FAQ</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                </td>
+            </tr>
+            <tr>
+                <td width="100%"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><img
+                src="images/menu3.gif" width="142" height="134"></font></td>
+            </tr>
+        </table>
+        </div></td>
+    </tr>
+</table>
+</div><div align="left">
+
+<table border="0">
+    <tr>
+        <td><font size="1" face="Verdana">Site Design and Artwork
+        by Darrin &quot;Nirrad&quot; Michelson.<br>
+        Site Content by Lee &quot;Lee'Mon&quot; Montgomery.<br>
+        The Quake series and all related properties are owned by </font><a
+        href="http://www.idsoftware.com"><font size="1"
+        face="Verdana">id Software, Inc</font></a><font size="1"
+        face="Verdana">.<br>
+        Site Copyright (c)2003 by WireHead Studios.<br>
+        All Rights Reserved.</font><font size="1"
+        face="Verdana, Arial, Helvetica, sans-serif"> </font></td>
+    </tr>
+</table>
+</div>
+</body>
+</html>

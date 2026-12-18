@@ -1,0 +1,286 @@
+{
+name		Xaero
+model		xaero
+aifile	bots/xaero_c.c
+arenaLord	1
+color1	4  
+color2	5
+}
+
+{
+name		Orbb
+model		orbb
+aifile	bots/orbb_c.c
+color1	7  
+color2	2
+}
+
+{
+name		Slash
+model		slash
+aifile	bots/slash_c.c
+color1	5  
+color2	2
+}
+
+{
+name		Sorlag
+model		sorlag
+aifile	bots/sorlag_c.c
+color1	3  
+color2	5
+}
+
+{
+name		Daemia
+model		major/daemia
+aifile	bots/daemia_c.c
+color1	4  
+color2	5
+}
+
+{
+name		Uriel
+model		uriel
+aifile	bots/uriel_c.c
+arenaLord	1
+color1	7  
+color2	6
+}
+
+{
+name		Wrack
+model		ranger/wrack
+aifile	bots/wrack_c.c
+color1	7  
+color2	3
+}
+
+{
+name		Keel
+model		keel
+aifile	bots/keel_c.c
+color1	7  
+color2	6
+}
+
+{
+name		Bitterman
+model		bitterman
+aifile	bots/bitterman_c.c
+color1	7  
+color2	2
+}
+
+{
+name		Gorre
+model		visor/gorre
+aifile	bots/gorre_c.c
+color1	6  
+color2	1
+}
+
+{
+name		Anarki
+funname	^1A^2n^3a^4r^5k^6i
+model		anarki
+aifile	bots/anarki_c.c
+arenaLord	1
+color1	2  
+color2	4
+}
+
+{
+name		TankJr
+model		tankjr
+aifile	bots/tankjr_c.c
+color1	7  
+color2	4
+}
+
+{
+name		Patriot
+model		razor/patriot
+aifile	bots/patriot_c.c
+color1	4  
+color2	7
+}
+
+{
+name		Cadavre
+model		biker/cadavre
+aifile	bots/cadavre_c.c
+color1	1  
+color2	2
+}
+
+{
+name		Angel
+model		lucy/angel
+aifile	bots/angel_c.c
+color1	5  
+color2	2
+}
+
+{
+name		Klesk
+model		klesk
+aifile	bots/klesk_c.c
+arenaLord	1
+color1	7  
+color2	4
+}
+
+{
+name		Phobos
+model		doom/phobos
+aifile	bots/phobos_c.c
+color1	1  
+color2	6
+}
+
+{
+name		Mynx
+model		mynx
+aifile	bots/mynx_c.c
+color1	3  
+color2	5
+}
+
+{
+name		Visor
+model		visor
+aifile	bots/visor_c.c
+color1	7  
+color2	4
+}
+
+{
+name		Lucy
+model		lucy
+aifile	bots/lucy_c.c
+color1	5  
+color2	6
+}
+
+{
+name		Hunter
+model		hunter
+aifile	bots/hunter_c.c
+arenaLord	1
+color1	1  
+color2	3
+}
+
+{
+name		Razor
+model		razor
+aifile	bots/razor_c.c
+color1	1  
+color2	2
+}
+
+{
+name		Major
+model		major
+aifile	bots/major_c.c
+color1	2  
+color2	6
+}
+
+{
+name		Biker
+model		biker
+aifile	bots/biker_c.c
+color1	5  
+color2	6
+}
+
+{
+name		Sarge
+model		sarge
+aifile	bots/sarge_c.c
+arenaLord	1
+color1	6  
+color2	4
+}
+
+{
+name		Stripe
+model		grunt/stripe
+aifile	bots/stripe_c.c
+color1	7  
+color2	6
+}
+
+{
+name		Grunt
+model		grunt
+aifile	bots/grunt_c.c
+color1	7
+color2	1
+}
+
+{
+name		Ranger
+model		ranger
+aifile	bots/ranger_c.c
+color1  	4
+color2	6
+}
+
+{
+name		Doom
+model		doom
+aifile	bots/doom_c.c
+color1	7  
+color2	0
+}
+
+{
+name		Hossman
+model		biker/hossman
+aifile	bots/hossman_c.c
+color1	3  
+color2	1
+}
+
+{
+name		Bones
+model		bones
+aifile	bots/bones_c.c
+color1	3  
+color2	3
+}
+
+{
+name		Crash
+model		crash
+aifile	bots/crash_c.c
+color1	2  
+color2	0
+}
+
+{
+name		Krusade
+model		sarge/krusade
+aifile	bots/krusade_c.c
+color1	1  
+color2	6
+}
+
+{
+name		Swine
+model		biker/swine
+aifile	bots/swine_c.c
+color1	2  
+color2	2
+}
+
+{
+name		Deathknight
+model		keel/knight
+aifile	bots/deathknight_c.c
+color1	7  
+color2	1	
+}

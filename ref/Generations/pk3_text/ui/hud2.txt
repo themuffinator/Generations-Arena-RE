@@ -1,0 +1,11 @@
+// hud menu defs
+// 
+{
+	loadMenu { "ui/min_hud-earth.menu" }
+	loadMenu { "ui/min_hud-doom.menu" }
+	loadMenu { "ui/min_hud-slipgate.menu" }
+	loadMenu { "ui/min_hud-strogg.menu" }
+	loadMenu { "ui/min_hud-gladiator.menu" }
+ 	loadMenu { "ui/score.menu" }
+	loadMenu { "ui/teamscore.menu" }
+}

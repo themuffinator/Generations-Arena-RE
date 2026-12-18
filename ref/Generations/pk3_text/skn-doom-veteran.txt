@@ -1,0 +1,41 @@
+Quake3Arena skin
+-----------------------------------------------------------------------------
+Accessory's Name:           Veteran
+
+Installation directory:     /baseq3/players/models/doom
+
+Author:                     ?aranoia
+
+Description:                I tried to create a skin for the Doom model that
+                            looks a little more like a Doom veteran than the
+                            one id Software included with Q3....
+                            I hope it worked ;)
+
+E-Mail:                     p4r4n014@gmx.de
+
+URL:                        http://paranoia.qscene.de
+                            
+Additional Credits to:      id Software
+
+
+=============================================================================
+
+* Construction *
+
+Base                    : id Software's Doom skin
+
+Editor used             : PSP5, Npherno's Model Viewer, Notepad
+
+Known Bugs              : -
+
+Build/Animation time    : A few hours... didn't count.
+
+
+* How to use this accessory *
+Just unzip the .pk3 file into your \baseq3 folder.
+
+* Copyright / Permissions *
+QUAKE(R), QUAKE II(R), QUAKE III ARENA(R) are registered trademarks of id Software, Inc.
+
+This skin may be freely distributed in any form, as long as all included files stay unaltered.
+

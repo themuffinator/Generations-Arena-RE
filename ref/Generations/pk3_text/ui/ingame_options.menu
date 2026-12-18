@@ -1,0 +1,524 @@
+#include "ui/menudef.h"
+
+{
+\\ SETUP MENU \\
+
+menuDef {
+    	name "ingame_options"
+    	visible 0
+    	fullscreen 0
+	outOfBoundsClick			// this closes the window if it gets a click out of the rectangle
+    	rect 229 30 355 318
+    	focusColor 1 1 1 1
+    	style 1
+    	border 1
+	disableColor .5 .5 .5 0
+
+itemdef
+	{
+	name background
+	rect 0 15 355 318
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/ingame_bg_options.jpg"
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name window
+	rect 10 25 335 298
+	style 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+
+//		rect 0 30 165 17
+//    		textalign ITEM_ALIGN_RIGHT
+//    		textalignx 128
+//    		textaligny 17
+
+
+itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Simple Items:"
+		cvar "cg_simpleItems"
+		rect 0 30 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Marks On Walls:"
+		cvar "cg_marks"
+		rect 0 47 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Show Floating Scores:"
+		cvar "cg_scorePlums"
+		rect 0 64 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+	
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Ejecting Brass:"
+		cvar "cg_brassTime"
+		cvarFloatList { "High" 2500 "Med" 1250 "Off" 0 }
+		rect 0 81 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Identify Target:"
+		cvar "cg_drawCrosshairNames"
+		rect 0 98 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Draw Gun:"
+		cvar "cg_drawGun"
+		rect 0 115 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Low Quality Sky:"
+		cvar "r_fastsky"
+		rect 0 132 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Sync Every Frame:"
+		cvar "r_finish"
+		rect 0 149 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+	
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Force Player Models:"
+		cvar "cg_forceModel"
+		rect 0 166 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Draw Team Overlay:"
+		cvar "cg_drawTeamOverlay"
+		rect 0 183 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Auto Download:"
+		cvar "cl_allowDownload"
+		rect 0 200 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Show Time:"
+		cvar "cg_drawTimer"
+		rect 0 217 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Team Chats Only:"
+		cvar "cg_teamChatsOnly"
+		rect 0 234 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Statusbar:"
+		cvar "cg_hudfiles"
+		cvarStrList { Normal "ui/hud.txt" Small "ui/hud2.txt" }
+		rect 0 251 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 143
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+		action { exec "loadhud" }
+    		}
+
+// RIGHT ROW  //
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Dynamic Lights:"
+		cvar "r_dynamiclight"
+		rect 180 30 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Light Type:"
+		cvar "cg_dlighttype"
+		cvarStrList { Multiply "0" Additive "1" Both "2" }
+		rect 180 47 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Light Level:"
+		cvar "cg_dlightlevel"
+		cvarStrList { Basic "0" Low "1" Medium "2" High "3" Extreme "4"}
+		rect 180 64 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Lightning Lights:"
+		cvar "cg_dlightlightning"
+		cvarStrList { Off "0" Low "1" High "2"}
+		rect 180 81 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Napalm Lights:"
+		cvar "cg_dlightflame"
+		cvarStrList { Off "0" Low "1" High "2"}
+		rect 180 98 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+
+
+
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "In Game Videos:"
+		cvar "r_inGameVideo"
+		rect 180 115 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Framerate:"
+		cvar "cg_drawfps"
+		rect 180 132 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Netgraph:"
+		cvar "cg_lagometer"
+		rect 180 149 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Shadows:"
+		cvar "cg_shadows"
+		cvarStrList { None "0" Blob "1" Grey "2" Black "3" }
+		rect 180 166 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Announcer:"
+		cvar "cg_announcer"
+		cvarStrList { Default "0" Male "1" Female "2" }
+		rect 180 183 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Arena Rail:"
+		cvar "cg_oldrail"
+		cvarStrList { Spiral "0" Classic "1" Laser "2" }
+		rect 180 200 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+			name options
+		group grpOptions
+      		type ITEM_TYPE_MULTI	
+		text "Doom Plasma:"
+		cvar "cg_customPlasma"
+		cvarStrList { Classic "0" Custom "1" Self "2" All "3"}
+		rect 180 217 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+	itemDef {
+      		name options
+		group grpOptions
+      		type ITEM_TYPE_YESNO
+		text "Headmodels:"
+		cvar "cg_headmodels"
+		rect 180 234 200 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22 
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI
+		text "Crosshair Health:"
+		cvar "cg_crosshairhealth"
+		cvarStrList { Off "0" On "1" }
+		rect 180 251 200 17
+     		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22    
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+itemDef {
+      		name options				
+		group grpOptions
+      		type ITEM_TYPE_MULTI
+		text "Crosshair Size:"
+		cvar "cg_crosshairsize"
+		cvarFloatList { "Small" 16 "Medium" 24 "Large" 36 }
+		rect 180 268 200 17
+     		textalign ITEM_ALIGN_RIGHT
+      		textalignx 110
+      		textaligny 17
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+itemDef {
+      		name options				
+		group grpOptions
+		text "Crosshair:"
+		ownerdraw UI_CROSSHAIR
+		rect 290 285 20 17
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 0 
+      		textaligny 17
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 1 
+    		}
+
+
+
+}
+
+
+}

@@ -1,0 +1,425 @@
+#include "ui/menudef.h"
+
+{
+	menuDef
+	{
+		name "ingame_player"
+		visible 0
+		fullscreen 0
+		rect -5 -5 650 490
+		backcolor 0 0 0 .4
+		focusColor 1 1 1 1
+    		style 1
+    		border 1
+		onEsc 	{ close ingame_player }
+		onOpen  { uiScript update "ui_GetName"; uiScript BuildHeadList; }
+		onClose { uiScript update "ui_SetName" }
+
+itemdef
+	{
+	name window
+	rect 73 79 494 321
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/ingame_bg2.jpg"
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name window
+	rect 73 79 494 25
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+//  TABS		//
+
+itemdef
+	{
+	name classtab
+	type 1
+	rect 224 81 160 23
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/tab.tga"
+//	border 1
+//	bordercolor .5 .5 .5 1
+	visible 1
+	action { close ingame_player ; play "sound/misc/kcaction.wav" ; 
+	open ingame_class }
+	}
+
+itemdef
+	{
+	name classtab
+	rect 224 81 160 23
+	style 0
+	forecolor .5 .5 .5 1
+	text "Generations"
+      	textscale .3
+      	textalignx 10 
+      	textaligny 19
+	visible 1
+	decoration
+	}
+
+itemdef
+	{
+	name playertab
+	rect 74 81 160 23
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/tab_on.tga"
+//	border 1
+//	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemdef
+	{
+	name teamtab
+	rect 74 81 160 23
+	style 0
+	forecolor 1 1 1 1
+	text "Player Setup"
+      	textscale .3
+      	textalignx 10 
+      	textaligny 19
+	visible 1
+	decoration
+	}
+
+
+//  MAIN WINDOW		//
+
+itemDef {
+	name window
+	rect 83 114 474 276
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+itemDef {
+      name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCVar { "0" }	
+      	style 3	
+ 	background "ui/assets/gladiator_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+     	name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCVar { "0" }	
+      	style 3	
+ 	background "ui/assets/gladiator_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "1" }
+	style 3	
+ 	background "ui/assets/earth_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "2" }
+	style 3	
+ 	background "ui/assets/doom_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "3" }
+	style 3	
+ 	background "ui/assets/slipgate_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+	name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "4" }
+	style 3	
+ 	background "ui/assets/strogg_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+itemDef {
+     	name classnamelogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCVar { "5" }	
+      	style 3	
+ 	background "ui/assets/gladiator_name.tga"
+	rect 100 300 170 100
+      	visible 1 
+	decoration
+    	}
+
+
+
+itemDef {
+      	name classbacklogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCVar { "0" }	
+      	style 3	
+ 	background "ui/assets/gladiator.tga"
+	rect 100 140 170 170
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classbacklogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "1" }
+	style 3	
+ 	background "ui/assets/earth.tga"
+	rect 100 140 170 170
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classbacklogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "2" }
+	style 3	
+ 	background "ui/assets/doom.tga"
+	rect 100 140 170 170
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classbacklogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "3" }
+	style 3	
+ 	background "ui/assets/slipgate.tga"
+	rect 100 140 170 170
+      	visible 1 
+	decoration
+    	}
+itemDef {
+	name classbacklogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCvar { "4" }
+	style 3	
+ 	background "ui/assets/strogg.tga"
+	rect 100 140 170 170
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+      	name classbacklogo
+	group grpquaketype
+	cvarTest "ui_q3model"
+	showCVar { "5" }	
+      	style 3	
+ 	background "ui/assets/gladiator.tga"
+	rect 100 140 170 170
+      	visible 1 
+	decoration
+    	}
+
+
+itemDef {
+	name modelselection
+	ownerdraw UI_PLAYERMODEL
+	rect 85 100 260 260
+	style 1
+	decoration 
+	visible 1
+    	}
+
+
+//  Settings  //
+
+
+itemDef {
+   	name namefield
+   	rect 284 135 227 20
+	group "playersettinggroup"
+   	type ITEM_TYPE_EDITFIELD
+	style 0
+	text "Name:"
+	cvar "ui_Name"
+	maxchars 26
+   	textalign ITEM_ALIGN_LEFT		
+   	textalignx 1
+   	textaligny 16
+	textscale .33  
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	visible 1
+}
+
+itemDef {
+      	name effectfield
+	group "playersettinggroup"
+      	style 0	
+	text "Inner Railtrail:"
+	ownerdraw UI_EFFECTS
+      	//rect 284 199 227 20 
+		rect 284 167 227 20 
+      	textalign ITEM_ALIGN_LEFT		
+      	textalignx 1
+      	textaligny 16
+	textscale .33        
+      	outlinecolor 1 .5 .5 .5
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	border 0
+      	bordercolor 0 0 0 0
+      	visible 1   
+    	}
+
+itemDef {
+      	name effectfield2
+	group "playersettinggroup"
+      	style 0	
+	text "Outer Railtrail:"
+	ownerdraw UI_EFFECTS2
+      	//rect 284 231 227 20 
+		rect 284 199 227 20 
+      	textalign ITEM_ALIGN_LEFT		
+      	textalignx 1
+      	textaligny 16
+	textscale .33        
+      	outlinecolor 1 .5 .5 .5
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	border 0
+      	bordercolor 0 0 0 0
+      	visible 1   
+    	}
+
+
+itemDef {
+      	name handicapfield
+	group "playersettinggroup"
+      	style 0	
+	text "Handicap:"
+	ownerdraw UI_HANDICAP
+	textstyle 6
+	//rect 284 263 227 20 
+	rect 284 231 227 20 
+      	textalign ITEM_ALIGN_LEFT		
+      	textalignx 1
+      	textaligny 16
+	textscale .33        
+      	outlinecolor 1 .5 .5 .5
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	border 0
+      	bordercolor 0 0 0 0
+      	visible 1 
+    	}
+
+
+/*
+itemDef {
+   	name text
+   	//rect 199 196 227 20
+	rect 284 228 227 20
+	group "playersettinggroup"
+   	type 0
+	style 0
+	text "Class Skin"
+   	textalign 0
+   	textalignx 1
+   	textaligny 18
+	textscale .22        
+   	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+   	border 0
+   	bordercolor 0 0 0 0
+   	visible 1 
+	decoration
+}
+*/
+
+itemDef {
+	name headlist
+     	//rect 199 216 227 74
+	rect 284 263 227 74
+	type ITEM_TYPE_LISTBOX
+	style WINDOW_STYLE_FILLED
+	elementwidth 56
+	elementheight 56
+	elementtype LISTBOX_IMAGE
+	feeder FEEDER_Q3HEADS
+	horizontalscroll
+	backcolor 0 0 .55 .25
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	visible 1
+	}
+
+
+
+//  ACCEPT	//
+
+
+itemDef {
+	name accept
+	rect 436 350 111 30
+	style WINDOW_STYLE_FILLED
+	type 1
+	text "Apply"
+      	textscale .25
+	textalign 2
+      	textalignx 107 
+      	textaligny 26
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { close ingame_player }
+	mouseEnter { setcolor backcolor 0 0 .55 1 } 
+	mouseExit { setcolor backcolor 0 0 .55 .5 } 
+}
+
+}
+
+}

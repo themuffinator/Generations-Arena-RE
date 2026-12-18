@@ -1,0 +1,569 @@
+#include "ui/menudef.h"
+
+// Team Score Menu 
+{
+	menuDef 
+	{
+    	name "teamscore_menu"
+    	visible 0
+    	fullscreen 0
+    	rect 0 0 640 480
+    	focusColor 1 1 1 1
+    	style 0
+    	border 1
+
+// GAMETYPE BAR	//
+
+
+itemDef {
+	name red_background
+	rect 10 90 310 300
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0.2 0 0 .5
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name blue_background
+	rect 320 90 310 300 
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0.2 .5
+	visible 1
+	decoration
+	}
+
+
+itemDef {
+      	name topbar
+      	style WINDOW_STYLE_SHADER
+      	background "ui/assets/ingame_bg.jpg"
+	rect 10 40 620 30
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name bottombar
+      	style WINDOW_STYLE_SHADER
+      	background "ui/assets/ingame_bg3.jpg"
+	rect 10 438 620 30
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name gen_logo_graphic
+  	style WINDOW_STYLE_SHADER
+	background "ui/assets/genlogo.tga"
+	rect 12 42 256 28
+	visible 1
+	decoration
+   	}
+
+itemDef
+	{
+      	name gametype
+	ownerdraw CG_GAME_TYPE
+	textscale .3
+      	style 0	
+      	rect 500 35 120 30 
+      	textalign 2
+	textalignx 0
+	textaligny 13
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+		decoration	  
+	}
+
+itemDef {
+      	name score
+	text " "
+	ownerdraw CG_GAME_STATUS
+      	textscale .3
+      	style 0	
+	rect 20 433 200 30
+      	textalign 0
+	textalignx 0
+	textaligny 13
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+	decoration	  
+	}
+
+itemDef {
+      	name score
+	text " "
+	ownerdraw CG_KILLER
+      	textscale .3
+      	style 0	
+      	rect 315 433 210 30 
+      	textalign 2		
+	textalignx 20
+	textaligny 24
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+	decoration	  
+	}
+
+
+	//	RED TEAM BAR	//
+	itemDef 
+	{
+		name red_team_bar
+		rect 10 70 320 20 
+		style WINDOW_STYLE_FILLED
+		backcolor .51 .13 .13 1
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+	}
+
+/*
+	itemDef 
+	{
+		name red_team_line
+      	rect 20 100 300 1 
+		style WINDOW_STYLE_FILLED
+		backcolor 0 0 0 0
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+	}
+*/
+	itemDef 
+	{
+      	name red_team_name
+		text "Red"
+		textscale .25
+      	style 0	
+      	rect 20 70 20 20
+      	textalign 0		
+		textalignx 10
+		textaligny 18
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+		decoration	  
+	}
+
+	//	BLUE TEAM BAR	//
+	itemDef 
+	{
+		name blue_team_bar
+      	rect 320 70 310 20 
+		style WINDOW_STYLE_FILLED
+		backcolor .13 .11 .52 1
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+	}
+
+/*
+	itemDef 
+	{
+		name blue_team_line
+      	rect 325 100 300 1 
+		style WINDOW_STYLE_FILLED
+		backcolor 0 0 0 0
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+	}
+*/
+
+	itemDef 
+	{
+      	name blue_team_name
+		text "Blue"
+		textscale .25
+      	style 0	
+      	rect 325 70 20 20
+      	textalign 0		
+		textalignx 10
+		textaligny 18
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 1 
+		decoration	  
+	}
+
+
+
+
+	//	RED TEAM HEADINGS	//
+
+    	
+itemDef {
+      	name teamheadings
+      	text "Status"
+	textscale .22
+      	style 0	
+      	rect 60 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Name"
+	textscale .22
+      	style 0	
+      	rect 110 70 90 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Score"
+      	textscale .22
+      	style 0	
+      	rect 200 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Time"
+      	textscale .22
+      	style 0	
+      	rect 240 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Ping"
+      	textscale .22
+      	style 0	
+      	rect 280 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18        
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+
+
+	//	BLUE TEAM HEADINGS	//
+
+    	
+itemDef {
+      	name teamheadings
+      	text "Status"
+	textscale .22
+      	style 0	
+      	rect 365 70 50 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18       
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Name"
+	textscale .22
+      	style 0	
+      	rect 415 70 90 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18     
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Score"
+      	textscale .22
+      	style 0	
+      	rect 505 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18       
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Time"
+      	textscale .22
+      	style 0	
+      	rect 545 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+itemDef {
+      	name teamheadings
+      	text "Ping"
+      	textscale .22
+      	style 0	
+      	rect 585 70 40 30 
+      	textalign 0		
+      	textalignx 0		// x alignment point for text
+   				// use it to offset left/right text from the edge 
+            			// or to center the text on a different point
+      	textaligny 18
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	decoration
+      	visible 1 	  
+    	}
+
+
+
+
+//	LIST	//
+
+itemDef {
+      	name leftlist
+      	rect 14 90 306 300
+	forecolor .75 .75 .75 1
+      	visible 1 
+	type ITEM_TYPE_LISTBOX
+	elementwidth 592
+	elementheight 20
+	textscale .25
+	elementtype LISTBOX_TEXT
+	feeder FEEDER_REDTEAM_LIST
+	notselectable
+	//columns 7 5 20 20 5 20 20 65 50 50 150 100 40 365 20 20 463 20 20 532 20 20
+	columns 7 0 20 20 20 20 20 43 37 20 93 87 12 185 37 20 215 37 20 255 37 20
+	}
+
+
+
+itemDef {
+      	name rightlist
+      	rect 319 90 306 300
+      	forecolor 1 1 1 1
+      	visible 1 
+	type ITEM_TYPE_LISTBOX
+	elementwidth 592
+	elementheight 20
+	textscale .25
+	elementtype LISTBOX_TEXT
+	feeder FEEDER_BLUETEAM_LIST
+	notselectable
+	//columns 7 5 20 20 5 20 20 65 50 50 150 100 40 365 20 20 463 20 20 532 20 20
+	columns 7 0 20 20 20 20 20 43 37 20 93 87 12 185 37 20 215 37 20 255 37 20
+	}
+
+
+
+// AWARDS	//
+
+
+itemDef {
+	name window
+      	rect 10 390 620 48	
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .5
+	visible 1
+	decoration
+	}
+
+itemdef {
+	name medal_accuracy
+	ownerdraw CG_ACCURACY
+   	rect 43 395 32 32
+   	background "ui/assets/medal_accuracy.tga"
+	forecolor 1 1 1 .5
+   	visible 1 
+	decoration
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_assist
+	ownerdraw CG_ASSISTS
+      	rect 130 395 32 32
+      	background "ui/assets/medal_assist.tga"
+	forecolor 1 1 1 .5
+      	visible 1 
+      	decoration 
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_defend
+	ownerdraw CG_DEFEND
+      	rect 227 395 32 32
+      	background "ui/assets/medal_defend.tga"
+	forecolor 1 1 1 .5
+      	visible 1 
+      	decoration 
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_excellent
+	ownerdraw CG_EXCELLENT
+      	rect 314 395 32 32
+      	background "ui/assets/medal_excellent.tga"
+	forecolor 1 1 1 .5
+      	visible 1 
+      	decoration 
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_gauntlet
+	ownerdraw CG_GAUNTLET
+      	rect 391 395 32 32
+      	background "ui/assets/medal_gauntlet.tga"
+	forecolor 1 1 1 .5
+      	visible 1 
+      	decoration 
+	textscale 0.25
+	}
+
+itemdef {
+	name medal_impressive
+	ownerdraw CG_IMPRESSIVE
+   	rect 478 395 32 32
+   	background "ui/assets/medal_impressive.tga"
+	forecolor 1 1 1 .5
+   	visible 1
+   	decoration 
+	textscale 0.25	
+	}
+
+itemdef {
+	name medal_capture_team
+	ownerdraw CG_CAPTURES
+   	rect 565 395 32 32
+   	background "ui/assets/medal_capture.tga"
+	forecolor 1 1 1 .5
+   	visible 1
+   	decoration 
+	textscale 0.25	
+	}
+
+
+
+	//	SPECTATOR BAR	//
+/*	itemDef 
+	{
+		name			spectator_team_bar
+      	rect			120 140 400 20
+ 		rectoffset		RECT_OFFSET_TEAM_SPEC
+		style			WINDOW_STYLE_FILLED
+		backcolor		.2 .2 .2 1
+		border			1
+		bordercolor		.5 .5 .5 1
+		ownerdrawflag	CG_SHOW_SPECTATORS                    	
+		decoration
+	}
+
+	itemDef 
+	{
+      	name spectator_team_name
+		text "spectators"
+		textscale .25
+      	style 0	
+      	rect 120 140 400 20
+ 		rectoffset RECT_OFFSET_TEAM_SPEC
+      	textalign 0		
+		textalignx 10
+		textaligny 18
+      	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+		ownerdrawflag	CG_SHOW_SPECTATORS                    	
+		decoration	  
+	}
+
+	itemDef
+	{
+		name			spec_team_name_list
+      	rect			175 164 400 10 
+   		rectoffset		RECT_OFFSET_TEAM_SPEC
+      	textscale		.22
+		ownerdraw		CG_SCOREBOARD_NAME_LIST
+		ownerdrawParam	UI_TEAM_SPEC
+		ownerdrawflag	CG_SHOW_SPECTATORS                    	
+		decoration
+	}
+*/
+
+}
+}

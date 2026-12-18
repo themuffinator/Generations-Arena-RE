@@ -1,0 +1,394 @@
+{
+  "retail_count": 54,
+  "missionpack_count": 47,
+  "added_vs_missionpack": [
+    "chooseclass",
+    "demorecord",
+    "flipweapon",
+    "fmodel",
+    "testlight",
+    "testlight2",
+    "testlightdual"
+  ],
+  "removed_vs_missionpack": [],
+  "commands": [
+    {
+      "index": 0,
+      "data_offset": 2428,
+      "name": "testgun",
+      "func_ip": 140974,
+      "func_id": 485
+    },
+    {
+      "index": 1,
+      "data_offset": 2436,
+      "name": "testmodel",
+      "func_ip": 140835,
+      "func_id": 484
+    },
+    {
+      "index": 2,
+      "data_offset": 2444,
+      "name": "nextframe",
+      "func_ip": 140986,
+      "func_id": 486
+    },
+    {
+      "index": 3,
+      "data_offset": 2452,
+      "name": "prevframe",
+      "func_ip": 141008,
+      "func_id": 487
+    },
+    {
+      "index": 4,
+      "data_offset": 2460,
+      "name": "nextskin",
+      "func_ip": 141037,
+      "func_id": 488
+    },
+    {
+      "index": 5,
+      "data_offset": 2468,
+      "name": "prevskin",
+      "func_ip": 141059,
+      "func_id": 489
+    },
+    {
+      "index": 6,
+      "data_offset": 2476,
+      "name": "viewpos",
+      "func_ip": 11019,
+      "func_id": 51
+    },
+    {
+      "index": 7,
+      "data_offset": 2484,
+      "name": "+scores",
+      "func_ip": 11043,
+      "func_id": 52
+    },
+    {
+      "index": 8,
+      "data_offset": 2492,
+      "name": "-scores",
+      "func_ip": 11080,
+      "func_id": 53
+    },
+    {
+      "index": 9,
+      "data_offset": 2500,
+      "name": "+zoom",
+      "func_ip": 142911,
+      "func_id": 495
+    },
+    {
+      "index": 10,
+      "data_offset": 2508,
+      "name": "-zoom",
+      "func_ip": 142927,
+      "func_id": 496
+    },
+    {
+      "index": 11,
+      "data_offset": 2516,
+      "name": "sizeup",
+      "func_ip": 10975,
+      "func_id": 49
+    },
+    {
+      "index": 12,
+      "data_offset": 2524,
+      "name": "sizedown",
+      "func_ip": 10997,
+      "func_id": 50
+    },
+    {
+      "index": 13,
+      "data_offset": 2532,
+      "name": "weapnext",
+      "func_ip": 177177,
+      "func_id": 550
+    },
+    {
+      "index": 14,
+      "data_offset": 2540,
+      "name": "weapprev",
+      "func_ip": 177672,
+      "func_id": 551
+    },
+    {
+      "index": 15,
+      "data_offset": 2548,
+      "name": "weapon",
+      "func_ip": 178172,
+      "func_id": 552
+    },
+    {
+      "index": 16,
+      "data_offset": 2556,
+      "name": "tell_target",
+      "func_ip": 11330,
+      "func_id": 59
+    },
+    {
+      "index": 17,
+      "data_offset": 2564,
+      "name": "tell_attacker",
+      "func_ip": 11373,
+      "func_id": 60
+    },
+    {
+      "index": 18,
+      "data_offset": 2572,
+      "name": "vtell_target",
+      "func_ip": 11416,
+      "func_id": 61
+    },
+    {
+      "index": 19,
+      "data_offset": 2580,
+      "name": "vtell_attacker",
+      "func_ip": 11459,
+      "func_id": 62
+    },
+    {
+      "index": 20,
+      "data_offset": 2588,
+      "name": "tcmd",
+      "func_ip": 9957,
+      "func_id": 45
+    },
+    {
+      "index": 21,
+      "data_offset": 2596,
+      "name": "loadhud",
+      "func_ip": 11094,
+      "func_id": 54
+    },
+    {
+      "index": 22,
+      "data_offset": 2604,
+      "name": "nextTeamMember",
+      "func_ip": 11502,
+      "func_id": 63
+    },
+    {
+      "index": 23,
+      "data_offset": 2612,
+      "name": "prevTeamMember",
+      "func_ip": 11508,
+      "func_id": 64
+    },
+    {
+      "index": 24,
+      "data_offset": 2620,
+      "name": "nextOrder",
+      "func_ip": 11514,
+      "func_id": 65
+    },
+    {
+      "index": 25,
+      "data_offset": 2628,
+      "name": "confirmOrder",
+      "func_ip": 11629,
+      "func_id": 66
+    },
+    {
+      "index": 26,
+      "data_offset": 2636,
+      "name": "denyOrder",
+      "func_ip": 11677,
+      "func_id": 67
+    },
+    {
+      "index": 27,
+      "data_offset": 2644,
+      "name": "taskOffense",
+      "func_ip": 11710,
+      "func_id": 68
+    },
+    {
+      "index": 28,
+      "data_offset": 2652,
+      "name": "taskDefense",
+      "func_ip": 11765,
+      "func_id": 69
+    },
+    {
+      "index": 29,
+      "data_offset": 2660,
+      "name": "taskPatrol",
+      "func_ip": 11796,
+      "func_id": 70
+    },
+    {
+      "index": 30,
+      "data_offset": 2668,
+      "name": "taskCamp",
+      "func_ip": 11827,
+      "func_id": 71
+    },
+    {
+      "index": 31,
+      "data_offset": 2676,
+      "name": "taskFollow",
+      "func_ip": 11858,
+      "func_id": 72
+    },
+    {
+      "index": 32,
+      "data_offset": 2684,
+      "name": "taskRetrieve",
+      "func_ip": 11889,
+      "func_id": 73
+    },
+    {
+      "index": 33,
+      "data_offset": 2692,
+      "name": "taskEscort",
+      "func_ip": 11920,
+      "func_id": 74
+    },
+    {
+      "index": 34,
+      "data_offset": 2700,
+      "name": "taskSuicide",
+      "func_ip": 12008,
+      "func_id": 81
+    },
+    {
+      "index": 35,
+      "data_offset": 2708,
+      "name": "taskOwnFlag",
+      "func_ip": 11951,
+      "func_id": 75
+    },
+    {
+      "index": 36,
+      "data_offset": 2716,
+      "name": "tauntKillInsult",
+      "func_ip": 11968,
+      "func_id": 76
+    },
+    {
+      "index": 37,
+      "data_offset": 2724,
+      "name": "tauntPraise",
+      "func_ip": 11976,
+      "func_id": 77
+    },
+    {
+      "index": 38,
+      "data_offset": 2732,
+      "name": "tauntTaunt",
+      "func_ip": 11984,
+      "func_id": 78
+    },
+    {
+      "index": 39,
+      "data_offset": 2740,
+      "name": "tauntDeathInsult",
+      "func_ip": 11992,
+      "func_id": 79
+    },
+    {
+      "index": 40,
+      "data_offset": 2748,
+      "name": "tauntGauntlet",
+      "func_ip": 12000,
+      "func_id": 80
+    },
+    {
+      "index": 41,
+      "data_offset": 2756,
+      "name": "spWin",
+      "func_ip": 11224,
+      "func_id": 57
+    },
+    {
+      "index": 42,
+      "data_offset": 2764,
+      "name": "spLose",
+      "func_ip": 11277,
+      "func_id": 58
+    },
+    {
+      "index": 43,
+      "data_offset": 2772,
+      "name": "scoresDown",
+      "func_ip": 11142,
+      "func_id": 55
+    },
+    {
+      "index": 44,
+      "data_offset": 2780,
+      "name": "scoresUp",
+      "func_ip": 11183,
+      "func_id": 56
+    },
+    {
+      "index": 45,
+      "data_offset": 2788,
+      "name": "startOrbit",
+      "func_ip": 12042,
+      "func_id": 82
+    },
+    {
+      "index": 46,
+      "data_offset": 2796,
+      "name": "loaddeferred",
+      "func_ip": 114973,
+      "func_id": 396
+    },
+    {
+      "index": 47,
+      "data_offset": 2804,
+      "name": "testlight",
+      "func_ip": 139395,
+      "func_id": 480
+    },
+    {
+      "index": 48,
+      "data_offset": 2812,
+      "name": "testlight2",
+      "func_ip": 139760,
+      "func_id": 481
+    },
+    {
+      "index": 49,
+      "data_offset": 2820,
+      "name": "testlightdual",
+      "func_ip": 140125,
+      "func_id": 482
+    },
+    {
+      "index": 50,
+      "data_offset": 2828,
+      "name": "flipweapon",
+      "func_ip": 178293,
+      "func_id": 553
+    },
+    {
+      "index": 51,
+      "data_offset": 2836,
+      "name": "demorecord",
+      "func_ip": 10915,
+      "func_id": 48
+    },
+    {
+      "index": 52,
+      "data_offset": 2844,
+      "name": "chooseclass",
+      "func_ip": 10007,
+      "func_id": 46
+    },
+    {
+      "index": 53,
+      "data_offset": 2852,
+      "name": "fmodel",
+      "func_ip": 10787,
+      "func_id": 47
+    }
+  ]
+}

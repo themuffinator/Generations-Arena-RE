@@ -1,0 +1,88 @@
+#include "ui/menudef.h"
+
+// Survivor Round Winner dialog
+{
+	menuDef 
+	{
+		name "survivor_round_winner"
+		visible 0
+		fullscreen 0
+		rect 0 0 640 480
+		focusColor 1 .75 0 1
+		style 0
+		border 1
+
+
+itemdef
+	{
+	name background
+	rect 170 100 300 80
+	style 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemdef
+	{
+	name background
+	rect 170 100 300 30
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/radio_bg.jpg"
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+
+  	itemDef {
+		name roundwinner
+		rect 176 100 300 26
+		style 1	
+		ownerdraw CG_GAME_STATUS
+		textalign 0
+		textstyle 0
+		textscale .3
+		textalignx 0
+		textaligny 26
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		visible 1
+		decoration
+		}
+
+  		itemDef {
+			name winnertitle
+			rect 200 150 100 20 
+			text "Round Winner "
+			forecolor 1 1 1 1
+			textalign 0
+			textalignx 6
+			textaligny 20
+			textstyle 1		
+			textscale .4
+			visible 1
+			decoration
+			}
+
+
+  		itemDef {
+			name winnertitle
+			rect 285 151 200 20 
+			ownerdraw CG_SURVIVOR_ROUND_WINNER
+			forecolor 1 1 1 1
+			textalign 0
+			textstyle 1		
+			textscale .4
+			visible 1
+			decoration
+			}
+
+
+}
+
+}

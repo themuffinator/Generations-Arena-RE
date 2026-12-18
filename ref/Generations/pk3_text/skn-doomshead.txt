@@ -1,0 +1,53 @@
+Quake3Arena Skin Accessory Pack
+-----------------------------------------------------------------------------
+Accessory's Name:           Doom's Head
+
+Installation directory:     /baseq3/players/models/doom
+
+Author:                     Lee "Lee'Mon" Montgomery, Phoenix, et al
+
+Description:                As part of the "Generations Arena" Project,
+                            we created a new headmodel for Doom that featured
+                            a transparent visor and head model.  It turned
+                            out to be compatible with existing skins, and
+                            a few small tweaks made it so helmets could be
+                            turned on and off with a simple .skin file
+                            edit.  So, we decided to release the pack to the
+                            public so authors could put faces on their
+                            existing Doom skins.
+
+                            This is more than a skin pack... it contains new
+                            head models for Doom, a new upper torso model
+                            (to flesh out the neck), and skin files to give
+                            the existing Doom skins their faces.  ?aranoia's
+                            excellent "Veteran" skin is also included with a
+                            new face.
+
+E-Mail:                     leemon@planetquake.com
+
+URL:                        http://www.planetquake.com/wirehead
+                            
+Additional Credits to:      id Software
+
+
+=============================================================================
+
+* Construction *
+
+Base                    : id Software's Doom skin, with reference from various id skins
+
+Editor used             : Q2Modeller, Max, Photoshop 6.0
+
+Known Bugs              : -
+
+Build/Animation time    : Several hours apiece for the new model, exporting, skin creation, file packaging, etc.
+
+
+* How to use this accessory *
+Just unzip the .pk3 file into your \baseq3 folder.
+
+* Copyright / Permissions *
+QUAKE(R), QUAKE II(R), QUAKE III ARENA(R) are registered trademarks of id Software, Inc.
+
+This accessory may be freely distributed in any form, as long as all included files stay unaltered.
+

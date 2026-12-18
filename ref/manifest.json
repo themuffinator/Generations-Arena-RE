@@ -1,0 +1,70 @@
+{
+  "sources": {
+    "pak9_genv99e.pk3": {
+      "size": 72763873,
+      "sha256": "8273f9e69cb735c475c39cd448c17586bddda25baa942f60345d217ced2dd1fa"
+    },
+    "pak9_genv99f.pk3": {
+      "size": 633539,
+      "sha256": "78f087faf57c76aa836574484c72df6e20a00c40d8ccd306d65f3fa2b31aa4d6"
+    },
+    "baseq3_pak8.pk3": {
+      "size": 454478,
+      "sha256": "812c9e97f231e89cefede3848c6110b7bd34245093af6f22c2cacde3e6b15663"
+    },
+    "missionpack_pak3.pk3": {
+      "size": 384282,
+      "sha256": "77c0bcbb61be81a389d8959b76969a801a5e589d97ab8aeb2cb7ced54f187fc7"
+    }
+  },
+  "extracted_qvms": {
+    "ref/QVM/Generations_099f/qagame.qvm": {
+      "size": 792444,
+      "sha256": "cb0a5aaa451712f05c334187c6c8c6f70c9de16e76445b6afa1c497d43b2f390"
+    },
+    "ref/QVM/Generations_099f/cgame.qvm": {
+      "size": 850924,
+      "sha256": "9a4a80358e46957890314c5beab5c41565e5d6eba343451520ae380ce743a85c"
+    },
+    "ref/QVM/Generations_099f/ui.qvm": {
+      "size": 300372,
+      "sha256": "0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701"
+    },
+    "ref/QVM/Generations_099e/qagame.qvm": {
+      "size": 786404,
+      "sha256": "cc2a67630b473550e0911ab9d7a43c0a8cc58db9bc03c901b663ba85a9820a81"
+    },
+    "ref/QVM/Generations_099e/cgame.qvm": {
+      "size": 850656,
+      "sha256": "694478c96d34e1443c3856ef0eba207d0fe36a3fbbd5fe0e24853d65f5028c19"
+    },
+    "ref/QVM/Generations_099e/ui.qvm": {
+      "size": 300284,
+      "sha256": "3969f0780d1603157679863d16a971ba11e3785c7174e64e3d0cf2a5b241ae57"
+    },
+    "ref/QVM/Quake3Arena_132b/qagame.qvm": {
+      "size": 469796,
+      "sha256": "57c52bf22e4f528c064f8af1553a7103723bab0a02276bb11eed944bf829b219"
+    },
+    "ref/QVM/Quake3Arena_132b/cgame.qvm": {
+      "size": 325220,
+      "sha256": "4ea18569bf56a282d26dc89eb9efcc5eedbe0b69c10182fc38446174c1e55b49"
+    },
+    "ref/QVM/Quake3Arena_132b/ui.qvm": {
+      "size": 278308,
+      "sha256": "3a6fd12b889f5d35df20a09b51bf8eca46966d014be55ffad38ddc2ffb38c807"
+    },
+    "ref/QVM/Missionpack_132b/qagame.qvm": {
+      "size": 551776,
+      "sha256": "48435ea5770eaee8457c1fa7057b6efdfd919aa7e66b05bb0657574467d4f183"
+    },
+    "ref/QVM/Missionpack_132b/cgame.qvm": {
+      "size": 488148,
+      "sha256": "6ac3a861aa28e21c2710bc893fc2f30cae8e421835e239f135c89f1f514f53bb"
+    },
+    "ref/QVM/Missionpack_132b/ui.qvm": {
+      "size": 279320,
+      "sha256": "ef956cca46edbb5cfc38d09127c2788bc3d5842df6de07b3fa9e553a98ba4e5b"
+    }
+  }
+}

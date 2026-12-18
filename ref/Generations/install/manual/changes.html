@@ -1,0 +1,2130 @@
+<!--INSERTADTHISPAGE -->
+<html>
+
+<head>
+<meta http-equiv="Content-Type"
+content="text/html; charset=iso-8859-1">
+<meta http-equiv="Content-Language" content="en-us">
+<meta name="GENERATOR" content="Microsoft FrontPage Express 2.0">
+<title>Generations Arena</title>
+</head>
+
+<body bgcolor="#151829" text="#FFFFFF" link="#468CCB"
+vlink="#3B6CB5" alink="#FFFFFF" topmargin="0" leftmargin="0">
+<font size="2"><!--Header--></font><div align="left">
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td><font size="1" face="Verdana"><img
+                src="images/toptitle.gif" width="430" height="86"></font></td>
+                <td width="100%" background="images/toploop.gif">&nbsp;</td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo1.gif" width="207" height="86"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td><font size="1" face="Verdana"><img
+        src="images/toplogo2.gif" width="142" height="86"></font></td>
+    </tr>
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center" width="100%"><font size="2"><!--ACCIPITERADINSERT /site=PQ/AAMSZ=IAB_FULL_BANNER/AREA=HOME--> </font></td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo3.gif" width="83" height="117"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td><font size="1" face="Verdana"><img
+        src="images/toplogo4.gif" width="142" height="117"></font></td>
+    </tr>
+    <tr>
+        <td valign="top" width="100%"><font size="1"
+        face="Verdana"><!--Begin Page Text--> <b>List of changes</b><br>
+        <br>
+        </font><p><font size="1" face="Verdana">Please read
+        through this file to see what's changed and what hasn't.
+        BE SURE to read the &quot;Known Issues&quot; section
+        BEFORE submitting any bug reports. This is still a beta
+        build and we always want to hear about any bugs that we
+        might have missed, but we don't need to hear about the
+        ones we already know of.</font></p>
+        <p><font size="1" face="Verdana">If you DO happen to run
+        across a bug then please check out the bug reporing
+        section at </font><a
+        href="http://forums.wireheadstudios.org"><font size="1"
+        face="Verdana">http://forums.wireheadstudios.org</font></a></p>
+        <p><font size="1" face="Verdana">Provide as much detail
+        as possible. If you're having trouble installing .99e or
+        getting it to work online please read the
+        &quot;troubleshooting.txt&quot; file for assistance.</font></p>
+        <p><font size="2">********************************************<br>
+        New Features for v0.99f<br>
+        ********************************************</font></p>
+        <p><font size="2">This is a list of new additions and
+        dramatic changes for 99f.<br>
+        <br>
+        General Features<br>
+        --------------------------------------------<br>
+        Version 0.99f is primarily a patch for version .99e. It
+        does, however, have some important changes beyond bug
+        fixes. Here's a list of some of the newer and more
+        prominent features:<br>
+        <br>
+        Generations Arena requires more memory than standard
+        Quake 3 Arena. This requires a higher com_hunkmegs value
+        to properly run. We have now forced com_hunkmegs to a min
+        128 value. You can set it higher, but no lower. This
+        should hopefully prevent bug reports resulting from too
+        low a setting. This does NOT affect dedicated server,
+        only actual playing clients will have this value forced.<br>
+        <br>
+        There have had some minor modifications to some of the
+        classes. For Earth Soldiers, armor shards now give 5
+        points of protection as opposed to 10. Rifle damage has
+        been decreased to 100, and reflection shots to 50. Strogg
+        Troopers' railgun now does 100 points of damage as well.
+        The Mortar takes a bit more skill to use than in past
+        versions. It still traverses the same arc, but you'll
+        have to lead your shots more, and land them closer to
+        your target. It can still reach where no other rocket
+        launcher can, and will still deliver a nasty concussive
+        blast to anyone close to the bomb when it lands. The dual
+        gatling guns are a bit less effective at longer ranges,
+        but can cover a wider swath at close to medium range. For
+        those who prefer a more old-school appearance, Earth's
+        gatling gun(s) can now switch the laser off as well. Just
+        set your color2 variable to &quot;0&quot; while an Earth
+        Soldier and it will deactivate your laser during
+        Free-For-All and Tournament matches. Arena Gladiators now
+        spawn with 100 health just like everybody else. We have
+        our own optional spawn protection system, and this helps
+        to ensure that everyone is in fairly equal footing after
+        respawning.<br>
+        <br>
+        Invunlerability has been modified as well. It is now
+        fully adjustable by the server for both direct hit and
+        splash hit damage protection. It can absorb all damage,
+        or a partial amount. By default it protects against 2/3
+        of all damage given. This means you CAN kill a player
+        with the invulnerability artifact, much like you can kill
+        someone with the Battle Suit in normal Quake 3 gameplay,
+        but you'll still have a fairly tough time doing so. This
+        does not affect spawn protection. A spawn protected
+        player is always fully invulnerable until he or she
+        discharges a weapon or the timer expires. In addition,
+        invulnerable players can no longer be set on fire. They
+        can still take direct damage from the Napalm Launcher.<br>
+        <br>
+        You can now disable the visual kickback on some of the
+        weapons. This is primarily intended to help those with
+        low framerates or who have problems with motion sickness
+        during play. We recommend leaving it enabled to get the
+        full experience during gameplay.<br>
+        <br>
+        You can now selectively disable the dynamic lights on the
+        Doom plasma rifle.<br>
+        <br>
+        Map rotation has been changed again to work a bit more
+        intuitively from our last build. (This will be covered
+        under the Server Setup section of the manual as well.)
+        Generations Arena now supports list-style map rotation
+        files, as well as the old Q3 way of doing things. By
+        default, maplists are enabled. There are four main
+        default map rotation files, located in the
+        &quot;rotations&quot; subfolder. Along with these are
+        several sample gametype rotations for custom play. The
+        main rotation files are as follows:<br>
+        <br>
+        gen_ffa_maplist.cfg<br>
+        gen_tourney_maplist.cfg<br>
+        gen_teamdm_maplist.cfg<br>
+        gen_ctf_maplist.cfg<br>
+        <br>
+        Maplist files MUST end in .cfg or they will not properly
+        load. This is due to how Quake3.exe handles text data.
+        For clarity's sake, all maplists end in _maplist.cfg to
+        differentiate them from executable config files. Maplists
+        can be kept either in your generations folder, or the
+        rotations sub-folder. Generations Arena will look in both
+        places when attempting to load a maplist into memory, so
+        you don't have to specify a path, just the name of the
+        file. After a gametype change is issued, the new maplist
+        will load into memory prior to level exit. If you've
+        requested a specific map after requesting a gametype
+        change this map will take precedence over the maplist.<br>
+        <br>
+        Note these are now a list-style setup. In addition,
+        server commands can be issued upon map execution by
+        encapsulating them with brackets, as follows:<br>
+        <br>
+        mapname<br>
+        {<br>
+        fraglimit 20<br>
+        timelimit 0<br>
+        dmflags 64<br>
+        }<br>
+        <br>
+        You can include up to 32 commands, which will execute
+        immediately preceeding the map's loading. This allows you
+        to customize maps for number of players, timelimit,
+        fraglimit, capturelimit, dmflags, genflags, etc. We do
+        not recommend gametype changes or maplist changes to be
+        issued from within a maplist. A sample file is included
+        in the rotations folder to demonstrate how this system
+        works in full.<br>
+        <br>
+        So what's the advantage of this system? First, you can
+        specify any maplist using the maplist cvars (specified in
+        the cvars section of this update). That means you don't
+        have to run the same maps over and over, or write complex
+        vstr statements that are prone to mistakes. Just change
+        the cvar to point to the maplist you want, and those are
+        the maps you'll play. You do have to specify an initial
+        map using the &quot;map&quot; command at server start,
+        but after that the game will load whatever maps you've
+        ordered. All you have to do is write an initial config to
+        set timelimit, fraglimit, etc, call the map, and it'll
+        take care of itself. We've included some default .cfg's
+        that you can use for quick server setup. Just exec them
+        on server initialization:<br>
+        <br>
+        gen_ffa.cfg<br>
+        gen_tourney.cfg<br>
+        gen_teamdm.cfg<br>
+        gen_ctf.cfg<br>
+        <br>
+        Please note that unlike .99e, these do NOT automatically
+        execute on gametype change! These are intended for a
+        server admin to execute upon server start. Only the map
+        rotation file is automatically parsed on gametype change.<br>
+        <br>
+        We've also included several class-specific gametype
+        configs located in the rotations subdirectory. For
+        example, if you wanted to create a Doom Deathmatch-style
+        server, running only Doom-themed maps with only Doom
+        Warriors allowed, just issue the following command at
+        server start:<br>
+        <br>
+        exec rotations/doom_ffa.cfg<br>
+        <br>
+        This makes it easy for a server admin or someone with
+        rcon to set up a specific gametype and take advantage of
+        Generations Arena's customizable nature. In addition, the
+        list-style system also allows better control over how the
+        maps cycle. Instead of playing the same maps over and
+        over, in the same order, you can set the server to pick a
+        random point in the mapcycle to begin, or randomize the
+        mapcycle completely. This adds more variety to the
+        gameplay.<br>
+        <br>
+        Commands and Cvars<br>
+        --------------------------------------------<br>
+        <br>
+        g_usemaplists - cvar to enable or disable use of rotation
+        files.<br>
+        0 - disable loading of map rotation files.<br>
+        1 - enable loading of map rotation files<br>
+        <br>
+        g_ffamaplist - specifies which maplist is loaded during
+        FFA play. Default &quot;gen_ffa_maplist.cfg&quot;<br>
+        g_tourneymaplist - specifies which maplist is loaded
+        during FFA play. Default
+        &quot;gen_tourney_maplist.cfg&quot;<br>
+        g_teamdmmaplist - specifies which maplist is loaded
+        during FFA play. Default
+        &quot;gen_teamdm_maplist.cfg&quot;<br>
+        g_ctfmaplist - specifies which maplist is loaded during
+        FFA play. Default &quot;gen_ctf_maplist.cfg&quot;<br>
+        <br>
+        <br>
+        g_mapsort - controls how maps cycle when maplists are
+        enabled.<br>
+        0 - Normal map order.<br>
+        1 - Random start point. Maps will cycle normally, but
+        from a random start point in the list.<br>
+        2 - Randomized map order. No map will repeat until all
+        maps have been played, then they will be shuffled again.<br>
+        <br>
+        <br>
+        Added cvars for invulnerability control:<br>
+        g_invulnFactor<br>
+        g_invulnSplashFactor<br>
+        <br>
+        cg_dlightplasma - enables/disables Doom plasma dynamic
+        lights. Default 1 (enable).<br>
+        cg_weaponkick - enables/disables viewkick on Strogg/Earth
+        weapons. Default 1 (enable).<br>
+        <br>
+        <br>
+        ********************************************<br>
+        List of changes<br>
+        ********************************************<br>
+        <br>
+        Here is a full list of changes from 99e to 99f, including
+        many bug fixes.<br>
+        <br>
+        Small team huds for Doom and Slipgate fixed.<br>
+        PORTAL surfaces fixed.<br>
+        Stormatorium's sky fixed again.<br>
+        Heavy Chaingun cg_predictitems with ammo pickup behavior
+        for Doom Warriors fixed.<br>
+        Heavy Chaingun no longer gets stuck while running out of
+        ammo.<br>
+        Discharging into slime and lava printing wrong obit for
+        victims fixed.<br>
+        Strogg and Slipgate waterlevel handling for viewheights
+        fixed. This was preventing Slipgaters from jumping in
+        shallow water.<br>
+        Changed execing of map rotation configs to scripted
+        list-style arrangement.<br>
+        Added &quot;g_mapsort&quot; cvar to control rotation:<br>
+        0 - Normal map order<br>
+        1 - Random start map<br>
+        2 - Randomized map order<br>
+        Fixed spamming of &quot;This model cannot be used for
+        this class. Forcing default&quot; at random during Team
+        play.<br>
+        Fixed bots having incorrect team data after switching
+        from FFA/Tourney to TeamDM/CTF.<br>
+        Added &quot;g_usemaplists&quot; cvar to control rotation.
+        (0 disable, 1 enable)<br>
+        Added g_ffamaplist cvar to specify FFA maplist<br>
+        Added g_tourneymaplist cvar to specify Tourney maplist<br>
+        Added g_teamdmmaplist cvar to specify TeamDM maplist<br>
+        Added g_ctfmaplist cvar to specify CTF maplist<br>
+        Fixed &quot;Onfire&quot; shader not rendering for
+        spectators following a player or during demo playback.<br>
+        Players no longer catch fire while invulnerable.<br>
+        Fixed deferred models not loading during warmup at player
+        death.<br>
+        Removed accuracy checking for all melee weapons.<br>
+        Fixed menu problem with driverinfo page printing a shader
+        error.<br>
+        Fixed server browser list not displaying empty and full
+        servers.<br>
+        Changed default server browser option from local to
+        internet<br>
+        Fixed LSOV icon bleeding through solids with
+        cg_simpleitems 1.<br>
+        Increased the horizontal spread on dual gatling guns from
+        350 to 500. (This affects the individual guns
+        independantly)<br>
+        Increased spacing on dual gatling guns from 16 to 20
+        units.<br>
+        Increased mortar refire time from 1000 ms to 1200 ms.<br>
+        Changed mortar direct hit damage from 125 to 100 + a
+        random from 0 to 20 (Q1 and Q2-style direct hit damage).<br>
+        Forced com_hunkmegs to a min 128 in UI.<br>
+        Fixed out of ammo icons for Earth, Doom, Slipgate, and
+        Strogg Troopers.<br>
+        Changed out of ammo behavior Doom Combat Shotgun when
+        down to one shell.<br>
+        Changed weapon switch behavior for Doom Heavy Chaingun
+        and Plasma Rifle when firing.<br>
+        Changed weapon switch behavior for Strogg Troopers
+        Chaingun and Hyperblaster when firing.<br>
+        Changed maplist folder to subfolder &quot;rotations&quot;<br>
+        Tweaked internal version number.<br>
+        color2 0 now turns off gat laser.<br>
+        Modified mortar flight path to keep old flight trajectory
+        dynamics, even at slower missile speed.<br>
+        Reduced Earth's shard pickup from 10 to 5.<br>
+        Fixed &quot;nextmap&quot; cvar being set in q3config.cfg.
+        This was bypassing the menu load and triggering a level
+        load at startup.<br>
+        added cg_dlightplasma cvar to enable/disable Doom plasma
+        dynamic lights. Default 1 (enable).<br>
+        added cg_weaponkick cvar to disable viewkick on
+        Strogg/Earth weapons. Default 1 (enable).<br>
+        Hand Grenade splash calculating wrong for expired timer
+        fixed.<br>
+        mortar flight slowed to 1200 units and radius reduced to
+        160.<br>
+        Changed Arena spawn health to 100 from 125.<br>
+        Added cvars for invulnerability control:<br>
+        g_invulnFactor<br>
+        g_invulnSplashFactor</font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        New Features for v0.99e<br>
+        ********************************************</font></p>
+        <p><font size="1" face="Verdana">This is a list of new
+        additions and dramatic changes for 99e.<br>
+        <br>
+        <br>
+        General Features<br>
+        --------------------------------------------<br>
+        Version 0.99e has had many changes over 0.99d, and many
+        of those are internal to the programming. You won't see
+        them, but the game is even more solid than 0.99d was.
+        We've fixed a lot of bugs and added a few new features
+        and commands. Here is a list of some the newer features:<br>
+        <br>
+        We've added many new item models, including powerups for
+        every class, new armor models, and some new weapon models
+        for our Slipgaters. There is still some work to be done
+        in this department, and animations are still forthcoming
+        for a future release, but in the mean time enjoy the
+        eyecandy.<br>
+        <br>
+        Each Generation now has its own customized HUD display,
+        and customized HUDs for teamplay.<br>
+        <br>
+        Map rotation has been improved upon. There are now four
+        files that control rotation:<br>
+        <br>
+        gen_ffa.cfg<br>
+        gen_tourney.cfg<br>
+        gen_teamdm.cfg<br>
+        gen_ctf.cfg<br>
+        <br>
+        Any time the g_gametype variable changes the appropriate
+        rotation will execute at the next map load. In this way
+        if a player wishes to change the game type the server
+        will not lose map rotation after the gametype changes.
+        Later, toward our 1.0 version we intend to incorporate a
+        list-style map rotation without the need of vstr
+        arguments, as well as a rotation randomizer so servers
+        can have a bit more variety in what order the maps cycle.
+        We may even release a patch sometime following .99e's
+        release just for this purpose.<br>
+        <br>
+        The Arena Gladiators' BFG has been completely
+        re-engineered with a brand new effect. Why? We've done
+        our best to not tinker with the normal Quake 3 player
+        mode as this is a part of the entire Generations Arena
+        gameplay theme, however we've had numerous complaints
+        about the original Q3 BFG. None of the regular players
+        liked it, and it had too much of a &quot;no-skill
+        spamcannon&quot; feel to it as opposed to feeling like a
+        real BFG when stacked next to the Doom Warriors' BFG9000
+        and Strogg Troopers' BFG10K. The old version is still
+        available via dmflags, but we think most players will
+        appreciate the new version. As for what it does, shoot it
+        and see for yourself!<br>
+        <br>
+        Strogg Troopers now have the ability to hold their
+        weapons either left-handed, right-handed, or centered,
+        just like in Quake 2. This is controlled by the
+        &quot;hand&quot; cvar as outlined below in the &quot;New
+        Cvars&quot; section. In addition to left, right and
+        center, you have three options for center handedness. You
+        can have your shots centered without the weapon drawn, as
+        in Quake 2, or you can position the weapon model left or
+        right handed with the shots centered. In this way you do
+        not have to sacrifice weapon visibility for accuracy.
+        Handedness affects only weapon models viewed from
+        first-person due to constraints in dealing with the
+        rendering of player models.<br>
+        <br>
+        A new teamplay function has been added to this version -
+        class-based teams. In any team game (g_gametype 3 or 4)
+        if you include 64 in the Genflags variable, class-based
+        teams will be enabled. Red Team will be one player class,
+        Blue Team will be another. These are controlled with the
+        cvars g_redteam and g_blueteam. Ever get an itch to try a
+        Doom vs. Slipgate grudge match? How about Strogg Troopers
+        vs. Arena Gladiators in a heated game of Capture the
+        Flag? These variables, along with the genflag setting,
+        enable this functionality. These are also fully voteable,
+        so as long as the server allows voting you can callvote
+        dmflags, genflags, g_redteam and g_blueteam to set up any
+        game you want!<br>
+        <br>
+        We've redesigned the Team scoreboards to allow more
+        players on larger teams to be visible at once. Have a
+        terrain CTF map with 16 people playing? Not a problem!
+        Everyone should be visible in a team game now, and the
+        new side-by-side format is a tremendous improvement over
+        our old above-and-below design. All the scoreboards now
+        show the specific Generation any player is using at the
+        time by means of a small head icon. This does not show
+        the player's headmodel (since headmodels can be changed)
+        but rather the head of the &quot;iconic&quot; character
+        for that Generation: Sarge for Earth, Doom for Doom,
+        Ranger for Slipgate, Grunt for Strogg, and Visor for
+        Arena. The scoreboard also shows your handicap if you
+        have it set.<br>
+        <br>
+        Some weapons now colorize for teamplay with your team's
+        color. This includes railgun trails for both Strogg
+        Troopers and Arena Gladiators, as well as the plasma
+        projectiles for the Doom Warriors and the gatling gun
+        lasers for Earth Soldiers. In this way you can better see
+        whose team that death spiral belongs to, and if you
+        should duck for cover or assist in taking down an
+        escaping flag carrier.<br>
+        <br>
+        The Doom Plasma Rifle's color can now be enhanced with
+        your custom player colors! This is entirely optional and,
+        if left alone, will display the default blue. Enabled,
+        you can see everyone's unique plasma, or if you prefer,
+        make everyone else's plasma look like yours. You can even
+        have yours and yours alone render customized and have
+        everyone else's show as the default blue. This is
+        controlled with the cvar cg_customplasma. It will be
+        forced to your teams color in any teamplay game. The
+        plasma color is determined by the color2 cvar (railtrail
+        spiral/disc/impact point color)<br>
+        <br>
+        Earth Soldiers' Gatling Gun's laser now colorizes based
+        on your color2 variable, and also colorizes by team.<br>
+        <br>
+        Tournement mode, besides being fixed, has new
+        functionality as well. We've added a new cvar called
+        &quot;matchlimit&quot; to handle tournement map rotation.
+        To win a match you still have to either hit the fraglimit
+        or have the most frags when the timelimit runs out.
+        However, once any player has won the number of matches
+        specified by matchlimit the level will end and cycle to
+        the next map. Anyone wanting to run a dedicated
+        Tournament server can now do so. Let the 1 vs 1 action
+        begin!<br>
+        <br>
+        Our Strogg Troopers and Slipgaters have had a code
+        makeover on their missile weapons. Rockets and grenades
+        now fly, bounce, and roll 100% identically to their
+        respective counterparts in Quake 1 and Quake 2. All those
+        trickshots with grenades are now possible once again.<br>
+        <br>
+        Handicap and botskill values no longer reduce max health
+        and max armor capacity. They do affect weapon damage, but
+        not knockback. We felt this was more useful as a way for
+        experienced players to even things out for less
+        experienced players without losing weapon feel or having
+        to sacrifice health alongside damage potential. You can
+        set handicap down to 1 and bounce people around with
+        combo Slipgate rockets without worrying about it reducing
+        you to one hit point as well. Against bots this is even
+        more useful as you can practice on lesser skilled bots
+        while having to do the exact same damage as to a real
+        player.<br>
+        <br>
+        Our Fully Loaded mode has been modified to work as an
+        elimination-style setup. Rocket Arena players will be
+        familiar with this. You play until you're dead, then you
+        respawn with all weapons and ammo again. There are no
+        items or powerups on the level, nor do players drop
+        weapons or backpacks when dead, so the focus is on
+        fragging instead of item running. Unlike Rocket Arena,
+        gameplay is not match-based. You respawn as in normal
+        deathmatch, Tournament, or Teamplay modes. One critical
+        change is the ammo handling of the BFG's. In order to
+        prevent overuseage without eliminating the guns
+        altogether, the BFG9000, BFG10K, and Arena Gladiators'
+        BFG are ammo-limited to two shots (10 for the Arena BFG
+        if the old Q3 BFG dmflag is enabled). These will not
+        share ammo with the Plasma Rifle and hyperblaster in this
+        mode. Basically you get two shots from the big guns every
+        time you respawn, so don't expect to just spam BFG shots
+        mindlessly and get a lot of frags.<br>
+        <br>
+        Our Infinite Ammo mode was also changed to reflect the
+        fact that ammo is not needed on the map when this mode is
+        enabled. Weapons, health, and powerups will spawn if
+        infinite ammo is enabled, but ammo pickups will not. Grab
+        a gun - any gun - and go to town!<br>
+        <br>
+        Players now have the ability to disable the display of
+        alternate headmodels by using the cvar cg_headmodels. If
+        set to 0, custom headmodels are disabled. If set to 1,
+        custom headmodels are enabled. If you think custom
+        headmodels are distracting, or you just hate it when some
+        player decides to use a rather ugly combination just to
+        be &quot;cute&quot; then feel free to turn them off.<br>
+        <br>
+        Demo recording has again been enhanced on. If you forget
+        to issue a /stoprecord command at the end of a level the
+        game will automatically stop recording for you. It will
+        also automatically sense if you are recording a game
+        locally, as on a listen server, or if you're connected to
+        a remote server so that locally recorded demos don't
+        appear choppy. Please note that any demos recorded under
+        .99d or prior are NOT compatible with Generations v.99e
+        beta, and vice-versa.<br>
+        <br>
+        All classes now drop machinegun and single-shotgun based
+        weapons, and spawn support has been added for both these
+        weapon types as well. Don't shun these smaller guns, they
+        provide much-needed ammo for your base weapons and can be
+        a life-saver if low on ammo. While it may look a little
+        funny when that Arena gladiator dies and drops a
+        machinegun, that means extra bullets for just about
+        everyone. Doom Warriors will see a chainsaw which while
+        it doesn't give any ammo benefit it should give a little
+        tug at the heart strings. ;)<br>
+        <br>
+        Moving platforms interact much better with projectiles
+        and players in Generations. Grenades bounce off and ride
+        on top of rotating drums, ride up and down lifts, etc.
+        Dropped items explode harmlessly if squashed by a lift or
+        platform, and players (and corpses) ride around on just
+        about anything. Just be careful not to get squished
+        yourself.<br>
+        <br>
+        Everyone knows and loves the &quot;Holy Shit&quot;
+        announcer sound when someone almost caps that flag. Now
+        the entire server gets to hear it! If you hear that noise
+        you now what almost happened, and what DID happen, and
+        what is probably about to happen regardless. We don't
+        feel this gives any unfair advantage to either side since
+        it's fairly obvious where the other team intends to take
+        your flag. There's also another special case when this
+        can happen in any gameplay mode. We won't spoil it for
+        you though, you'll know it when and if it happens!<br>
+        <br>
+        We've added a boatload of new skins for the Doom and
+        Grunt models, along with a new skin for the Biker model
+        called Swine, a rather bloated SS Nazi reminiscent of all
+        the worst of that movement during WWII, and DeathKnight
+        for the Keel model. Along with this are three new bots -
+        Krusade for the Earth Soldiers using the Krusade skin,
+        Swine, and Deathknight. Enjoy, and expect a serious
+        pounding from these new contenders!</font></p>
+        <p><font size="1" face="Verdana">Commands and Cvars<br>
+        --------------------------------------------<br>
+        <br>
+        matchlimit - sets how many match wins are needed to
+        determine the winner in Tournament mode before advancing
+        the map cycle.<br>
+        <br>
+        cg_headmodels - enables or disabled custom headmodel
+        assignment. Changes to this cvar will not be visible on
+        clients with custom heads already set until those clients
+        change class, model, or a vid_restart/map change is
+        issued. Values are:<br>
+        <br>
+        0 - disabled<br>
+        1 - enabled (default)<br>
+        <br>
+        cg_customPlasma - controls rendering of the Doom Plasma
+        Rifle and accompanying plasma color. Values are:<br>
+        <br>
+        0 - Default Doom plasma. (default)<br>
+        1 - Custom plasma for all.<br>
+        2 - Self custom only.<br>
+        3 - Self custom for all.<br>
+        <br>
+        g_redteam, g_blueteam - restricts a team to the assigned
+        class when genflags 64 and g_gametype 3 or 4 are used in
+        conjunction with each other. Values are:<br>
+        <br>
+        &quot;Earth&quot; - Earth Soldiers<br>
+        &quot;Doom&quot; - Doom Warriors (g_redteam default)<br>
+        &quot;Slipgate&quot; - Slipgaters<br>
+        &quot;Strogg&quot; - Strogg Troopers (g_blueteam default)<br>
+        &quot;Arena&quot; - Arena Gladiators<br>
+        <br>
+        hand - first-person weapon model positioning for Strogg
+        Troopers.<br>
+        <br>
+        hand 0 - standard right handed (default)<br>
+        hand 1 - standard left handed<br>
+        hand 2 - center handed (no gun drawn)<br>
+        hand 3 - center handed (gun drawn on the right)<br>
+        hand 4 - center handed (gun drawn on the left)<br>
+        <br>
+        These variables have been present, but previously did not
+        function correctly:<br>
+        <br>
+        g_hookthrow - controls speed of grappling hook launch.
+        Values can vary, but here's some examples of common
+        speeds.<br>
+        650 - default speed.<br>
+        700 - Doom rocket speed.<br>
+        1000 - Slipgate rocket speed. (insanely fast!)<br>
+        <br>
+        g_hookpull - controls speed in which a player is reeled
+        in once the hook latches. Speeds are same as above.<br>
+        <br>
+        <br>
+        Changes to dmflags<br>
+        --------------------------------------------<br>
+        <br>
+        dmflags 1024 - enable old Q3 BFG. ( was &quot;no
+        spectators&quot; )<br>
+        <br>
+        <br>
+        <br>
+        Changes to genflags<br>
+        --------------------------------------------<br>
+        <br>
+        genflags 64 - enable class-based teams. This should not
+        be used with any other GENFLAGS setting.</font></p>
+        <p><font size="1" face="Verdana"><br>
+        ********************************************<br>
+        List of changes<br>
+        ********************************************<br>
+        <br>
+        Here is a full list of changes from 99d to 99e, including
+        many bug fixes.<br>
+        <br>
+        Slipgate grenades running wrong splash calculation when
+        detonating from expired timer fixed.<br>
+        Slipgate splash damage curve adjusted.<br>
+        Quad damage overdamaging for Doom and Slipgate
+        rocket/grenade splash fixed. <br>
+        ( Note: Strogg will still do this. Q2 had this bug
+        inherent in the damage code )<br>
+        Doom rocket projectile radius decreased.<br>
+        Damage increase on Earth Knife.<br>
+        Earth Knife and Slipgate Axe range errors corrected.<br>
+        Shooter-based Arena railtrails no longer cause system
+        hang with cg_oldrail 0, but will not render spiral trail.<br>
+        (This is due to the spiral railtrail code having a rather
+        terminal bug that is unfixable for shooters.)<br>
+        Tourney mode crash bug fixed. <br>
+        Demo playback not assigning the proper model while
+        following until a class change occurs fixed.<br>
+        Demo playback changing class_model assignments fixed.<br>
+        Class choice menu no longer displays during demo
+        playback.<br>
+        Fixed grapple switch issue with Earth, Doom, Strogg.<br>
+        Fixed grapple trail showing while hook-latched to a
+        surface.<br>
+        G_HookPull now works. Class based hook speeds added.<br>
+        Invulnerability respawn timer increased to 4 minutes.<br>
+        Scoreboard bug fixed<br>
+        Scoreboard no longer mirrors followed player's scores for
+        spectators.<br>
+        Scoreboard now shows icons for class (uses default class
+        model heads).<br>
+        Fixed nailgun /double shotgun ammo behavior.<br>
+        Corrected Slipgate and Strogg movement speeds.<br>
+        Client-side out of ammo switch check for nailgun fixed.<br>
+        Doom BFG pickup adding ammo past 600 cells fixed.<br>
+        TEAM scoreboard redesigned to show column format - more
+        players visible.<br>
+        g_hookpull and g_hookthrow defaulted to 650 now (Q2
+        speed)<br>
+        Handicap and botskill values no longer gimp health and
+        armor (affects weapon damage only).<br>
+        Changed railtrail colors for TEAM play.<br>
+        Customizeable Doom plasma added.<br>
+        Customizeable Gat lasers added.<br>
+        Corrected inconsistant hookdamage behavior.<br>
+        cg_customPlasma cvar added:<br>
+        0 - Default Doom plasma.<br>
+        1 - Custom plasma for all.<br>
+        2 - Self custom only.<br>
+        3 - Self custom for all.<br>
+        <br>
+        Increased bot think range for chainsaw aggression.<br>
+        Fixed bot item and ammo handling synchronicity issue.<br>
+        Fixed bot BFG non useage.<br>
+        Fixed bot Vengeance/Teleporter non useage.<br>
+        Fixed bot medkit non useage.<br>
+        Knockback now calculates before handicap damage offsets.<br>
+        Fixed Time Accelerator not working for Arena Gladiators.<br>
+        Fixed /kill not working properly with Disruptor Shield.<br>
+        Blue team member occasionally showing red teamskin fixed.
+        (The &quot;turncloak&quot; bug)<br>
+        Changed Fully Loaded mode to not spawn items.<br>
+        Changed Fully Loaded mode to give 2 BFG shots for Doom,
+        Strogg, and Arena (10 for Arena if the old BFG is
+        enabled).<br>
+        Changed Fully Loaded ammo useage to separate plasma/hyper
+        and BFG ammo supplies.<br>
+        Changed Fully Loaded mode to not drop weapons/backpacks
+        on player death.<br>
+        Changed Infinite Ammo mode to not spawn ammo pickups.<br>
+        Implemented class-based teams using the g_redteam and
+        g_blueteam cvars.<br>
+        Added cg_noheadmodel cvar for disabling headmodel
+        changes.<br>
+        Modified demorecord to not unset g_sync if it's a local
+        game.<br>
+        Modified demorecord to shut down demos at level
+        termination.<br>
+        Callvote genflags and/or dmflags not displaying the vote
+        string to the client fixed.<br>
+        Made &quot;Holy Shit&quot; a global event.<br>
+        Added item pickup routines for Boomstick and Machinegun
+        items.<br>
+        Boomstick and Machinegun items now drop upon player
+        death.<br>
+        Fixed spectator movement clip bug with door teleports.<br>
+        Modified Drop command so that only CTF techs and flags
+        are droppable unless sv_cheats 1 (exploit fix).<br>
+        Added new armor models.<br>
+        Added Strogg Adrenaline model.<br>
+        Repositioned 12 gauge model.<br>
+        Hardcoded r_znear to &quot;1&quot; to prevent visual
+        tearing for first-person models.<br>
+        Added new skins.<br>
+        Added new bots - Krusade, Swine, Deathknight.<br>
+        Lowered Slipgate ammo pickup values for shotgun and
+        boomstick weapon drops.<br>
+        Added matchlimit cvar for tourney mode to cycle map
+        rotation.<br>
+        Added display call for matchlimit to show at level load.<br>
+        Fixed scoreboard behavior for wins and losses under
+        tourney mode.<br>
+        Added 1 second death delay on loading deferred models.<br>
+        Changed Slipgate and Strogg viewheights to match Q1 and
+        Q2 viewheights.<br>
+        Added rocket jump hack for Strogg handedness.<br>
+        Added new armor icons for Earth and Doom<br>
+        All Q2 missiles now use Q2-style trajectory code.<br>
+        Removed an extraneous piece of grenade code that was
+        causing double prime events.<br>
+        Resized Q2 handgrenade projectile and tweaked some model
+        proporitons.<br>
+        Reworked all muzzle point calculations for Q2 weapons.<br>
+        Changed hyperblaster fire pattern to match Q2 and added
+        two fireframes.<br>
+        New grenade model for Q2 and Q1 launched grenades.<br>
+        <br>
+        &quot;hand&quot; cvar added, affects STROGG TROOPERS
+        ONLY:<br>
+        hand 0 - standard right handed<br>
+        hand 1 - standard left handed<br>
+        hand 2 - center handed (no gun drawn)<br>
+        hand 3 - center handed (gun drawn on the right)<br>
+        hand 4 - center handed (gun drawn on the left)<br>
+        <br>
+        Modified all Strogg weapons for handedness compatibility.<br>
+        Created view weapons for all strogg weapons for
+        handedness compatibility.<br>
+        Fixed hyperblaster and blaster missile fly sounds.<br>
+        Fixed excessively long weapon switch times when running
+        out of ammo with hyperblaster or chaingun.<br>
+        Projectiles now properly reflect off movers (visual
+        interpolation is a tad ugly at times with func_rotating).<br>
+        Projectiles are now properly pushed by movers. (eg:
+        Grenades get pushed around while on the ground)<br>
+        Movers will now carry grenades around on top without
+        prediction errors.<br>
+        Fixed wiewpane sprite offsets for Doom to work properly
+        with new single shotty position.<br>
+        Tweaked Doom rocket knockback.<br>
+        Corpse explosion bug fixed.<br>
+        Items blocking movers now explode.<br>
+        Fixed func_rotating movement prediction<br>
+        Fixed item jitter while being pushed by mover.<br>
+        Recoded Slipgate projectile functions to work identical
+        to Q1.<br>
+        Slipgate items and grenades now properly interact with
+        movers.<br>
+        Recoded Earth grenade-type projectile functions to work
+        properly with movers.<br>
+        Recoded Arena grenade-type projectile functions to work
+        properly with movers.<br>
+        Dropped items now interpolate smoothly when pushed by
+        movers.<br>
+        Fixed napalm not sticking to slime surfaces.<br>
+        Added Earth powerup models.<br>
+        Added Slipgate powerup models.<br>
+        Added Strogg powerup models.<br>
+        Added Doom powerup render code.<br>
+        Fixed strogg powerup shaders for left handedness.<br>
+        CTF techs respawn if crushed by a mover.<br>
+        &quot;Holy Shit&quot; noise now plays for all clients on
+        an &quot;almost capture&quot;.<br>
+        &quot;Holy Shit&quot; noise now plays if you do something
+        &quot;special&quot;. (sorry, no hints on this!)<br>
+        Dualgats will now fire the last round if you have only 1
+        bullet left.<br>
+        Fixed ladder climb speeds and made global for all
+        classes.<br>
+        Fixed flight speeds and made global for all classes.<br>
+        Spectator speed now ignores player class.<br>
+        Fixed crash bug with dedicated spectators.<br>
+        You can now shoot your own corpse.<br>
+        Fixed health not being copied from client to corpse
+        properly at respawn.<br>
+        If g_redteam or g_blueteam changes then players who are
+        the wrong class will be put into spectator state
+        following a map_restart.<br>
+        Partial class names are allowed for g_redteam and
+        g_blueteam (idiot-proofing).<br>
+        Fixed BFG9000 flash knocking players the wrong direction.<br>
+        Changed g_forceteambalance to only allow a 1 client
+        difference per team instead of 2.<br>
+        Removed code that could potentially cause rifle ricochet
+        to hiss.<br>
+        Fixed rifle reflecting off corpses.<br>
+        Made /class command idiot proof.<br>
+        Redesigned the Q3 BFG with a dmflag option for the old
+        one.<br>
+        Fixed mispelling of Earth soldier during class change.
+        (whoops!)<br>
+        Made &quot;matchlimit&quot; voteable.<br>
+        Made g_redteam and g_blueteam voteable.<br>
+        Changed medkit print message for Strogg to Adrenaline.<br>
+        Maded Lost Soul of Vengeance summon sound audible to
+        other clients.<br>
+        Fixed flight sound not playing when a weapon with a hum
+        noise was idle (silent flight bug).<br>
+        Added new class-based HUD files.<br>
+        Added team-based HUD color functionality<br>
+        Fixed HUD behavior with spectating clients<br>
+        Fixed Strogg railgun shooter print bug.<br>
+        Changed Arena BFG shooter behavior to reflect the new BFG
+        and added a new shooter ent for the old BFG.<br>
+        Implemented Doom powerup spheres and Earth berserker
+        model.<br>
+        Fixed damage to spectator bug (rare).<br>
+        Doom chaingun refire behavior tweaked.<br>
+        Fixed backward handicap cycle bug.<br>
+        Corrected System menu bug with &quot;Sync Every
+        Frame&quot; option.<br>
+        Corrected ingame system menu bug with &quot;Compressed
+        Textures&quot; not reporting correctly.<br>
+        <br>
+        UI menu options added:<br>
+        Added rconpassword to Create Server menu.<br>
+        Added g_redteam and g_blueteam options to Create Server
+        menu.<br>
+        Added cg_customPlasma cvar to Options menus.<br>
+        Added cg_headmodels cvar added to Options menus.<br>
+        Added nextTeamMember and prevTeamMember bind options to
+        Misc controls menu.<br>
+        Added &quot;Extreme&quot; and &quot;Enhanced&quot; values
+        to Geometric Detail option under System menu.<br>
+        <br>
+        Added auto-rotation execing for gameplay mode changes:<br>
+        <br>
+        gen_ffa.cfg<br>
+        gen_tourney.cfg<br>
+        gen_teamdm.cfg<br>
+        gen_ctf.cfg<br>
+        <br>
+        forced r_maxpolys 8192 in autoexec.cfg<br>
+        forced r_maxpolyverts 32768 in autoexec.cfg</font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        New Features for v0.99d<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">This is a list of new
+        additions and dramatic changes for 99d.<br>
+        </font></p>
+        <p><font size="1" face="Verdana">General Features<br>
+        --------------------------------------------<br>
+        Version 0.99d has had many changes over 0.99c, and many
+        of those are internal to the programming. You won't see
+        them, but the game is even more solid than 0.99c was.
+        We've fixed a lot of bugs and added a few new features
+        and commands. Here is a list of some the newer features: </font></p>
+        <p><font size="1" face="Verdana">The &quot;Large
+        map&quot; load bug has been fixed. This was due to a
+        pointer glitch and was corrected during the streamlining
+        process of the client-side program code. Maps that failed
+        to load under v0.99c should load under v0.99d. This has
+        been tested without any failures to date. Known maps
+        affected included Gen-q2dm1 and painfromspain. </font></p>
+        <p><font size="1" face="Verdana">The menu system now
+        supports model and skin selection for each class. The
+        main setup screen allows you to cycle through each
+        generation and select which model and skin you would like
+        to use whenever you become that Generation in play.
+        Changes will be reflected the next time you join a
+        server. Choosing a new model or skin while in gameplay
+        will be noticeable as soon as you die or bring up the
+        scoreboard. In Team games, only the skins for the team
+        you are currently with will be visible. If you have not
+        selected a team or you are at the main setup screen this
+        will default to Red but will display the proper team
+        color once you join the game. </font></p>
+        <p><font size="1" face="Verdana">We've added Crosshair
+        Health functionality back into Generations. This has been
+        missing from Quake 3 for some time now. This option is
+        selectable through the Game Options portion of the Setup
+        menu. </font></p>
+        <p><font size="1" face="Verdana">Dynamic light controls
+        have been added to the menu system under Game Options. If
+        you haven't been playing with dynamic lights turned on
+        you're missing some really sweet eye candy! </font></p>
+        <p><font size="1" face="Verdana">Demo recording is now
+        possible regardless of whether or not the server is
+        running g_synchronousclients 1. The new /demorecord
+        command is explained in detail below. </font></p>
+        <p><font size="1" face="Verdana">The Doom model has
+        received an extra skin as well as a new head! You can
+        select to see through his facemask or remove the helmet
+        entirely, or you can stay with the classic Id design with
+        the non-see through faceplate. </font></p>
+        <p><font size="1" face="Verdana">We've added in some new
+        obituaries for lava, slime, and drowning, and brought
+        back some old ones, too. The environmental hazard damage
+        behavior has also been modified to function as it did in
+        Quake 2. We felt the damage behavior for slime and lava
+        was far too severe in Quake 3 so this has been modified
+        across the board for all classes. You'll like the change.
+        </font></p>
+        <p><font size="1" face="Verdana">The Arena Gladiator and
+        Strogg Trooper bots now have their own custom railgun
+        colors. Pay attention to the color on that spiral! </font></p>
+        <p><font size="1" face="Verdana">Server-side spawn
+        protection has been added. This is controlled by the
+        g_spawnprotect variable. Spawn protection remains until
+        either the timer expires, fire a weapon, or suffer an
+        inescapable death such as being squished or falling into
+        the void. </font></p>
+        <p><font size="1" face="Verdana">Simple items icons have
+        been added for all classes. If you prefer to keep it
+        simple then simple is how we've kept it. Weapons that
+        share ammo typically get the same colored icons or very
+        similarly colored. The ammo icon color will usually match
+        the appropriate weapon color, and the icons were made as
+        intuitive as possible. There should be no confusion about
+        which ammo type you're picking up with Simple Items in
+        use. </font></p>
+        <p><font size="1" face="Verdana">Doom has a new armor
+        system, more in line with the armor system in the
+        original Doom. While the pickup quantities are half of
+        what they were in Doom (same thing we did with
+        Slipgaters) the absorption behavior is the same. This was
+        somewhat of a balancing issue as well as bringing things
+        in line with the original game. The colors are still
+        yellow and red instead of green and blue for the moment.
+        This will change later. </font></p>
+        <p><font size="1" face="Verdana">Picking up weapons has
+        become a bit more consistant as well. Our new weapons
+        pickup system no longer penalizes you for grabbing ammo
+        before you grab a gun. If you don't have a weapon you
+        will be given the weapon's normal ammo amount regardless
+        of how much ammo you have currently. Otherwise if you're
+        out of ammo you'll be brought back to the minimum
+        quantity. Camping a gun when you've got plenty of ammo
+        will result in getting exactly 1 unit of ammo regardless
+        of what you're packing. Guns dropped by other players
+        will always be loaded, however, so be sure to pick them
+        up whenever you can. </font></p>
+        <p><font size="1" face="Verdana">Commands and Cvars<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">Demorecord [demoname] </font></p>
+        <p><font size="1" face="Verdana">Records a demo. If
+        demoname is not specified it will record to demoxxxx,
+        where xxxx is a number that will increment with each new
+        recording. This is primarily for recording demos when
+        playing a game on the net or a LAN where the recording
+        computer is not hosting the game. If playing a local bot
+        match or hosting a as a listen server it will result in a
+        choppy demo. If you are playing with bots or are hosting
+        a LAN on a listen server we recommend setting
+        g_synchronousclients 1 and using the &quot;Record&quot;
+        command. </font></p>
+        <p><font size="1" face="Verdana">kill - kills you
+        normally. </font></p>
+        <p><font size="1" face="Verdana">We changed the /kill
+        command to just make you die now. </font></p>
+        <p><font size="1" face="Verdana">gib - gibs you. </font></p>
+        <p><font size="1" face="Verdana">If you want to suffer a
+        full-body explosion just type /gib and you will. (This is
+        the same as the normal Q3 /kill command).<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Added cvars: </font></p>
+        <p><font size="1" face="Verdana">g_spawnprotect - Spawn
+        protection. Options are: </font></p>
+        <p><font size="1" face="Verdana">0 - No protection<br>
+        1 or higher - Time in seconds that spawn protection lasts
+        </font></p>
+        <p><font size="1" face="Verdana">We recommend using a low
+        number between 3 and 5. That's usually enough time to get
+        moving and grab a weapon if you spawn in the middle of an
+        intense fight. This is a server-side cvar and cannot be
+        voted. </font></p>
+        <p><font size="1" face="Verdana">The dynamic lighting
+        variables have been available from the console, but they
+        are now available through the menu system Options are: </font></p>
+        <p><font size="1" face="Verdana">cg_dlightLevel - This
+        variable gives players greater value over dynamic light
+        levels. It has no effect if dynamic lights are disabled. </font></p>
+        <p><font size="1" face="Verdana">0 - basic. Shows dynamic
+        lights for muzzle flashes only.<br>
+        1 - low. Adds dynamic lights for explosions and powerup
+        glows.<br>
+        2 - medium. Adds primary lights for missiles, and
+        secondary explosion lights for BFG's.<br>
+        3 - high. Adds secondary missile lights for all missiles
+        except the Doom plasma rifle.<br>
+        4 - extreme. Adds secondary missile lights on the Doom
+        plasma rifle </font></p>
+        <p><font size="1" face="Verdana">cg_dlightLightning -
+        Another dynamic variable which dynamic light spawns on
+        the Slipgate lightning trail. </font></p>
+        <p><font size="1" face="Verdana">0 - Off.<br>
+        1 - Low. Draws one light every 4 segments. Larger light
+        radius, slightly dimmer.<br>
+        2 - High. Draws one light every 2 segments. Smaller light
+        radius, brighter, more energetic.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">cg_dlightFlame - Another
+        dynamic variable which controls dynamic light spawns on
+        the Earth Napalm. Lights always render 1 light for every
+        2 projectiles. </font></p>
+        <p><font size="1" face="Verdana">0 - Off.<br>
+        1 - Low. Dimmer light.<br>
+        2 - High. Brighter light, larger radius. </font></p>
+        <p><font size="1" face="Verdana">cg_crosshairhealth -
+        Changes the crosshair color to reflect how seriously
+        injured you are. Options are: </font></p>
+        <p><font size="1" face="Verdana">0 - off<br>
+        1 - on<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        List of changes<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">Here is a list of
+        changes from 99c to 99d, including many bug fixes. </font></p>
+        <p><font size="1" face="Verdana">Weapons rendering code
+        fully optimized.<br>
+        Crosshair Health now works and is correct for each armor
+        type.<br>
+        Added Doom Head model with see-through faceplate.<br>
+        New MOD messages for slime, lava, and gibbing added.<br>
+        Added railtrail colors for bots.<br>
+        Added UI functionality for per-class player model and
+        skin selection.<br>
+        Added &quot;demorecord&quot; command for async demo
+        recording.<br>
+        Fixed Q3 muzzle point calculation bug.<br>
+        Fixed &quot;model load fail&quot; messages for other
+        clients.<br>
+        Minor Strogg physics bug fixed.<br>
+        LSOV with spectator followmode fixed.<br>
+        Slipgate no longer drops a second backpack if the client
+        disconnects while dead.<br>
+        Mortar and hand-grenades restarting the invis cycle for
+        Earth Soldiers predicted client fixed.<br>
+        Client-side version check has been incorporated.<br>
+        Spectator follow mode killing off pending class changes
+        in spectator mode when running 3 second timer. - fixed.<br>
+        Grapple pull under water fixed.<br>
+        Flight speed under water fixed.<br>
+        Fixed the initial model deferment when joining a team on
+        an empty server.<br>
+        Medkit can now be activated at any time even if not
+        needed so LSOV can be grabbed.<br>
+        Added Spawn Protection. Timer is Server configurable.<br>
+        Appended team model to render team color skin in main
+        menu.<br>
+        Fixed minor font bug.<br>
+        Fixed ammo pickup bug with Doom Warriors class.<br>
+        Added simple items support and new ammo icons for each
+        class.<br>
+        Changed gametypes under &quot;start server&quot; to Q3
+        gametypes and not TA gametypes (currently defaulting to
+        CTF)<br>
+        Fixed Armor Check bug causing trigger_hurt to instagib
+        players occasionally.<br>
+        Bumped version to .99d.<br>
+        Fixed sky &quot;hall of mirrors&quot; with Stormatorium
+        map.<br>
+        Fixed bug with DAMAGE_NO_PROTECT not ignoring armor.<br>
+        Kill command now just kills you instead of gibbing.<br>
+        Added separate command, &quot;gib&quot;, for gib suicide.<br>
+        Grenade ammo now drops if you die with grenades ready if
+        you grenade ammo.<br>
+        Doom chainsaw spin angle interaction with buttons fixed.<br>
+        Falling damage sound handling fixed.<br>
+        Slime/lava now gibs bodies.<br>
+        Slime/lava damage sound handling fixed.<br>
+        Water pain and drowning sound handling fixed.<br>
+        Lava/Slime damage changed to Q2-style calculations.<br>
+        Armor pickup for Slipgate modified.<br>
+        Doom armor system implemented.<br>
+        Corrected Doom projectile radii.<br>
+        Modified drop command to be available only in Team play
+        or testing with /devmap.<br>
+        Renamed &quot;Uzi&quot; to &quot;Machinegun&quot;.<br>
+        Fixed grappling hook sound and muzzle flash bugs.<br>
+        Changed weapon pickup ammo additions.<br>
+        Fixed Slipgate backpack to remove dropped weapon ammo
+        quantity from backpack ammo count.<br>
+        Fixed ammo count mismatches in drop command.<br>
+        Changed drop command to toss loaded weapons.<br>
+        Changed drop command to disallow dropping current gun
+        (cheat fix).<br>
+        Re-added footsteps for Doom and Slipgate.<br>
+        Fixed grenade ammmo bug with Strogg.<br>
+        Made secondary plasma lights an independant dlight level
+        (vidlag).<br>
+        Fixed strogg rocket explosion color lights.<br>
+        Removed current doom invuln shader from 3rd person and
+        replaced with new simple shader shell.<br>
+        Fixed various energy shaders to work with
+        r_overbrightbits.<br>
+        Fixed doom invuln shader to work with r_overbrightbits 1
+        without washing out the map.<br>
+        Lessened dynamic light intensity when using
+        r_overbrightbits 1.<br>
+        Earth handgrenade explosion timing corrected.<br>
+        Slipgate Eyes model positioned to not bobble around so
+        much.<br>
+        Particle size on BFG10K explosion bug fixed.<br>
+        Muzzleflash bugs fixed.<br>
+        Fixed Q3 lightning gun spamming EV_FIREWEAPON (netcode
+        improvement).<br>
+        gen-q1dm1 map load causing Gen to fail with model
+        register errors fixed.<br>
+        <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">**************************************************<br>
+        Features added and bugs fixed for v0.99c and prior<br>
+        ************************************************** </font></p>
+        <p><font size="1" face="Verdana">The in-game server
+        browser is now fixed. It should report any Generations
+        servers it can find. Give it some time to scan, then hop
+        in a game. You can always add servers to your favorites
+        for the next time you want to play. </font></p>
+        <p><font size="1" face="Verdana">Custom model support has
+        been added on a per-class basis. Models will be
+        restricted to certain classes. Example: You can select
+        the TankJr model if you're Strogg class, but not if
+        you're Doom class. For which models are available for
+        each class, please check the Generations Arena Manual.
+        Please note these are currently restricted to the
+        existing models within Generations. Model changes will be
+        deferred to the scoreboard or player death, as in normal
+        Q3 gameplay, and will update immediately in spectator
+        mode unless you're following another player. Custom
+        models could be created for use with a specific class
+        later down the road. We do not encourage this at this
+        time as we still have new animation stances to add in.
+        Third party model support will be a feature in
+        Generations 1.0 and an SDK produced at that time. </font></p>
+        <p><font size="1" face="Verdana">Maps will now continue
+        to rotate even if a server is empty. This ensures there
+        will always be a good variety of maps in play at any
+        time, and you should almost never connect and see the
+        game sitting at a scoreboard anymore! </font></p>
+        <p><font size="1" face="Verdana">BOTS now work properly
+        for Tournament mode. Feel like a little 1 vs 1 practice?
+        Not a problem. </font></p>
+        <p><font size="1" face="Verdana">We've added an option to
+        choose either Additive dynamic lighting effects or
+        standard Quake 3 dynamic lights. See the &quot;New
+        Commands and Cvars&quot; section for details. Additive
+        dynamic lights work better to light up dark areas in a
+        more realistic manner, whereas Quake 3's standard
+        &quot;mutiply&quot; lighting tends to make bright areas
+        brighter and not light dark areas. </font></p>
+        <p><font size="1" face="Verdana">New ammo and health
+        boxes have been modeled and added in. </font></p>
+        <p><font size="1" face="Verdana">We've added voting
+        ability for dmflags and Genflags. Want a Doom vs Slipgate
+        game with all weapons? No problem. See the Commands and
+        Cvars section for details. </font></p>
+        <p><font size="1" face="Verdana">Map-based shooters have
+        been added for every conceivable weapon, from a blaster
+        bolt to a BFG, including Q2-style lasers and even Q1
+        style lavaballs. A SDK and some sample maps will be
+        forthcoming for this.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Commands and Cvars<br>
+        --------------------------------------------<br>
+        A few new commands and cvars were added for 99c. Some
+        were also changed. Please take note.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Addbot </font></p>
+        <p><font size="1" face="Verdana">addbot - [botname]
+        [skill] [team] [msec delay] [altname] </font></p>
+        <p><font size="1" face="Verdana">Adds a bot to the game.
+        &quot;Skill&quot; represents the bot's skill, from 1 to
+        5. Bots no longer need to have their class specified as
+        in v.99b, this is automatically assigned by the game.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Fmodel - [model/skin] </font></p>
+        <p><font size="1" face="Verdana">&quot;Full Model&quot;
+        command. It works the same way as the &quot;model&quot;
+        and &quot;team_model&quot; commands, except it sets
+        teamplay, headmodels, and FFA models all at the same
+        time. You like &quot;Doom/red&quot; for FFA, teamplay,
+        and don't feel like messing with headmodels? Just type
+        &quot;/fmodel doom/red&quot; from either ffa or teamplay.
+        Please note that if you prefer to use a separate team
+        model or head model you will still have to set these
+        manually. Please note that models MUST be set from the
+        console for now. The UI will support model changes later.
+        </font></p>
+        <p><font size="1" face="Verdana">Added cvars: </font></p>
+        <p><font size="1" face="Verdana">Since Generations 99c
+        now features support for models in each class, we have
+        included &quot;model memory&quot; for each class.
+        Whenever you return to a class you will have the same
+        model and skin from the last time you used it. These are
+        set automatically when you select a model in the game.
+        Say you were switch to the &quot;crash/blue&quot; model
+        as a Doom Warrior. You then hop over to Slipgaters for a
+        while, and decide to rejoin the Doom Warriors. You'll be
+        right back to using &quot;crash/blue&quot; as a Doom
+        Warrior again. Teamplay models are remembered separately
+        from FFA and tourney. Here are the cvars for each class's
+        model memory. These can be set manually but it is advised
+        to let the game handle this. </font></p>
+        <p><font size="1" face="Verdana">earth_model<br>
+        doom_model<br>
+        slipgate_model<br>
+        strogg_model<br>
+        arena_model </font></p>
+        <p><font size="1" face="Verdana">earth_teammodel<br>
+        doom_teammodel<br>
+        slipgate_teammodel<br>
+        strogg_teammodel<br>
+        arena_teammodel </font></p>
+        <p><font size="1" face="Verdana">cg_dlighttype - controls
+        the behavior of dynamic lights. Options are: </font></p>
+        <p><font size="1" face="Verdana">cg_dlighttype 0:
+        default. Q3 standard &quot;multiply&quot; dynamic lights<br>
+        cg_dlighttype 1: additive. Lights work in dark places,
+        much brighter. Might wash out textures a bit.<br>
+        cg_dlighttype 2: additive + multiply. Uses 2 dynamic
+        lights to light up better and not lose texture detail. </font></p>
+        <p><font size="1" face="Verdana">Option 2 is recommended
+        only for VERY fast video cards. It also limits the number
+        of lights that can be added to the scene. It is best used
+        with lower cg_dlightlevel values, such as the
+        &quot;muzzle flashes only&quot; setting. Use this cvar in
+        conjunction with cg_dlightlevel. </font></p>
+        <p><font size="1" face="Verdana">DMFLAGS have been
+        changed to reflect a new setup as well. If you're having
+        trouble please check your autoexec.cfg file. </font></p>
+        <p><font size="1" face="Verdana">DMFLAGS </font></p>
+        <p><font size="1" face="Verdana">No Health 1<br>
+        No Powerups 2<br>
+        No Armor 4<br>
+        No Falling 8<br>
+        Fully Loaded 16<br>
+        Infinite Ammo 32<br>
+        Powerups drop 64<br>
+        Spawn Farthest 128<br>
+        Force Respawn 256<br>
+        Fixed FOV 512<br>
+        No Spectator 1024<br>
+        Enable CTF Techs 2048<br>
+        Allow Grapple to Sky 4096<br>
+        Allow Grapple 8192<br>
+        Offhand Grapple 16384<br>
+        No Footsteps 32768 </font></p>
+        <p><font size="1" face="Verdana">&quot;No Spectator&quot;
+        has been disabled and will probably be changed to a
+        different function later. </font></p>
+        <p><font size="1" face="Verdana">/callvote dmflags # will
+        allow voting on the server if g_allowvote is enabled<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">GENflags - used to
+        restrict certain classes. If a player attempts to choose
+        a restricted class, they will be unable to. Default value
+        is 0. Genflags are &quot;latched&quot; and any changes
+        will not take effect until the map cycles or a warmup
+        completes. If genflags are changed and your class is no
+        longer allowed you will be put back into spectator mode
+        and allowed to choose a new class. If random class is
+        required on a server you will automatically randomize
+        after a map change. Setting 63 (everything banned) has a
+        failsafe and will force back to the default 0. </font></p>
+        <p><font size="1" face="Verdana">0 - standard, all
+        classes allowed<br>
+        1 - No Earth<br>
+        2 - No Doom<br>
+        4 - No Slipgate<br>
+        8 - No Strogg<br>
+        16 - No Arena<br>
+        32 - No Random<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Single-class server
+        setup </font></p>
+        <p><font size="1" face="Verdana">62/30 - Earth Only<br>
+        61/29 - Doom Only<br>
+        59/27 - Slipgate Only<br>
+        55/23 - Strogg Only<br>
+        47/15 - Arena Only<br>
+        31 - Random Only </font></p>
+        <p><font size="1" face="Verdana">You can set up a server
+        to only allow one specific class, like only Doom Warriors
+        or only Earth Soldiers. Instead of figuring the values
+        all out by hand, we've done that for you. Either of the
+        two values listed will work as Random Class is
+        automatically disabled when only a single class is
+        permitted. While Arena-only may seem kind of pointless
+        (after all, why not just play Q3?) remember that you
+        still have access to Gen's other nifty features, like the
+        CTF techs and the Lost Soul of Vengeance. Setting 31
+        enables all 5 classes and forces randomized class, for
+        some REALLY chaotic action! </font></p>
+        <p><font size="1" face="Verdana">/callvote Genflags #
+        will allow voting on the server if g_allowvote is
+        enabled.<br>
+        <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">New team mode:<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">There is a new team
+        mode: Team Dedicated. This is a dedicated spectator mode
+        that is primarily designed for use in tournement play
+        when you only want to watch and not cycle into play, but
+        can be set at any time from the console. Players can step
+        into and out of line to play through the Join menu in
+        tourney.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        List of changes<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">Here is a list of
+        changes from 99b to 99c. Some changes might not have been
+        completely documented, but it's here for the curious. </font></p>
+        <p><font size="1" face="Verdana">Full code update to 1.32
+        compatibility<br>
+        Custom model/skin support based on player class<br>
+        Bots now auto-choose class based on model<br>
+        Headmodel support across all classes<br>
+        Implemented &quot;fmodel&quot; global model change
+        command. Works for FFA, Team, and CTF.<br>
+        Added &quot;Team Dedicated&quot; to replace &quot;Team
+        Scoreboard&quot;<br>
+        Respawn times for guns for Team Deathmatch are now set to
+        FFA respawn times by default<br>
+        Improved dynamic lighting code<br>
+        Slipgate pickup for Railgun changed to Super Nailgun.<br>
+        All projectile velocities and damage calculations for
+        Slipgate and Strogg corrected.<br>
+        All projectile velocities for Doom corrected<br>
+        Tweaked Slipgate grenade launcher<br>
+        Added Personal Teleporter back in. Now alternates spawns
+        with Lost Soul.<br>
+        Playerclass information stays persistant in tourney
+        matches<br>
+        Bots will now work with tourney mode<br>
+        Game now advances levels when no clients or only bots are
+        on the server. This prevents maps from hitching in the
+        intermission screen and keeps the mapcycle running.<br>
+        Bots no longer get kicked for bad password during level
+        advances if password set<br>
+        Lost Soul of Vengeance physics changed<br>
+        Lost Soul of Vengeance switched to 15 second activation
+        timer<br>
+        Hitbox on Soul increased and health boosted slightly<br>
+        Soul's flight speed slowed to a more reasonable pace.<br>
+        &quot;Rolling&quot; skull fixed.<br>
+        Player now see's through the skull's eyes when the soul
+        is chasing someone down.<br>
+        Nails no longer roll in flight.<br>
+        Vengeance now explodes when shot down instead of just
+        dying.<br>
+        Added interpolation to the soul's movement on the client.<br>
+        Launch vector on the soul changed to launch upwards.
+        Checks ceiling height and will adjust if too low to
+        compensate.<br>
+        Strogg, Earth, and Doom physics enhancements have been
+        made<br>
+        Strogg strafe-jumping speed increased slightly.<br>
+        Strogg jump corrected to Q2 jump physics.<br>
+        Strogg jump sound playing while spectator/noclip mode
+        fixed.<br>
+        Doom jump delay removed. He can now strafe jump about the
+        speed of a Q3 player. Still has limited air control away
+        from bouncepads.<br>
+        Earth jump distance increased. Strafejump speed about the
+        speed of a Q3 player.<br>
+        Secondary muzzle flash from dualgats spawning at map
+        origin has been corrected<br>
+        Bot information is now assigned using session data.<br>
+        Added Napalm launcher, mortar, mp5 models.<br>
+        New Earth invulnerability and Strogg invisibility effects<br>
+        Doom invulnerability effect fixed<br>
+        Visible range on BFG lasers corrected for predicted
+        client.<br>
+        Modified some ammo pickup quantities<br>
+        Changed default class config files to not set a model
+        each time they're exec'd.<br>
+        Modified chainsaw behavior<br>
+        Enum for &quot;CLASS_GLADIATORS&quot; was changed to
+        &quot;CLASS_ARENA&quot;<br>
+        Code now parses arena.cfg, not gladiator.cfg for class
+        changes. Class-change command will except either
+        &quot;class arena&quot; or &quot;class gladiators&quot;<br>
+        Changes of class while in spectator occur instantaneously
+        unless you're following another client.<br>
+        Added ammo boxes<br>
+        Added health boxes<br>
+        <br>
+        <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        New Features implemented for 99b<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">Commands and Cvars<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">A few new commands and
+        cvars were added and a few changed. Please take note. </font></p>
+        <p><font size="1" face="Verdana">Dmflags 2048 now ENABLES
+        ctf techs instead of DISABLING ctf techs. The
+        autoexec.cfg file and all gameplay.cfg files have been
+        modified to reflect this. Server admins - you'll need to
+        update any custom map rotation cfg's you have. If a level
+        loads with techs and you don't want them then subtract
+        2048 from the dmflags statement for that level's config.
+        To add techs just add 2048, simple as that. The reason
+        for this change was to simplify the handling of other
+        DMFlags such as fully loaded, infinite ammo, no health,
+        etc.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">New Cvars<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">cg_noPredictFlame 0 or 1<br>
+        cg_noPredictLightning 0 or 1<br>
+        cg_noPredictShaft 0 or 1 </font></p>
+        <p><font size="1" face="Verdana">Setting any of these to
+        &quot;1&quot; will render the stream effect from where
+        you really are on the server as opposed to your predicted
+        muzzle point. This renders the stream along the EXACT
+        damage path. It does disconnect the graphic from your
+        predicted player so the graphic will &quot;lag
+        behind&quot; but it is a good aid for high pingers to see
+        where they are really shooting. Setting to 0 renders
+        normal Q3-style. </font></p>
+        <p><font size="1" face="Verdana">cg_truelightning now
+        works for shaft as well as Q3 lightning. It also has been
+        fixed to render properly from third person. Bear in mind
+        this is really PREDICTED lightning and was only intended
+        for LAN games where there is minimal lag if any. If
+        cg_truelightning is set to 1 and cg_nopredictshaft is set
+        then cg_nopredictshaft takes precedence. Same goes for
+        cg_nopredictlightning. </font></p>
+        <p><font size="1" face="Verdana">New commands<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">flipweapon 1 - toggles
+        Doom chainsaw/fist<br>
+        flipweapon 3 - toggles Doom SSG/12 Gauge </font></p>
+        <p><font size="1" face="Verdana">The flipweapon command
+        is ONLY useable for the Doom Warriors class. Each weapon
+        can still be selected manually. Only 1 and 3 are valid
+        numbers. This command can be bound to any key. This is
+        bound in the doom.cfg file by default. This fixes the
+        weapon switch respawn bug (see bugfixes). </font></p>
+        <p><font size="1" face="Verdana">g_botsoff 1 or 0 </font></p>
+        <p><font size="1" face="Verdana">This requires a
+        map_restart. Setting to 1 freezes bots in place on spawn.
+        This is primarily a development tool. Server admins
+        should always have this set to 0 if they are running
+        bots. It is defaulted to 0 in the autoexec.cfg file.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Sgt. Blaze<br>
+        --------------------------------------------<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Sgt. Blaze has had a
+        face lift and is sporting a new look for his Barrett
+        M82A1 Sniper Rifle. He also has an all-new Napalm
+        Launcher code that is twice as devastating as the
+        original and a hundred times more net friendly. Earth
+        class is a force to be reckoned with, and now Blaze looks
+        every bit the true soldier he is.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Class.cfg System<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">The class.cfg system now
+        entirely client-side and should always exec properly for
+        the right class. There should be no more instances of
+        running the level as one class and having the keybinds of
+        another.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Weapon Switching<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">One major complaint from
+        .99a has been the weapon switch orders. This has been
+        improved radically. The guns for Earth, Doom, Slipgate,
+        and Strogg now cycle with weaponprev and weaponnext in
+        the order of the numbered keys that come with the default
+        class.cfg files. If you're Slipgate and wielding the
+        Boomstick then weaponnext will send you to the SSG, but
+        weaponprev will try the shaft, then RL, then GL, etc, in
+        that order. If you have weapon grapple that is counted
+        last, after hand grenades if any. Hand grenades follow
+        the BFG for Strogg and Napalm Launcher for Earth. This
+        applies to the WeaponNext and WeaponPrev commands for
+        Earth, Doom, Slipgate, and Strogg ONLY. Arena Gladiators
+        are unchanged and never had any issues there. With the
+        exception of the Doom chainsaw weaponnext and weaponprev
+        will not cycle you to a melee weapon. A cvar to allow
+        this might be added for 1.0, as well as an optional
+        safety on cycling to explosive weapons. Also note these
+        switch orders are hardcoded to match the default
+        numerical sequence in the .cfg files included in the
+        update. A custom switch order right now is beyond the
+        scope of this release and might be added to v 1.0 as well
+        as a customizeable Unreal-Tournament style weapon weight
+        system on a per-class basis. Here's the current weapon
+        order breakdown: </font></p>
+        <p><font size="1" face="Verdana">Earth<br>
+        -----<br>
+        Knife, Luger, MP-40, Mortar, Gatling Gun, Dual Gatling
+        Guns, Sniper Rifle, Napalm Launcher, Hand Grenades,
+        Weapon Grapple <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Doom<br>
+        ----<br>
+        Fist, Chainsaw, Pistol, 12 Gauge, Combat Shotgun, Heavy
+        Chaingun, Rocket Launcher, Plasma Rifle, BFG9000, Weapon
+        Grapple <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Slipgate<br>
+        --------<br>
+        Axe, Boomstick, Double Shotgun, Nailgun, Super Nailgun,
+        Grenade Launcher, Rocket Launcher, Shaft, Weapon Grapple <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Strogg <br>
+        ------<br>
+        Blaster, Shotgun, Super Shotgun, Machinegun, Chaingun,
+        Grenade Launcher, Rocket Launcher, Hyperblaster, Railgun,
+        BFG10K, Hand Grenades, Weapon Grapple <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">As you can see it's the
+        classic switch orders with a few minor changes. Weapon
+        grapple is added to the end of the switch list so that if
+        it's enabled on the server it shows in the weapon
+        rotation. Otherwise the orders match the default keyboard
+        number orders in the .cfg files for each class and
+        generally run from weaker to stronger. </font></p>
+        <p><font size="1" face="Verdana">Weaponnext cycles
+        forward through the list for whatever class you're in,
+        and weaponprev cycles backwards. The icons on the HUD now
+        reflect this new order as well. Out of ammo quantities
+        have been tweaked to show the circle-slash icon over the
+        ammo if you can't fire the gun, period. We'll use the
+        Doom list as an example here. If you have 39 cells and
+        switch guns the BFG9000 icon will have the little
+        &quot;no ammo&quot; icon over it, but the plasma rifle
+        will not. Same applies to having 1 shotgun shell and
+        looking at the Combat Shotgun. It will have a no-ammo
+        icon while the 12 Gauge will show as having ammo. Playing
+        with infinite ammo will never show the out of ammo icon
+        obviously. </font></p>
+        <p><font size="1" face="Verdana">Running out of ammo now
+        switches you to the most powerful gun in your inventory!
+        The game takes a look at the list and counts backward. If
+        you have a BFG (and enough ammo) that's what you'll
+        switch to when you run out of ammo from another gun. If
+        not it will keep counting backward until it hits
+        something shootable. If you run out and end up with the
+        chainsaw in view then rush 'em and pray, you're out of
+        everything including luck! Running out of ammo will never
+        auto-switch you to hand grenades or weapon grapple
+        (except Arena Gladiators) and will never switch Doom to
+        the fist (why go to fist when you have a chainsaw?).
+        Those must all be selected manually. </font></p>
+        <p><font size="1" face="Verdana">Dynamic lights were
+        added to the blaster and hyperblaster bolts. Light up the
+        level with a golden glow. </font></p>
+        <p><font size="1" face="Verdana">Collision detection has
+        been improved for some missile weapons, namely the two
+        BFG's. The big green ball is a bit harder to dodge in
+        close quarters. Brushing a passing BFG projectile will
+        make you wish you hadn't. </font></p>
+        <p><font size="1" face="Verdana">CTF techs have improved
+        player feedback. They play a &quot;denied&quot; sound if
+        someone who's not on your team grabs it before you do. If
+        you already have a tech in your possession then the sound
+        will not play. </font></p>
+        <p><font size="1" face="Verdana">Several of the weapons
+        have been &quot;delagged&quot;. This does not mean
+        &quot;unlagged&quot; in the senst that you put the
+        crosshair on someone and they die instantly when you have
+        300 ping. What this means is that they don't overload
+        your connection unnecessarily, making net play much more
+        friendly. The weapons included are: </font></p>
+        <p><font size="1" face="Verdana">Earth Napalm Launcher<br>
+        Earth gatling gun<br>
+        Earth Dualgats<br>
+        Doom Chainsaw<br>
+        Doom 12 Gauge<br>
+        Slipgate Boomstick<br>
+        Slipgate Shaft<br>
+        Strogg Chaingun<br>
+        Arena Gladiators Lightning Gun<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        Bugfixes<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">This is a list of
+        various fixes and changes from .99a to .99b. As you can
+        see we've been busy. Scroll through the list and see
+        what's been changed.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">General<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">Excessive spindown
+        delays for modem players fixed for hyper, plasmagun, and
+        Strogg chaingun.<br>
+        Excessive refire delay for modem players fixed for hand
+        grenades.<br>
+        Weapons not being selectible during spindown fixed.<br>
+        CG_autoswitch no longer switches to guns you don't have.<br>
+        CG_autoswitch no longer switches you if you're holding
+        attack down when you run over a weapon.<br>
+        Projectiles firing without a muzzle flash on spindown
+        weapons immediately following a spindown fixed.<br>
+        Muzzle flashes not showing or playing sounds on
+        non-predicted clients (players other than you) fixed.<br>
+        Quad sound on other clients not playing fixed.<br>
+        New and improved code handling for patterned hitscan
+        weapons.<br>
+        Fixed issue with jumppad physics states not being
+        communicated to the server from the client.<br>
+        Armor showing as red or yellow still when you were
+        completely out has been fixed.<br>
+        Map-based plasma shooters spawning napalm has been fixed.
+        </font></p>
+        <p><font size="1" face="Verdana">Weapon icons in the HUD
+        for teamplay now draw the proper class icons. <br>
+        Weapon icons now display properly for each class in
+        Simple Items mode.<br>
+        Note: Ammo icons still show Arena class ammo pickups,
+        same as the 3d models at present.<br>
+        Misspelling of Disruptor Shield fixed. </font></p>
+        <p><font size="1" face="Verdana">Precached all powerups
+        and ammo models so that the &quot;drop&quot; command
+        works properly. <br>
+        Lost Soul of Vengeance can now be shot down with hitscan
+        weapons.<br>
+        Missing shader on the Lost Soul's explosion fixed.<br>
+        In-game Player Generations menu showing Slipgate when
+        Gladiators class selected fixed. </font></p>
+        <p><font size="1" face="Verdana">Techs not freeing
+        entities on an empty server fixed. (Crashing Bug)<br>
+        Tech effects not properly playing and rendering on the
+        client fixed. </font></p>
+        <p><font size="1" face="Verdana">Berserker health boost
+        level fixed.<br>
+        &quot;Phantom Gravity&quot; bug for projectiles fixed.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Class-based<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">Earth<br>
+        -----<br>
+        Earth backpack pickup bug fixed.<br>
+        Earth sniper rifle echo noise removed.<br>
+        Earth sniper rifle hiss while online fixed.<br>
+        Earth single gat spread tightened.<br>
+        Earth single and Dualgats no longer cause excessive lag.<br>
+        Earth luger damage lowered and accuracy increased<br>
+        Earth mortar refire rate lowered slightly.<br>
+        Earth mortar initial ammo pickup lowered to 5 from 10.<br>
+        Massive recode to Napalm Launcher.<br>
+        New stream effect on Napalm Launcher.<br>
+        Napalm burning damage giving credit to the wrong client
+        fixed.<br>
+        Napalm launcher underwater effect fixed.<br>
+        Added new particle effects to Earth weapons.<br>
+        Added viewkick to Sniper Rifle and Mortar.<br>
+        Added impressive award for consecutive sniper rifle hits,
+        ricochets, or combinations of either.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Doom<br>
+        ----<br>
+        Doom's air control has been reduced.<br>
+        Slight increase to the base movement speed.<br>
+        Added a delay for Doom to jump again after landing. Doom
+        also can no longer strafe-jump.<br>
+        Doom SSG excessive knockback fixed.<br>
+        Doom Plasma rifle knockback slightly increased.<br>
+        Doom 12 Gauge knockback slightly increased.<br>
+        Doom now picks up a chaingun instead of plasma rifle for
+        any railgun that's on a level, and slugs now convert to
+        bullets instead of cells.<br>
+        Doom chaingun and pistol damage lowered.<br>
+        Doom Chaingun &quot;double firing&quot; added.<br>
+        Added initial 2 shot accuracy to Doom chaingun.<br>
+        Added initial shot accuracy to Doom pistol.<br>
+        Doom fist attack not animating from first person while
+        online fixed.<br>
+        Doom health counting down from over 100 fixed.<br>
+        Doom chainsaw excessive lag generation fixed.<br>
+        Doom chainsaw range shortened and damage cycle slowed.<br>
+        Doom initial Rocket Launcher ammo pickup lowered to 5
+        from 10.<br>
+        Added puffs to Doom weapon impacts.<br>
+        Improved the BFG9000 damage spread and hit detection.<br>
+        Sprite graphics on the Doom plasma rifle less blinding
+        and better effects.<br>
+        Doom weapon switching for chainsaw/fist and Combat
+        Shotgun/12 Gauge not selecting properly after a respawn
+        fixed.<br>
+        Doom rocket splash radius reduced and splash damage
+        increased. Be careful around those walls, Doom Warrior! </font></p>
+        <p><font size="1" face="Verdana">Slipgate<br>
+        --------<br>
+        Slipgate axe hit sounds correctly play now. <br>
+        Slipgate falling damage fixed.<br>
+        Slipgate rocket speed lowered.<br>
+        Slipgate armor pickup adjusted.<br>
+        Slipgate nailgun spread tightened.<br>
+        Slipgate Nail speeds increased.<br>
+        Slipgate grenade bounce physics improved.<br>
+        Slipgate shaft discharge prediction problem fixed. Was
+        worse with pent and infinite ammo.<br>
+        Improved jumppad physics for Slipgate.<br>
+        Slipgate rockets more visible.<br>
+        Slipgate nails more visible.<br>
+        Added new slipgate particles.<br>
+        Removed &quot;Slipjumping&quot; and improved the physics
+        for Slipgate. </font></p>
+        <p><font size="1" face="Verdana">Strogg<br>
+        ------<br>
+        Improved physics for Strogg class, added Q2-style
+        strafe-jumping, ramp jumping, and double jumps.<br>
+        All Strogg BFG damage values and ranges fixed.<br>
+        Added humiliation award for blaster kills.<br>
+        Strogg chaingun function converted to work like Q2.<br>
+        Strogg hyper function converted to work like Q2.<br>
+        Strogg grenade bounce physics improved.<br>
+        Added smooth BFG laser effects.<br>
+        Added improved BFG particle system.<br>
+        Player firing animations with hyper and chaingun
+        improved.<br>
+        BFG lasers not drawing to the enemy team when friendly
+        fire is off in a team game fixed.<br>
+        Strogg rockets more visible.<br>
+        Strogg chaingun excessive lag generation fixed.<br>
+        Added new particle effects to Strogg weapons.<br>
+        Strogg visual weapon kickup fixed.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Bugs created/fixed
+        during 99b testing<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">These bugs were
+        generated and fixed during the process of upgrading the
+        code from .99a to .99b. </font></p>
+        <p><font size="1" face="Verdana">Jumppad physics for Doom
+        modified to better handle his reduced air control.<br>
+        Knife not sparking against walls fixed.<br>
+        Knife causing smoke when stabbing players fixed.<br>
+        Slipgate axe not leaving particle impacts fixed.<br>
+        Stepslide issue causing Teleporters to weld Strogg's feet
+        to the floor fixed.<br>
+        Stepslide issue causing Strogg to not be able land on the
+        ledge on q2dm2 after hitting the bounce pad fixed.<br>
+        Strogg's water exit fixed. Strogg now exits water like
+        any other class. <br>
+        Napalm cloud not doing self damage in teamplay with FF
+        off fixed.<br>
+        Torch no longer sets fellow team mates on fire with FF
+        off fixed.<br>
+        BFG10K laser drawing to predicted client from same team
+        member with FF off fixed.<br>
+        Torch fired underwater spawning flame clouds at 0,0,0 on
+        the map fixed.<br>
+        Doom bullet weapons not leaving marks fixed. Changed
+        Doom's particle effects to smoke puffs.<br>
+        Cg_autoswitch attempting to switch Doom to the plasma
+        rifle instead of the heavy chaingun when you run over a
+        railgun fixed.<br>
+        Strogg grenade explosion rendering a giant blast on the
+        floor fixed.<br>
+        Weapon grapple crashing the game to the console with a
+        &quot;cvar update: handle out of range&quot; error when
+        fired fixed. This was a Quake 3 compiler issue.<br>
+        Denied sound playing when someone grabs a tech and you
+        already have one fixed.<br>
+        Icons for all classes except ARENA were visible through
+        walls with simple items. Shader problem. Fixed.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        Known issues<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">These are things that we
+        know about and have not fixed at this point, so there's
+        no need to send us a bug report. Not everything can make
+        it into this beta, so if something is on this list it
+        will almost certainly be changed for v1.0. </font></p>
+        <p><font size="1" face="Verdana">Using cg_shadows 2 may
+        cause the raildiscs with cg_oldrail 1 to disappear from
+        the backside on certain graphics cards. This is a
+        rendering issue internal to the Quake 3 engine. </font></p>
+        <p><font size="1" face="Verdana">CTF techs will sometimes
+        leave play if you fall into Fog of Death. This is most
+        noticeable on maps such as Grim Dungeons. </font></p>
+        <p><font size="1" face="Verdana">Timeaccel can cause a
+        poor modem connection to lag. This has to do with the
+        nature of the tech's doubling of your fire rate. </font></p>
+        <p><font size="1" face="Verdana">Deflector shield for
+        client 0 on listen causes missile projectiles to receive
+        a shell when you're being damaged. You can only see this
+        if you're the client 0 and you're being damaged. So far
+        this does not occur over a dedicated server and is never
+        visible to other clients. </font></p>
+        <p><font size="1" face="Verdana">Changing class generates
+        a 2-7 second lag spike during death/respawn as well as on
+        initial connect for a modem player. This has to do with
+        the server-client &quot;configstring&quot; transmission.
+        A workaround is forthcoming for 1.0. </font></p>
+        <p><font size="1" face="Verdana">Certain missile
+        projectiles do not leave bubble trails underwater. </font></p>
+        <p><font size="1" face="Verdana">Scoreboard shows 0 frags
+        on death following class change. </font></p>
+        <p><font size="1" face="Verdana">HUD does not properly
+        reset team frags in every case.<br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">********************************************<br>
+        Things that we plan to add in the next build<br>
+        ******************************************** </font></p>
+        <p><font size="1" face="Verdana">This is not a
+        comprehensive list, but here's a preview of what's to
+        come for 1.0. </font></p>
+        <p><font size="1" face="Verdana">Recode of the CTF spawn
+        functions. This will fix the issue with techs going out
+        of play and also allow instant adding or removing of
+        techs without the need for a map restart. </font></p>
+        <p><font size="1" face="Verdana">Optional ability to
+        restrict or add multiple techs. For example, you could
+        load a game with 7 timeaccel techs or 1 of each tech
+        except timeaccel. This would be great fun when combined
+        with new GAMEPLAY modes such as instagib. </font></p>
+        <p><font size="1" face="Verdana">Weapon animations and
+        new weapon models. </font></p>
+        <p><font size="1" face="Verdana">New muzzle flash and
+        even more new particle effects. </font></p>
+        <p><font size="1" face="Verdana">Additional player model
+        stances and animations. </font></p>
+        <p><font size="1" face="Verdana">New weapon frames system
+        to handle all weapon functions and animations. </font></p>
+        <p><font size="1" face="Verdana">Menu-driven bot support.
+        </font></p>
+        <p><font size="1" face="Verdana">Bot models and logic
+        will be driven by class. Every bot class will understand
+        how to use each of their weapons. </font></p>
+        <p><font size="1" face="Verdana">Exploding barrels and
+        breakable glass. </font></p>
+        <p><font size="1" face="Verdana">New train funcs for
+        mappers. </font></p>
+        <p><font size="1" face="Verdana">New and improved sound
+        effects. </font></p>
+        <p><font size="1" face="Verdana">Custom gibs per-class
+        with damage direction and speed mapped to gib speed and
+        angle. <br>
+        <br>
+        </font></p>
+        <p><font size="1" face="Verdana">Proposed Gameplay Modes<br>
+        -------------------------------------------- </font></p>
+        <p><font size="1" face="Verdana">Here's a list of a few
+        suggested gameplay modes for the future 1.0 version. This
+        list is not definite and is subject to change at any
+        time. </font></p>
+        <p><font size="1" face="Verdana">SINGLE PLAYER: Standard
+        Quake 3 Single Player, but the bots will be spawn as
+        specific Generations classes. </font></p>
+        <p><font size="1" face="Verdana">GENERATIONS SINGLE
+        PLAYER: Like standard Quake 3 single player, but for
+        Generations with our own custom maps and format. </font></p>
+        <p><font size="1" face="Verdana">ONE-FLAG CTF: Just like
+        in Team Arena. </font></p>
+        <p><font size="1" face="Verdana">RESURGENCE: It's you and
+        your comrades (or just you) against an invading horde of
+        monsters. Can you defeat the monster invasion or will you
+        just die trying? Visit the Wirehead website for more
+        updates and information concerning Resurgence. This
+        gameplay mode has been cleared with Id Software. </font></p>
+        <p><font size="1" face="Verdana">BLAST CHAMBER: Play
+        under the threat of a nuclear holocaust. Players contend
+        for the Blast Key which has to be taken to the Blast
+        Computer to activate the countdown. Then it's a fight to
+        get to safety before the level glows. The reward for
+        setting off the nuke? You get all the frags. </font></p>
+        <p><font size="1" face="Verdana">BLAST CHAMBER CTF: CTF
+        with the threat of a nuclear holocaust. This time each
+        team has a blast key in their base. You have to get into
+        their base, steal the key, and take it back to your
+        launch computer. The reward? Your base becomes the safe
+        zone. The drawback? The enemy will be coming in force, IF
+        they can make it in time. The team to nuke the other team
+        the most wins. </font></p>
+        <p><font size="1" face="Verdana">MELTDOWN: BLAST CHAMBER
+        playmode that is similar to one-flag CTF. A key spawns on
+        the map between two opposing bases. Your team has to get
+        the key into the other team's base and activate their
+        self-destruct. Your base becomes the safe zone. The team
+        to nuke the other team the most wins. </font></p>
+        <p><font size="1" face="Verdana">Watch the WireHead site
+        for more info on Generations as it happens! </font></p>
+        <p><font size="1" face="Verdana"><br>
+        <br>
+<!--End Page Text--><!--Footer-->        </font></p>
+        </td>
+        <td align="right" valign="top"><div align="right"><table
+        border="0" cellpadding="0" cellspacing="0" width="141">
+            <tr>
+                <td valign="top" width="100%"><font size="1"
+                face="Verdana"><img src="images/menu1.gif"
+                width="142" height="103"></font></td>
+            </tr>
+            <tr>
+                <td width="100%" background="images/menu2.gif"><p
+                align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Introduction<br>
+                </b>- </font><a href="intro.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Intro</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="overview.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Overview</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="features.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Features</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="info.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Story</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Info/About<br>
+                </b>- </font><a href="gettingstarted.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Getting
+                Started</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b><br>
+                </b>- </font><a href="gamemodes.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Game
+                Modes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="console.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Console
+                Commands</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="server.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Server
+                Setup</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="technical.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Technical
+                Info</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="comingsoon.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Coming
+                Soon</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>The
+                Classes<br>
+                </b>- </font><a href="earth.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Earth
+                Soldiers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="doom.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Doom
+                Warriors</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="slipgate.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Slipgaters</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="strogg.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Strogg
+                Troopers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="arena.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Arena
+                Gladiators</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Credits/Thanks</b><br>
+                - </font><a href="team.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">The
+                Team</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="thanks.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Special
+                Thanks</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="legal.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Legal</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><strong>Help</strong></font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">- </font><a
+                href="changes.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">List
+                of Changes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="troubleshooting.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Troubleshooting</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="faq.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">FAQ</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                </td>
+            </tr>
+            <tr>
+                <td width="100%"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><img
+                src="images/menu3.gif" width="142" height="134"></font></td>
+            </tr>
+        </table>
+        </div></td>
+    </tr>
+</table>
+</div><div align="left">
+
+<table border="0">
+    <tr>
+        <td><font size="1" face="Verdana">Site Design and Artwork
+        by Darrin &quot;Nirrad&quot; Michelson.<br>
+        Site Content by Lee &quot;Lee'Mon&quot; Montgomery.<br>
+        The Quake series and all related properties are owned by </font><a
+        href="http://www.idsoftware.com"><font size="1"
+        face="Verdana">id Software, Inc</font></a><font size="1"
+        face="Verdana">.<br>
+        Site Copyright (c)2003 by WireHead Studios.<br>
+        All Rights Reserved.</font><font size="1"
+        face="Verdana, Arial, Helvetica, sans-serif"> </font></td>
+    </tr>
+</table>
+</div>
+</body>
+</html>

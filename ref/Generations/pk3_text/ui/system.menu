@@ -1,0 +1,587 @@
+#include "ui/menudef.h"
+
+{
+\\ SETUP MENU \\
+
+menuDef {
+    	name "system_menu"
+    	visible 0
+    	fullscreen 0
+    	rect 0 70 490 340
+    	focusColor 1 1 1 1
+    	style 1
+    	border 1
+	onOpen { hide grpSystem ; show graphics }
+	onEsc { close system_menu ; close setup_menu ; open main }
+
+itemDef {
+	name window
+	group grpSystembutton
+	rect 10 10 436 313	
+	style 1
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .8
+	visible 1
+	decoration
+     	mouseEnter { show systemangle_on ; hide systemangle }
+     	mouseExit { show systemangle ; hide systemangle_on }  
+	}
+
+itemDef {
+	name menubar
+	group grpSystembutton
+	rect 364 10 82 313	
+	style 1
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name areaname
+	group grpSystembutton
+	text "System"
+	textscale .6
+	textalignx 10
+	textaligny 30
+	rect 10 288 150 50	
+	style 1
+//	border 1
+//	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 .15
+//	backcolor 0 0 0 .65
+	visible 1
+	decoration
+	}
+
+itemDef {
+	group grpSystembutton
+      	name systemangle
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle.tga"
+      	rect 430 12 16 16
+      	visible 1
+	decoration 
+    	}
+
+itemDef {
+	group grpSystembutton
+      	name systemangle_on
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle_on.tga"
+      	rect 430 12 16 16
+      	visible 0
+	decoration 
+    	}
+
+
+
+// 	System		//
+
+itemDef {
+	name ctr_graphics
+	type 1
+	group grpSystembutton
+	style 1
+	rect 366 68 80 24
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; 
+	hide grpSystem ; show graphics }
+	mouseEnter { setitemcolor ctr_graphics backcolor 0 0 .55 1 } 
+	mouseExit { setitemcolor ctr_graphics backcolor 0 0 0 0} 
+	}
+
+itemDef {
+	name ctr_graphics
+	text "Graphics"
+	type 0
+	textscale .25
+	group grpSystembutton
+	style 1
+	rect 366 68 80 24
+	textalignx 10
+	textaligny 18
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+
+
+	itemDef {
+    	name graphics				
+		group grpSystem
+		text "Quality:"
+   		type ITEM_TYPE_MULTI	
+		cvar "ui_glCustom"
+		cvarFloatList { "high quality" 0 "normal" 1 "fast" 2 "fastest" 3 "custom" 4 }
+		rect 99 20 256 20
+   		textalign ITEM_ALIGN_RIGHT
+   		textalignx 40
+   		textaligny 20
+		textscale .25         
+   		forecolor 1 1 1 1
+   		visible 0 
+		action { uiScript update "ui_glCustom" }
+	}
+
+	itemDef {
+  		name graphics
+		group grpSystem
+   		type ITEM_TYPE_EDITFIELD
+		text "GL driver:"
+		cvar "r_gldriver"
+		rect 99 40 256 20
+   		textalign ITEM_ALIGN_RIGHT
+  		textalignx 40
+   		textaligny 20
+		textscale .25        
+   		forecolor 1 1 1 1
+   		visible 0 
+		decoration
+	}
+
+	itemDef {
+   		name graphics
+		group grpSystem
+      		type ITEM_TYPE_YESNO
+		text "GL Extensions:"
+		cvar "r_allowExtensions"
+		rect 99 60 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25      
+      		forecolor 1 1 1 1
+      		visible 0
+		action { uiScript glCustom }
+	}
+	
+	itemDef {
+   		name graphics
+		group grpSystem
+   		type ITEM_TYPE_MULTI	
+		text "Video Mode:"
+		cvar "r_mode"
+		cvarFloatList { "320*240" 0 "400*300" 1 "512*384" 2 "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*1024" 8 "1600*1200" 9 "2048*1536" 10 "856*480 Wide Screen" 11 }
+		rect 99 80 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25        
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom }
+	}
+
+	itemDef {
+   		name graphics
+		group grpSystem
+   		type ITEM_TYPE_MULTI
+		text "Color Depth:"
+		cvar "r_colorbits"
+		cvarFloatList { "Desktop Default" 0 "16-bit" 16 "32-bit" 32 }
+		rect 99 100 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25      
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom ; uiScript update "r_colorbits" }
+	}
+
+	itemDef {
+   		name graphics
+		group grpSystem
+      		type ITEM_TYPE_YESNO
+		text "FullScreen:"
+		cvar "r_fullscreen"
+		rect 99 120 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom }
+	}
+
+	itemDef {
+      		name graphics
+		group grpSystem
+      		type ITEM_TYPE_MULTI			
+		text "Lighting:"
+		cvar "r_vertexlight"
+		cvarFloatList { "Light Map (high)" 0 "Vertex (low)" 1  }
+		rect 99 140 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25        
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom }
+	}
+
+	itemDef {
+   		name graphics
+		group grpSystem
+    		type ITEM_TYPE_MULTI
+		text "Geometric Detail:"
+		cvar "r_lodbias"
+		cvarFloatList { "Extreme" -2 "Enhanced" -1 "High" 0 "Medium" 1 "Low" 2 }
+		rect 99 160 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom ; uiScript update "r_lodbias" }
+	}
+
+	itemDef {
+  		name graphics
+		group grpSystem
+   		type ITEM_TYPE_MULTI
+		text "Texture Detail:"
+		cvar "r_picmip"
+		cvarFloatList { "Low" 2 "Normal" 1 "High" 0 }
+		rect 99 180 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom }
+	}
+	
+	itemDef {
+      		name graphics
+		group grpSystem
+      		type ITEM_TYPE_MULTI
+		text "Texture Quality:"
+		cvar "r_texturebits"
+		cvarFloatList { "Default" 0 "16 bit" 16 "32 bit" 32 }
+		rect 99 200 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25        
+      		forecolor 1 1 1 1
+      		visible 0 
+   	}
+
+	itemDef {
+      		name graphics
+		group grpSystem
+      		type ITEM_TYPE_MULTI
+		text "Texture Filter:"
+		cvar "r_texturemode"
+		cvarStrList { "Bilinear", "GL_LINEAR_MIPMAP_NEAREST", "Trilinear", "GL_LINEAR_MIPMAP_LINEAR"  }
+		rect 99 220 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom }
+		}
+	itemDef {
+      		name graphics
+		group grpSystem
+      		type ITEM_TYPE_YESNO
+		text "Compress Textures:"
+		cvar "r_ext_compressed_textures"
+		rect 99 240 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 40
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+		action { uiScript glCustom }
+		}
+
+itemDef {
+	name graphics
+	type 1
+	group grpSystembutton
+	style 1
+	rect 366 140 80 24
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; 
+	open vid_restart_popmenu }
+	mouseEnter { setitemcolor graphics backcolor 0 0 .55 1 } 
+	mouseExit { setitemcolor graphics backcolor 0 0 0 0} 
+	}
+
+itemDef {
+	name graphics
+	text "Apply"
+	type 0
+	textscale .25
+	group grpSystembutton
+	style 1
+	rect 366 140 80 24
+	textalignx 10
+	textaligny 18
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+	
+    		
+itemDef {
+	name ctr_driver
+	type 1
+	group grpSystembutton
+	style 1
+	rect 366 44 80 24
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; 
+	hide grpSystem ; show driver }
+	mouseEnter { setitemcolor ctr_driver backcolor 0 0 .55 1 } 
+	mouseExit { setitemcolor ctr_driver backcolor 0 0 0 0} 
+	}
+
+itemDef {
+	name ctr_driver
+	text "Driver Info"
+	type 0
+	textscale .25
+	group grpSystembutton
+	style 1
+	rect 366 44 80 24
+	textalignx 10
+	textaligny 18
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+	
+	itemDef {
+		name driver
+		group grpSystem
+		rect 25 10 400 300	
+		ownerdraw UI_GLINFO
+		textalign 0
+		textalignx 0
+		textaligny 23
+		textscale .2  
+		forecolor 1 1 1 1
+		visible 0
+		decoration
+		style 1		
+	}
+ 	
+itemDef {
+	name ctr_other
+	type 1
+	group grpSystembutton
+	style 1
+	rect 366 92 80 24
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; 
+	hide grpSystem ; show other }
+	mouseEnter { setitemcolor ctr_other backcolor 0 0 .55 1 } 
+	mouseExit { setitemcolor ctr_other backcolor 0 0 0 0} 
+	}
+
+itemDef {
+	name ctr_other
+	text "Other"
+	type 0
+	textscale .25
+	group grpSystembutton
+	style 1
+	rect 366 92 80 24
+	textalignx 10
+	textaligny 18
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	decoration
+	}
+
+
+itemDef {
+      	name other			
+	group grpSystem
+      	style 1
+	textscale .3
+	text "Display"
+	rect 163 10 128 20
+      	textalign ITEM_ALIGN_CENTER
+      	textalignx 24 
+      	textaligny 20
+     	forecolor 1 1 1 1
+      	visible 0 
+	decoration
+    	}
+	
+		itemDef {
+      		name other			
+		group grpSystem
+      		type ITEM_TYPE_SLIDER
+		text "Brightness:"
+		cvarfloat "r_gamma" 1 0.5 2
+ 		rect 99 40 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88 
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name other
+		group grpSystem
+      		type ITEM_TYPE_SLIDER
+		text "Screen Size:"
+		cvarfloat "cg_viewsize" 100 30 100
+		rect 99 60 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+itemDef {
+      	name other			
+	group grpSystem
+      	style 1
+	textscale .3
+	text "Sound"
+	rect 163 100 128 20
+      	textalign ITEM_ALIGN_CENTER
+      	textalignx 24 
+      	textaligny 20
+      	forecolor 1 1 1 1
+      	visible 0 
+	decoration
+    	}
+
+	itemDef {
+      		name other
+		group grpSystem
+      		type ITEM_TYPE_SLIDER
+		text "Effects Volume:"
+		cvarfloat "s_volume" 0.7 0 1
+		rect 99 130 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88
+      		textaligny 20
+		textscale .25        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	
+	itemDef {
+      		name other
+		group grpSystem
+      		type ITEM_TYPE_SLIDER
+		text "Music Volume:"
+		cvarfloat "s_musicvolume" 0.25 0 1
+		rect 99 150 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name other
+		group grpSystem
+      		type ITEM_TYPE_MULTI
+		text "Sound Quality:"
+		cvar "s_khz"
+		cvarFloatList { "22 khz (high)" 22 "11 khz (low)" 11 }
+		rect 99 170 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88
+      		textaligny 20
+		textscale .25        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name other
+		group grpSystem
+      		type ITEM_TYPE_YESNO
+		text "Doppler Sound:"
+		cvar "s_doppler"
+		rect 99 190 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88
+      		textaligny 20
+		textscale .25        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+itemDef {
+      	name other			
+	group grpSystem
+      	style 1
+	textscale .3
+	text "Network"
+	rect 163 230 128 20
+      	textalign 1
+      	textalignx 24
+      	textaligny 20
+	textscale .35         
+      	forecolor 1 1 1 1
+      	visible 0 
+	decoration
+    	}
+
+	itemDef {
+      		name other
+		group grpSystem
+      		type ITEM_TYPE_MULTI
+		text "Net Data Rate:"
+		cvar "rate"
+		cvarFloatList { "<=28.8k" 2500 "33.6k" 3000 "56k" 4000 "ISDN" 5000 "LAN/CABLE/xDSl" 25000  }
+		rect 99 260 256 20
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 88
+      		textaligny 20
+		textscale .25         
+      		forecolor 1 1 1 1
+      		visible 0 
+			action { uiScript update ui_setRate }
+   		}
+
+
+}
+
+
+}

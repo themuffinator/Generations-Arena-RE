@@ -1,0 +1,1627 @@
+{
+  "funcs_099e": 1087,
+  "funcs_099f": 1093,
+  "unchanged_count": 1021,
+  "changed_or_added_in_099f_count": 72,
+  "changed_or_removed_in_099e_count": 66,
+  "changed_or_added_in_099f": [
+    {
+      "func_id": 5,
+      "entry_ip": 463,
+      "insn_count": 120,
+      "frame_size": 44,
+      "matched_name": "G_RegisterCvars",
+      "lit_strings": [
+        "g_gametype %i is out of range, defaulting to 0\n",
+        "g_gametype",
+        "0"
+      ],
+      "syscalls": [
+        "trap_Cvar_Register",
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 6,
+      "entry_ip": 583,
+      "insn_count": 460,
+      "frame_size": 72,
+      "matched_name": "G_UpdateCvars",
+      "lit_strings": [
+        "print \"Server: %s changed to %s\n\"",
+        "genflags",
+        "0",
+        "g_blueteam",
+        "Earth",
+        "Doom",
+        "Strogg",
+        "Slipgate",
+        "Arena",
+        "g_redteam"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set",
+        "trap_Cvar_Update",
+        "trap_SendServerCommand"
+      ]
+    },
+    {
+      "func_id": 7,
+      "entry_ip": 1043,
+      "insn_count": 542,
+      "frame_size": 20208,
+      "matched_name": null,
+      "lit_strings": [
+        "rotations/",
+        "File not found: %s, trying default\n",
+        "Failed to load maplist: %s, trying default\n",
+        "gen_ffa_maplist.cfg",
+        "gen_tourney_maplist.cfg",
+        "gen_teamdm_maplist.cfg",
+        "gen_ctf_maplist.cfg",
+        "Default maplist not found: %s\n",
+        "Failed to load default maplist: %s\n",
+        "File %s too long\n",
+        "Failed to load maplist: %s\n",
+        "{"
+      ],
+      "syscalls": [
+        "trap_FS_FCloseFile",
+        "trap_FS_FOpenFile",
+        "trap_FS_Read"
+      ]
+    },
+    {
+      "func_id": 8,
+      "entry_ip": 1585,
+      "insn_count": 235,
+      "frame_size": 1064,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 9,
+      "entry_ip": 1820,
+      "insn_count": 230,
+      "frame_size": 1204,
+      "matched_name": null,
+      "lit_strings": [
+        "mapname",
+        "map ",
+        "set nextmap %s\n"
+      ],
+      "syscalls": [
+        "trap_GetServerinfo",
+        "trap_SendConsoleCommand"
+      ]
+    },
+    {
+      "func_id": 10,
+      "entry_ip": 2050,
+      "insn_count": 354,
+      "frame_size": 1060,
+      "matched_name": "G_InitGame",
+      "lit_strings": [
+        "------- Game Initialization -------\n",
+        "gamename: %s\n",
+        "generations",
+        "gamedate: %s\n",
+        "Jan 21 2005",
+        "sound/player/fry.wav",
+        "WARNING: Couldn't open logfile: %s\n",
+        "------------------------------------------------------------\n",
+        "InitGame: %s\n",
+        "Not logging to disk.\n",
+        "-----------------------------------\n",
+        "com_buildScript"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableIntegerValue",
+        "trap_FS_FOpenFile",
+        "trap_GetServerinfo",
+        "trap_LocateGameData"
+      ]
+    },
+    {
+      "func_id": 24,
+      "entry_ip": 4125,
+      "insn_count": 362,
+      "frame_size": 3128,
+      "matched_name": "ExitLevel",
+      "lit_strings": [
+        "map_restart 0\n",
+        "g_newlevel",
+        "1",
+        "g_gametype",
+        "0",
+        "%i",
+        "nextmap",
+        "map_restart 0",
+        "%s\n",
+        "vstr nextmap\n"
+      ],
+      "syscalls": [
+        "trap_Cvar_Register",
+        "trap_Cvar_Set",
+        "trap_SendConsoleCommand"
+      ]
+    },
+    {
+      "func_id": 77,
+      "entry_ip": 14173,
+      "insn_count": 270,
+      "frame_size": 68,
+      "matched_name": "AddFloat",
+      "lit_strings": [
+        "==== ShutdownGame ====\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 80,
+      "entry_ip": 15002,
+      "insn_count": 107,
+      "frame_size": 40,
+      "matched_name": "sscanf",
+      "lit_strings": [
+        "File not found: %s, trying default\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 93,
+      "entry_ip": 16204,
+      "insn_count": 156,
+      "frame_size": 40,
+      "matched_name": "PM_Accelerate",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 96,
+      "entry_ip": 16726,
+      "insn_count": 332,
+      "frame_size": 80,
+      "matched_name": null,
+      "lit_strings": [
+        "EV_USE_ITEM0"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 99,
+      "entry_ip": 17478,
+      "insn_count": 231,
+      "frame_size": 72,
+      "matched_name": "PM_CheckWaterJump",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 110,
+      "entry_ip": 20311,
+      "insn_count": 554,
+      "frame_size": 88,
+      "matched_name": null,
+      "lit_strings": [
+        "models/powerups/instant/enviro.md3"
+      ],
+      "syscalls": [
+        "sqrt"
+      ]
+    },
+    {
+      "func_id": 114,
+      "entry_ip": 21783,
+      "insn_count": 261,
+      "frame_size": 68,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 120,
+      "entry_ip": 22960,
+      "insn_count": 39,
+      "frame_size": 16,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 122,
+      "entry_ip": 25447,
+      "insn_count": 2414,
+      "frame_size": 120,
+      "matched_name": null,
+      "lit_strings": [
+        "%i:Land\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 124,
+      "entry_ip": 29345,
+      "insn_count": 3297,
+      "frame_size": 144,
+      "matched_name": null,
+      "lit_strings": [
+        "Frame [%i]\n",
+        "Frame [%i] ",
+        "Time is [%i] ",
+        "State is [%i]\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 125,
+      "entry_ip": 32642,
+      "insn_count": 1059,
+      "frame_size": 100,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 131,
+      "entry_ip": 34478,
+      "insn_count": 1036,
+      "frame_size": 100,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "memset",
+        "trap_SnapVector"
+      ]
+    },
+    {
+      "func_id": 132,
+      "entry_ip": 35514,
+      "insn_count": 228,
+      "frame_size": 36,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 133,
+      "entry_ip": 35742,
+      "insn_count": 1008,
+      "frame_size": 344,
+      "matched_name": "PM_SlideMove",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 147,
+      "entry_ip": 38188,
+      "insn_count": 23,
+      "frame_size": 8,
+      "matched_name": null,
+      "lit_strings": [
+        "ClientUserinfoChanged: %i %s\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 157,
+      "entry_ip": 39255,
+      "insn_count": 188,
+      "frame_size": 56,
+      "matched_name": "vectoangles",
+      "lit_strings": [],
+      "syscalls": [
+        "atan2",
+        "sqrt"
+      ]
+    },
+    {
+      "func_id": 187,
+      "entry_ip": 42349,
+      "insn_count": 31,
+      "frame_size": 16,
+      "matched_name": "Q_log2",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 193,
+      "entry_ip": 43267,
+      "insn_count": 54,
+      "frame_size": 20,
+      "matched_name": null,
+      "lit_strings": [
+        "g_gametype"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 208,
+      "entry_ip": 43694,
+      "insn_count": 55,
+      "frame_size": 16,
+      "matched_name": "SkipWhitespace",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 210,
+      "entry_ip": 44088,
+      "insn_count": 332,
+      "frame_size": 52,
+      "matched_name": "COM_ParseExt",
+      "lit_strings": [
+        "print \"You are now a dedicated spectator.  Use the TEAM menu to rejoin the action!\n\""
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 229,
+      "entry_ip": 45358,
+      "insn_count": 80,
+      "frame_size": 28,
+      "matched_name": "Q_PrintStrlen",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 234,
+      "entry_ip": 45872,
+      "insn_count": 158,
+      "frame_size": 28,
+      "matched_name": null,
+      "lit_strings": [
+        "MOD_SLIPGATE_ROCKET_SPLASH"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 247,
+      "entry_ip": 47714,
+      "insn_count": 151,
+      "frame_size": 44,
+      "matched_name": "BotGetItemLongTermGoal",
+      "lit_strings": [],
+      "syscalls": [
+        "trap_BotChooseLTGItem",
+        "trap_BotGetTopGoal",
+        "trap_BotPopGoal",
+        "trap_BotResetAvoidGoals",
+        "trap_BotResetAvoidReach"
+      ]
+    },
+    {
+      "func_id": 265,
+      "entry_ip": 55931,
+      "insn_count": 873,
+      "frame_size": 240,
+      "matched_name": "AINode_Seek_LTG",
+      "lit_strings": [
+        "seek ltg: observer",
+        "seek ltg: intermission",
+        "seek ltg: bot dead",
+        "seek ltg: random chat",
+        "seek ltg: found enemy",
+        "ltg seek: nbg"
+      ],
+      "syscalls": [
+        "trap_BotEmptyGoalStack",
+        "trap_BotMoveToGoal",
+        "trap_BotMovementViewTarget",
+        "trap_BotResetAvoidReach",
+        "trap_BotResetLastAvoidReach",
+        "trap_EA_Gesture"
+      ]
+    },
+    {
+      "func_id": 268,
+      "entry_ip": 56880,
+      "insn_count": 728,
+      "frame_size": 320,
+      "matched_name": "AINode_Battle_Fight",
+      "lit_strings": [
+        "battle fight: observer",
+        "battle fight: intermission",
+        "battle fight: bot dead",
+        "battle fight: no enemy",
+        "battle fight: enemy dead",
+        "battle fight: invisible",
+        "battle fight: chat health decreased",
+        "battle fight: chat hit someone",
+        "battle fight: enemy out of sight",
+        "battle fight: wants to retreat"
+      ],
+      "syscalls": [
+        "trap_AAS_AreaReachability",
+        "trap_BotResetAvoidReach"
+      ]
+    },
+    {
+      "func_id": 270,
+      "entry_ip": 57637,
+      "insn_count": 707,
+      "frame_size": 232,
+      "matched_name": "AINode_Battle_Chase",
+      "lit_strings": [
+        "battle chase: observer",
+        "battle chase: intermission",
+        "battle chase: bot dead",
+        "battle chase: no enemy",
+        "battle chase",
+        "battle chase: better enemy",
+        "battle chase: no enemy area",
+        "battle chase: time out",
+        "battle chase: nbg",
+        "battle chase: wants to retreat"
+      ],
+      "syscalls": [
+        "trap_BotMoveToGoal",
+        "trap_BotMovementViewTarget",
+        "trap_BotResetAvoidReach",
+        "trap_BotResetLastAvoidReach",
+        "trap_BotTouchingGoal"
+      ]
+    },
+    {
+      "func_id": 272,
+      "entry_ip": 58366,
+      "insn_count": 799,
+      "frame_size": 396,
+      "matched_name": "AINode_Battle_Retreat",
+      "lit_strings": [
+        "battle retreat: observer",
+        "battle retreat: intermission",
+        "battle retreat: bot dead",
+        "battle retreat: no enemy",
+        "battle retreat: enemy dead",
+        "battle retreat: wants to chase",
+        "battle retreat: lost enemy",
+        "battle retreat: another enemy",
+        "battle retreat: no way out",
+        "battle retreat: nbg"
+      ],
+      "syscalls": [
+        "trap_AAS_AreaReachability",
+        "trap_BotEmptyGoalStack",
+        "trap_BotMoveToGoal",
+        "trap_BotMovementViewTarget",
+        "trap_BotResetAvoidReach",
+        "trap_BotResetLastAvoidReach",
+        "trap_Characteristic_BFloat"
+      ]
+    },
+    {
+      "func_id": 328,
+      "entry_ip": 66715,
+      "insn_count": 49,
+      "frame_size": 16,
+      "matched_name": "BotGoForPowerups",
+      "lit_strings": [
+        "Quad Damage",
+        "Regeneration",
+        "Invulnerability",
+        "Speed",
+        "Invisibility"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 342,
+      "entry_ip": 73163,
+      "insn_count": 59,
+      "frame_size": 36,
+      "matched_name": "BotSetMovedir",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 357,
+      "entry_ip": 77438,
+      "insn_count": 483,
+      "frame_size": 552,
+      "matched_name": "BotAIBlocked",
+      "lit_strings": [],
+      "syscalls": [
+        "trap_AAS_AreaReachability",
+        "trap_BotMoveInDirection"
+      ]
+    },
+    {
+      "func_id": 512,
+      "entry_ip": 109294,
+      "insn_count": 309,
+      "frame_size": 60,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 521,
+      "entry_ip": 112102,
+      "insn_count": 533,
+      "frame_size": 144,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 522,
+      "entry_ip": 112635,
+      "insn_count": 598,
+      "frame_size": 140,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 549,
+      "entry_ip": 119607,
+      "insn_count": 318,
+      "frame_size": 48,
+      "matched_name": "G_CheckMinimumPlayers",
+      "lit_strings": [],
+      "syscalls": [
+        "trap_Cvar_Update"
+      ]
+    },
+    {
+      "func_id": 585,
+      "entry_ip": 126174,
+      "insn_count": 3017,
+      "frame_size": 1732,
+      "matched_name": "ClientSpawn",
+      "lit_strings": [
+        "print \"%s^7 became an Earth Soldier.\n\"",
+        "print \"%s^7 became a Doom Warrior.\n\"",
+        "print \"%s^7 became a Slipgater.\n\"",
+        "print \"%s^7 became a Strogg Trooper.\n\"",
+        "print \"%s^7 became an Arena Gladiator.\n\"",
+        "handicap",
+        "player"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_GetUsercmd",
+        "trap_GetUserinfo",
+        "trap_LinkEntity",
+        "trap_SendServerCommand"
+      ]
+    },
+    {
+      "func_id": 591,
+      "entry_ip": 130182,
+      "insn_count": 74,
+      "frame_size": 32,
+      "matched_name": null,
+      "lit_strings": [
+        "%i %s - ",
+        "%s ",
+        "\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 597,
+      "entry_ip": 130830,
+      "insn_count": 1163,
+      "frame_size": 152,
+      "matched_name": "Cmd_Give_f",
+      "lit_strings": [
+        "all",
+        "health",
+        "weapons",
+        "ammo",
+        "excellent",
+        "impressive",
+        "gauntletaward",
+        "humiliation",
+        "defend",
+        "assist"
+      ],
+      "syscalls": [
+        "memset"
+      ]
+    },
+    {
+      "func_id": 606,
+      "entry_ip": 132624,
+      "insn_count": 1143,
+      "frame_size": 1144,
+      "matched_name": "SetTeam",
+      "lit_strings": [
+        "dedicated",
+        "d",
+        "follow1",
+        "follow2",
+        "spectator",
+        "s",
+        "red",
+        "r",
+        "blue",
+        "b",
+        "Earth",
+        "Doom"
+      ],
+      "syscalls": [
+        "trap_GetUserinfo",
+        "trap_SendServerCommand",
+        "trap_SetUserinfo"
+      ]
+    },
+    {
+      "func_id": 629,
+      "entry_ip": 148857,
+      "insn_count": 185,
+      "frame_size": 24,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 630,
+      "entry_ip": 149042,
+      "insn_count": 2042,
+      "frame_size": 92,
+      "matched_name": null,
+      "lit_strings": [
+        "print \"May not switch classes more than once per 5 seconds.\n\"",
+        "print \"Please choose %s for red team or %s for blue team.\n\"",
+        "earth",
+        "print \"Random class is required on this server.\n\"",
+        "print \"Earth Soldiers are not allowed on this server.\n\"",
+        "print \"You will become an Earth Soldier when you enter the game.\n\"",
+        "print \"You will become an Earth Soldier when you respawn.\n\"",
+        "doom",
+        "print \"Doom Warriors are not allowed on this server.\n\"",
+        "print \"You will become a Doom Warrior when you enter the game.\n\"",
+        "print \"You will become a Doom Warrior when you respawn.\n\"",
+        "strogg"
+      ],
+      "syscalls": [
+        "trap_SendServerCommand"
+      ]
+    },
+    {
+      "func_id": 632,
+      "entry_ip": 151103,
+      "insn_count": 919,
+      "frame_size": 1216,
+      "matched_name": "ClientCommand",
+      "lit_strings": [
+        "say",
+        "say_team",
+        "tell",
+        "vsay",
+        "vsay_team",
+        "vtell",
+        "vosay",
+        "vosay_team",
+        "votell",
+        "vtaunt",
+        "score",
+        "give"
+      ],
+      "syscalls": [
+        "trap_Argv",
+        "trap_SendServerCommand"
+      ]
+    },
+    {
+      "func_id": 645,
+      "entry_ip": 156799,
+      "insn_count": 2182,
+      "frame_size": 124,
+      "matched_name": "G_Damage",
+      "lit_strings": [
+        "%i: client:%i health:%i damage:%i armor:%i\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 657,
+      "entry_ip": 162131,
+      "insn_count": 1374,
+      "frame_size": 80,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 662,
+      "entry_ip": 169557,
+      "insn_count": 2932,
+      "frame_size": 112,
+      "matched_name": null,
+      "lit_strings": [
+        "item_armor_shard",
+        "item_armor_combat",
+        "item_armor_body"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 676,
+      "entry_ip": 175247,
+      "insn_count": 98,
+      "frame_size": 24,
+      "matched_name": "G_SpawnItem",
+      "lit_strings": [
+        "random",
+        "0",
+        "wait",
+        "sound/items/poweruprespawn.wav",
+        "noglobalsound"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 773,
+      "entry_ip": 184806,
+      "insn_count": 351,
+      "frame_size": 84,
+      "matched_name": null,
+      "lit_strings": [
+        "bouncedearthrifle",
+        "WRONG ENT CLASSNAME:[%s]\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 778,
+      "entry_ip": 187145,
+      "insn_count": 596,
+      "frame_size": 160,
+      "matched_name": null,
+      "lit_strings": [
+        "mortar",
+        "bouncedearthrifle",
+        "shrapnel",
+        "earthrifle",
+        "flame",
+        "bouncedflame"
+      ],
+      "syscalls": [
+        "trap_LinkEntity",
+        "trap_Trace"
+      ]
+    },
+    {
+      "func_id": 779,
+      "entry_ip": 187741,
+      "insn_count": 109,
+      "frame_size": 20,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 780,
+      "entry_ip": 187850,
+      "insn_count": 106,
+      "frame_size": 20,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 785,
+      "entry_ip": 189788,
+      "insn_count": 251,
+      "frame_size": 40,
+      "matched_name": null,
+      "lit_strings": [
+        "mortar"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 786,
+      "entry_ip": 190039,
+      "insn_count": 249,
+      "frame_size": 32,
+      "matched_name": null,
+      "lit_strings": [
+        "earthrifle"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 814,
+      "entry_ip": 196761,
+      "insn_count": 283,
+      "frame_size": 132,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "sqrt"
+      ]
+    },
+    {
+      "func_id": 885,
+      "entry_ip": 214631,
+      "insn_count": 35,
+      "frame_size": 1056,
+      "matched_name": "G_InitWorldSession",
+      "lit_strings": [
+        "session",
+        "Gametype changed, clearing session data.\n"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableStringBuffer"
+      ]
+    },
+    {
+      "func_id": 886,
+      "entry_ip": 214666,
+      "insn_count": 93,
+      "frame_size": 44,
+      "matched_name": null,
+      "lit_strings": [
+        "%i",
+        "_mapCycleInit",
+        "_startMap",
+        "_mapFlag%i"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 887,
+      "entry_ip": 214759,
+      "insn_count": 95,
+      "frame_size": 1068,
+      "matched_name": null,
+      "lit_strings": [
+        "_mapCycleInit",
+        "_startMap",
+        "_mapFlag%i"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableStringBuffer"
+      ]
+    },
+    {
+      "func_id": 888,
+      "entry_ip": 214854,
+      "insn_count": 62,
+      "frame_size": 24,
+      "matched_name": "G_WriteSessionData",
+      "lit_strings": [
+        "%i",
+        "session"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 900,
+      "entry_ip": 216177,
+      "insn_count": 316,
+      "frame_size": 5048,
+      "matched_name": "SP_worldspawn",
+      "lit_strings": [
+        "classname",
+        "worldspawn",
+        "SP_worldspawn: The first entity isn't 'worldspawn'",
+        "generations",
+        "99f",
+        "%i",
+        "music",
+        "message",
+        "motd.cfg",
+        "File MOTD.CFG too long\n",
+        "gravity",
+        "800"
+      ],
+      "syscalls": [
+        "strncpy",
+        "trap_Cvar_Set",
+        "trap_FS_FCloseFile",
+        "trap_FS_FOpenFile",
+        "trap_FS_Read",
+        "trap_SetConfigstring"
+      ]
+    },
+    {
+      "func_id": 1043,
+      "entry_ip": 233684,
+      "insn_count": 387,
+      "frame_size": 188,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_Trace"
+      ]
+    },
+    {
+      "func_id": 1046,
+      "entry_ip": 235047,
+      "insn_count": 199,
+      "frame_size": 48,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 1051,
+      "entry_ip": 236850,
+      "insn_count": 387,
+      "frame_size": 188,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_Trace"
+      ]
+    },
+    {
+      "func_id": 1061,
+      "entry_ip": 240332,
+      "insn_count": 397,
+      "frame_size": 200,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_Trace"
+      ]
+    },
+    {
+      "func_id": 1074,
+      "entry_ip": 244325,
+      "insn_count": 552,
+      "frame_size": 224,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_LinkEntity",
+        "trap_Trace",
+        "trap_UnlinkEntity"
+      ]
+    },
+    {
+      "func_id": 1090,
+      "entry_ip": 248158,
+      "insn_count": 1223,
+      "frame_size": 96,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 1091,
+      "entry_ip": 249381,
+      "insn_count": 445,
+      "frame_size": 84,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 1092,
+      "entry_ip": 249826,
+      "insn_count": 280,
+      "frame_size": 84,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    }
+  ],
+  "changed_or_removed_in_099e": [
+    {
+      "func_id": 5,
+      "entry_ip": 463,
+      "insn_count": 116,
+      "lit_strings": [
+        "g_gametype %i is out of range, defaulting to 0\n",
+        "g_gametype",
+        "0"
+      ]
+    },
+    {
+      "func_id": 6,
+      "entry_ip": 579,
+      "insn_count": 426,
+      "lit_strings": [
+        "print \"Server: %s changed to %s\n\"",
+        "genflags",
+        "0",
+        "g_blueteam",
+        "Earth",
+        "Doom",
+        "Strogg",
+        "Slipgate",
+        "Arena",
+        "g_redteam"
+      ]
+    },
+    {
+      "func_id": 7,
+      "entry_ip": 1005,
+      "insn_count": 323,
+      "lit_strings": [
+        "------- Game Initialization -------\n",
+        "gamename: %s\n",
+        "generations",
+        "gamedate: %s\n",
+        "Aug 03 2004",
+        "sound/player/fry.wav",
+        "WARNING: Couldn't open logfile: %s\n",
+        "------------------------------------------------------------\n",
+        "InitGame: %s\n",
+        "Not logging to disk.\n",
+        "-----------------------------------\n",
+        "com_buildScript"
+      ]
+    },
+    {
+      "func_id": 21,
+      "entry_ip": 3049,
+      "insn_count": 266,
+      "lit_strings": [
+        "map_restart 0\n",
+        "nextmap",
+        "d1",
+        "map_restart 0",
+        "vstr d2",
+        "vstr d1\n",
+        "vstr nextmap\n",
+        "g_newlevel",
+        "1"
+      ]
+    },
+    {
+      "func_id": 74,
+      "entry_ip": 13001,
+      "insn_count": 270,
+      "lit_strings": []
+    },
+    {
+      "func_id": 77,
+      "entry_ip": 13830,
+      "insn_count": 107,
+      "lit_strings": []
+    },
+    {
+      "func_id": 90,
+      "entry_ip": 15032,
+      "insn_count": 156,
+      "lit_strings": [
+        "g_friendlyFire"
+      ]
+    },
+    {
+      "func_id": 93,
+      "entry_ip": 15554,
+      "insn_count": 332,
+      "lit_strings": []
+    },
+    {
+      "func_id": 96,
+      "entry_ip": 16306,
+      "insn_count": 231,
+      "lit_strings": [
+        "EV_FALL_SHORT"
+      ]
+    },
+    {
+      "func_id": 107,
+      "entry_ip": 19139,
+      "insn_count": 554,
+      "lit_strings": []
+    },
+    {
+      "func_id": 111,
+      "entry_ip": 20611,
+      "insn_count": 225,
+      "lit_strings": []
+    },
+    {
+      "func_id": 117,
+      "entry_ip": 21752,
+      "insn_count": 39,
+      "lit_strings": [
+        "models/powerups/ammo/machinegunamdoom.md3"
+      ]
+    },
+    {
+      "func_id": 119,
+      "entry_ip": 24239,
+      "insn_count": 2335,
+      "lit_strings": []
+    },
+    {
+      "func_id": 121,
+      "entry_ip": 28058,
+      "insn_count": 3332,
+      "lit_strings": [
+        "Frame [%i]\n",
+        "defend_stop",
+        "Frame [%i] ",
+        "Time is [%i] ",
+        "State is [%i]\n"
+      ]
+    },
+    {
+      "func_id": 122,
+      "entry_ip": 31390,
+      "insn_count": 1137,
+      "lit_strings": []
+    },
+    {
+      "func_id": 128,
+      "entry_ip": 33304,
+      "insn_count": 1036,
+      "lit_strings": [
+        "helping"
+      ]
+    },
+    {
+      "func_id": 129,
+      "entry_ip": 34340,
+      "insn_count": 228,
+      "lit_strings": [
+        "sv_maxclients"
+      ]
+    },
+    {
+      "func_id": 130,
+      "entry_ip": 34568,
+      "insn_count": 1008,
+      "lit_strings": [
+        "^1Unable to add bot.  All player slots are in use.\n"
+      ]
+    },
+    {
+      "func_id": 144,
+      "entry_ip": 37014,
+      "insn_count": 23,
+      "lit_strings": []
+    },
+    {
+      "func_id": 154,
+      "entry_ip": 38081,
+      "insn_count": 188,
+      "lit_strings": [
+        "say_team"
+      ]
+    },
+    {
+      "func_id": 184,
+      "entry_ip": 41175,
+      "insn_count": 31,
+      "lit_strings": [
+        "Napalm"
+      ]
+    },
+    {
+      "func_id": 190,
+      "entry_ip": 42093,
+      "insn_count": 54,
+      "lit_strings": []
+    },
+    {
+      "func_id": 205,
+      "entry_ip": 42520,
+      "insn_count": 55,
+      "lit_strings": [
+        "g_doWarmup"
+      ]
+    },
+    {
+      "func_id": 207,
+      "entry_ip": 42914,
+      "insn_count": 332,
+      "lit_strings": []
+    },
+    {
+      "func_id": 226,
+      "entry_ip": 44184,
+      "insn_count": 80,
+      "lit_strings": [
+        "print \"Bad client slot: %i\n\""
+      ]
+    },
+    {
+      "func_id": 231,
+      "entry_ip": 44698,
+      "insn_count": 158,
+      "lit_strings": []
+    },
+    {
+      "func_id": 244,
+      "entry_ip": 46540,
+      "insn_count": 151,
+      "lit_strings": []
+    },
+    {
+      "func_id": 262,
+      "entry_ip": 54757,
+      "insn_count": 873,
+      "lit_strings": [
+        "seek ltg: observer",
+        "seek ltg: intermission",
+        "seek ltg: bot dead",
+        "seek ltg: random chat",
+        "seek ltg: found enemy",
+        "ltg seek: nbg"
+      ]
+    },
+    {
+      "func_id": 265,
+      "entry_ip": 55706,
+      "insn_count": 728,
+      "lit_strings": [
+        "battle fight: observer",
+        "battle fight: intermission",
+        "battle fight: bot dead",
+        "battle fight: no enemy",
+        "battle fight: enemy dead",
+        "battle fight: invisible",
+        "battle fight: chat health decreased",
+        "battle fight: chat hit someone",
+        "battle fight: enemy out of sight",
+        "battle fight: wants to retreat"
+      ]
+    },
+    {
+      "func_id": 267,
+      "entry_ip": 56463,
+      "insn_count": 707,
+      "lit_strings": [
+        "battle chase: observer",
+        "battle chase: intermission",
+        "battle chase: bot dead",
+        "battle chase: no enemy",
+        "battle chase",
+        "battle chase: better enemy",
+        "battle chase: no enemy area",
+        "battle chase: time out",
+        "battle chase: nbg",
+        "battle chase: wants to retreat"
+      ]
+    },
+    {
+      "func_id": 269,
+      "entry_ip": 57192,
+      "insn_count": 799,
+      "lit_strings": [
+        "battle retreat: observer",
+        "battle retreat: intermission",
+        "battle retreat: bot dead",
+        "battle retreat: no enemy",
+        "battle retreat: enemy dead",
+        "battle retreat: wants to chase",
+        "battle retreat: lost enemy",
+        "battle retreat: another enemy",
+        "battle retreat: no way out",
+        "battle retreat: nbg"
+      ]
+    },
+    {
+      "func_id": 325,
+      "entry_ip": 65541,
+      "insn_count": 49,
+      "lit_strings": [
+        "Quad Damage",
+        "Regeneration",
+        "Invulnerability",
+        "Speed",
+        "Invisibility"
+      ]
+    },
+    {
+      "func_id": 339,
+      "entry_ip": 71989,
+      "insn_count": 59,
+      "lit_strings": []
+    },
+    {
+      "func_id": 354,
+      "entry_ip": 76264,
+      "insn_count": 483,
+      "lit_strings": []
+    },
+    {
+      "func_id": 509,
+      "entry_ip": 108120,
+      "insn_count": 302,
+      "lit_strings": []
+    },
+    {
+      "func_id": 518,
+      "entry_ip": 110921,
+      "insn_count": 530,
+      "lit_strings": []
+    },
+    {
+      "func_id": 519,
+      "entry_ip": 111451,
+      "insn_count": 595,
+      "lit_strings": []
+    },
+    {
+      "func_id": 546,
+      "entry_ip": 118420,
+      "insn_count": 308,
+      "lit_strings": []
+    },
+    {
+      "func_id": 582,
+      "entry_ip": 124977,
+      "insn_count": 3013,
+      "lit_strings": [
+        "print \"%s^7 became an Earth Soldier.\n\"",
+        "print \"%s^7 became a Doom Warrior.\n\"",
+        "print \"%s^7 became a Slipgater.\n\"",
+        "print \"%s^7 became a Strogg Trooper.\n\"",
+        "print \"%s^7 became an Arena Gladiator.\n\"",
+        "handicap",
+        "player"
+      ]
+    },
+    {
+      "func_id": 593,
+      "entry_ip": 129555,
+      "insn_count": 1163,
+      "lit_strings": [
+        "all",
+        "health",
+        "weapons",
+        "ammo",
+        "excellent",
+        "impressive",
+        "gauntletaward",
+        "humiliation",
+        "defend",
+        "assist"
+      ]
+    },
+    {
+      "func_id": 602,
+      "entry_ip": 131349,
+      "insn_count": 1067,
+      "lit_strings": [
+        "dedicated",
+        "d",
+        "follow1",
+        "follow2",
+        "spectator",
+        "s",
+        "red",
+        "r",
+        "blue",
+        "b",
+        "Earth",
+        "Doom"
+      ]
+    },
+    {
+      "func_id": 625,
+      "entry_ip": 147506,
+      "insn_count": 101,
+      "lit_strings": []
+    },
+    {
+      "func_id": 626,
+      "entry_ip": 147607,
+      "insn_count": 2024,
+      "lit_strings": [
+        "print \"May not switch classes more than once per 5 seconds.\n\"",
+        "print \"Please choose %s for red team or %s for blue team.\n\"",
+        "earth",
+        "print \"Random class is required on this server.\n\"",
+        "print \"Earth Soldiers are not allowed on this server.\n\"",
+        "print \"You will become an Earth Soldier when you enter the game.\n\"",
+        "print \"You will become an Earth Soldier when you respawn.\n\"",
+        "doom",
+        "print \"Doom Warriors are not allowed on this server.\n\"",
+        "print \"You will become a Doom Warrior when you enter the game.\n\"",
+        "print \"You will become a Doom Warrior when you respawn.\n\"",
+        "strogg"
+      ]
+    },
+    {
+      "func_id": 628,
+      "entry_ip": 149650,
+      "insn_count": 902,
+      "lit_strings": [
+        "say",
+        "say_team",
+        "tell",
+        "vsay",
+        "vsay_team",
+        "vtell",
+        "vosay",
+        "vosay_team",
+        "votell",
+        "vtaunt",
+        "score",
+        "give"
+      ]
+    },
+    {
+      "func_id": 641,
+      "entry_ip": 155329,
+      "insn_count": 2108,
+      "lit_strings": [
+        "%i: client:%i health:%i damage:%i armor:%i\n"
+      ]
+    },
+    {
+      "func_id": 653,
+      "entry_ip": 160587,
+      "insn_count": 1374,
+      "lit_strings": []
+    },
+    {
+      "func_id": 658,
+      "entry_ip": 168013,
+      "insn_count": 2932,
+      "lit_strings": [
+        "item_armor_shard",
+        "item_armor_combat",
+        "item_armor_body"
+      ]
+    },
+    {
+      "func_id": 672,
+      "entry_ip": 173703,
+      "insn_count": 111,
+      "lit_strings": [
+        "random",
+        "0",
+        "wait",
+        "sound/items/poweruprespawn.wav",
+        "noglobalsound"
+      ]
+    },
+    {
+      "func_id": 769,
+      "entry_ip": 183275,
+      "insn_count": 351,
+      "lit_strings": [
+        "bouncedearthrifle",
+        "WRONG ENT CLASSNAME:[%s]\n"
+      ]
+    },
+    {
+      "func_id": 774,
+      "entry_ip": 185614,
+      "insn_count": 558,
+      "lit_strings": [
+        "bouncedearthrifle",
+        "shrapnel",
+        "earthrifle",
+        "flame",
+        "bouncedflame"
+      ]
+    },
+    {
+      "func_id": 775,
+      "entry_ip": 186172,
+      "insn_count": 79,
+      "lit_strings": []
+    },
+    {
+      "func_id": 776,
+      "entry_ip": 186251,
+      "insn_count": 76,
+      "lit_strings": []
+    },
+    {
+      "func_id": 781,
+      "entry_ip": 188159,
+      "insn_count": 236,
+      "lit_strings": [
+        "mortar"
+      ]
+    },
+    {
+      "func_id": 782,
+      "entry_ip": 188395,
+      "insn_count": 249,
+      "lit_strings": [
+        "earthrifle"
+      ]
+    },
+    {
+      "func_id": 810,
+      "entry_ip": 195117,
+      "insn_count": 287,
+      "lit_strings": []
+    },
+    {
+      "func_id": 881,
+      "entry_ip": 212991,
+      "insn_count": 79,
+      "lit_strings": [
+        "session",
+        "Gametype changed, clearing session data.\n",
+        "exec gen_ffa.cfg\n",
+        "exec gen_tourney.cfg\n",
+        "exec gen_teamdm.cfg\n",
+        "exec gen_ctf.cfg\n"
+      ]
+    },
+    {
+      "func_id": 882,
+      "entry_ip": 213070,
+      "insn_count": 59,
+      "lit_strings": [
+        "%i",
+        "session"
+      ]
+    },
+    {
+      "func_id": 894,
+      "entry_ip": 214390,
+      "insn_count": 316,
+      "lit_strings": [
+        "classname",
+        "worldspawn",
+        "SP_worldspawn: The first entity isn't 'worldspawn'",
+        "generations",
+        "99e",
+        "%i",
+        "music",
+        "message",
+        "motd.cfg",
+        "File MOTD.CFG too long\n",
+        "gravity",
+        "800"
+      ]
+    },
+    {
+      "func_id": 1037,
+      "entry_ip": 231897,
+      "insn_count": 418,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1045,
+      "entry_ip": 235089,
+      "insn_count": 418,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1055,
+      "entry_ip": 238602,
+      "insn_count": 428,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1068,
+      "entry_ip": 242626,
+      "insn_count": 552,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1072,
+      "entry_ip": 243966,
+      "insn_count": 194,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1084,
+      "entry_ip": 246459,
+      "insn_count": 1213,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1085,
+      "entry_ip": 247672,
+      "insn_count": 435,
+      "lit_strings": []
+    },
+    {
+      "func_id": 1086,
+      "entry_ip": 248107,
+      "insn_count": 270,
+      "lit_strings": []
+    }
+  ]
+}

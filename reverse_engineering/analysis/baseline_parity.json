@@ -1,0 +1,196 @@
+{
+  "modules": {
+    "qagame": {
+      "retail_size": 792444,
+      "built_size": 469796,
+      "retail_instructions": 250106,
+      "built_instructions": 146672,
+      "instruction_pct": 58.64,
+      "retail_functions": 1093,
+      "built_functions": 856,
+      "retail_data": 13664,
+      "built_data": 8684,
+      "retail_lit": 40732,
+      "built_lit": 24244,
+      "retail_bss": 9367116,
+      "built_bss": 1420188,
+      "cvars": {
+        "retail_count": 66,
+        "built_count": 46,
+        "missing_count": 19,
+        "extra_count": 0,
+        "changed_count": 5,
+        "diff_count": 24
+      },
+      "bg_itemlist": {
+        "retail_sizeof": 76,
+        "built_sizeof": 52,
+        "retail_count": 44,
+        "built_count": 35,
+        "diff_count": 44
+      },
+      "lit_strings": {
+        "retail": 1808,
+        "built": 1229,
+        "matched": 1210,
+        "pct": 66.92,
+        "missing_count": 598,
+        "extra_count": 19
+      },
+      "spawns": {
+        "retail_count": 93,
+        "built_count": 48,
+        "matched": 48,
+        "missing": [
+          "func_breakable",
+          "func_explodebarrel",
+          "shooter_bfg",
+          "shooter_doom_12gauge",
+          "shooter_doom_bfg9000",
+          "shooter_doom_combat_shotgun",
+          "shooter_doom_heavy_chaingun",
+          "shooter_doom_pistol",
+          "shooter_doom_plasma",
+          "shooter_doom_rocket",
+          "shooter_earth_dualgats",
+          "shooter_earth_gat",
+          "shooter_earth_handgrenade",
+          "shooter_earth_mortar",
+          "shooter_earth_mp40",
+          "shooter_earth_napalm",
+          "shooter_earth_pistol",
+          "shooter_earth_rifle",
+          "shooter_laser",
+          "shooter_lavaball",
+          "shooter_lightning",
+          "shooter_machinegun",
+          "shooter_napalm",
+          "shooter_napalm2",
+          "shooter_old_bfg",
+          "shooter_railgun",
+          "shooter_shotgun",
+          "shooter_slipgate_boomstick",
+          "shooter_slipgate_double_shotgun",
+          "shooter_slipgate_grenade",
+          "shooter_slipgate_nailgun",
+          "shooter_slipgate_rocket",
+          "shooter_slipgate_shaft",
+          "shooter_slipgate_super_nailgun",
+          "shooter_strogg_bfg10k",
+          "shooter_strogg_blaster",
+          "shooter_strogg_chaingun",
+          "shooter_strogg_grenade",
+          "shooter_strogg_handgrenade",
+          "shooter_strogg_hyperblaster",
+          "shooter_strogg_machinegun",
+          "shooter_strogg_railgun",
+          "shooter_strogg_rocket",
+          "shooter_strogg_shotgun",
+          "shooter_strogg_super_shotgun"
+        ],
+        "extra": []
+      }
+    },
+    "cgame": {
+      "retail_size": 850924,
+      "built_size": 488144,
+      "retail_instructions": 260740,
+      "built_instructions": 148840,
+      "instruction_pct": 57.08,
+      "retail_functions": 1039,
+      "built_functions": 888,
+      "retail_data": 21252,
+      "built_data": 14820,
+      "retail_lit": 55112,
+      "built_lit": 31520,
+      "retail_bss": 8030616,
+      "built_bss": 4294140,
+      "cvars": {
+        "retail_count": 141,
+        "built_count": 101,
+        "missing_count": 40,
+        "extra_count": 0,
+        "changed_count": 3,
+        "diff_count": 43
+      },
+      "bg_itemlist": {
+        "retail_sizeof": 76,
+        "built_sizeof": 52,
+        "retail_count": 44,
+        "built_count": 51,
+        "diff_count": 51
+      },
+      "lit_strings": {
+        "retail": 2460,
+        "built": 1589,
+        "matched": 1355,
+        "pct": 55.08,
+        "missing_count": 1105,
+        "extra_count": 234
+      },
+      "cgame_commands": {
+        "retail_count": 54,
+        "built_count": 47,
+        "matched": 47,
+        "missing": [
+          "chooseclass",
+          "demorecord",
+          "flipweapon",
+          "fmodel",
+          "testlight",
+          "testlight2",
+          "testlightdual"
+        ],
+        "extra": []
+      }
+    },
+    "ui": {
+      "retail_size": 300372,
+      "built_size": 279316,
+      "retail_instructions": 87401,
+      "built_instructions": 82636,
+      "instruction_pct": 94.55,
+      "retail_functions": 620,
+      "built_functions": 611,
+      "retail_data": 12672,
+      "built_data": 11772,
+      "retail_lit": 24884,
+      "built_lit": 19564,
+      "retail_bss": 1886752,
+      "built_bss": 1876716,
+      "cvars": {
+        "retail_count": 110,
+        "built_count": 110,
+        "missing_count": 0,
+        "extra_count": 0,
+        "changed_count": 6,
+        "diff_count": 6
+      },
+      "bg_itemlist": {
+        "retail_sizeof": 76,
+        "built_sizeof": 52,
+        "retail_count": 44,
+        "built_count": 51,
+        "diff_count": 51
+      },
+      "lit_strings": {
+        "retail": 1343,
+        "built": 1203,
+        "matched": 1108,
+        "pct": 82.5,
+        "missing_count": 235,
+        "extra_count": 95
+      }
+    }
+  },
+  "failures": [
+    "[qagame] cvar parity: 46/66 (missing=19, extra=0, changed=5)",
+    "[qagame] bg_itemlist parity: sizeof=52/76B, items=35/44, diffs=44",
+    "[qagame] spawns[] parity: 48/93 (missing=45, extra=0)",
+    "[cgame] cvar parity: 101/141 (missing=40, extra=0, changed=3)",
+    "[cgame] bg_itemlist parity: sizeof=52/76B, items=51/44, diffs=51",
+    "[cgame] commands[] parity: 47/54 (missing=7, extra=0)",
+    "[ui] cvar parity: 110/110 (missing=0, extra=0, changed=6)",
+    "[ui] bg_itemlist parity: sizeof=52/76B, items=51/44, diffs=51"
+  ]
+}

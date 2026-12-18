@@ -1,0 +1,534 @@
+<!--INSERTADTHISPAGE -->
+<html>
+
+<head>
+<meta http-equiv="Content-Type"
+content="text/html; charset=iso-8859-1">
+<meta http-equiv="Content-Language" content="en-us">
+<meta name="GENERATOR" content="Microsoft FrontPage Express 2.0">
+<title>Generations Arena</title>
+</head>
+
+<body bgcolor="#151829" text="#FFFFFF" link="#468CCB"
+vlink="#3B6CB5" alink="#FFFFFF" topmargin="0" leftmargin="0">
+<font size="2"><!--Header--></font><div align="left">
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td><font size="1" face="Verdana"><img
+                src="images/toptitle.gif" width="430" height="86"></font></td>
+                <td width="100%" background="images/toploop.gif">&nbsp;</td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo1.gif" width="207" height="86"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td><font size="1" face="Verdana"><img
+        src="images/toplogo2.gif" width="142" height="86"></font></td>
+    </tr>
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center" width="100%"><font size="2"><!--ACCIPITERADINSERT /site=PQ/AAMSZ=IAB_FULL_BANNER/AREA=HOME--> </font></td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo3.gif" width="83" height="117"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td><font size="1" face="Verdana"><img
+        src="images/toplogo4.gif" width="142" height="117"></font></td>
+    </tr>
+    <tr>
+        <td valign="top" width="100%"><font size="1"
+        face="Verdana"><!--Begin Page Text--> <b>Console Commands</b><br>
+        <br>
+        <br>
+        <b>com_hunkmegs</b> - The most important command in
+        Generations. Due to the increased memory requirements of
+        Generations, your Quake3 &quot;com_hunkmegs&quot; setting
+        MUST be increased from the Quake3 default of 56.
+        Generations Arena will automatically set this value to a
+        minimum of 128. Players with more memory are encouraged
+        to set com_hunkmegs higher, but no more than 3/4ths of
+        your total system RAM.<br>
+        <br>
+        To set com_hunkmegs either set the variable in your
+        q3config.cfg file<br>
+        -or-<br>
+        Create a shortcut to Generations Arena with the following
+        arguments: </font><blockquote>
+            <p><font size="1" face="Verdana"><b>quake3.exe +set
+            fs_game generations +set com_hunkmegs 128</b><br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana">NOTE: DO NOT run
+        Generations Arena by selecting it through the
+        &quot;MODS&quot; menu of Quake3. This will reset your
+        settings (including com_hunkmegs) to the default values
+        of Quake3. If at any time models begin to defer (like
+        seeing a Doom Chainsaw when you have a Machinegun), your
+        com_hunkmegs are too low.<br>
+        <br>
+        <br>
+        <b>class</b> - used on the command line to choose a
+        class. Accepted values are (Earth, Doom, Slipgate,
+        Strogg, Gladiator).<br>
+        <br>
+        <b>addbot</b> - [botname] [skill] [team] [msec delay]
+        [altname]<br>
+        <br>
+        Adds a bot to the game. &quot;Skill&quot; represents the
+        bot's skill, from 1 to 5. Bots no longer need to have
+        their class specified as in previous versions, this is
+        automatically assigned by the game, according to model.<br>
+        <br>
+        <br>
+        <b>demorecord </b><strong>- </strong>[demoname]<br>
+        <br>
+        Records a demo, regardless of whether or not the server
+        is running g_synchronousclients 1. If you do not specify
+        a demoname it will record as demoxxxx, where xxxx is a
+        number that increments with each new recording. Demos
+        will automatically stop recording at map change.<br>
+        <br>
+        <br>
+        <b>hookon, hookoff</b> - These commands are used with the
+        offhand grapple, enabled through DMFLAGS.
+        &quot;hookon&quot; fires the hook; &quot;hookoff&quot;
+        releases it. These commands are usually coupled with the
+        +/- command system to produce one &quot;+hook&quot;
+        command (see below.)<br>
+        <br>
+        <br>
+        <b>+/- command system</b> - Players may now bind together
+        aliases that execute one command when a button is
+        pressed, and another when the button is released, similar
+        to the +/- aliases of Quake2. For example, players often
+        bind the &quot;hookon&quot; and &quot;hookoff&quot;
+        commands into one command with the following alias:<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">seta hookDOWN
+            &quot;hookon&quot;<br>
+            seta hookUP &quot;hookoff&quot;<br>
+            bind mouse3 &quot;+hook&quot;<br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p align="left"><font size="1" face="Verdana">Note that
+        +/- command currently do not work unless the server has
+        sv_floodprotect disabled (see below).<br>
+        <br>
+        <br>
+        <b>drop (weapon), drop (ammo), drop current, drop tech,
+        drop flag</b> - Players can now drop many of the items
+        they're carrying. &quot;drop (weaponname)&quot; throws
+        out the weapon named (using the same name as when the
+        weapon is selected.) &quot;drop (ammo)&quot; throws out a
+        standard box containing the default amount of ammo.
+        &quot;drop current ammo&quot; throws out ammo for the
+        currently equipped weapon. &quot;drop tech&quot; removes
+        the tech the player has to pick up another, and
+        &quot;drop flag&quot; drops the flag for another player
+        to pick up. Please be aware that ONLY flags and CTF techs
+        can be dropped at this time unless sv_cheats is set to 1.<br>
+        <br>
+        NOTE: Players cannot drop their melee weapons, simple
+        machineguns, simple shotguns, blasters, pistols, or
+        grapples. Hand grenades cannot be dropped using the /drop
+        command; they can be thrown as a weapon or dropped as
+        ammo (&quot;drop grenades&quot;). You cannot drop a
+        weapon if you're currently using it, and you must have
+        enough ammo for the gun to be picked up normally in order
+        to drop it as well.<br>
+        <br>
+        <br>
+        <b>cg_announcer</b> - Used to select the announcer heard.
+        0 selects the default Quake3 announcer. 1 and 2 select
+        new Generations announcers; 1 is male, 2 female.<br>
+        <br>
+        <br>
+        <b>color1, color2</b> - Used to select Railgun colors and
+        trail effects as well as QuakeWorld-style skin colors
+        (see below). color1 selects the inner railtrail core, the
+        gun's recharge color, and the player's pants. Color2
+        selects the outer railtrail core, the gun's normal color,
+        and the player's shirt. In addition, Doom's plasma and
+        Earth's gatling gun laser color are controlled by Color2
+        (see the cg_customplasma command).<br>
+        <br>
+        <br>
+        <b>cg_playerColorLevel</b> - This value controls the
+        color intensity on QuakeWorld-style skins. (Currently,
+        only Ranger's skin is colored this way.) The value can
+        range from 0 to 255; a value of 192 is recommended. Note
+        that currently, as the color intensity increases, so does
+        the luminosity of the glow; a high value may cause
+        Slipgaters to be visible in dark areas, making camping a
+        poor option. This value is controlled entirely
+        client-side; a more effective system is being developed.<br>
+        <br>
+        <br>
+        <b>cg_oldrail</b> - This value from Quake3 1.30 has had a
+        new feature. Setting cg_oldRail to &quot;0&quot; offers a
+        new 3D railtrail for the Arena class. Setting it to
+        &quot;1&quot; offers a beam trail, but with no inner
+        disks. Setting it to &quot;2&quot; offers the railtrail
+        seen in Quake3 1.17 and lower.<br>
+        <br>
+        <br>
+        <b>cg_headmodels</b> - Enables/disables the display of
+        custom headmodels. Set to 0 disables, 1 enables. Changes
+        to this cvar do not take effect for existing custom
+        headmodels until the player using them changes models or
+        class, or a vid_restart/map restart is issued.<br>
+        <br>
+        <br>
+        <strong>hand</strong> - first-person weapon model
+        positioning for Strogg Troopers.<br>
+        </font></p>
+        <blockquote>
+            <p align="left"><font size="1" face="Verdana">0 -
+            standard right handed. (default)<br>
+            1 - standard left handed.<br>
+            2 - center handed. (no gun drawn)<br>
+            3 - center handed. (gun drawn on the right)<br>
+            4 - center handed. (gun drawn on the left)</font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><br>
+        <br>
+        <strong>cg_customPlasma</strong> - controls rendering of
+        the Doom Plasma Rifle and accompanying plasma color.
+        Values are:<br>
+        </font></p>
+        <blockquote>
+            <p align="left"><font size="1" face="Verdana">0 -
+            Default Doom plasma. (default)<br>
+            1 - Custom plasma for all. Everyone's custom plasma
+            will render based on their custom color values.<br>
+            2 - Self custom only. Your plasma is customized and
+            everyone else renders the default blue.<br>
+            3 - Self custom for all. This makes everybody's
+            plasma into your color of choice.</font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><br>
+        <br>
+        <b>cg_dlighttype</b> - controls the behavior of dynamic
+        lights. Options are: <br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p align="left"><font size="1" face="Verdana">cg_dlighttype
+            0: default. Q3 standard &quot;multiply&quot; dynamic
+            lights<br>
+            cg_dlighttype 1: additive. Lights work in dark
+            places, much brighter. Might wash out textures a bit.<br>
+            cg_dlighttype 2: additive + multiply. Uses 2 dynamic
+            lights to light up better and not lose texture
+            detail.<br>
+            <b><br>
+            </b>Option 2 is recommended only for VERY fast video
+            cards. It also limits the number of lights that can
+            be added to the scene. It is best used with lower
+            cg_dlightlevel values, such as the &quot;muzzle
+            flashes only&quot; setting.<b><br>
+            <br>
+            </b></font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><b>cg_dlightLevel</b> -
+        This variable gives players greater value over dynamic
+        light levels. It has no effect if dynamic lights are
+        disabled.<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">0 - basic. Shows
+            dynamic lights for muzzle flashes only.<br>
+            1 - low. Adds dynamic lights for explosions and
+            powerup glows.<br>
+            2 - medium. Adds primary lights for missiles, and
+            secondary explosion lights for BFG's.<br>
+            3 - high. Adds secondary missile lights to all
+            projectiles except the Doom Plasma Rifle.<br>
+            4 - extreme. Adds secondary missile lights to the
+            Doom Plasma Rifle.<br>
+            <br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><b>cg_dlightLightning</b>
+        - This variable controls dynamic light spawns on the
+        Slipgate lightning trail.<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">0 - Off.<br>
+            1 - Low. Draws one light every 4 segments. Larger
+            light radius, slightly dimmer.<br>
+            2 - High. Draws one light every 2 segments. Smaller
+            light radius, brighter, more energetic.<br>
+            <br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><b>cg_dlightFlame</b> -
+        This variable controls dynamic light spawns on the Earth
+        Napalm. Lights always render 1 light for every 2
+        projectiles.<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">0 - Off.<br>
+            1 - Low. Dimmer light.<br>
+            2 - High. Brighter light, larger radius.<br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><b>cg_dlightPlasma</b> -
+        This variable controls dynamic light spawns on the Doom
+        Plasma. This allows players to disable the plasma lights
+        if they are causing heavy framerate loss without
+        sacrificing other dynamic lights.<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">0 - Off.<br>
+            1 - On.<br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana">NOTE: Disabling dynamic
+        lights disables the above variables.<br>
+        <br>
+        <br>
+        <b>cg_weaponkick</b> - Enables/disables the visual kick
+        of some of the weapons.<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana">0 - Off.<br>
+            1 - On.<br>
+            <br>
+            </font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><br>
+        <strong>kill - </strong>This command has been modified so
+        that you just die normally now. If you're feeling
+        suicidal, go for it.<br>
+        <br>
+        <strong>gib - </strong>Still wanting to feel that
+        full-body explosion? Just type /gib and splat you go!<br>
+        <br>
+        <br>
+        <b><i>Model Commands</i></b><br>
+        Since Generations now features support for models in each
+        class, we have included &quot;model memory&quot; for each
+        class. Whenever you return to a class you will have the
+        same model and skin from the last time you used it. These
+        are set automatically when you select a model in the
+        game. Say you were switch to the &quot;crash/blue&quot;
+        model as a Doom Warrior. You then hop over to Slipgaters
+        for a while, and decide to rejoin the Doom Warriors.
+        You'll be right back to using &quot;crash/blue&quot; as a
+        Doom Warrior again. Teamplay models are remembered
+        separately from FFA and tourney. Here are the cvars for
+        each class's model memory. These can be set manually but
+        it is advised to let the game handle this.<br>
+        <br>
+        </font></p>
+        <blockquote>
+            <p><font size="1" face="Verdana"><i>earth_model<br>
+            doom_model<br>
+            slipgate_model<br>
+            strogg_model<br>
+            arena_model<br>
+            <br>
+            earth_teammodel<br>
+            doom_teammodel<br>
+            slipgate_teammodel<br>
+            strogg_teammodel<br>
+            arena_teammodel<br>
+            </i></font></p>
+        </blockquote>
+        <p><font size="1" face="Verdana"><b>Fmodel</b> -
+        [model/skin]<br>
+        <br>
+        &quot;Full Model&quot; command. It works the same way as
+        the &quot;model&quot; and &quot;team_model&quot;
+        commands, except it sets teamplay, headmodels, and FFA
+        models all at the same time. You like
+        &quot;Doom/red&quot; for FFA, teamplay, and don't feel
+        like messing with headmodels? Just type &quot;/fmodel
+        doom/red&quot; from either ffa or teamplay. Please note
+        that if you prefer to use a separate team model or head
+        model you will still have to set these manually. Model
+        selection is handled best through the Menu system.<br>
+        <br>
+        <br>
+<!--End Page Text--><!--Footer-->        </font></p>
+        </td>
+        <td align="right" valign="top"><div align="right"><table
+        border="0" cellpadding="0" cellspacing="0" width="141">
+            <tr>
+                <td valign="top" width="100%"><font size="1"
+                face="Verdana"><img src="images/menu1.gif"
+                width="142" height="103"></font></td>
+            </tr>
+            <tr>
+                <td width="100%" background="images/menu2.gif"><p
+                align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Introduction<br>
+                </b>- </font><a href="intro.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Intro</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="overview.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Overview</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="features.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Features</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="info.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Story</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Info/About<br>
+                </b>- </font><a href="gettingstarted.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Getting
+                Started</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b><br>
+                </b>- </font><a href="gamemodes.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Game
+                Modes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="console.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Console
+                Commands</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="server.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Server
+                Setup</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="technical.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Technical
+                Info</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="comingsoon.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Coming
+                Soon</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>The
+                Classes<br>
+                </b>- </font><a href="earth.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Earth
+                Soldiers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="doom.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Doom
+                Warriors</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="slipgate.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Slipgaters</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="strogg.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Strogg
+                Troopers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="arena.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Arena
+                Gladiators</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Credits/Thanks</b><br>
+                - </font><a href="team.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">The
+                Team</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="thanks.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Special
+                Thanks</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="legal.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Legal</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><strong>Help</strong></font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">- </font><a
+                href="changes.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">List
+                of Changes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="troubleshooting.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Troubleshooting</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="faq.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">FAQ</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                </td>
+            </tr>
+            <tr>
+                <td width="100%"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><img
+                src="images/menu3.gif" width="142" height="134"></font></td>
+            </tr>
+            <tr>
+                <td>&nbsp;</td>
+            </tr>
+        </table>
+        </div></td>
+    </tr>
+</table>
+</div><div align="left">
+
+<table border="0">
+    <tr>
+        <td><font size="1" face="Verdana">Site Design and Artwork
+        by Darrin &quot;Nirrad&quot; Michelson.<br>
+        Site Content by Lee &quot;Lee'Mon&quot; Montgomery.<br>
+        The Quake series and all related properties are owned by </font><a
+        href="http://www.idsoftware.com"><font size="1"
+        face="Verdana">id Software, Inc</font></a><font size="1"
+        face="Verdana">.<br>
+        Site Copyright (c)2003 by WireHead Studios.<br>
+        All Rights Reserved.</font><font size="1"
+        face="Verdana, Arial, Helvetica, sans-serif"> </font></td>
+    </tr>
+</table>
+</div>
+</body>
+</html>

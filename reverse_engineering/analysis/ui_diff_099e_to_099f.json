@@ -1,0 +1,906 @@
+{
+  "funcs_099e": 620,
+  "funcs_099f": 620,
+  "unchanged_count": 589,
+  "changed_or_added_in_099f_count": 31,
+  "changed_or_removed_in_099e_count": 31,
+  "changed_or_added_in_099f": [
+    {
+      "func_id": 76,
+      "entry_ip": 11047,
+      "insn_count": 422,
+      "frame_size": 1376,
+      "matched_name": "UI_DrawGLInfo",
+      "lit_strings": [
+        "VENDOR: %s",
+        "VERSION: %s: %s",
+        "PIXELFORMAT: color(%d-bits) Z(%d-bits) stencil(%d-bits)"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 83,
+      "entry_ip": 13049,
+      "insn_count": 202,
+      "frame_size": 44,
+      "matched_name": "UI_GameType_HandleKey",
+      "lit_strings": [
+        "ui_Q3Model",
+        "1",
+        "0",
+        "%d",
+        "ui_gameType",
+        "ui_currentMap"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 85,
+      "entry_ip": 13390,
+      "insn_count": 99,
+      "frame_size": 24,
+      "matched_name": null,
+      "lit_strings": [
+        "ui_currentOpponent",
+        "%d",
+        "ui_joinGameType"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 87,
+      "entry_ip": 13582,
+      "insn_count": 123,
+      "frame_size": 40,
+      "matched_name": "UI_TeamName_HandleKey",
+      "lit_strings": [
+        "ui_blueTeam",
+        "ui_redTeam"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 88,
+      "entry_ip": 13705,
+      "insn_count": 165,
+      "frame_size": 48,
+      "matched_name": null,
+      "lit_strings": [
+        "ui_blueteam%i",
+        "server13",
+        "ui_redteam%i",
+        "server8",
+        "%i"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableValue"
+      ]
+    },
+    {
+      "func_id": 89,
+      "entry_ip": 13870,
+      "insn_count": 108,
+      "frame_size": 24,
+      "matched_name": "UI_NetSource_HandleKey",
+      "lit_strings": [
+        "ui_browserGameType",
+        "%d",
+        "ui_netSource"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 92,
+      "entry_ip": 14101,
+      "insn_count": 69,
+      "frame_size": 16,
+      "matched_name": null,
+      "lit_strings": [
+        "ui_team_timelimit"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 94,
+      "entry_ip": 14298,
+      "insn_count": 77,
+      "frame_size": 16,
+      "matched_name": null,
+      "lit_strings": [
+        "motd"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 96,
+      "entry_ip": 14415,
+      "insn_count": 90,
+      "frame_size": 24,
+      "matched_name": "UI_Crosshair_HandleKey",
+      "lit_strings": [
+        "%d",
+        "cg_drawCrosshair"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 97,
+      "entry_ip": 14505,
+      "insn_count": 126,
+      "frame_size": 32,
+      "matched_name": "UI_SelectedPlayer_HandleKey",
+      "lit_strings": [
+        "cg_selectedPlayer",
+        "cg_selectedPlayerName",
+        "Everyone",
+        "%d"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableValue"
+      ]
+    },
+    {
+      "func_id": 107,
+      "entry_ip": 15646,
+      "insn_count": 807,
+      "frame_size": 1200,
+      "matched_name": "UI_StartSkirmish",
+      "lit_strings": [
+        "ui_mapIndex",
+        "skirmish",
+        "g_gametype",
+        "wait ; wait ; map %s\n",
+        "g_spSkill",
+        "ui_scoreMap",
+        "ui_opponentName",
+        "ui_singlePlayerActive",
+        "1",
+        "capturelimit",
+        "%i",
+        "ui_saveCaptureLimit"
+      ],
+      "syscalls": [
+        "trap_Cmd_ExecuteText",
+        "trap_Cvar_Set",
+        "trap_Cvar_SetValue",
+        "trap_Cvar_VariableValue"
+      ]
+    },
+    {
+      "func_id": 109,
+      "entry_ip": 17212,
+      "insn_count": 3009,
+      "frame_size": 1336,
+      "matched_name": "UI_RunMenuScript",
+      "lit_strings": [
+        "StartServer",
+        "cg_thirdPerson",
+        "0",
+        "cg_cameraOrbit",
+        "ui_singlePlayerActive",
+        "dedicated",
+        "g_gametype",
+        "ui_teamName",
+        "g_redTeam",
+        "ui_opponentName",
+        "g_blueTeam",
+        "wait ; wait ; map %s\n"
+      ],
+      "syscalls": [
+        "trap_CIN_StopCinematic",
+        "trap_Cmd_ExecuteText",
+        "trap_Cvar_Set",
+        "trap_Cvar_SetValue",
+        "trap_Cvar_VariableValue",
+        "trap_GetCDKey",
+        "trap_Key_ClearStates",
+        "trap_Key_GetCatcher",
+        "trap_Key_SetCatcher",
+        "trap_LAN_AddServer",
+        "trap_LAN_GetServerAddressString",
+        "trap_LAN_GetServerInfo",
+        "trap_LAN_RemoveServer",
+        "trap_SetCDKey",
+        "trap_VerifyCDKey"
+      ]
+    },
+    {
+      "func_id": 113,
+      "entry_ip": 20418,
+      "insn_count": 352,
+      "frame_size": 56,
+      "matched_name": "UI_HeadCountByTeam",
+      "lit_strings": [
+        "ui_teamName"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 116,
+      "entry_ip": 20916,
+      "insn_count": 124,
+      "frame_size": 48,
+      "matched_name": "UI_BinaryServerInsertion",
+      "lit_strings": [
+        "ui_scoreAssists2"
+      ],
+      "syscalls": [
+        "trap_LAN_CompareServers"
+      ]
+    },
+    {
+      "func_id": 117,
+      "entry_ip": 21040,
+      "insn_count": 463,
+      "frame_size": 1120,
+      "matched_name": "UI_BuildServerDisplayList",
+      "lit_strings": [
+        "Failed to load skin file: %s : %s\n",
+        "cl_motdString",
+        "Welcome to Generations Arena!",
+        "clients",
+        "sv_maxclients",
+        "gametype",
+        "game"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableStringBuffer",
+        "trap_LAN_GetServerCount",
+        "trap_LAN_GetServerInfo",
+        "trap_LAN_GetServerPing",
+        "trap_LAN_MarkServerVisible",
+        "trap_LAN_ServerIsVisible"
+      ]
+    },
+    {
+      "func_id": 120,
+      "entry_ip": 22655,
+      "insn_count": 98,
+      "frame_size": 24,
+      "matched_name": "stristr",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 121,
+      "entry_ip": 22753,
+      "insn_count": 630,
+      "frame_size": 4456,
+      "matched_name": "UI_BuildFindPlayerList",
+      "lit_strings": [
+        "ui_findPlayer",
+        "%d",
+        "cl_serverStatusResendTime",
+        "searching %d...",
+        "cvarFloat",
+        "searching %d/%d...",
+        "hostname",
+        "no servers found",
+        "%d server%s found with player %s",
+        "s"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableStringBuffer",
+        "trap_LAN_GetServerAddressString",
+        "trap_LAN_GetServerInfo",
+        "trap_LAN_ServerStatus"
+      ]
+    },
+    {
+      "func_id": 124,
+      "entry_ip": 23643,
+      "insn_count": 63,
+      "frame_size": 16,
+      "matched_name": "UI_SelectedMap",
+      "lit_strings": [
+        "tauntPraise"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 125,
+      "entry_ip": 23706,
+      "insn_count": 63,
+      "frame_size": 16,
+      "matched_name": null,
+      "lit_strings": [
+        "taskRetrieve"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 129,
+      "entry_ip": 24496,
+      "insn_count": 182,
+      "frame_size": 36,
+      "matched_name": null,
+      "lit_strings": [
+        "}"
+      ],
+      "syscalls": [
+        "trap_R_RegisterShaderNoMip"
+      ]
+    },
+    {
+      "func_id": 130,
+      "entry_ip": 24678,
+      "insn_count": 864,
+      "frame_size": 144,
+      "matched_name": "UI_FeederSelection",
+      "lit_strings": [
+        "g_gametype",
+        "%s",
+        "team_model",
+        "EV_KAMIKAZE",
+        "ui_Q3Model",
+        "arena_teammodel",
+        "arena_model",
+        "earth_teammodel",
+        "earth_model",
+        "doom_teammodel",
+        "doom_model",
+        "slipgate_teammodel"
+      ],
+      "syscalls": [
+        "trap_CIN_PlayCinematic",
+        "trap_CIN_StopCinematic",
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableValue",
+        "trap_LAN_GetServerInfo",
+        "trap_R_RegisterShaderNoMip"
+      ]
+    },
+    {
+      "func_id": 131,
+      "entry_ip": 25542,
+      "insn_count": 342,
+      "frame_size": 92,
+      "matched_name": "Team_Parse",
+      "lit_strings": [
+        "}",
+        "%s_metal",
+        "%s_name",
+        "Loaded team %s with team icon %s.\n",
+        "Too many teams, last team replaced!\n"
+      ],
+      "syscalls": [
+        "trap_R_RegisterShaderNoMip"
+      ]
+    },
+    {
+      "func_id": 136,
+      "entry_ip": 26827,
+      "insn_count": 323,
+      "frame_size": 68,
+      "matched_name": "MapList_Parse",
+      "lit_strings": [
+        "}",
+        "Power Amplifier",
+        "levelshots/%s_small",
+        "Too many maps, last one replaced!\n"
+      ],
+      "syscalls": [
+        "trap_R_RegisterShaderNoMip"
+      ]
+    },
+    {
+      "func_id": 144,
+      "entry_ip": 28149,
+      "insn_count": 504,
+      "frame_size": 80,
+      "matched_name": "_UI_Init",
+      "lit_strings": [
+        "UI_Q3Model",
+        "0",
+        "ui_netGameType",
+        "ui_actualNetGametype",
+        "model_origin",
+        "{",
+        "white",
+        "teaminfo.txt",
+        "gameinfo.txt",
+        "ui_menuFiles",
+        "ui/menus.txt",
+        "ui/ingame.txt"
+      ],
+      "syscalls": [
+        "trap_Cvar_Register",
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableValue",
+        "trap_GetGlconfig",
+        "trap_LAN_LoadCachedServers",
+        "trap_Milliseconds",
+        "trap_R_RegisterShaderNoMip"
+      ]
+    },
+    {
+      "func_id": 150,
+      "entry_ip": 29047,
+      "insn_count": 181,
+      "frame_size": 40,
+      "matched_name": "UI_ReadableSize",
+      "lit_strings": [
+        "%d",
+        ".%02d GB",
+        ".%02d MB",
+        "%d KB",
+        "%d bytes"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 151,
+      "entry_ip": 29228,
+      "insn_count": 97,
+      "frame_size": 36,
+      "matched_name": "UI_PrintTime",
+      "lit_strings": [
+        "%d hr %d min",
+        "models/powerups/instant/envirostrogg.md3",
+        "%d min %d sec",
+        "%d sec"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 153,
+      "entry_ip": 29374,
+      "insn_count": 507,
+      "frame_size": 344,
+      "matched_name": "UI_DisplayDownloadInfo",
+      "lit_strings": [
+        "cl_downloadSize",
+        "cl_downloadCount",
+        "cl_downloadTime",
+        "Downloading:",
+        "Estimated time left:",
+        "Transfer rate:",
+        "%s (%d%%)",
+        "estimating",
+        "(%s of %s copied)",
+        "(%s copied)",
+        "%s/Sec"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableValue"
+      ]
+    },
+    {
+      "func_id": 156,
+      "entry_ip": 30302,
+      "insn_count": 57,
+      "frame_size": 32,
+      "matched_name": "UI_UpdateCvars",
+      "lit_strings": [
+        "com_hunkmegs",
+        "128"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set",
+        "trap_Cvar_Update",
+        "trap_Cvar_VariableValue"
+      ]
+    },
+    {
+      "func_id": 157,
+      "entry_ip": 30359,
+      "insn_count": 62,
+      "frame_size": 32,
+      "matched_name": "UI_StopServerRefresh",
+      "lit_strings": [
+        "%d servers listed in browser with %d players.\n",
+        "cl_maxPing",
+        "%d servers not listed due to packet loss or pings higher than %d\n"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableValue",
+        "trap_LAN_GetServerCount"
+      ]
+    },
+    {
+      "func_id": 184,
+      "entry_ip": 33287,
+      "insn_count": 1118,
+      "frame_size": 116,
+      "matched_name": "UI_PlayerInfo_SetWeapon",
+      "lit_strings": [
+        "models/weapons2/rocketl/rocketlslip.md3",
+        "ui_Q3Model",
+        "_barrel.md3",
+        "_flash.md3",
+        "earth.md3",
+        "earth_barrel.md3",
+        "earth_flash.md3",
+        "doom.md3",
+        "doom_barrel.md3",
+        "doom_flash.md3",
+        "slip.md3",
+        "slip_barrel.md3"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableValue",
+        "trap_R_RegisterModel"
+      ]
+    },
+    {
+      "func_id": 196,
+      "entry_ip": 35786,
+      "insn_count": 261,
+      "frame_size": 44,
+      "matched_name": "UI_SwingAngles",
+      "lit_strings": [
+        "icons/iconr_red"
+      ],
+      "syscalls": []
+    }
+  ],
+  "changed_or_removed_in_099e": [
+    {
+      "func_id": 76,
+      "entry_ip": 11047,
+      "insn_count": 422,
+      "lit_strings": [
+        "VENDOR: %s",
+        "VERSION: %s: %s",
+        "PIXELFORMAT: color(%d-bits) Z(%d-bits) stencil(%d-bits)"
+      ]
+    },
+    {
+      "func_id": 83,
+      "entry_ip": 13049,
+      "insn_count": 202,
+      "lit_strings": [
+        "ui_scoreBase",
+        "ui_Q3Model",
+        "1",
+        "0",
+        "%d",
+        "ui_gameType",
+        "ui_currentMap"
+      ]
+    },
+    {
+      "func_id": 85,
+      "entry_ip": 13390,
+      "insn_count": 99,
+      "lit_strings": [
+        "%d",
+        "ui_joinGameType"
+      ]
+    },
+    {
+      "func_id": 87,
+      "entry_ip": 13582,
+      "insn_count": 123,
+      "lit_strings": [
+        "ui_blueTeam",
+        "ui_redTeam",
+        "ui_new",
+        "server15"
+      ]
+    },
+    {
+      "func_id": 88,
+      "entry_ip": 13705,
+      "insn_count": 165,
+      "lit_strings": [
+        "ui_blueteam%i",
+        "ui_redteam%i",
+        "%i"
+      ]
+    },
+    {
+      "func_id": 89,
+      "entry_ip": 13870,
+      "insn_count": 108,
+      "lit_strings": [
+        "%d",
+        "ui_netSource"
+      ]
+    },
+    {
+      "func_id": 92,
+      "entry_ip": 14101,
+      "insn_count": 69,
+      "lit_strings": []
+    },
+    {
+      "func_id": 94,
+      "entry_ip": 14298,
+      "insn_count": 77,
+      "lit_strings": []
+    },
+    {
+      "func_id": 96,
+      "entry_ip": 14415,
+      "insn_count": 90,
+      "lit_strings": [
+        "%s (%d%%)",
+        "%d",
+        "cg_drawCrosshair"
+      ]
+    },
+    {
+      "func_id": 97,
+      "entry_ip": 14505,
+      "insn_count": 126,
+      "lit_strings": [
+        "cg_selectedPlayer",
+        "%d KB",
+        "cg_selectedPlayerName",
+        "Everyone",
+        "%d"
+      ]
+    },
+    {
+      "func_id": 107,
+      "entry_ip": 15646,
+      "insn_count": 807,
+      "lit_strings": [
+        "ui_mapIndex",
+        "skirmish",
+        "g_gametype",
+        "wait ; wait ; map %s\n",
+        "g_spSkill",
+        "ui_scoreMap",
+        "ui_opponentName",
+        "ui_singlePlayerActive",
+        "1",
+        "capturelimit",
+        "%i",
+        "ui_saveCaptureLimit"
+      ]
+    },
+    {
+      "func_id": 109,
+      "entry_ip": 17212,
+      "insn_count": 3009,
+      "lit_strings": [
+        "StartServer",
+        "cg_thirdPerson",
+        "0",
+        "cg_cameraOrbit",
+        "ui_singlePlayerActive",
+        "dedicated",
+        "g_gametype",
+        "ui_teamName",
+        "g_redTeam",
+        "ui_opponentName",
+        "g_blueTeam",
+        "wait ; wait ; map %s\n"
+      ]
+    },
+    {
+      "func_id": 113,
+      "entry_ip": 20418,
+      "insn_count": 352,
+      "lit_strings": [
+        "postgame",
+        "ui_teamName"
+      ]
+    },
+    {
+      "func_id": 116,
+      "entry_ip": 20916,
+      "insn_count": 124,
+      "lit_strings": [
+        "ui_scoreDefends2"
+      ]
+    },
+    {
+      "func_id": 117,
+      "entry_ip": 21040,
+      "insn_count": 463,
+      "lit_strings": [
+        "cl_motdString",
+        "Welcome to Generations Arena!",
+        "sv_maxclients",
+        "gametype",
+        "game",
+        "clients"
+      ]
+    },
+    {
+      "func_id": 120,
+      "entry_ip": 22655,
+      "insn_count": 98,
+      "lit_strings": [
+        "popup"
+      ]
+    },
+    {
+      "func_id": 121,
+      "entry_ip": 22753,
+      "insn_count": 630,
+      "lit_strings": [
+        "ui_findPlayer",
+        "%d",
+        "cl_serverStatusResendTime",
+        "searching %d...",
+        "searching %d/%d...",
+        "hostname",
+        "no servers found",
+        "%d server%s found with player %s",
+        "s"
+      ]
+    },
+    {
+      "func_id": 124,
+      "entry_ip": 23643,
+      "insn_count": 63,
+      "lit_strings": []
+    },
+    {
+      "func_id": 125,
+      "entry_ip": 23706,
+      "insn_count": 63,
+      "lit_strings": []
+    },
+    {
+      "func_id": 129,
+      "entry_ip": 24496,
+      "insn_count": 182,
+      "lit_strings": []
+    },
+    {
+      "func_id": 130,
+      "entry_ip": 24678,
+      "insn_count": 864,
+      "lit_strings": [
+        "g_gametype",
+        "%s",
+        "team_model",
+        "ui_Q3Model",
+        "arena_teammodel",
+        "^1Invalid bot number: %i\n",
+        "arena_model",
+        "earth_teammodel",
+        "earth_model",
+        "doom_teammodel",
+        "doom_model",
+        "slipgate_teammodel"
+      ]
+    },
+    {
+      "func_id": 131,
+      "entry_ip": 25542,
+      "insn_count": 342,
+      "lit_strings": [
+        "EV_GLOBAL_TEAM_SOUND",
+        "}",
+        "%s_metal",
+        "%s_name",
+        "Loaded team %s with team icon %s.\n",
+        "Too many teams, last team replaced!\n"
+      ]
+    },
+    {
+      "func_id": 136,
+      "entry_ip": 26827,
+      "insn_count": 323,
+      "lit_strings": [
+        "}",
+        "icons/poweramp",
+        "levelshots/%s_small",
+        "Too many maps, last one replaced!\n"
+      ]
+    },
+    {
+      "func_id": 144,
+      "entry_ip": 28149,
+      "insn_count": 504,
+      "lit_strings": [
+        "UI_Q3Model",
+        "0",
+        "ui_netGameType",
+        "ui_actualNetGametype",
+        "r_mode",
+        "white",
+        "teaminfo.txt",
+        "gameinfo.txt",
+        "ui_menuFiles",
+        "ui/menus.txt",
+        "ui/ingame.txt",
+        "color2"
+      ]
+    },
+    {
+      "func_id": 150,
+      "entry_ip": 29047,
+      "insn_count": 181,
+      "lit_strings": [
+        "%d",
+        ".%02d GB",
+        "sound/items/airout.wav sound/items/protect3.wav",
+        ".%02d MB",
+        "%d KB",
+        "%d bytes"
+      ]
+    },
+    {
+      "func_id": 151,
+      "entry_ip": 29228,
+      "insn_count": 97,
+      "lit_strings": [
+        "%d hr %d min",
+        "%d min %d sec",
+        "%d sec"
+      ]
+    },
+    {
+      "func_id": 153,
+      "entry_ip": 29374,
+      "insn_count": 507,
+      "lit_strings": [
+        "cl_downloadSize",
+        "cl_downloadCount",
+        "cl_downloadTime",
+        "Downloading:",
+        "Estimated time left:",
+        "Transfer rate:",
+        "%s (%d%%)",
+        "estimating",
+        "(%s of %s copied)",
+        "icons/quad",
+        "models/powerups/holdable/medkitslip.md3",
+        "(%s copied)"
+      ]
+    },
+    {
+      "func_id": 156,
+      "entry_ip": 30302,
+      "insn_count": 35,
+      "lit_strings": []
+    },
+    {
+      "func_id": 157,
+      "entry_ip": 30337,
+      "insn_count": 62,
+      "lit_strings": [
+        "icons/icona_railgun",
+        "%d servers listed in browser with %d players.\n",
+        "cl_maxPing",
+        "%d servers not listed due to packet loss or pings higher than %d\n"
+      ]
+    },
+    {
+      "func_id": 184,
+      "entry_ip": 33265,
+      "insn_count": 1118,
+      "lit_strings": [
+        "ui_Q3Model",
+        "_barrel.md3",
+        "_flash.md3",
+        "earth.md3",
+        "earth_barrel.md3",
+        "earth_flash.md3",
+        "doom.md3",
+        "doom_barrel.md3",
+        "doom_flash.md3",
+        "slip.md3",
+        "slip_barrel.md3",
+        "slip_flash.md3"
+      ]
+    },
+    {
+      "func_id": 196,
+      "entry_ip": 35764,
+      "insn_count": 261,
+      "lit_strings": []
+    }
+  ]
+}

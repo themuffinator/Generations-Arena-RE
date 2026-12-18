@@ -1,0 +1,878 @@
+{
+  "vmMain_dispatch": [],
+  "modNames": [
+    {
+      "index": 0,
+      "data_offset": 11176,
+      "value": "MOD_UNKNOWN"
+    },
+    {
+      "index": 1,
+      "data_offset": 11180,
+      "value": "MOD_SHOTGUN"
+    },
+    {
+      "index": 2,
+      "data_offset": 11184,
+      "value": "MOD_GAUNTLET"
+    },
+    {
+      "index": 3,
+      "data_offset": 11188,
+      "value": "MOD_MACHINEGUN"
+    },
+    {
+      "index": 4,
+      "data_offset": 11192,
+      "value": "MOD_GRENADE"
+    },
+    {
+      "index": 5,
+      "data_offset": 11196,
+      "value": "MOD_GRENADE_SPLASH"
+    },
+    {
+      "index": 6,
+      "data_offset": 11200,
+      "value": "MOD_ROCKET"
+    },
+    {
+      "index": 7,
+      "data_offset": 11204,
+      "value": "MOD_ROCKET_SPLASH"
+    },
+    {
+      "index": 8,
+      "data_offset": 11208,
+      "value": "MOD_PLASMA"
+    },
+    {
+      "index": 9,
+      "data_offset": 11212,
+      "value": "MOD_PLASMA_SPLASH"
+    },
+    {
+      "index": 10,
+      "data_offset": 11216,
+      "value": "MOD_RAILGUN"
+    },
+    {
+      "index": 11,
+      "data_offset": 11220,
+      "value": "MOD_LIGHTNING"
+    },
+    {
+      "index": 12,
+      "data_offset": 11224,
+      "value": "MOD_BFG"
+    },
+    {
+      "index": 13,
+      "data_offset": 11228,
+      "value": "MOD_BFG_SPLASH"
+    },
+    {
+      "index": 14,
+      "data_offset": 11232,
+      "value": "MOD_WATER"
+    },
+    {
+      "index": 15,
+      "data_offset": 11236,
+      "value": "MOD_SLIME"
+    },
+    {
+      "index": 16,
+      "data_offset": 11240,
+      "value": "MOD_LAVA"
+    },
+    {
+      "index": 17,
+      "data_offset": 11244,
+      "value": "MOD_CRUSH"
+    },
+    {
+      "index": 18,
+      "data_offset": 11248,
+      "value": "MOD_TELEFRAG"
+    },
+    {
+      "index": 19,
+      "data_offset": 11252,
+      "value": "MOD_FALLING"
+    },
+    {
+      "index": 20,
+      "data_offset": 11256,
+      "value": "MOD_SUICIDE"
+    },
+    {
+      "index": 21,
+      "data_offset": 11260,
+      "value": "MOD_TARGET_LASER"
+    },
+    {
+      "index": 22,
+      "data_offset": 11264,
+      "value": "MOD_TRIGGER_HURT"
+    },
+    {
+      "index": 23,
+      "data_offset": 11268,
+      "value": "MOD_GRAPPLE"
+    },
+    {
+      "index": 24,
+      "data_offset": 11272,
+      "value": "MOD_EARTH_KNIFE"
+    },
+    {
+      "index": 25,
+      "data_offset": 11276,
+      "value": "MOD_EARTH_LUGER"
+    },
+    {
+      "index": 26,
+      "data_offset": 11280,
+      "value": "MOD_EARTH_MACHINEGUN"
+    },
+    {
+      "index": 27,
+      "data_offset": 11284,
+      "value": "MOD_EARTH_GATLING_GUN"
+    },
+    {
+      "index": 28,
+      "data_offset": 11288,
+      "value": "MOD_EARTH_DUALGATS"
+    },
+    {
+      "index": 29,
+      "data_offset": 11292,
+      "value": "MOD_EARTH_MORTAR"
+    },
+    {
+      "index": 30,
+      "data_offset": 11296,
+      "value": "MOD_EARTH_MORTAR_GIB"
+    },
+    {
+      "index": 31,
+      "data_offset": 11300,
+      "value": "MOD_EARTH_MORTAR_SPLASH"
+    },
+    {
+      "index": 32,
+      "data_offset": 11304,
+      "value": "MOD_EARTH_RIFLE"
+    },
+    {
+      "index": 33,
+      "data_offset": 11308,
+      "value": "MOD_EARTH_RIFLE_RICOCHET"
+    },
+    {
+      "index": 34,
+      "data_offset": 11312,
+      "value": "MOD_EARTH_FLAMETHROWER"
+    },
+    {
+      "index": 35,
+      "data_offset": 11316,
+      "value": "MOD_EARTH_NAPALM"
+    },
+    {
+      "index": 36,
+      "data_offset": 11320,
+      "value": "MOD_EARTH_BURN"
+    },
+    {
+      "index": 37,
+      "data_offset": 11324,
+      "value": "MOD_EARTH_HG"
+    },
+    {
+      "index": 38,
+      "data_offset": 11328,
+      "value": "MOD_EARTH_HG_SPLASH"
+    },
+    {
+      "index": 39,
+      "data_offset": 11332,
+      "value": "MOD_EARTH_HG_HOLD"
+    },
+    {
+      "index": 40,
+      "data_offset": 11336,
+      "value": "MOD_EARTH_HG_SHRAPNEL"
+    },
+    {
+      "index": 41,
+      "data_offset": 11340,
+      "value": "MOD_FIST"
+    },
+    {
+      "index": 42,
+      "data_offset": 11344,
+      "value": "MOD_CHAINSAW"
+    },
+    {
+      "index": 43,
+      "data_offset": 11348,
+      "value": "MOD_DOOM_PISTOL"
+    },
+    {
+      "index": 44,
+      "data_offset": 11352,
+      "value": "MOD_DOOM_BOOMSTICK"
+    },
+    {
+      "index": 45,
+      "data_offset": 11356,
+      "value": "MOD_DOOM_SHOTGUN"
+    },
+    {
+      "index": 46,
+      "data_offset": 11360,
+      "value": "MOD_DOOM_CHAINGUN"
+    },
+    {
+      "index": 47,
+      "data_offset": 11364,
+      "value": "MOD_DOOM_ROCKET"
+    },
+    {
+      "index": 48,
+      "data_offset": 11368,
+      "value": "MOD_DOOM_ROCKET_GIB"
+    },
+    {
+      "index": 49,
+      "data_offset": 11372,
+      "value": "MOD_DOOM_ROCKET_SPLASH"
+    },
+    {
+      "index": 50,
+      "data_offset": 11376,
+      "value": "MOD_DOOM_PLASMA"
+    },
+    {
+      "index": 51,
+      "data_offset": 11380,
+      "value": "MOD_BFG9000"
+    },
+    {
+      "index": 52,
+      "data_offset": 11384,
+      "value": "MOD_BFG9000_FLASH"
+    },
+    {
+      "index": 53,
+      "data_offset": 11388,
+      "value": "MOD_SLIPGATE_LIGHTNING_DISCHARGE_LAVA"
+    },
+    {
+      "index": 54,
+      "data_offset": 11392,
+      "value": "MOD_SLIPGATE_LIGHTNING_DISCHARGE_SLIME"
+    },
+    {
+      "index": 55,
+      "data_offset": 11396,
+      "value": "MOD_SLIPGATE_LIGHTNING_DISCHARGE"
+    },
+    {
+      "index": 56,
+      "data_offset": 11400,
+      "value": "MOD_SLIPGATE_AXE"
+    },
+    {
+      "index": 57,
+      "data_offset": 11404,
+      "value": "MOD_SLIPGATE_SHOTGUN"
+    },
+    {
+      "index": 58,
+      "data_offset": 11408,
+      "value": "MOD_SLIPGATE_SSG"
+    },
+    {
+      "index": 59,
+      "data_offset": 11412,
+      "value": "MOD_SLIPGATE_NAILGUN"
+    },
+    {
+      "index": 60,
+      "data_offset": 11416,
+      "value": "MOD_SLIPGATE_SNG"
+    },
+    {
+      "index": 61,
+      "data_offset": 11420,
+      "value": "MOD_SLIPGATE_GRENADE"
+    },
+    {
+      "index": 62,
+      "data_offset": 11424,
+      "value": "MOD_SLIPGATE_GRENADE_GIB"
+    },
+    {
+      "index": 63,
+      "data_offset": 11428,
+      "value": "MOD_SLIPGATE_GRENADE_SPLASH"
+    },
+    {
+      "index": 64,
+      "data_offset": 11432,
+      "value": "MOD_SLIPGATE_ROCKET"
+    },
+    {
+      "index": 65,
+      "data_offset": 11436,
+      "value": "MOD_SLIPGATE_ROCKET_GIB"
+    },
+    {
+      "index": 66,
+      "data_offset": 11440,
+      "value": "MOD_SLIPGATE_ROCKET_SPLASH"
+    },
+    {
+      "index": 67,
+      "data_offset": 11444,
+      "value": "MOD_SLIPGATE_SHAFT"
+    },
+    {
+      "index": 68,
+      "data_offset": 11448,
+      "value": "MOD_STROGG_BLASTER"
+    },
+    {
+      "index": 69,
+      "data_offset": 11452,
+      "value": "MOD_STROGG_SHOTGUN"
+    },
+    {
+      "index": 70,
+      "data_offset": 11456,
+      "value": "MOD_STROGG_SSG"
+    },
+    {
+      "index": 71,
+      "data_offset": 11460,
+      "value": "MOD_STROGG_MACHINEGUN"
+    },
+    {
+      "index": 72,
+      "data_offset": 11464,
+      "value": "MOD_STROGG_CHAINGUN"
+    },
+    {
+      "index": 73,
+      "data_offset": 11468,
+      "value": "MOD_STROGG_GRENADE"
+    },
+    {
+      "index": 74,
+      "data_offset": 11472,
+      "value": "MOD_STROGG_GRENADE_SPLASH"
+    },
+    {
+      "index": 75,
+      "data_offset": 11476,
+      "value": "MOD_STROGG_ROCKET"
+    },
+    {
+      "index": 76,
+      "data_offset": 11480,
+      "value": "MOD_STROGG_ROCKET_SPLASH"
+    },
+    {
+      "index": 77,
+      "data_offset": 11484,
+      "value": "MOD_STROGG_RAILGUN"
+    },
+    {
+      "index": 78,
+      "data_offset": 11488,
+      "value": "MOD_STROGG_HYPERBLASTER"
+    },
+    {
+      "index": 79,
+      "data_offset": 11492,
+      "value": "MOD_BFG10K"
+    },
+    {
+      "index": 80,
+      "data_offset": 11496,
+      "value": "MOD_BFG10K_SPLASH"
+    },
+    {
+      "index": 81,
+      "data_offset": 11500,
+      "value": "MOD_BFG10K_LASER"
+    },
+    {
+      "index": 82,
+      "data_offset": 11504,
+      "value": "MOD_BFG10K_FLASH"
+    },
+    {
+      "index": 83,
+      "data_offset": 11508,
+      "value": "MOD_STROGG_HG"
+    },
+    {
+      "index": 84,
+      "data_offset": 11512,
+      "value": "MOD_STROGG_HG_SPLASH"
+    },
+    {
+      "index": 85,
+      "data_offset": 11516,
+      "value": "MOD_STROGG_HG_HOLD"
+    },
+    {
+      "index": 86,
+      "data_offset": 11520,
+      "value": "MOD_VENGEANCE"
+    },
+    {
+      "index": 87,
+      "data_offset": 11524,
+      "value": "MOD_VENGEANCE_SPLASH"
+    },
+    {
+      "index": 88,
+      "data_offset": 11528,
+      "value": "MOD_VENGEANCE_SUICIDE"
+    },
+    {
+      "index": 89,
+      "data_offset": 11532,
+      "value": "MOD_KEEN_BFG"
+    },
+    {
+      "index": 90,
+      "data_offset": 11536,
+      "value": "MOD_KEEN_BFG_SPLASH"
+    },
+    {
+      "index": 91,
+      "data_offset": 11540,
+      "value": "MOD_BARREL"
+    },
+    {
+      "index": 92,
+      "data_offset": 11544,
+      "value": "MOD_LAVABALL"
+    },
+    {
+      "index": 93,
+      "data_offset": 11548,
+      "value": "MOD_BFG_PARTICLE"
+    },
+    {
+      "index": 94,
+      "data_offset": 11552,
+      "value": "MOD_Q3BFG_FLASH"
+    }
+  ],
+  "entityType_names": [],
+  "eventnames": [
+    {
+      "index": 0,
+      "data_offset": 5660,
+      "value": "EV_NONE"
+    },
+    {
+      "index": 1,
+      "data_offset": 5664,
+      "value": "EV_FOOTSTEP"
+    },
+    {
+      "index": 2,
+      "data_offset": 5668,
+      "value": "EV_FOOTSTEP_METAL"
+    },
+    {
+      "index": 3,
+      "data_offset": 5672,
+      "value": "EV_FOOTSPLASH"
+    },
+    {
+      "index": 4,
+      "data_offset": 5676,
+      "value": "EV_FOOTWADE"
+    },
+    {
+      "index": 5,
+      "data_offset": 5680,
+      "value": "EV_SWIM"
+    },
+    {
+      "index": 6,
+      "data_offset": 5684,
+      "value": "EV_STEP_4"
+    },
+    {
+      "index": 7,
+      "data_offset": 5688,
+      "value": "EV_STEP_8"
+    },
+    {
+      "index": 8,
+      "data_offset": 5692,
+      "value": "EV_STEP_12"
+    },
+    {
+      "index": 9,
+      "data_offset": 5696,
+      "value": "EV_STEP_16"
+    },
+    {
+      "index": 10,
+      "data_offset": 5700,
+      "value": "EV_FALL_SHORT"
+    },
+    {
+      "index": 11,
+      "data_offset": 5704,
+      "value": "EV_FALL_MEDIUM"
+    },
+    {
+      "index": 12,
+      "data_offset": 5708,
+      "value": "EV_FALL_FAR"
+    },
+    {
+      "index": 13,
+      "data_offset": 5712,
+      "value": "EV_JUMP_PAD"
+    },
+    {
+      "index": 14,
+      "data_offset": 5716,
+      "value": "EV_JUMP"
+    },
+    {
+      "index": 15,
+      "data_offset": 5720,
+      "value": "EV_WATER_TOUCH"
+    },
+    {
+      "index": 16,
+      "data_offset": 5724,
+      "value": "EV_WATER_LEAVE"
+    },
+    {
+      "index": 17,
+      "data_offset": 5728,
+      "value": "EV_WATER_UNDER"
+    },
+    {
+      "index": 18,
+      "data_offset": 5732,
+      "value": "EV_WATER_CLEAR"
+    },
+    {
+      "index": 19,
+      "data_offset": 5736,
+      "value": "EV_ITEM_PICKUP"
+    },
+    {
+      "index": 20,
+      "data_offset": 5740,
+      "value": "EV_GLOBAL_ITEM_PICKUP"
+    },
+    {
+      "index": 21,
+      "data_offset": 5744,
+      "value": "EV_NOAMMO"
+    },
+    {
+      "index": 22,
+      "data_offset": 5748,
+      "value": "EV_CHANGE_WEAPON"
+    },
+    {
+      "index": 23,
+      "data_offset": 5752,
+      "value": "EV_FIRE_WEAPON"
+    },
+    {
+      "index": 24,
+      "data_offset": 5756,
+      "value": "EV_USE_ITEM0"
+    },
+    {
+      "index": 25,
+      "data_offset": 5760,
+      "value": "EV_USE_ITEM1"
+    },
+    {
+      "index": 26,
+      "data_offset": 5764,
+      "value": "EV_USE_ITEM2"
+    },
+    {
+      "index": 27,
+      "data_offset": 5768,
+      "value": "EV_USE_ITEM3"
+    },
+    {
+      "index": 28,
+      "data_offset": 5772,
+      "value": "EV_USE_ITEM4"
+    },
+    {
+      "index": 29,
+      "data_offset": 5776,
+      "value": "EV_USE_ITEM5"
+    },
+    {
+      "index": 30,
+      "data_offset": 5780,
+      "value": "EV_USE_ITEM6"
+    },
+    {
+      "index": 31,
+      "data_offset": 5784,
+      "value": "EV_USE_ITEM7"
+    },
+    {
+      "index": 32,
+      "data_offset": 5788,
+      "value": "EV_USE_ITEM8"
+    },
+    {
+      "index": 33,
+      "data_offset": 5792,
+      "value": "EV_USE_ITEM9"
+    },
+    {
+      "index": 34,
+      "data_offset": 5796,
+      "value": "EV_USE_ITEM10"
+    },
+    {
+      "index": 35,
+      "data_offset": 5800,
+      "value": "EV_USE_ITEM11"
+    },
+    {
+      "index": 36,
+      "data_offset": 5804,
+      "value": "EV_USE_ITEM12"
+    },
+    {
+      "index": 37,
+      "data_offset": 5808,
+      "value": "EV_USE_ITEM13"
+    },
+    {
+      "index": 38,
+      "data_offset": 5812,
+      "value": "EV_USE_ITEM14"
+    },
+    {
+      "index": 39,
+      "data_offset": 5816,
+      "value": "EV_USE_ITEM15"
+    },
+    {
+      "index": 40,
+      "data_offset": 5820,
+      "value": "EV_ITEM_RESPAWN"
+    },
+    {
+      "index": 41,
+      "data_offset": 5824,
+      "value": "EV_ITEM_POP"
+    },
+    {
+      "index": 42,
+      "data_offset": 5828,
+      "value": "EV_PLAYER_TELEPORT_IN"
+    },
+    {
+      "index": 43,
+      "data_offset": 5832,
+      "value": "EV_PLAYER_TELEPORT_OUT"
+    },
+    {
+      "index": 44,
+      "data_offset": 5836,
+      "value": "EV_GRENADE_BOUNCE"
+    },
+    {
+      "index": 45,
+      "data_offset": 5840,
+      "value": "EV_GENERAL_SOUND"
+    },
+    {
+      "index": 46,
+      "data_offset": 5844,
+      "value": "EV_GLOBAL_SOUND"
+    },
+    {
+      "index": 47,
+      "data_offset": 5848,
+      "value": "EV_GLOBAL_TEAM_SOUND"
+    },
+    {
+      "index": 48,
+      "data_offset": 5852,
+      "value": "EV_BULLET_HIT_FLESH"
+    },
+    {
+      "index": 49,
+      "data_offset": 5856,
+      "value": "EV_BULLET_HIT_WALL"
+    },
+    {
+      "index": 50,
+      "data_offset": 5860,
+      "value": "EV_MISSILE_HIT"
+    },
+    {
+      "index": 51,
+      "data_offset": 5864,
+      "value": "EV_MISSILE_MISS"
+    },
+    {
+      "index": 52,
+      "data_offset": 5868,
+      "value": "EV_MISSILE_MISS_METAL"
+    },
+    {
+      "index": 53,
+      "data_offset": 5872,
+      "value": "EV_RAILTRAIL"
+    },
+    {
+      "index": 54,
+      "data_offset": 5876,
+      "value": "EV_SHOTGUN"
+    },
+    {
+      "index": 55,
+      "data_offset": 5880,
+      "value": "EV_BULLET"
+    },
+    {
+      "index": 56,
+      "data_offset": 5884,
+      "value": "EV_PAIN"
+    },
+    {
+      "index": 57,
+      "data_offset": 5888,
+      "value": "EV_DEATH1"
+    },
+    {
+      "index": 58,
+      "data_offset": 5892,
+      "value": "EV_DEATH2"
+    },
+    {
+      "index": 59,
+      "data_offset": 5896,
+      "value": "EV_DEATH3"
+    },
+    {
+      "index": 60,
+      "data_offset": 5900,
+      "value": "EV_GURP"
+    },
+    {
+      "index": 61,
+      "data_offset": 5904,
+      "value": "EV_DROWN"
+    },
+    {
+      "index": 62,
+      "data_offset": 5908,
+      "value": "EV_OBITUARY"
+    },
+    {
+      "index": 63,
+      "data_offset": 5912,
+      "value": "EV_POWERUP_QUAD"
+    },
+    {
+      "index": 64,
+      "data_offset": 5916,
+      "value": "EV_POWERUP_BATTLESUIT"
+    },
+    {
+      "index": 65,
+      "data_offset": 5920,
+      "value": "EV_POWERUP_REGEN"
+    },
+    {
+      "index": 66,
+      "data_offset": 5924,
+      "value": "EV_POWERUP_BERSERKER"
+    },
+    {
+      "index": 67,
+      "data_offset": 5928,
+      "value": "EV_GIB_PLAYER"
+    },
+    {
+      "index": 68,
+      "data_offset": 5932,
+      "value": "EV_SCOREPLUM"
+    },
+    {
+      "index": 69,
+      "data_offset": 5936,
+      "value": "EV_PROXIMITY_MINE_STICK"
+    },
+    {
+      "index": 70,
+      "data_offset": 5940,
+      "value": "EV_PROXIMITY_MINE_TRIGGER"
+    },
+    {
+      "index": 71,
+      "data_offset": 5944,
+      "value": "EV_KAMIKAZE"
+    },
+    {
+      "index": 72,
+      "data_offset": 5948,
+      "value": "EV_OBELISKEXPLODE"
+    },
+    {
+      "index": 73,
+      "data_offset": 5952,
+      "value": "EV_INVUL_IMPACT"
+    },
+    {
+      "index": 74,
+      "data_offset": 5956,
+      "value": "EV_JUICED"
+    },
+    {
+      "index": 75,
+      "data_offset": 5960,
+      "value": "EV_LIGHTNINGBOLT"
+    },
+    {
+      "index": 76,
+      "data_offset": 5964,
+      "value": "EV_DEBUG_LINE"
+    },
+    {
+      "index": 77,
+      "data_offset": 5968,
+      "value": "EV_STOPLOOPINGSOUND"
+    },
+    {
+      "index": 78,
+      "data_offset": 5972,
+      "value": "EV_TAUNT"
+    }
+  ]
+}

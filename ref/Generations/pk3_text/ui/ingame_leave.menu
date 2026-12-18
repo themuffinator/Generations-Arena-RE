@@ -1,0 +1,394 @@
+#include "ui/menudef.h"
+
+
+{
+\\ INGAME_LEAVE MENU \\
+
+  menuDef {
+    	name "ingame_leave"
+    	visible 1
+    	fullScreen 0
+	outOfBoundsClick			// this closes the window if it gets a click out of the rectangle
+    	rect 454 31 128 125
+	focusColor 1 1 1 1
+	onOpen { show grpMenu ; hide grpConfirm }
+
+itemdef
+	{
+	name background
+     	rect 0 15 128 120   
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/ingame_bg_leave.jpg"
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+     	name leave
+	style WINDOW_STYLE_FILLED
+     	rect 10 25 108 70   
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+      	visible 1 
+     	decoration
+    	}
+
+itemDef {
+     	name leave
+     	text "Main Menu"
+	group grpMenu
+      	style 1	
+     	rect 0 30 128 20 
+	type 1  
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+      	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; hide grpMenu ; show leaveConfirm }
+    	}
+
+ itemDef {
+      	name leave
+	group grpMenu
+      	text "Restart"
+      	style 1	
+	type 1
+      	rect 0 50 128 20   
+      	textalign 1	
+      	textalignx 65 
+      	textaligny 18
+	textscale .22
+      	forecolor  1 1 1 1
+      	visible 1 
+	action { play "sound/misc/kcaction.wav" ; hide grpMenu ; show restartConfirm }
+    	}
+
+ itemDef {
+      	name leave
+	group grpMenu
+	type 1
+      	text "Quit"
+      	style 1	
+      	rect 0 70 128 20   
+      	textalign 1	
+      	textalignx 64 
+      	textaligny 18
+	textscale .22
+      	forecolor  1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; hide grpMenu ; show quitConfirm }
+    	}
+
+
+// CONFIRMS	//
+
+
+itemDef {
+     	name leaveConfirm
+     	text "Exit to"
+	group grpConfirm
+      	style 1	
+     	rect 0 33 128 20   
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+	decoration
+      	forecolor 1 1 1 1
+      	visible 1 
+    	}
+itemDef {
+     	name leaveConfirm
+     	text "Main Menu?"
+	group grpConfirm
+      	style 1	
+     	rect 0 50 128 20   
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+	decoration
+      	forecolor 1 1 1 1
+      	visible 1 
+    	}
+
+
+itemDef {
+	name leaveConfirm
+	group grpConfirm
+	type 1
+	style 1
+	rect 10 105 49 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; uiScript leave }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name leaveConfirm
+	text "Yes"
+	group grpConfirm
+	type 0
+	textscale .22
+	style 1
+	rect 10 105 49 20
+	textalign 2
+	textalignx 45
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name leaveConfirm
+	group grpConfirm
+	type 1
+	style 1
+	rect 69 105 49 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpConfirm ; show grpMenu }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name leaveConfirm
+	text "No"
+	group grpConfirm
+	type 0
+	textscale .22
+	style 1
+	rect 69 105 49 20
+	textalign 2
+	textalignx 45
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	decoration
+	}
+
+itemDef {
+     	name restartConfirm
+     	text "Want to"
+	group grpConfirm
+      	style 1	
+     	rect 0 33 128 20   
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+	decoration
+      	forecolor 1 1 1 1
+      	visible 1 
+    	}
+itemDef {
+     	name restartConfirm
+     	text "restart map?"
+	group grpConfirm
+      	style 1
+     	rect 0 50 128 20   
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+	decoration
+      	forecolor 1 1 1 1
+      	visible 1 
+    	}
+
+
+
+itemDef {
+	name restartConfirm
+	group grpConfirm
+	type 1
+	style 1
+	rect 10 105 49 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; exec "map_restart" ; close ingame_leave ; close ingame }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name restartConfirm
+	text "Yes"
+	group grpConfirm
+	type 0
+	textscale .22
+	style 1
+	rect 10 105 49 20
+	textalign 2
+	textalignx 45
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name restartConfirm
+	group grpConfirm
+	type 1
+	style 1
+	rect 69 105 49 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpConfirm ; show grpMenu }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name restartConfirm
+	text "No"
+	group grpConfirm
+	type 0
+	textscale .22
+	style 1
+	rect 69 105 49 20
+	textalign 2
+	textalignx 45
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	decoration
+	}
+
+itemDef {
+     	name quitConfirm
+     	text "Chickening"
+	group grpConfirm
+      	style 1
+     	rect 0 33 128 20   
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+      	forecolor 1 1 1 1
+	decoration
+      	visible 1 
+    	}
+itemDef {
+     	name quitConfirm
+     	text "out already?"
+	group grpConfirm
+      	style 1
+     	rect 0 50 128 20   
+     	textalign 1	
+     	textalignx 64
+    	textaligny 18        
+	textscale .22
+      	forecolor 1 1 1 1
+	decoration
+      	visible 1 
+    	}
+
+
+itemDef {
+	name quitConfirm
+	group grpConfirm
+	type 1
+	style 1
+	rect 10 105 49 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; uiScript quit }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name quitConfirm
+	text "Yes"
+	group grpConfirm
+	type 0
+	textscale .22
+	style 1
+	rect 10 105 49 20
+	textalign 2
+	textalignx 45
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name quitConfirm
+	group grpConfirm
+	type 1
+	style 1
+	rect 69 105 49 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpConfirm ; show grpMenu }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name quitConfirm
+	text "No"
+	group grpConfirm
+	type 0
+	textscale .22
+	style 1
+	rect 69 105 49 20
+	textalign 2
+	textalignx 45
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1 
+	visible 1
+	decoration
+	}
+
+}
+
+}

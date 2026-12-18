@@ -1,0 +1,1115 @@
+{
+  "funcs_099e": 1038,
+  "funcs_099f": 1039,
+  "unchanged_count": 991,
+  "changed_or_added_in_099f_count": 48,
+  "changed_or_removed_in_099e_count": 47,
+  "changed_or_added_in_099f": [
+    {
+      "func_id": 41,
+      "entry_ip": 9225,
+      "insn_count": 164,
+      "frame_size": 1048,
+      "matched_name": null,
+      "lit_strings": [
+        "sound/feedback/teamstied.wav",
+        "cg_hudFiles",
+        "ui/hud.txt"
+      ],
+      "syscalls": [
+        "trap_Cvar_VariableStringBuffer"
+      ]
+    },
+    {
+      "func_id": 43,
+      "entry_ip": 9562,
+      "insn_count": 364,
+      "frame_size": 76,
+      "matched_name": "CG_Init",
+      "lit_strings": [
+        "gfx/2d/bigchars",
+        "white",
+        "menu/art/font1_prop.tga",
+        "menu/art/font1_prop_glo.tga",
+        "menu/art/font2_prop.tga",
+        "generations-1",
+        "This server is running an older version of Generations.",
+        "generations",
+        "Client/Server game mismatch: %s/%s",
+        "99f",
+        "Client/Server game mismatch.\nYou are running Generations version %s.\nThis server is running Generations version %s.\n",
+        "collision map"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_CM_LoadMap",
+        "trap_GetGameState",
+        "trap_GetGlconfig",
+        "trap_R_RegisterShader",
+        "trap_R_RegisterShaderNoMip",
+        "trap_S_ClearLoopingSounds"
+      ]
+    },
+    {
+      "func_id": 113,
+      "entry_ip": 19308,
+      "insn_count": 278,
+      "frame_size": 40,
+      "matched_name": "CG_DrawScoreboard",
+      "lit_strings": [
+        "teamscore_menu",
+        "score_menu"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 164,
+      "entry_ip": 26356,
+      "insn_count": 104,
+      "frame_size": 44,
+      "matched_name": "CG_DrawSelectedPlayerStatus",
+      "lit_strings": [
+        "icons/strogg/iconw_hyperblaster"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 180,
+      "entry_ip": 28476,
+      "insn_count": 206,
+      "frame_size": 56,
+      "matched_name": "CG_DrawRedFlagStatus",
+      "lit_strings": [],
+      "syscalls": [
+        "trap_R_SetColor"
+      ]
+    },
+    {
+      "func_id": 181,
+      "entry_ip": 28682,
+      "insn_count": 121,
+      "frame_size": 68,
+      "matched_name": "CG_DrawBlueFlagHead",
+      "lit_strings": [],
+      "syscalls": [
+        "sin"
+      ]
+    },
+    {
+      "func_id": 189,
+      "entry_ip": 29748,
+      "insn_count": 616,
+      "frame_size": 272,
+      "matched_name": "CG_DrawAreaPowerUp",
+      "lit_strings": [
+        "%i"
+      ],
+      "syscalls": [
+        "trap_R_RegisterShader",
+        "trap_R_SetColor"
+      ]
+    },
+    {
+      "func_id": 223,
+      "entry_ip": 35140,
+      "insn_count": 242,
+      "frame_size": 40,
+      "matched_name": null,
+      "lit_strings": [
+        "cg_noTaunt"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 225,
+      "entry_ip": 35581,
+      "insn_count": 226,
+      "frame_size": 40,
+      "matched_name": null,
+      "lit_strings": [
+        "g_enableBreath"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 228,
+      "entry_ip": 36035,
+      "insn_count": 2999,
+      "frame_size": 360,
+      "matched_name": null,
+      "lit_strings": [
+        "cg_drawSnapshot",
+        "(%i %i %i) : %i\n"
+      ],
+      "syscalls": [
+        "trap_R_AddPolyToScene",
+        "trap_R_AddPolysToScene"
+      ]
+    },
+    {
+      "func_id": 233,
+      "entry_ip": 40491,
+      "insn_count": 176,
+      "frame_size": 84,
+      "matched_name": null,
+      "lit_strings": [
+        "ongetflag"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 237,
+      "entry_ip": 41656,
+      "insn_count": 392,
+      "frame_size": 64,
+      "matched_name": "CG_SmokePuff",
+      "lit_strings": [
+        "EV_EARTH_BULLET_HIT_WALL\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 253,
+      "entry_ip": 45750,
+      "insn_count": 335,
+      "frame_size": 76,
+      "matched_name": null,
+      "lit_strings": [
+        "CG_MakeDoomExplosion: msec = %i",
+        "'s soul was torn from its body by"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 263,
+      "entry_ip": 47661,
+      "insn_count": 93,
+      "frame_size": 40,
+      "matched_name": "CG_SetEntitySoundPosition",
+      "lit_strings": [
+        "hasn't played DOOM in a while"
+      ],
+      "syscalls": [
+        "trap_S_UpdateEntityPosition"
+      ]
+    },
+    {
+      "func_id": 268,
+      "entry_ip": 49194,
+      "insn_count": 1960,
+      "frame_size": 272,
+      "matched_name": null,
+      "lit_strings": [
+        "Bad item index %i on entity",
+        "item_armor_shard",
+        "item_health_mega",
+        "item_quad"
+      ],
+      "syscalls": [
+        "cos",
+        "memset",
+        "trap_R_AddRefEntityToScene"
+      ]
+    },
+    {
+      "func_id": 269,
+      "entry_ip": 51154,
+      "insn_count": 2410,
+      "frame_size": 316,
+      "matched_name": null,
+      "lit_strings": [
+        "Bad item index %i on entity",
+        "arena_model",
+        "item_armor_shard",
+        "item_health_mega",
+        "item_quad"
+      ],
+      "syscalls": [
+        "cos",
+        "memset",
+        "sin",
+        "trap_R_AddRefEntityToScene"
+      ]
+    },
+    {
+      "func_id": 271,
+      "entry_ip": 55206,
+      "insn_count": 1948,
+      "frame_size": 296,
+      "matched_name": null,
+      "lit_strings": [
+        "Bad item index %i on entity",
+        "holdable_medkit",
+        "item_quad"
+      ],
+      "syscalls": [
+        "cos",
+        "memset",
+        "trap_R_AddRefEntityToScene"
+      ]
+    },
+    {
+      "func_id": 275,
+      "entry_ip": 58162,
+      "insn_count": 1459,
+      "frame_size": 272,
+      "matched_name": null,
+      "lit_strings": [
+        "trtype is [%i], gravity is [%i]\n"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_R_AddRefEntityToScene",
+        "trap_S_AddLoopingSound"
+      ]
+    },
+    {
+      "func_id": 276,
+      "entry_ip": 59621,
+      "insn_count": 1146,
+      "frame_size": 244,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "memset",
+        "trap_S_AddLoopingSound"
+      ]
+    },
+    {
+      "func_id": 289,
+      "entry_ip": 65006,
+      "insn_count": 239,
+      "frame_size": 48,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 294,
+      "entry_ip": 66131,
+      "insn_count": 2340,
+      "frame_size": 192,
+      "matched_name": "CG_Obituary",
+      "lit_strings": [
+        "CG_Obituary: target out of range",
+        "n",
+        "^7",
+        "suicides",
+        "models/powerups/ammo/bfgamstrogg.md3",
+        "hit the ground too hard",
+        "needs new boots",
+        "fell to her death",
+        "fell to its death",
+        "fell to his death",
+        "cratered",
+        "was squished"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 298,
+      "entry_ip": 69357,
+      "insn_count": 6018,
+      "frame_size": 324,
+      "matched_name": "CG_EntityEvent",
+      "lit_strings": [
+        "ent:%3i  event:%3i ",
+        "ZEROEVENT\n",
+        "EV_FOOTSTEP\n",
+        "EV_FOOTSTEP_METAL\n",
+        "EV_FOOTSPLASH\n",
+        "EV_FOOTWADE\n",
+        "EV_SWIM\n",
+        "EV_FALL_SHORT\n",
+        "EV_FALL_MEDIUM\n",
+        "*pain100_1.wav",
+        "EV_FALL_FAR\n",
+        "*fall1.wav"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set",
+        "trap_S_RegisterSound",
+        "trap_S_StartSound",
+        "trap_S_StopLoopingSound"
+      ]
+    },
+    {
+      "func_id": 299,
+      "entry_ip": 75375,
+      "insn_count": 153,
+      "frame_size": 32,
+      "matched_name": "CG_CheckEvents",
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 388,
+      "entry_ip": 110098,
+      "insn_count": 848,
+      "frame_size": 292,
+      "matched_name": "CG_LoadClientInfo",
+      "lit_strings": [
+        "playerclass",
+        "earth",
+        "ui_q3model",
+        "1",
+        "doom",
+        "2",
+        "slipgate",
+        "3",
+        "strogg",
+        "4",
+        "arena",
+        "0"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set",
+        "trap_R_LerpTag",
+        "trap_S_RegisterSound"
+      ]
+    },
+    {
+      "func_id": 393,
+      "entry_ip": 111582,
+      "insn_count": 115,
+      "frame_size": 20,
+      "matched_name": null,
+      "lit_strings": [
+        "This model cannot be used for this class.  Forcing default.\n",
+        "team_model",
+        "team_headmodel",
+        "model",
+        "headmodel"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 394,
+      "entry_ip": 111697,
+      "insn_count": 1479,
+      "frame_size": 180,
+      "matched_name": null,
+      "lit_strings": [
+        "doom",
+        "team_headmodel",
+        "sarge",
+        "ranger",
+        "grunt",
+        "visor",
+        "models/players/%s/animation2.cfg",
+        "models/players/characters/%s/animation2.cfg",
+        "Failed to load animation2.cfg file %s\n",
+        "This model cannot be used for this class.  Forcing default.\n",
+        "team_model",
+        "model"
+      ],
+      "syscalls": [
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "func_id": 408,
+      "entry_ip": 117512,
+      "insn_count": 727,
+      "frame_size": 80,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_S_AddLoopingSound"
+      ]
+    },
+    {
+      "func_id": 414,
+      "entry_ip": 119022,
+      "insn_count": 1220,
+      "frame_size": 88,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_R_AddRefEntityToScene"
+      ]
+    },
+    {
+      "func_id": 490,
+      "entry_ip": 141088,
+      "insn_count": 161,
+      "frame_size": 60,
+      "matched_name": null,
+      "lit_strings": [
+        "Can't register model\n"
+      ],
+      "syscalls": [
+        "trap_R_AddRefEntityToScene",
+        "trap_R_RegisterModel"
+      ]
+    },
+    {
+      "func_id": 503,
+      "entry_ip": 144027,
+      "insn_count": 571,
+      "frame_size": 356,
+      "matched_name": null,
+      "lit_strings": [
+        "r_overbrightbits",
+        "r_fullscreen"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_Cvar_VariableStringBuffer",
+        "trap_R_AddRefEntityToScene"
+      ]
+    },
+    {
+      "func_id": 525,
+      "entry_ip": 153088,
+      "insn_count": 259,
+      "frame_size": 148,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 542,
+      "entry_ip": 164982,
+      "insn_count": 1316,
+      "frame_size": 808,
+      "matched_name": null,
+      "lit_strings": [
+        "tag_weapon",
+        "tag_barrel",
+        "tag_barrel2",
+        "tag_flash",
+        "tag_flash2"
+      ],
+      "syscalls": [
+        "memset",
+        "trap_R_AddRefEntityToScene",
+        "trap_S_AddLoopingSound"
+      ]
+    },
+    {
+      "func_id": 547,
+      "entry_ip": 172919,
+      "insn_count": 658,
+      "frame_size": 220,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "memset"
+      ]
+    },
+    {
+      "func_id": 548,
+      "entry_ip": 173577,
+      "insn_count": 321,
+      "frame_size": 60,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 549,
+      "entry_ip": 173898,
+      "insn_count": 3279,
+      "frame_size": 144,
+      "matched_name": null,
+      "lit_strings": [
+        "Gauntlet",
+        "Knife",
+        "Shotgun",
+        "Gatling Gun",
+        "Machinegun",
+        "MP-40",
+        "Grenade Launcher",
+        "You shouldn't have this",
+        "Rocket Launcher",
+        "Mortar",
+        "Lightning Gun",
+        "Railgun"
+      ],
+      "syscalls": [
+        "trap_R_SetColor"
+      ]
+    },
+    {
+      "func_id": 553,
+      "entry_ip": 178293,
+      "insn_count": 206,
+      "frame_size": 56,
+      "matched_name": "CG_Cmd_flipweapon_f",
+      "lit_strings": [
+        "You must be the Doom Warriors class to use this command.\n",
+        "Usage: Shotguns = Flipweapon 3  Chainsaw/Fist = Flipweapon 1\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 554,
+      "entry_ip": 178499,
+      "insn_count": 313,
+      "frame_size": 36,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 556,
+      "entry_ip": 179254,
+      "insn_count": 992,
+      "frame_size": 88,
+      "matched_name": "CG_FireWeapon",
+      "lit_strings": [
+        "CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS"
+      ],
+      "syscalls": [
+        "trap_S_StartSound"
+      ]
+    },
+    {
+      "func_id": 562,
+      "entry_ip": 182160,
+      "insn_count": 537,
+      "frame_size": 248,
+      "matched_name": "CG_Tracer",
+      "lit_strings": [],
+      "syscalls": [
+        "trap_R_AddPolyToScene",
+        "trap_S_StartSound"
+      ]
+    },
+    {
+      "func_id": 572,
+      "entry_ip": 185753,
+      "insn_count": 1068,
+      "frame_size": 220,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": [
+        "trap_S_StartSound"
+      ]
+    },
+    {
+      "func_id": 618,
+      "entry_ip": 200518,
+      "insn_count": 261,
+      "frame_size": 68,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 626,
+      "entry_ip": 204182,
+      "insn_count": 2414,
+      "frame_size": 120,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 628,
+      "entry_ip": 208080,
+      "insn_count": 3297,
+      "frame_size": 144,
+      "matched_name": null,
+      "lit_strings": [
+        "Frame [%i]\n",
+        "Frame [%i] ",
+        "Time is [%i] ",
+        "State is [%i]\n"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 629,
+      "entry_ip": 211377,
+      "insn_count": 1059,
+      "frame_size": 100,
+      "matched_name": null,
+      "lit_strings": [],
+      "syscalls": []
+    },
+    {
+      "func_id": 857,
+      "entry_ip": 245721,
+      "insn_count": 259,
+      "frame_size": 96,
+      "matched_name": "Item_Slider_Paint",
+      "lit_strings": [],
+      "syscalls": [
+        "memcpy",
+        "sin"
+      ]
+    },
+    {
+      "func_id": 864,
+      "entry_ip": 247216,
+      "insn_count": 1370,
+      "frame_size": 144,
+      "matched_name": null,
+      "lit_strings": [
+        "EV_TAUNT"
+      ],
+      "syscalls": []
+    },
+    {
+      "func_id": 867,
+      "entry_ip": 250488,
+      "insn_count": 55,
+      "frame_size": 20,
+      "matched_name": "Menu_Init",
+      "lit_strings": [
+        "EV_JUICED"
+      ],
+      "syscalls": [
+        "memset"
+      ]
+    },
+    {
+      "func_id": 978,
+      "entry_ip": 256296,
+      "insn_count": 94,
+      "frame_size": 72,
+      "matched_name": "Menu_PaintAll",
+      "lit_strings": [
+        "fps: %f"
+      ],
+      "syscalls": []
+    }
+  ],
+  "changed_or_removed_in_099e": [
+    {
+      "func_id": 41,
+      "entry_ip": 9225,
+      "insn_count": 164,
+      "lit_strings": [
+        "cg_hudFiles",
+        "ui/hud.txt"
+      ]
+    },
+    {
+      "func_id": 43,
+      "entry_ip": 9562,
+      "insn_count": 364,
+      "lit_strings": [
+        "gfx/2d/bigchars",
+        "white",
+        "menu/art/font1_prop.tga",
+        "menu/art/font1_prop_glo.tga",
+        "menu/art/font2_prop.tga",
+        "generations-1",
+        "This server is running an older version of Generations.",
+        "generations",
+        "Client/Server game mismatch: %s/%s",
+        "99e",
+        "Client/Server game mismatch.\nYou are running Generations version %s.\nThis server is running Generations version %s.\n",
+        "collision map"
+      ]
+    },
+    {
+      "func_id": 113,
+      "entry_ip": 19308,
+      "insn_count": 230,
+      "lit_strings": [
+        "teamscore_menu",
+        "score_menu"
+      ]
+    },
+    {
+      "func_id": 164,
+      "entry_ip": 26308,
+      "insn_count": 104,
+      "lit_strings": []
+    },
+    {
+      "func_id": 180,
+      "entry_ip": 28428,
+      "insn_count": 206,
+      "lit_strings": [
+        "gfx/2d/numbers/eight_32b"
+      ]
+    },
+    {
+      "func_id": 181,
+      "entry_ip": 28634,
+      "insn_count": 121,
+      "lit_strings": [
+        "gfx/2d/numbers/three_32b"
+      ]
+    },
+    {
+      "func_id": 189,
+      "entry_ip": 29700,
+      "insn_count": 616,
+      "lit_strings": [
+        "%i",
+        "sound/weapons/rocket/rocklx1a.wav"
+      ]
+    },
+    {
+      "func_id": 223,
+      "entry_ip": 35092,
+      "insn_count": 242,
+      "lit_strings": []
+    },
+    {
+      "func_id": 225,
+      "entry_ip": 35533,
+      "insn_count": 226,
+      "lit_strings": []
+    },
+    {
+      "func_id": 228,
+      "entry_ip": 35987,
+      "insn_count": 2999,
+      "lit_strings": [
+        "cg_railTrailTime"
+      ]
+    },
+    {
+      "func_id": 233,
+      "entry_ip": 40443,
+      "insn_count": 176,
+      "lit_strings": []
+    },
+    {
+      "func_id": 237,
+      "entry_ip": 41608,
+      "insn_count": 392,
+      "lit_strings": [
+        "EV_STROGG_CHAINGUN_3\n"
+      ]
+    },
+    {
+      "func_id": 253,
+      "entry_ip": 45702,
+      "insn_count": 335,
+      "lit_strings": [
+        "CG_MakeDoomExplosion: msec = %i"
+      ]
+    },
+    {
+      "func_id": 263,
+      "entry_ip": 47613,
+      "insn_count": 93,
+      "lit_strings": []
+    },
+    {
+      "func_id": 268,
+      "entry_ip": 49146,
+      "insn_count": 1934,
+      "lit_strings": [
+        "Bad item index %i on entity",
+        "Unknown Gametype",
+        "item_armor_shard",
+        "item_health_mega",
+        "item_quad"
+      ]
+    },
+    {
+      "func_id": 269,
+      "entry_ip": 51080,
+      "insn_count": 2410,
+      "lit_strings": [
+        "Bad item index %i on entity",
+        "item_armor_shard",
+        "item_health_mega",
+        "item_quad",
+        "headoffset"
+      ]
+    },
+    {
+      "func_id": 271,
+      "entry_ip": 55132,
+      "insn_count": 1948,
+      "lit_strings": [
+        "Bad item index %i on entity",
+        "holdable_medkit",
+        "item_quad",
+        "Mortar"
+      ]
+    },
+    {
+      "func_id": 275,
+      "entry_ip": 58088,
+      "insn_count": 1399,
+      "lit_strings": [
+        "trtype is [%i], gravity is [%i]\n"
+      ]
+    },
+    {
+      "func_id": 276,
+      "entry_ip": 59487,
+      "insn_count": 1138,
+      "lit_strings": []
+    },
+    {
+      "func_id": 289,
+      "entry_ip": 64864,
+      "insn_count": 165,
+      "lit_strings": []
+    },
+    {
+      "func_id": 294,
+      "entry_ip": 65915,
+      "insn_count": 2340,
+      "lit_strings": [
+        "CG_Obituary: target out of range",
+        "n",
+        "^7",
+        "models/powerups/holdable/medkit.md3",
+        "suicides",
+        "hit the ground too hard",
+        "needs new boots",
+        "fell to her death",
+        "fell to its death",
+        "fell to his death",
+        "cratered",
+        "was squished"
+      ]
+    },
+    {
+      "func_id": 298,
+      "entry_ip": 69141,
+      "insn_count": 6008,
+      "lit_strings": [
+        "ent:%3i  event:%3i ",
+        "ZEROEVENT\n",
+        "sarge",
+        "EV_FOOTSTEP\n",
+        "EV_FOOTSTEP_METAL\n",
+        "EV_FOOTSPLASH\n",
+        "EV_FOOTWADE\n",
+        "EV_SWIM\n",
+        "EV_FALL_SHORT\n",
+        "EV_FALL_MEDIUM\n",
+        "*pain100_1.wav",
+        "EV_FALL_FAR\n"
+      ]
+    },
+    {
+      "func_id": 299,
+      "entry_ip": 75149,
+      "insn_count": 153,
+      "lit_strings": [
+        "transition"
+      ]
+    },
+    {
+      "func_id": 388,
+      "entry_ip": 109872,
+      "insn_count": 848,
+      "lit_strings": [
+        "playerclass",
+        "earth",
+        "ui_q3model",
+        "1",
+        "doom",
+        "2",
+        "slipgate",
+        "3",
+        "strogg",
+        "4",
+        "arena",
+        "0"
+      ]
+    },
+    {
+      "func_id": 393,
+      "entry_ip": 111356,
+      "insn_count": 132,
+      "lit_strings": [
+        "This model cannot be used for this class.  Forcing default.\n",
+        "team_model",
+        "team_headmodel",
+        "model",
+        "headmodel"
+      ]
+    },
+    {
+      "func_id": 394,
+      "entry_ip": 111488,
+      "insn_count": 1535,
+      "lit_strings": [
+        "doom",
+        "team_headmodel",
+        "sarge",
+        "ranger",
+        "grunt",
+        "visor",
+        "models/players/%s/animation2.cfg",
+        "models/players/characters/%s/animation2.cfg",
+        "Failed to load animation2.cfg file %s\n",
+        "This model cannot be used for this class.  Forcing default.\n",
+        "team_model",
+        "model"
+      ]
+    },
+    {
+      "func_id": 408,
+      "entry_ip": 117359,
+      "insn_count": 716,
+      "lit_strings": []
+    },
+    {
+      "func_id": 414,
+      "entry_ip": 118858,
+      "insn_count": 1354,
+      "lit_strings": []
+    },
+    {
+      "func_id": 490,
+      "entry_ip": 141058,
+      "insn_count": 161,
+      "lit_strings": [
+        "Can't register model\n"
+      ]
+    },
+    {
+      "func_id": 503,
+      "entry_ip": 143997,
+      "insn_count": 469,
+      "lit_strings": [
+        "r_overbrightbits",
+        "r_fullscreen"
+      ]
+    },
+    {
+      "func_id": 541,
+      "entry_ip": 164591,
+      "insn_count": 1287,
+      "lit_strings": [
+        "tag_weapon",
+        "tag_barrel",
+        "tag_barrel2",
+        "tag_flash",
+        "tag_flash2"
+      ]
+    },
+    {
+      "func_id": 546,
+      "entry_ip": 172499,
+      "insn_count": 658,
+      "lit_strings": []
+    },
+    {
+      "func_id": 547,
+      "entry_ip": 173157,
+      "insn_count": 3676,
+      "lit_strings": [
+        "Gauntlet",
+        "Knife",
+        "Shotgun",
+        "Gatling Gun",
+        "Machinegun",
+        "MP-40",
+        "Grenade Launcher",
+        "You shouldn't have this",
+        "Rocket Launcher",
+        "Mortar",
+        "Lightning Gun",
+        "Railgun"
+      ]
+    },
+    {
+      "func_id": 548,
+      "entry_ip": 176833,
+      "insn_count": 200,
+      "lit_strings": []
+    },
+    {
+      "func_id": 552,
+      "entry_ip": 178149,
+      "insn_count": 191,
+      "lit_strings": [
+        "You must be the Doom Warriors class to use this command.\n",
+        "Usage: Shotguns = Flipweapon 3  Chainsaw/Fist = Flipweapon 1\n"
+      ]
+    },
+    {
+      "func_id": 553,
+      "entry_ip": 178340,
+      "insn_count": 459,
+      "lit_strings": []
+    },
+    {
+      "func_id": 555,
+      "entry_ip": 179241,
+      "insn_count": 983,
+      "lit_strings": [
+        "CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS"
+      ]
+    },
+    {
+      "func_id": 561,
+      "entry_ip": 182138,
+      "insn_count": 537,
+      "lit_strings": []
+    },
+    {
+      "func_id": 571,
+      "entry_ip": 185731,
+      "insn_count": 1068,
+      "lit_strings": []
+    },
+    {
+      "func_id": 617,
+      "entry_ip": 200496,
+      "insn_count": 225,
+      "lit_strings": []
+    },
+    {
+      "func_id": 625,
+      "entry_ip": 204124,
+      "insn_count": 2335,
+      "lit_strings": []
+    },
+    {
+      "func_id": 627,
+      "entry_ip": 207943,
+      "insn_count": 3332,
+      "lit_strings": [
+        "Frame [%i]\n",
+        "Frame [%i] ",
+        "Time is [%i] ",
+        "State is [%i]\n"
+      ]
+    },
+    {
+      "func_id": 628,
+      "entry_ip": 211275,
+      "insn_count": 1137,
+      "lit_strings": []
+    },
+    {
+      "func_id": 856,
+      "entry_ip": 245697,
+      "insn_count": 259,
+      "lit_strings": [
+        "EV_JUICED"
+      ]
+    },
+    {
+      "func_id": 863,
+      "entry_ip": 247192,
+      "insn_count": 1370,
+      "lit_strings": []
+    },
+    {
+      "func_id": 866,
+      "entry_ip": 250464,
+      "insn_count": 55,
+      "lit_strings": []
+    },
+    {
+      "func_id": 977,
+      "entry_ip": 256272,
+      "insn_count": 94,
+      "lit_strings": [
+        "fps: %f"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+name		Krusade
+model		sarge/krusade
+aifile	bots/krusade_c.c
+}
+
+{
+name		Swine
+model		biker/swine
+aifile	bots/swine_c.c
+}
+
+{
+name		Deathknight
+model		keel/knight
+aifile	bots/deathknight_c.c
+}

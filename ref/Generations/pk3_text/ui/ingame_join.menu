@@ -1,0 +1,550 @@
+#include "ui/menudef.h"
+
+{
+	menuDef
+	{
+		name "ingame_join"
+		visible 0
+		fullscreen 0
+		outOfBoundsClick			// this closes the window if it gets a click out of the rectangle
+		rect -5 -5 650 490
+		backcolor 0 0 0 .4
+		focusColor 1 1 1 1
+    		style 1
+    		border 1
+
+itemdef
+	{
+	name window
+	rect 73 79 494 321
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/ingame_bg2.jpg"
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name window
+	rect 73 79 494 25
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+
+//  MAIN WINDOW		//
+
+itemDef {
+	name window
+	rect 83 114 343 276
+//	text "buncha stuff here, info on gametype, objectives etc."
+//     	textscale .25     
+//     	textalignx 10     
+//	textaligny 70    	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+		itemDef	{
+			name type
+			text "Free For All"
+			textscale .33
+			forecolor 1 1 1 1
+			rect 94 144 100 30
+			cvarTest "g_gametype"
+			showCvar { "0" }
+			visible 1
+			decoration
+			}
+
+		itemDef	{
+			name type
+			text "Team Deathmatch"
+			textscale .33
+			forecolor 1 1 1 1
+			rect 94 144 100 30
+			cvarTest "g_gametype"
+			showCvar { "3" }
+			visible 1
+			decoration
+			}
+
+		itemDef	{
+			name type
+			text "Tournament"
+			textscale .33
+			forecolor 1 1 1 1
+			rect 94 144 100 30
+			cvarTest "g_gametype"
+			showCvar { "1" }
+			visible 1
+			decoration
+			}
+
+
+		itemDef	{
+			name type
+			text "Capture the Flag"
+			textscale .33
+			forecolor 1 1 1 1
+			rect 94 144 100 30
+			cvarTest "g_gametype"
+			showCvar { "4" }
+			visible 1
+			decoration
+			}
+
+
+
+// GAMETYPE INFO	//
+
+
+	itemDef	{
+		name freeforall
+		wrapped
+		text "It's every gladiator for themselves.  There is\r"
+		"only one rule: 'Frag Others Before They Frag You.'\r"
+		"The player with the most frags (kills) at the end\r"
+		"of the match will be declared the winner.\r"
+		style 1
+		textscale .25
+		textalignx 0
+		textaligny 20
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		rect 93 154 323 226
+		cvarTest "g_gametype"
+		showCvar { "0" }
+		visible 1
+		decoration
+		}
+
+	itemDef	{
+		name team_deathmatch
+		wrapped
+		text "The goal is not to die for your team... it's to\r"
+		"make the other bastard die for his.  Help your team\r"
+		"mates and destroy the other players.  At the end of\r"
+		"the match, the team with the most total points wins.\r"
+		style 1
+		textscale .25
+		textalignx 0
+		textaligny 20
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		rect 93 154 323 226
+		cvarTest "g_gametype"
+		showCvar { "3" }
+		visible 1
+		decoration
+		}
+
+	itemDef	{
+		name tourney
+		wrapped
+		text "One-on-one mortal combat on an epic scale.  Two\r"
+		"players enter the arena... only one leaves.  The first\r"
+		"player to hit the frag limit stays in the game... the\r"
+		"other goes back to the end of the waiting line.\r"
+		style 1
+		textscale .25
+		textalignx 0
+		textaligny 20
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		rect 93 154 323 226
+		cvarTest "g_gametype"
+		showCvar { "1" }
+		visible 1
+		decoration
+		}
+
+	itemDef	{
+		name capture_the_flag
+		wrapped
+		text "You have a team, a base, and a flag.  So do your\r"
+		"opponents.  Infiltrate your opponent's base and steal\r"
+		"their flag, then bring it back and touch it to yours.\r"
+		"Just keep your opponents from doing the same thing.\r"
+		style 1
+		textscale .25
+		textalignx 0
+		textaligny 20
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		rect 93 154 323 226
+		cvarTest "g_gametype"
+		showCvar { "4" }
+		visible 1
+		decoration
+		}
+
+
+
+
+// TEAM BUTTONS 	//
+
+itemDef {
+	name redteam
+	rect 446 240 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action 
+	{ exec "cmd team red" ; play "sound/misc/kcaction.wav" ; 
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 }
+	cvarTest "g_gametype"
+	showCvar { "3" ; "4" }
+}
+
+itemDef {
+	name redteam
+	rect 446 240 111 30
+	type 0
+	text "Join Red"
+      	textscale .25
+	textalign 2     
+      	textalignx 107     
+      	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	cvarTest "g_gametype"
+	showCvar { "3" ; "4" }
+}
+
+itemDef {
+	name blueteam
+	rect 446 280 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action 
+	{ exec "cmd team blue" ; play "sound/misc/kcaction.wav" ; 
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 }
+	cvarTest "g_gametype"
+	showCvar { "3" ; "4" }
+}
+
+itemDef {
+	name blueteam
+	rect 446 280 111 30
+	type 0
+	text "Join Blue"
+      	textscale .25
+	textalign 2     
+      	textalignx 107     
+      	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	cvarTest "g_gametype"
+	showCvar { "3" ; "4" }
+}
+
+itemDef {
+	name autojoin
+	rect 446 320 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action 
+	{ exec "cmd team free" ; play "sound/misc/kcaction.wav" ; 
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 }
+	cvarTest "g_gametype"
+	showCvar { "3" ; "4" }
+
+}
+
+itemDef {
+	name autojoin
+	rect 446 320 111 30
+	type 0
+	text "Auto Join"
+      	textscale .25
+	textalign 2     
+      	textalignx 107     
+      	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	cvarTest "g_gametype"
+	showCvar { "3" ; "4" }
+}
+
+itemDef {
+	name ffaenter
+	rect 446 320 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action 
+	{ exec "cmd team free" ; play "sound/misc/kcaction.wav" ; 
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 }
+	cvarTest "g_gametype"
+	showCvar { "0" ; "1" }
+}
+
+
+itemDef {
+	name ffaenter
+	rect 446 320 111 30
+	type 0
+	text "Enter Game"
+      	textscale .25
+	textalign 2     
+      	textalignx 107     
+      	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	cvarTest "g_gametype"
+	showCvar { "0" ; "1" }
+}
+
+itemDef {
+	name dedicatedSpectator
+	rect 446 280 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { exec "cmd team dedicated"; play "sound/misc/kcaction.wav" ; 
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 }
+	cvarTest "cg_dedicatedSpectator"
+	showCvar { "0" }
+}
+itemDef {
+	name dedicatedSpectator
+	rect 446 280 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { exec "cmd team spectator"; play "sound/misc/kcaction.wav" ; 
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 }
+	cvarTest "cg_dedicatedSpectator"
+	showCvar { "1" }
+}
+
+itemDef {
+	name dedicatedSpectator
+	rect 446 280 111 30
+	type 0
+	text "Step out of line"
+	textscale .25
+	textalign 2     
+	textalignx 107     
+    	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	cvarTest "cg_dedicatedSpectator"
+	showCvar { "0" }
+}
+itemDef {
+	name dedicatedSpectator
+	rect 446 280 111 30
+	type 0
+	text "Step into line"
+	textscale .25
+	textalign 2     
+	textalignx 107     
+     	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	cvarTest "cg_dedicatedSpectator"
+	showCvar { "1" }
+}
+
+itemDef {
+	name spectate
+	rect 446 360 111 30
+	type 1
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .6
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action 
+	{ exec "cmd team s" ; play "sound/misc/kcaction.wav" ;  
+	close ingame_join }
+	mouseEnter { setcolor backcolor .5 .5 .5 .5 }
+	mouseExit { setcolor backcolor 0 0 0 .6 } 	
+}
+
+itemDef {
+	name spectate
+	rect 446 360 111 30
+	type 0
+	text "Spectate"
+      	textscale .25
+	textalign 2     
+      	textalignx 107     
+      	textaligny 26    	
+	style 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration	
+}
+
+
+
+
+//  DECORATION TEAM NUMBERS		//
+
+  	itemDef {
+		name text
+		rect 446 240 111 30
+		style 1	
+		text "1." 
+		textalign 0
+		textstyle 0
+		textscale .22
+		textalignx 3
+		textaligny 26
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+		cvarTest "g_gametype"
+		showCvar { "3" ; "4" }
+		}
+
+  	itemDef {
+		name text
+		rect 446 280 111 30
+		style 1	
+		text "2." 
+		textalign 0
+		textstyle 0
+		textscale .22
+		textalignx 3
+		textaligny 26
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+		cvarTest "g_gametype"
+		showCvar { "3" ; "4" }
+		}
+
+
+  	itemDef {
+		name text
+		rect 446 320 111 30
+		style 1	
+		text "3." 
+		textalign 0
+		textstyle 0
+		textscale .22
+		textalignx 3
+		textaligny 26
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+		}
+
+
+  	itemDef {
+		name text
+		rect 446 360 111 30
+		style 1	
+		text "4." 
+		textalign 0
+		textstyle 0
+		textscale .22
+		textalignx 3
+		textaligny 26
+		forecolor 1 1 1 1
+		backcolor 0 0 0 0
+		border 1
+		bordercolor .5 .5 .5 1
+		visible 1
+		decoration
+		}
+
+}
+
+}

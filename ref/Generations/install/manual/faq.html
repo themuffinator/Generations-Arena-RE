@@ -1,0 +1,769 @@
+<!--INSERTADTHISPAGE -->
+<html>
+
+<head>
+<meta http-equiv="Content-Type"
+content="text/html; charset=iso-8859-1">
+<meta http-equiv="Content-Language" content="en-us">
+<meta name="GENERATOR" content="Microsoft FrontPage Express 2.0">
+<title>Generations Arena</title>
+</head>
+
+<body bgcolor="#151829" text="#FFFFFF" link="#468CCB"
+vlink="#3B6CB5" alink="#FFFFFF" topmargin="0" leftmargin="0">
+<font size="2"><!--Header--></font><div align="left">
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td><font size="1" face="Verdana"><img
+                src="images/toptitle.gif" width="430" height="86"></font></td>
+                <td width="100%" background="images/toploop.gif">&nbsp;</td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo1.gif" width="207" height="86"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td align="right"><font size="2" face="Verdana"><img
+        src="images/toplogo2.gif" align="left" hspace="0"
+        width="142" height="86"></font></td>
+    </tr>
+    <tr>
+        <td width="100%"><div align="left"><table border="0"
+        cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center" width="100%"><font size="2"><!--ACCIPITERADINSERT /site=PQ/AAMSZ=IAB_FULL_BANNER/AREA=HOME--> </font></td>
+                <td><font size="1" face="Verdana"><img
+                src="images/toplogo3.gif" width="83" height="117"></font></td>
+            </tr>
+        </table>
+        </div></td>
+        <td align="right"><font size="2" face="Verdana"><img
+        src="images/toplogo4.gif" align="left" hspace="0"
+        width="142" height="117"></font></td>
+    </tr>
+    <tr>
+        <td valign="top" width="100%"><font size="1"
+        face="Verdana"><!--Begin Page Text--> <b>Introduction</b><br>
+        <br>
+        <br>
+        </font><p><font size="1" face="Verdana">This is the 99f
+        &quot;FAQ&quot;. While some questions may not be
+        frequent, they might be important. This covers common
+        questions that have cropped up from time to time that we
+        feel are important enough to provide. If you have a
+        question it may be answered here, so hold off on that bug
+        report until you've read through this file. Questions are
+        bolded.<br>
+        <br>
+        <em><strong>Why do I keep getting kicked with
+        &quot;invalid pk3 files&quot; from the server?</strong></em><br>
+        <br>
+        <em><strong>Why does Gen do some really strange stuff
+        when I connect to a server, but not when I play a local
+        game?</strong></em><br>
+        <br>
+        Do you have any other .pk3 files in your generations
+        folder besides these?<br>
+        <br>
+        pak9_genv99e.pk3<br>
+        pak9_genv99f.pk3<br>
+        zz_99e_ffa_mappack.pk3<br>
+        zz_99e_CTF_mappack.pk3<br>
+        zz_99e_ffa_mappack_fix.pk3<br>
+        <br>
+        These are the only official Generations Arena files for
+        the .99f release. No other PK3's should be in your
+        generations folder except for third-party maps. If you
+        have any older Generations Arena pk3 files please delete
+        them.<br>
+        <br>
+        <em><strong>I keep getting kicked with the message
+        &quot;This server is running an older version of
+        Generations.&quot; OR &quot;I keep getting kicked with
+        the message &quot;Client/Server game mismatch:
+        generations/baseq3&quot;</strong></em><br>
+        <br>
+        The first message may occur if you are connecting to a
+        server running Generations 99c or before. The second
+        message may occur if you are connecting to a server
+        running a mod other than Generations. In either case, try
+        another server.<br>
+        <br>
+        <br>
+        <em><strong>I'd like to make some custom binds to be used
+        for each different class so I can get to my favorite
+        weapons easier. Is there any way I can do that?</strong></em><br>
+        <br>
+        Absolutely! Generations is very config friendly when it
+        comes to per-class keybindings. Take a look at these
+        files:<br>
+        <br>
+        earth.cfg<br>
+        doom.cfg<br>
+        slipgate.cfg<br>
+        strogg.cfg<br>
+        arena.cfg<br>
+        <br>
+        You can put any custom key bindings in there. Look at the
+        &quot;1&quot; through &quot;0&quot; and &quot;g&quot;
+        keys as indications of what number corresponds to what
+        weapon, and bind accordingly. Please note that the
+        &quot;flipweapon&quot; command is specific to the DOOM
+        WARRIORS class only. Trying to use it for a different
+        class will result in the game complaining to you about
+        it. Otherwise, tweak away!<br>
+        <br>
+        <em><strong>Every time I change classes I'm back to using
+        either Sarge, Doom, Ranger, Grunt, or Visor, even though
+        I changed models. What gives?</strong></em><br>
+        <br>
+        If you're having problems with models
+        &quot;remembering&quot; on class changes check the files
+        mentioned in the previous question. If there are any
+        &quot;model&quot; statements in there remove them. These
+        files execute every time you become the appropriate
+        class, and having any &quot;model&quot; statements in
+        them WILL BREAK model memory since it is setting THAT
+        model every time you changed class. If you fresh
+        installed Gen 99e it should be no problem, but if you
+        copied over old configs from an older version it could be
+        a problem, so double check that.<br>
+        <br>
+        <br>
+        <em><strong>How come when I try to change models in a
+        Team Deathmatch or CTF game nothing happens, but in FFA
+        or 1vs1 it works fine?</strong></em><br>
+        <br>
+        <em><strong>How come when I set my team model my head
+        stays the same as the old model?</strong></em><br>
+        <br>
+        <em><strong>How come I can't change headmodels in
+        teamplay?</strong></em><br>
+        <br>
+        Quake 3 uses FOUR variables to set models. They are:<br>
+        <br>
+        model<br>
+        headmodel<br>
+        team_model<br>
+        team_headmodel<br>
+        <br>
+        In Team Deathmatch or CTF the &quot;team_model&quot; and
+        &quot;team_headmodel&quot; variables are read, NOT the
+        &quot;model&quot; and &quot;headmodel&quot; variables.
+        Also, in teamplay (due to a Team Arena leftover gib in
+        the Q3 code) your team_headmodel will not switch when you
+        change the team_model variable. Normal Quake 3 does this
+        as well. Our solution is to use this command:<br>
+        <br>
+        /fmodel [model/skin]<br>
+        <br>
+        What is &quot;fmodel&quot;? It's mainly just a
+        convenience command we added. This will set ALL FOUR
+        model variables to the same thing, so regardless if
+        you're in teamplay or FFA it will ALWAYS set your model
+        and head to what you specefy. If you want to use a
+        different headmodel you'll have to assign that manually
+        of course. Gen DOES have the capacity to remember
+        separate team models, so if you want to use a different
+        model for Teamplay for a specific class than you do for
+        FFA you'll have to manually set the variables as in
+        normal Q3 instead of using &quot;fmodel&quot;. Also note
+        that headmodels do NOT remember independantly of your
+        body. If you were Doom/red and used the Biker/default
+        headmodel, the next time you become a Doom Warrior you'll
+        have Doom/red for your body and Doom/red for your head
+        again.<br>
+        <br>
+        <em><strong>That sounds complicated. Can't I just use the
+        menu?</strong></em><br>
+        <br>
+        Absolutely. The Generations Arena menu for 99e is the
+        recommended method for changing models and skins. Note
+        that in TEAMPLAY you will see your TEAM model. If you are
+        in the main setup menu or are spectating the model skins
+        will default to RED, but the proper team color will
+        display once you join a team. Please note that headmodels
+        must still be set manually at this time.<br>
+        <br>
+        <em><strong>How come the guy attacking me shows a circle
+        and a slash over his face?</strong></em><br>
+        <br>
+        Any time someone changes class, naturally their model
+        changes too. It has to. In order to prevent the game from
+        &quot;hitching&quot;, or stuttering whenever someone does
+        this it defers the loading of their model to a safe time.
+        Generations will wait until you either die or bring up
+        the scoreboard before loading player models. In the mean
+        time, you will see the default model for the particular
+        class running around. In spectator mode models will load
+        instantly unless you are &quot;following&quot; another
+        player.<br>
+        <br>
+        <em><strong>How come I keep seeing &quot;This model
+        cannot be used for this class... forcing default&quot;?</strong></em><br>
+        <br>
+        This is Gen's way to prevent the wrong model being shown
+        on the wrong class. Let's say you're a Doom Warrior, and
+        you type the following:<br>
+        <br>
+        /fmodel biker/cadavre<br>
+        <br>
+        Biker is one of the Earth Soldiers, so he can't be used
+        if you're a Doom Warrior. This message informs you that
+        you tried to pick a model that does not work for the
+        class you belong to. It will load the default model for
+        the time being until you select a model that DOES work
+        for that class.<br>
+        <br>
+        <em><strong>I keep trying to change to my favorite model,
+        but it's saying &quot;Cannot find animation2.cfg file for
+        model. Forcing default.&quot; What does this mean?</strong></em><br>
+        <br>
+        Each model in Generations has a file associated with it
+        called &quot;animation2.cfg&quot;. In future releases of
+        Generations it will also feature a list of new animation
+        stances so that our combatants can hold their pistols out
+        properly, lob grenades, heft BFG's in a more realistic
+        manner, carry TWO gatling guns (yes, TWO) at the same
+        time from third person view, swing axes with force, slash
+        with knives, and throw punches like they mean it. When
+        this is complete we'll release a SDK for modelers to make
+        their favorite models compatible with whichever class in
+        Generations they like, or build future models with the
+        new stances in mind. Right now it just controls which
+        class the model belongs to. While someone could add an
+        animation2.cfg to a third party model and get it to work
+        we do not encourage nor do we support third-party model
+        conversions to work with this system at present.<br>
+        <br>
+        <em><strong>Can I use my favorite skins with Gen?</strong></em><br>
+        <br>
+        Yes! For the existing models available in Generations we
+        FULLY support skins.<br>
+        <br>
+        <em><strong>Why do the maps in Gen look kind of dull
+        compared to normal Q3?</strong></em><br>
+        <br>
+        This was a requirement under 99c and before to have the
+        following variable set:<br>
+        <br>
+        r_mapoverbrightbits 0<br>
+        <br>
+        This was mainly to correct a blinding issue with the Doom
+        invulnerability and is no longer required. You can return
+        Generations to normal Quake 3 lighting with the following
+        command:<br>
+        <br>
+        /r_mapoverbrightbits 1<br>
+        <br>
+        We recommend this setting. You will need to restart
+        Generations in order for this change to take effect. You
+        will almost certainly need to lower your gamma correction
+        slightly afterwards.<br>
+        <br>
+        <em><strong>Doom's invulnerability blinds me! It turns
+        the entire screen white, so white I can't see ANYTHING!
+        What should I do?</strong></em><br>
+        <br>
+        This should be corrected in version 99d and later. You
+        can still check your r_overbrightbits setting. If 0, try
+        setting to 1, or vice-versa. You probably just need to
+        lower your gamma correction.<br>
+        <br>
+        <em><strong>That didn't help!</strong></em><br>
+        <br>
+        Try setting this value HIGHER by a number:<br>
+        <br>
+        r_mapoverbrightbits<br>
+        <br>
+        It will wash out the maps a tad, but it should allow you
+        to see with the invulnerability. If you've tried all this
+        and are still having serious problems, talk to us in
+        #wirehead on irc.enterthegame.com and we'll do our best
+        to help you in person.<br>
+        <br>
+        <em><strong>Rocket explosions and other dynamic lights
+        are going crazy colors on me! What's going on?</strong></em><br>
+        <br>
+        Open the console and type this:<br>
+        <br>
+        /r_finish &quot;1&quot;. Bear in mind this does enable
+        vertical syncing, so if you notice a framerate drop it is
+        a limitation imposed by your monitor's refresh rate.<br>
+        <br>
+        <em><strong>Can I switch handedness for the Strogg
+        Troopers?</strong></em><br>
+        <br>
+        Yes! This is an entirely new feature for .99e. Just use
+        the &quot;/hand&quot; variable as outlined under the
+        Console Commands section of the manual.<br>
+        <br>
+        <em><strong>The kickback on some of the weapons is making
+        me nauseous. Can I disable that?</strong></em><br>
+        <br>
+        Yes. Just set the cg_weaponkick variable to &quot;0&quot;
+        and it will disable weapon kicks. Bear in mind this takes
+        away some of Gen's gameplay experience.<br>
+        <br>
+        <em><strong>I love the dynamic lights, but that Doom
+        plasma is killing my framerate. Is there any way to turn
+        that off without lowering my dlightlevel setting?</strong></em><br>
+        <br>
+        Yes. Set the cg_dlightplasma variable to &quot;0&quot;
+        and it will disable only the dynamic lights on the Doom
+        plasma projectiles.<br>
+        <br>
+        <em><strong>Why do I see purple, yellow, and all sorts of
+        crazy plasma on some of your screenshots in the gallery,
+        but everything looks blue to me?</strong></em><br>
+        <br>
+        You can customize your plasma colors using the
+        cg_customplasma cvar. (see the console commands section
+        of this manual)<br>
+        <br>
+        <em><strong>I really don't care for the lasers on those
+        gatling guns for the Earth Soldiers class. Is there any
+        way I can turn them off?</strong></em><br>
+        <br>
+        Yes. Just set your color2 cvar to &quot;0&quot; when
+        playing as an Earth Soldier and it will turn the laser
+        off on your guns during FFA or Tourney play. Teamplay
+        colorizes the lasers to match your team's color.<br>
+        <br>
+        <em><strong>I'm trying to load a map but it's lagging
+        forever!</strong></em><br>
+        <br>
+        If you're having trouble getting stuck at &quot;awaiting
+        snapshot&quot; for excessive periods of time try the
+        following.<br>
+        <br>
+        open your q3config.cfg file, and look for this line:<br>
+        <br>
+        seta r_ext_compressed_textures<br>
+        <br>
+        If 0, set to 1. Reload Generations. You should no longer
+        get stuck at &quot;awaiting snapshot&quot;. If you still
+        experience slow load times try to make sure nothing else
+        is running in the background that might be pulling
+        resources away from your game. Please note that
+        Generations uses a LOT of high definition models and
+        textures, so they will take a bit longer to load than
+        normal Quake 3 will.<br>
+        <br>
+        <em><strong>Gen looks great, but my framerate is in the
+        cellar. Can you help?</strong></em><br>
+        <br>
+        While we want people to play Gen with full-tilt eyecandy
+        whenever possible, we do realize that computers are not
+        all-powerful and are subject to many limitations, even
+        with the fastest video cards and processors. If you are
+        experiencing slow framerates in Generations, try the
+        following:<br>
+        <br>
+        Reduce FSAA and/or Anisotropic Filtering, expecially at
+        ultra-high resolutions like 1280x1024.<br>
+        <br>
+        Try lowering your resolution to 1024x768, or 800x600. If
+        that helps, start with a stable, fast resolution that
+        you're happy with and start adding options to that.<br>
+        <br>
+        Try setting cg_dlightlevel to a lower number. Plasma and
+        blaster bolts can load the scene with a LOT of dynamic
+        lights, and with FSAA or Anisotropic settings turned up
+        at high res it WILL cause slowdowns even on a Geforce 4
+        ti4600. If you're only experiencing slowdowns with
+        dynamic lights in the scene, this will help greatly,
+        either that or reducing FSAA or Anisotropic.<br>
+        <br>
+        Try setting r_roundimagesdown to &quot;1&quot;. Setting
+        it to &quot;0&quot; WILL give sharper textures, but will
+        result in longer load times and increased video load.
+        &quot;1&quot; is default in Q3, &quot;0&quot; is only
+        recommended for VERY fast machines with the latest
+        graphics accelerators.<br>
+        <br>
+        Try setting r_detailtextures to &quot;0&quot;. Some maps
+        make extensive use of detail textures to add fine
+        precision to their appearance, but at a tremendous cost
+        to speed. Setting this to 0 will help speed things up.<br>
+        <br>
+        Try reducing your color depth, or bitdepth. These are
+        best set using the menu system, along with resolution.<br>
+        <br>
+        If r_picmip is &quot;0&quot; try setting it to
+        &quot;1&quot;.<br>
+        <br>
+        <em><strong>Gen runs fast, but looks kind of blurry. I've
+        got a REALLY fast rig and I want to see everything as
+        sharp and groovy as possible. What can I do?</strong></em><br>
+        <br>
+        We've included some of the same settings in the
+        documentation with Gen as above, but in reverse. If
+        you've got an Athlon XP2100+ with a GFti4600 or Radeon
+        9700 or better graphics card, we recommend trying the
+        following, in the following order, to maximize the
+        stunning visual beauty that is in Generations Arena:<br>
+        <br>
+        Go to the Setup menu, and choose &quot;system&quot;. Set
+        that to &quot;High Quality&quot;.<br>
+        <br>
+        Set r_picmip to 0.<br>
+        <br>
+        Set r_roundimagesdown to 0.<br>
+        <br>
+        Set cg_dlightlevel to 2 or 3 (depending if you like the
+        secondary missile lights)<br>
+        <br>
+        Set cg_dlighttype to 0 or 1, to preference.<br>
+        <br>
+        set cg_dlightshaft to 1, or 2 for more energetic lights
+        on the Slipgate Thunderbolt's effects!<br>
+        <br>
+        set cg_dlightflame to 1 or 2 to let the fireballs light
+        things up with the Napalm Launcher!<br>
+        <br>
+        Experiment with Anisotropic filtering and FSAA to taste,
+        but be sure to try this out incrementally. If the Doom
+        plasma rifle is causing your screen to lag to 20 fps, you
+        need to back off a bit somewhere.<br>
+        <br>
+        <em><strong>Are there any other optimizations I can use
+        to smooth Generations out a bit?</strong></em><br>
+        <br>
+        Yes. By default, Quake 3 sets com_maxfps to 85. It is
+        best to match this setting as closely as you can with
+        your monitor's refresh rate. 100Hz refresh with
+        com_maxfps 100 (modem users: see a cautionary note below)
+        will give a nice smooth movement to the world, but might
+        result in some visual tearing, and it can be smoothed
+        some more. Try these settings:<br>
+        <br>
+        com_maxfps 100 (or your preference)<br>
+        r_swapinterval 1<br>
+        m_filter 1<br>
+        <br>
+        r_swapinterval may induce some video slowdown in complex
+        scenes with extremely high detail settings, but otherwise
+        will smooth the world's movement out a LOT. m_filter
+        smooths the mouse input to make it less jittery. Put
+        together this makes things in Gen move slick as glass as
+        long as your framerate keeps up.<br>
+        <br>
+        <em><strong>I'm on a modem, and I'm experiencing
+        excessive lag in Gen. I KNOW my server browser told me I
+        ping 200 to this server, but it's up in the 400's for
+        some reason. Is there anything I can do to help this?<br>
+        </strong></em><br>
+        Yes and no. Try the following settings:<br>
+        <br>
+        com_maxfps 60<br>
+        rate 3500<br>
+        <br>
+        com_maxfps DOES have some control over how many data
+        packets get sent over the net for some reason. If you're
+        getting a 200 FPS framerate in Q3 and you're on a CABLE
+        modem it will add 50 or more to your ping. On a modem it
+        will practically kill your connection. Experiment with
+        this until you reach a happy medium. Same with the rate
+        command. Both of these will make the game chop a bit more
+        when set low, but will keep the dreaded &quot;Connection
+        interrupted&quot; message from rearing it's ugly head as
+        often. Sometimes you just can't get past the limitations
+        of the modem, however. We've taken every step we can to
+        make Generations as modem-friendly as possible and to
+        keep the game enjoyable for everyone, regardless of
+        connection. I played on a modem for years myself, so
+        don't worry, we don't leave the 56k'ers behind in our
+        design plans.<br>
+        <br>
+        <em><strong>Does Generations work with Punkbuster?</strong></em><br>
+        <br>
+        Yes, Generations should have no compatibility issues with
+        Punkbuster.<br>
+        <br>
+        <em><strong>I don't see the Punkbuster button in
+        Generations. How do I enable punkbuster?</strong></em><br>
+        <br>
+        Bring down the console, and type the following:<br>
+        <br>
+        /pb_cl_enable<br>
+        <br>
+        This will work even during mid-connect to a server, so if
+        you're trying to connect and getting a &quot;punkbuster
+        required&quot; message just hit ~ and type that in, and
+        you can get your game on.<br>
+        <br>
+        <em><strong>How do I DISABLE punkbuster?</strong></em><br>
+        <br>
+        /pb_cl_disable<br>
+        <br>
+        This will take effect the next time you load Generations,
+        but not before then. Bear in mind that you do not NEED to
+        disable the punkbuster client to connect to a server that
+        is not running punkbuster. Modem users might want to
+        disable it before connecting to non-PB servers so the
+        occasional &quot;security validation&quot; doesn't result
+        in a lag frag for someone else...<br>
+        <br>
+        <em><strong>I keep getting &quot;INVALID CD_KEY. MISSING
+        CD_KEY?&quot; messages. Is that a Punkbuster issue? Is
+        that a Generations issue?</strong></em><br>
+        <br>
+        No. This is a CD key issue with communicating to Id's
+        master server. Generations does not require the use of a
+        CD key to play the mod (we assume you own a legal copy of
+        Quake 3, and if you don't then shame on you). However, if
+        the server admin has set sv_strictauth to &quot;1&quot;
+        the server that you are connecting to requires your
+        computer to talk to Id's master server to make sure
+        you're not using a banned or invalid CD key. This is up
+        to the server admin, we neither encourage nor discourage
+        this requirement. Like anything, even Id's computers get
+        squirrely once in a while, so be patient and keep trying.<br>
+        <br>
+        <em><strong>I'm on a modem, and the lightning guns and
+        flamethrower are rather hard to use and look kind of
+        weird when I run forward. Are there any settings to help
+        make them more effective?<br>
+        </strong></em><br>
+        Yes. Try the following settings:<br>
+        <br>
+        cg_nopredictlightning 1<br>
+        cg_nopredictshaft 1<br>
+        cg_nopredictflame 1<br>
+        <br>
+        These control the Q3 lightning gun, Q1 shaft, and Earth
+        flamer thrower, in order. As you may or may not know
+        Quake 3 &quot;predicts&quot; your movement so that on
+        your system you're movements are actually slightly ahead
+        of where the server says you are at the time. It takes
+        time to update that movement. Setting any of these to 1
+        will visibly &quot;disconnect&quot; the stream from your
+        gun's muzzle flash in order to render from the point the
+        server says you are located at the time. The visible
+        effect will match the exact path the damage is taking
+        place over. This may look a bit odd, but once you get
+        used to it you can employ it with much more effective
+        results. It will never make up for having a high ping,
+        but it will help balance things out a bit.<br>
+        <br>
+        <em><strong>Does Generations feature
+        &quot;unlagged&quot;, or will it in the future?</strong></em><br>
+        <br>
+        Generations does not feature &quot;unlagged&quot;. The
+        reasons are twofold. First, Generations has a LOT of
+        projectile-based weaponry that cannot be predicted as
+        such. This disparity between &quot;instant hitscan&quot;
+        and &quot;laggy rockets&quot; breaks gameplay
+        consistancy. It also tends to penalize low pingers worse
+        than high pingers since someone with high ping can in a
+        sense &quot;see into the future&quot; by popping out from
+        behind a wall, clicking &quot;fire&quot; and popping back
+        with enough time to see someone else, target them, and
+        duck out of the way. To the low pinger he'd be
+        &quot;dragged back&quot; to the spot he was at when the
+        high pinger's gun went off. This is a kind of reverse-lag
+        that we feel is not a feature we desire to see in
+        Generations and robs people of any benefits of a good
+        connection they paid good money to get. Second, it would
+        be extremely complex to integrate this system into the
+        already complex Generations mod.<br>
+        <br>
+        Generations MAY in the future include an option, based
+        upon Unlagged's code, to artificially INCREASE one's
+        ping. Why would anyone want to do this? Two reasons. The
+        first is that on a local game high ping players can
+        practice &quot;as they'd play on the net&quot;. This
+        would be a very nice feature to have. Second, low pingers
+        could voluntarily set their ping more in line with other
+        players to make a more even match if they desire. I run
+        my own server, and I ping 6 there. That kind of makes it
+        unfair to anyone else who plays. Third, server admins
+        could in theory force an artificial ping onto extremely
+        low ping players. For example, say a server admin wants
+        200 to be the &quot;minimum ping&quot; and run his
+        &quot;HPBland modem-friendly Gen server&quot;. Someone
+        with 30 ping would have 170 added to his latency. If his
+        ping jumped to 50, it would add 150. This would be a
+        dynamic system. Anyone with ping 200 or higher would not
+        suffer any penalty. While the ideal situation is for
+        nobody to ever have any latency whatsoever, that is a
+        pipe-dream and even ultra-low latency networks are years
+        away. In the mean time this could allow an admin to
+        custom tailor their server and make the gameplay
+        consistant for the majority of their target audience and
+        balance the ping factor at a reasonable level with the
+        tools at hand.<br>
+        <br>
+        Bear in mind this is NOT set in stone as a definite
+        feature for a future release of Generations, but it is
+        something we might do if we have time and can make it
+        work, if it's even possible. We have more pressing
+        matters to take care of in the mean time.<br>
+        <br>
+        <br>
+        This ends the current Generations v99f FAQ. If we can
+        think of anything else we'll add it as we go. <br>
+<!--End Page Text--><!--Footer-->        </font></p>
+        </td>
+        <td align="right" valign="top"><div align="left"><table
+        border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="right" valign="top" width="100%"><font
+                size="2" face="Verdana"><img
+                src="images/menu1.gif" align="left" hspace="0"
+                width="142" height="103"></font></td>
+            </tr>
+            <tr>
+                <td width="100%" background="images/menu2.gif"><p
+                align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Introduction<br>
+                </b>- </font><a href="intro.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Intro</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="overview.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Overview</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="features.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Features</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="info.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Story</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Info/About<br>
+                </b>- </font><a href="gettingstarted.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Getting
+                Started</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b><br>
+                </b>- </font><a href="gamemodes.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Game
+                Modes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="console.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Console
+                Commands</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="server.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Server
+                Setup</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="technical.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Technical
+                Info</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="comingsoon.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Coming
+                Soon</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>The
+                Classes<br>
+                </b>- </font><a href="earth.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Earth
+                Soldiers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="doom.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Doom
+                Warriors</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="slipgate.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Slipgaters</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="strogg.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Strogg
+                Troopers</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="arena.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Arena
+                Gladiators</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><b>Credits/Thanks</b><br>
+                - </font><a href="team.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">The
+                Team</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="thanks.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Special
+                Thanks</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="legal.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Legal</font></a></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><strong>Help</strong></font></p>
+                <p align="left"
+                style="margin-left: 15; margin-right: 10"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">- </font><a
+                href="changes.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">List
+                of Changes</font></a><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="troubleshooting.html"><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">Troubleshooting</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                - </font><a href="faq.html"><font size="1"
+                face="Verdana, Arial, Helvetica, sans-serif">FAQ</font></a><font
+                size="1"
+                face="Verdana, Arial, Helvetica, sans-serif"><br>
+                </font></p>
+                </td>
+            </tr>
+            <tr>
+                <td align="right"><font size="2"
+                face="Verdana, Arial, Helvetica, sans-serif"><img
+                src="images/menu3.gif" align="left" hspace="0"
+                width="142" height="134"></font></td>
+            </tr>
+        </table>
+        </div></td>
+    </tr>
+</table>
+</div><div align="left">
+
+<table border="0">
+    <tr>
+        <td><font size="1" face="Verdana">Site Design and Artwork
+        by Darrin &quot;Nirrad&quot; Michelson.<br>
+        Site Content by Lee &quot;Lee'Mon&quot; Montgomery.<br>
+        The Quake series and all related properties are owned by </font><a
+        href="http://www.idsoftware.com"><font size="1"
+        face="Verdana">id Software, Inc</font></a><font size="1"
+        face="Verdana">.<br>
+        Site Copyright (c)2003 by WireHead Studios.<br>
+        All Rights Reserved.</font><font size="1"
+        face="Verdana, Arial, Helvetica, sans-serif"> </font></td>
+    </tr>
+</table>
+</div>
+</body>
+</html>

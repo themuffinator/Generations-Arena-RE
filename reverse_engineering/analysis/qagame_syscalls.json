@@ -1,0 +1,1111 @@
+{
+  "generations_099f": {
+    "unique_syscalls_used": 155,
+    "total_syscall_sites": 1437,
+    "unknown_syscalls": [],
+    "syscalls": [
+      {
+        "target": -1,
+        "syscall_num": 0,
+        "name": "trap_Printf",
+        "call_sites": 14,
+        "caller_func_count": 10
+      },
+      {
+        "target": -2,
+        "syscall_num": 1,
+        "name": "trap_Error",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -3,
+        "syscall_num": 2,
+        "name": "trap_Milliseconds",
+        "call_sites": 4,
+        "caller_func_count": 1
+      },
+      {
+        "target": -4,
+        "syscall_num": 3,
+        "name": "trap_Cvar_Register",
+        "call_sites": 27,
+        "caller_func_count": 8
+      },
+      {
+        "target": -5,
+        "syscall_num": 4,
+        "name": "trap_Cvar_Update",
+        "call_sites": 18,
+        "caller_func_count": 7
+      },
+      {
+        "target": -6,
+        "syscall_num": 5,
+        "name": "trap_Cvar_Set",
+        "call_sites": 52,
+        "caller_func_count": 19
+      },
+      {
+        "target": -7,
+        "syscall_num": 6,
+        "name": "trap_Cvar_VariableIntegerValue",
+        "call_sites": 33,
+        "caller_func_count": 24
+      },
+      {
+        "target": -8,
+        "syscall_num": 7,
+        "name": "trap_Cvar_VariableStringBuffer",
+        "call_sites": 25,
+        "caller_func_count": 7
+      },
+      {
+        "target": -9,
+        "syscall_num": 8,
+        "name": "trap_Argc",
+        "call_sites": 12,
+        "caller_func_count": 12
+      },
+      {
+        "target": -10,
+        "syscall_num": 9,
+        "name": "trap_Argv",
+        "call_sites": 28,
+        "caller_func_count": 18
+      },
+      {
+        "target": -11,
+        "syscall_num": 10,
+        "name": "trap_FS_FOpenFile",
+        "call_sites": 10,
+        "caller_func_count": 6
+      },
+      {
+        "target": -12,
+        "syscall_num": 11,
+        "name": "trap_FS_Read",
+        "call_sites": 5,
+        "caller_func_count": 5
+      },
+      {
+        "target": -13,
+        "syscall_num": 12,
+        "name": "trap_FS_Write",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -14,
+        "syscall_num": 13,
+        "name": "trap_FS_FCloseFile",
+        "call_sites": 8,
+        "caller_func_count": 6
+      },
+      {
+        "target": -15,
+        "syscall_num": 14,
+        "name": "trap_SendConsoleCommand",
+        "call_sites": 19,
+        "caller_func_count": 14
+      },
+      {
+        "target": -16,
+        "syscall_num": 15,
+        "name": "trap_LocateGameData",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -17,
+        "syscall_num": 16,
+        "name": "trap_DropClient",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -18,
+        "syscall_num": 17,
+        "name": "trap_SendServerCommand",
+        "call_sites": 170,
+        "caller_func_count": 39
+      },
+      {
+        "target": -19,
+        "syscall_num": 18,
+        "name": "trap_SetConfigstring",
+        "call_sites": 47,
+        "caller_func_count": 18
+      },
+      {
+        "target": -20,
+        "syscall_num": 19,
+        "name": "trap_GetConfigstring",
+        "call_sites": 24,
+        "caller_func_count": 21
+      },
+      {
+        "target": -21,
+        "syscall_num": 20,
+        "name": "trap_GetUserinfo",
+        "call_sites": 9,
+        "caller_func_count": 9
+      },
+      {
+        "target": -22,
+        "syscall_num": 21,
+        "name": "trap_SetUserinfo",
+        "call_sites": 5,
+        "caller_func_count": 5
+      },
+      {
+        "target": -23,
+        "syscall_num": 22,
+        "name": "trap_GetServerinfo",
+        "call_sites": 5,
+        "caller_func_count": 5
+      },
+      {
+        "target": -24,
+        "syscall_num": 23,
+        "name": "trap_SetBrushModel",
+        "call_sites": 11,
+        "caller_func_count": 11
+      },
+      {
+        "target": -25,
+        "syscall_num": 24,
+        "name": "trap_Trace",
+        "call_sites": 66,
+        "caller_func_count": 49
+      },
+      {
+        "target": -26,
+        "syscall_num": 25,
+        "name": "trap_PointContents",
+        "call_sites": 17,
+        "caller_func_count": 13
+      },
+      {
+        "target": -27,
+        "syscall_num": 26,
+        "name": "trap_InPVS",
+        "call_sites": 5,
+        "caller_func_count": 2
+      },
+      {
+        "target": -29,
+        "syscall_num": 28,
+        "name": "trap_AdjustAreaPortalState",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -31,
+        "syscall_num": 30,
+        "name": "trap_LinkEntity",
+        "call_sites": 69,
+        "caller_func_count": 57
+      },
+      {
+        "target": -32,
+        "syscall_num": 31,
+        "name": "trap_UnlinkEntity",
+        "call_sites": 15,
+        "caller_func_count": 14
+      },
+      {
+        "target": -33,
+        "syscall_num": 32,
+        "name": "trap_EntitiesInBox",
+        "call_sites": 6,
+        "caller_func_count": 6
+      },
+      {
+        "target": -34,
+        "syscall_num": 33,
+        "name": "trap_EntityContact",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -35,
+        "syscall_num": 34,
+        "name": "trap_BotAllocateClient",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -37,
+        "syscall_num": 36,
+        "name": "trap_GetUsercmd",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -38,
+        "syscall_num": 37,
+        "name": "trap_GetEntityToken",
+        "call_sites": 3,
+        "caller_func_count": 1
+      },
+      {
+        "target": -39,
+        "syscall_num": 38,
+        "name": "trap_FS_GetFileList",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -40,
+        "syscall_num": 39,
+        "name": "trap_DebugPolygonCreate",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -43,
+        "syscall_num": 42,
+        "name": "trap_SnapVector",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -101,
+        "syscall_num": 100,
+        "name": "memset",
+        "call_sites": 34,
+        "caller_func_count": 32
+      },
+      {
+        "target": -102,
+        "syscall_num": 101,
+        "name": "memcpy",
+        "call_sites": 39,
+        "caller_func_count": 21
+      },
+      {
+        "target": -103,
+        "syscall_num": 102,
+        "name": "strncpy",
+        "call_sites": 12,
+        "caller_func_count": 11
+      },
+      {
+        "target": -104,
+        "syscall_num": 103,
+        "name": "sin",
+        "call_sites": 16,
+        "caller_func_count": 13
+      },
+      {
+        "target": -105,
+        "syscall_num": 104,
+        "name": "cos",
+        "call_sites": 15,
+        "caller_func_count": 12
+      },
+      {
+        "target": -106,
+        "syscall_num": 105,
+        "name": "atan2",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -107,
+        "syscall_num": 106,
+        "name": "sqrt",
+        "call_sites": 15,
+        "caller_func_count": 14
+      },
+      {
+        "target": -112,
+        "syscall_num": 111,
+        "name": "ceil",
+        "call_sites": 10,
+        "caller_func_count": 1
+      },
+      {
+        "target": -201,
+        "syscall_num": 200,
+        "name": "trap_BotLibSetup",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -202,
+        "syscall_num": 201,
+        "name": "trap_BotLibShutdown",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -203,
+        "syscall_num": 202,
+        "name": "trap_BotLibVarSet",
+        "call_sites": 24,
+        "caller_func_count": 5
+      },
+      {
+        "target": -206,
+        "syscall_num": 205,
+        "name": "trap_BotLibStartFrame",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -207,
+        "syscall_num": 206,
+        "name": "trap_BotLibLoadMap",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -208,
+        "syscall_num": 207,
+        "name": "trap_BotLibUpdateEntity",
+        "call_sites": 6,
+        "caller_func_count": 1
+      },
+      {
+        "target": -210,
+        "syscall_num": 209,
+        "name": "trap_BotGetSnapshotEntity",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -211,
+        "syscall_num": 210,
+        "name": "trap_BotGetServerCommand",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -212,
+        "syscall_num": 211,
+        "name": "trap_BotUserCommand",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -301,
+        "syscall_num": 300,
+        "name": "trap_AAS_EnableRoutingArea",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -302,
+        "syscall_num": 301,
+        "name": "trap_AAS_BBoxAreas",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -303,
+        "syscall_num": 302,
+        "name": "trap_AAS_AreaInfo",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -304,
+        "syscall_num": 303,
+        "name": "trap_AAS_EntityInfo",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -305,
+        "syscall_num": 304,
+        "name": "trap_AAS_Initialized",
+        "call_sites": 5,
+        "caller_func_count": 3
+      },
+      {
+        "target": -306,
+        "syscall_num": 305,
+        "name": "trap_AAS_PresenceTypeBoundingBox",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -307,
+        "syscall_num": 306,
+        "name": "trap_AAS_Time",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -308,
+        "syscall_num": 307,
+        "name": "trap_AAS_PointAreaNum",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -309,
+        "syscall_num": 308,
+        "name": "trap_AAS_TraceAreas",
+        "call_sites": 5,
+        "caller_func_count": 4
+      },
+      {
+        "target": -310,
+        "syscall_num": 309,
+        "name": "trap_AAS_PointContents",
+        "call_sites": 6,
+        "caller_func_count": 4
+      },
+      {
+        "target": -311,
+        "syscall_num": 310,
+        "name": "trap_AAS_NextBSPEntity",
+        "call_sites": 10,
+        "caller_func_count": 3
+      },
+      {
+        "target": -312,
+        "syscall_num": 311,
+        "name": "trap_AAS_ValueForBSPEpairKey",
+        "call_sites": 14,
+        "caller_func_count": 8
+      },
+      {
+        "target": -313,
+        "syscall_num": 312,
+        "name": "trap_AAS_VectorForBSPEpairKey",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -314,
+        "syscall_num": 313,
+        "name": "trap_AAS_FloatForBSPEpairKey",
+        "call_sites": 4,
+        "caller_func_count": 2
+      },
+      {
+        "target": -315,
+        "syscall_num": 314,
+        "name": "trap_AAS_IntForBSPEpairKey",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -316,
+        "syscall_num": 315,
+        "name": "trap_AAS_AreaReachability",
+        "call_sites": 14,
+        "caller_func_count": 9
+      },
+      {
+        "target": -317,
+        "syscall_num": 316,
+        "name": "trap_AAS_AreaTravelTimeToGoalArea",
+        "call_sites": 11,
+        "caller_func_count": 8
+      },
+      {
+        "target": -318,
+        "syscall_num": 317,
+        "name": "trap_AAS_Swimming",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -319,
+        "syscall_num": 318,
+        "name": "trap_AAS_PredictClientMovement",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -401,
+        "syscall_num": 400,
+        "name": "trap_EA_Say",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -402,
+        "syscall_num": 401,
+        "name": "trap_EA_SayTeam",
+        "call_sites": 5,
+        "caller_func_count": 3
+      },
+      {
+        "target": -403,
+        "syscall_num": 402,
+        "name": "trap_EA_Command",
+        "call_sites": 7,
+        "caller_func_count": 7
+      },
+      {
+        "target": -404,
+        "syscall_num": 403,
+        "name": "trap_EA_Action",
+        "call_sites": 10,
+        "caller_func_count": 6
+      },
+      {
+        "target": -405,
+        "syscall_num": 404,
+        "name": "trap_EA_Gesture",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -406,
+        "syscall_num": 405,
+        "name": "trap_EA_Talk",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -407,
+        "syscall_num": 406,
+        "name": "trap_EA_Attack",
+        "call_sites": 6,
+        "caller_func_count": 4
+      },
+      {
+        "target": -408,
+        "syscall_num": 407,
+        "name": "trap_EA_Use",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -409,
+        "syscall_num": 408,
+        "name": "trap_EA_Respawn",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -410,
+        "syscall_num": 409,
+        "name": "trap_EA_Crouch",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -417,
+        "syscall_num": 416,
+        "name": "trap_EA_SelectWeapon",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -421,
+        "syscall_num": 420,
+        "name": "trap_EA_View",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -423,
+        "syscall_num": 422,
+        "name": "trap_EA_GetInput",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -424,
+        "syscall_num": 423,
+        "name": "trap_EA_ResetInput",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -501,
+        "syscall_num": 500,
+        "name": "trap_BotLoadCharacter",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -502,
+        "syscall_num": 501,
+        "name": "trap_BotFreeCharacter",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -504,
+        "syscall_num": 503,
+        "name": "trap_Characteristic_BFloat",
+        "call_sites": 48,
+        "caller_func_count": 25
+      },
+      {
+        "target": -506,
+        "syscall_num": 505,
+        "name": "trap_Characteristic_BInteger",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -507,
+        "syscall_num": 506,
+        "name": "trap_Characteristic_String",
+        "call_sites": 6,
+        "caller_func_count": 2
+      },
+      {
+        "target": -508,
+        "syscall_num": 507,
+        "name": "trap_BotAllocChatState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -509,
+        "syscall_num": 508,
+        "name": "trap_BotFreeChatState",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -510,
+        "syscall_num": 509,
+        "name": "trap_BotQueueConsoleMessage",
+        "call_sites": 4,
+        "caller_func_count": 2
+      },
+      {
+        "target": -511,
+        "syscall_num": 510,
+        "name": "trap_BotRemoveConsoleMessage",
+        "call_sites": 5,
+        "caller_func_count": 1
+      },
+      {
+        "target": -512,
+        "syscall_num": 511,
+        "name": "trap_BotNextConsoleMessage",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -513,
+        "syscall_num": 512,
+        "name": "trap_BotNumConsoleMessages",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -514,
+        "syscall_num": 513,
+        "name": "trap_BotInitialChat",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -515,
+        "syscall_num": 514,
+        "name": "trap_BotReplyChat",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -517,
+        "syscall_num": 516,
+        "name": "trap_BotEnterChat",
+        "call_sites": 81,
+        "caller_func_count": 27
+      },
+      {
+        "target": -519,
+        "syscall_num": 518,
+        "name": "trap_BotFindMatch",
+        "call_sites": 8,
+        "caller_func_count": 6
+      },
+      {
+        "target": -520,
+        "syscall_num": 519,
+        "name": "trap_BotMatchVariable",
+        "call_sites": 52,
+        "caller_func_count": 29
+      },
+      {
+        "target": -521,
+        "syscall_num": 520,
+        "name": "trap_UnifyWhiteSpaces",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -522,
+        "syscall_num": 521,
+        "name": "trap_BotReplaceSynonyms",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -523,
+        "syscall_num": 522,
+        "name": "trap_BotLoadChatFile",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -524,
+        "syscall_num": 523,
+        "name": "trap_BotSetChatGender",
+        "call_sites": 6,
+        "caller_func_count": 2
+      },
+      {
+        "target": -525,
+        "syscall_num": 524,
+        "name": "trap_BotSetChatName",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -526,
+        "syscall_num": 525,
+        "name": "trap_BotResetGoalState",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -527,
+        "syscall_num": 526,
+        "name": "trap_BotResetAvoidGoals",
+        "call_sites": 4,
+        "caller_func_count": 4
+      },
+      {
+        "target": -528,
+        "syscall_num": 527,
+        "name": "trap_BotPushGoal",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -529,
+        "syscall_num": 528,
+        "name": "trap_BotPopGoal",
+        "call_sites": 4,
+        "caller_func_count": 4
+      },
+      {
+        "target": -530,
+        "syscall_num": 529,
+        "name": "trap_BotEmptyGoalStack",
+        "call_sites": 4,
+        "caller_func_count": 4
+      },
+      {
+        "target": -531,
+        "syscall_num": 530,
+        "name": "trap_BotDumpAvoidGoals",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -532,
+        "syscall_num": 531,
+        "name": "trap_BotDumpGoalStack",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -533,
+        "syscall_num": 532,
+        "name": "trap_BotGoalName",
+        "call_sites": 15,
+        "caller_func_count": 7
+      },
+      {
+        "target": -534,
+        "syscall_num": 533,
+        "name": "trap_BotGetTopGoal",
+        "call_sites": 10,
+        "caller_func_count": 7
+      },
+      {
+        "target": -535,
+        "syscall_num": 534,
+        "name": "trap_BotGetSecondGoal",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -536,
+        "syscall_num": 535,
+        "name": "trap_BotChooseLTGItem",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -537,
+        "syscall_num": 536,
+        "name": "trap_BotChooseNBGItem",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -538,
+        "syscall_num": 537,
+        "name": "trap_BotTouchingGoal",
+        "call_sites": 9,
+        "caller_func_count": 4
+      },
+      {
+        "target": -539,
+        "syscall_num": 538,
+        "name": "trap_BotItemGoalInVisButNotVisible",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -540,
+        "syscall_num": 539,
+        "name": "trap_BotGetLevelItemGoal",
+        "call_sites": 6,
+        "caller_func_count": 4
+      },
+      {
+        "target": -543,
+        "syscall_num": 542,
+        "name": "trap_BotUpdateEntityItems",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -544,
+        "syscall_num": 543,
+        "name": "trap_BotLoadItemWeights",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -546,
+        "syscall_num": 545,
+        "name": "trap_BotSaveGoalFuzzyLogic",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -547,
+        "syscall_num": 546,
+        "name": "trap_BotAllocGoalState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -548,
+        "syscall_num": 547,
+        "name": "trap_BotFreeGoalState",
+        "call_sites": 4,
+        "caller_func_count": 2
+      },
+      {
+        "target": -549,
+        "syscall_num": 548,
+        "name": "trap_BotResetMoveState",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -550,
+        "syscall_num": 549,
+        "name": "trap_BotMoveToGoal",
+        "call_sites": 7,
+        "caller_func_count": 7
+      },
+      {
+        "target": -551,
+        "syscall_num": 550,
+        "name": "trap_BotMoveInDirection",
+        "call_sites": 8,
+        "caller_func_count": 4
+      },
+      {
+        "target": -552,
+        "syscall_num": 551,
+        "name": "trap_BotResetAvoidReach",
+        "call_sites": 15,
+        "caller_func_count": 11
+      },
+      {
+        "target": -553,
+        "syscall_num": 552,
+        "name": "trap_BotResetLastAvoidReach",
+        "call_sites": 9,
+        "caller_func_count": 8
+      },
+      {
+        "target": -555,
+        "syscall_num": 554,
+        "name": "trap_BotMovementViewTarget",
+        "call_sites": 6,
+        "caller_func_count": 6
+      },
+      {
+        "target": -556,
+        "syscall_num": 555,
+        "name": "trap_BotAllocMoveState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -557,
+        "syscall_num": 556,
+        "name": "trap_BotFreeMoveState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -558,
+        "syscall_num": 557,
+        "name": "trap_BotInitMoveState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -559,
+        "syscall_num": 558,
+        "name": "trap_BotChooseBestFightWeapon",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -560,
+        "syscall_num": 559,
+        "name": "trap_BotGetWeaponInfo",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -561,
+        "syscall_num": 560,
+        "name": "trap_BotLoadWeaponWeights",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -562,
+        "syscall_num": 561,
+        "name": "trap_BotAllocWeaponState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -563,
+        "syscall_num": 562,
+        "name": "trap_BotFreeWeaponState",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -564,
+        "syscall_num": 563,
+        "name": "trap_BotResetWeaponState",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -565,
+        "syscall_num": 564,
+        "name": "trap_GeneticParentsAndChildSelection",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -566,
+        "syscall_num": 565,
+        "name": "trap_BotInterbreedGoalFuzzyLogic",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -567,
+        "syscall_num": 566,
+        "name": "trap_BotMutateGoalFuzzyLogic",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -568,
+        "syscall_num": 567,
+        "name": "trap_BotGetNextCampSpotGoal",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -570,
+        "syscall_num": 569,
+        "name": "trap_BotNumInitialChats",
+        "call_sites": 28,
+        "caller_func_count": 1
+      },
+      {
+        "target": -571,
+        "syscall_num": 570,
+        "name": "trap_BotGetChatMessage",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -572,
+        "syscall_num": 571,
+        "name": "trap_BotRemoveFromAvoidGoals",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -573,
+        "syscall_num": 572,
+        "name": "trap_BotPredictVisiblePosition",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -574,
+        "syscall_num": 573,
+        "name": "trap_BotSetAvoidGoalTime",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -575,
+        "syscall_num": 574,
+        "name": "trap_BotAddAvoidSpot",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -577,
+        "syscall_num": 576,
+        "name": "trap_AAS_PredictRoute",
+        "call_sites": 1,
+        "caller_func_count": 1
+      }
+    ]
+  },
+  "diff_vs_baseq3_132b": {
+    "only_in_generations": [],
+    "only_in_baseq3": []
+  },
+  "diff_vs_missionpack_132b": {
+    "only_in_generations": [],
+    "only_in_missionpack": [
+      {
+        "target": -205,
+        "name": "trap_BotLibDefine"
+      },
+      {
+        "target": -576,
+        "name": "trap_AAS_AlternativeRouteGoals"
+      }
+    ]
+  }
+}

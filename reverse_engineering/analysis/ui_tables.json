@@ -1,0 +1,427 @@
+{
+  "vmMain_dispatch": [],
+  "eventnames_ui": [
+    {
+      "index": 0,
+      "data_offset": 9904,
+      "value": "EV_NONE"
+    },
+    {
+      "index": 1,
+      "data_offset": 9908,
+      "value": "EV_FOOTSTEP"
+    },
+    {
+      "index": 2,
+      "data_offset": 9912,
+      "value": "EV_FOOTSTEP_METAL"
+    },
+    {
+      "index": 3,
+      "data_offset": 9916,
+      "value": "EV_FOOTSPLASH"
+    },
+    {
+      "index": 4,
+      "data_offset": 9920,
+      "value": "EV_FOOTWADE"
+    },
+    {
+      "index": 5,
+      "data_offset": 9924,
+      "value": "EV_SWIM"
+    },
+    {
+      "index": 6,
+      "data_offset": 9928,
+      "value": "EV_STEP_4"
+    },
+    {
+      "index": 7,
+      "data_offset": 9932,
+      "value": "EV_STEP_8"
+    },
+    {
+      "index": 8,
+      "data_offset": 9936,
+      "value": "EV_STEP_12"
+    },
+    {
+      "index": 9,
+      "data_offset": 9940,
+      "value": "EV_STEP_16"
+    },
+    {
+      "index": 10,
+      "data_offset": 9944,
+      "value": "EV_FALL_SHORT"
+    },
+    {
+      "index": 11,
+      "data_offset": 9948,
+      "value": "EV_FALL_MEDIUM"
+    },
+    {
+      "index": 12,
+      "data_offset": 9952,
+      "value": "EV_FALL_FAR"
+    },
+    {
+      "index": 13,
+      "data_offset": 9956,
+      "value": "EV_JUMP_PAD"
+    },
+    {
+      "index": 14,
+      "data_offset": 9960,
+      "value": "EV_JUMP"
+    },
+    {
+      "index": 15,
+      "data_offset": 9964,
+      "value": "EV_WATER_TOUCH"
+    },
+    {
+      "index": 16,
+      "data_offset": 9968,
+      "value": "EV_WATER_LEAVE"
+    },
+    {
+      "index": 17,
+      "data_offset": 9972,
+      "value": "EV_WATER_UNDER"
+    },
+    {
+      "index": 18,
+      "data_offset": 9976,
+      "value": "EV_WATER_CLEAR"
+    },
+    {
+      "index": 19,
+      "data_offset": 9980,
+      "value": "EV_ITEM_PICKUP"
+    },
+    {
+      "index": 20,
+      "data_offset": 9984,
+      "value": "EV_GLOBAL_ITEM_PICKUP"
+    },
+    {
+      "index": 21,
+      "data_offset": 9988,
+      "value": "EV_NOAMMO"
+    },
+    {
+      "index": 22,
+      "data_offset": 9992,
+      "value": "EV_CHANGE_WEAPON"
+    },
+    {
+      "index": 23,
+      "data_offset": 9996,
+      "value": "EV_FIRE_WEAPON"
+    },
+    {
+      "index": 24,
+      "data_offset": 10000,
+      "value": "EV_USE_ITEM0"
+    },
+    {
+      "index": 25,
+      "data_offset": 10004,
+      "value": "EV_USE_ITEM1"
+    },
+    {
+      "index": 26,
+      "data_offset": 10008,
+      "value": "EV_USE_ITEM2"
+    },
+    {
+      "index": 27,
+      "data_offset": 10012,
+      "value": "EV_USE_ITEM3"
+    },
+    {
+      "index": 28,
+      "data_offset": 10016,
+      "value": "EV_USE_ITEM4"
+    },
+    {
+      "index": 29,
+      "data_offset": 10020,
+      "value": "EV_USE_ITEM5"
+    },
+    {
+      "index": 30,
+      "data_offset": 10024,
+      "value": "EV_USE_ITEM6"
+    },
+    {
+      "index": 31,
+      "data_offset": 10028,
+      "value": "EV_USE_ITEM7"
+    },
+    {
+      "index": 32,
+      "data_offset": 10032,
+      "value": "EV_USE_ITEM8"
+    },
+    {
+      "index": 33,
+      "data_offset": 10036,
+      "value": "EV_USE_ITEM9"
+    },
+    {
+      "index": 34,
+      "data_offset": 10040,
+      "value": "EV_USE_ITEM10"
+    },
+    {
+      "index": 35,
+      "data_offset": 10044,
+      "value": "EV_USE_ITEM11"
+    },
+    {
+      "index": 36,
+      "data_offset": 10048,
+      "value": "EV_USE_ITEM12"
+    },
+    {
+      "index": 37,
+      "data_offset": 10052,
+      "value": "EV_USE_ITEM13"
+    },
+    {
+      "index": 38,
+      "data_offset": 10056,
+      "value": "EV_USE_ITEM14"
+    },
+    {
+      "index": 39,
+      "data_offset": 10060,
+      "value": "EV_USE_ITEM15"
+    },
+    {
+      "index": 40,
+      "data_offset": 10064,
+      "value": "EV_ITEM_RESPAWN"
+    },
+    {
+      "index": 41,
+      "data_offset": 10068,
+      "value": "EV_ITEM_POP"
+    },
+    {
+      "index": 42,
+      "data_offset": 10072,
+      "value": "EV_PLAYER_TELEPORT_IN"
+    },
+    {
+      "index": 43,
+      "data_offset": 10076,
+      "value": "EV_PLAYER_TELEPORT_OUT"
+    },
+    {
+      "index": 44,
+      "data_offset": 10080,
+      "value": "EV_GRENADE_BOUNCE"
+    },
+    {
+      "index": 45,
+      "data_offset": 10084,
+      "value": "EV_GENERAL_SOUND"
+    },
+    {
+      "index": 46,
+      "data_offset": 10088,
+      "value": "EV_GLOBAL_SOUND"
+    },
+    {
+      "index": 47,
+      "data_offset": 10092,
+      "value": "EV_GLOBAL_TEAM_SOUND"
+    },
+    {
+      "index": 48,
+      "data_offset": 10096,
+      "value": "EV_BULLET_HIT_FLESH"
+    },
+    {
+      "index": 49,
+      "data_offset": 10100,
+      "value": "EV_BULLET_HIT_WALL"
+    },
+    {
+      "index": 50,
+      "data_offset": 10104,
+      "value": "EV_MISSILE_HIT"
+    },
+    {
+      "index": 51,
+      "data_offset": 10108,
+      "value": "EV_MISSILE_MISS"
+    },
+    {
+      "index": 52,
+      "data_offset": 10112,
+      "value": "EV_MISSILE_MISS_METAL"
+    },
+    {
+      "index": 53,
+      "data_offset": 10116,
+      "value": "EV_RAILTRAIL"
+    },
+    {
+      "index": 54,
+      "data_offset": 10120,
+      "value": "EV_SHOTGUN"
+    },
+    {
+      "index": 55,
+      "data_offset": 10124,
+      "value": "EV_BULLET"
+    },
+    {
+      "index": 56,
+      "data_offset": 10128,
+      "value": "EV_PAIN"
+    },
+    {
+      "index": 57,
+      "data_offset": 10132,
+      "value": "EV_DEATH1"
+    },
+    {
+      "index": 58,
+      "data_offset": 10136,
+      "value": "EV_DEATH2"
+    },
+    {
+      "index": 59,
+      "data_offset": 10140,
+      "value": "EV_DEATH3"
+    },
+    {
+      "index": 60,
+      "data_offset": 10144,
+      "value": "EV_GURP"
+    },
+    {
+      "index": 61,
+      "data_offset": 10148,
+      "value": "EV_DROWN"
+    },
+    {
+      "index": 62,
+      "data_offset": 10152,
+      "value": "EV_OBITUARY"
+    },
+    {
+      "index": 63,
+      "data_offset": 10156,
+      "value": "EV_POWERUP_QUAD"
+    },
+    {
+      "index": 64,
+      "data_offset": 10160,
+      "value": "EV_POWERUP_BATTLESUIT"
+    },
+    {
+      "index": 65,
+      "data_offset": 10164,
+      "value": "EV_POWERUP_REGEN"
+    },
+    {
+      "index": 66,
+      "data_offset": 10168,
+      "value": "EV_POWERUP_BERSERKER"
+    },
+    {
+      "index": 67,
+      "data_offset": 10172,
+      "value": "EV_GIB_PLAYER"
+    },
+    {
+      "index": 68,
+      "data_offset": 10176,
+      "value": "EV_SCOREPLUM"
+    },
+    {
+      "index": 69,
+      "data_offset": 10180,
+      "value": "EV_PROXIMITY_MINE_STICK"
+    },
+    {
+      "index": 70,
+      "data_offset": 10184,
+      "value": "EV_PROXIMITY_MINE_TRIGGER"
+    },
+    {
+      "index": 71,
+      "data_offset": 10188,
+      "value": "EV_KAMIKAZE"
+    },
+    {
+      "index": 72,
+      "data_offset": 10192,
+      "value": "EV_OBELISKEXPLODE"
+    },
+    {
+      "index": 73,
+      "data_offset": 10196,
+      "value": "EV_INVUL_IMPACT"
+    },
+    {
+      "index": 74,
+      "data_offset": 10200,
+      "value": "EV_JUICED"
+    },
+    {
+      "index": 75,
+      "data_offset": 10204,
+      "value": "EV_LIGHTNINGBOLT"
+    },
+    {
+      "index": 76,
+      "data_offset": 10208,
+      "value": "EV_DEBUG_LINE"
+    },
+    {
+      "index": 77,
+      "data_offset": 10212,
+      "value": "EV_STOPLOOPINGSOUND"
+    },
+    {
+      "index": 78,
+      "data_offset": 10216,
+      "value": "EV_TAUNT"
+    }
+  ],
+  "gametype_names": [
+    {
+      "index": 0,
+      "data_offset": 176,
+      "value": "Free For All"
+    },
+    {
+      "index": 1,
+      "data_offset": 180,
+      "value": "Tournament"
+    },
+    {
+      "index": 2,
+      "data_offset": 184,
+      "value": "Single Player"
+    },
+    {
+      "index": 3,
+      "data_offset": 188,
+      "value": "Team Deathmatch"
+    },
+    {
+      "index": 4,
+      "data_offset": 192,
+      "value": "Capture the Flag"
+    }
+  ]
+}

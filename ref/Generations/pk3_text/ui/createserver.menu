@@ -1,0 +1,962 @@
+#include "ui/menudef.h"
+
+{
+\\ Server Creation \\
+
+  menuDef {
+    	name "createserver"
+    	visible 0
+    	fullscreen 1
+    	rect 0 0 640 480
+	background "ui/assets/gen_menuback.tga"
+	outOfBoundsClick	
+	focusColor 1 1 1 1
+    	style 1
+    	border 1
+	onEsc { close createserver ; open main }
+	onOpen { uiScript loadArenas ;
+	hide accept_alt ; 
+	show accept ;
+	hide back_alt ;
+	show back }
+
+	
+// BLACK TOP BAR    //
+itemDef {
+	name window
+	rect -5 -6 650 76	
+	style 1
+	border 0
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+// BLACK BOTTOM BAR    //
+itemDef {
+	name window
+	rect -5 410 650 76	
+	style 1
+	border 0
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name gen_logo_graphic
+  	style WINDOW_STYLE_SHADER
+	background "ui/assets/genlogo.tga"
+	rect 0 0 640 64
+	visible 1
+//     	forecolor .25 .25 .25 1
+	decoration
+   	}
+
+// UI ANIMATIONS	//
+
+itemDef {
+      	name ui_lines1					
+     	style WINDOW_STYLE_SHADER
+     	rect 0 0 640 64
+     	visible 1
+     	background "ui_lines1"
+    	decoration 
+	}
+
+
+// server options window //
+
+itemDef {
+	name window
+      	rect 202 78 229 322	
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .8
+	visible 1
+	decoration
+     	mouseEnter { show serveropangle_on ; hide serveropangle }
+     	mouseExit { show serveropangle ; hide serveropangle_on } 
+}
+
+itemDef {
+	name window
+      	rect 202 140 229 20
+	text "Server Setup"
+      	textscale .25     
+      	textalignx 4     
+      	textaligny 16    	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+
+// server setup / map list window //
+
+itemDef {
+	name window
+      	rect 10 78 179 322	
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .8
+	visible 1
+	decoration
+     	mouseEnter { show serversetangle_on ; hide serversetangle }
+     	mouseExit { show serversetangle ; hide serversetangle_on } 
+}
+
+itemDef {
+	name window
+      	rect 10 78 179 20
+	text "Select Map"
+      	textscale .25     
+      	textalignx 4    
+      	textaligny 16    	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+
+itemDef {
+	name window
+      	rect 202 78 229 21
+	text "Game Type"
+      	textscale .25     
+      	textalignx 4     
+      	textaligny 16    	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+// Game Settings window //
+
+itemDef {
+	name window
+      	rect 441 78 184 322	
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .8
+	visible 1
+	decoration
+     	mouseEnter { show botangle_on ; hide botangle }
+     	mouseExit { show botangle ; hide botangle_on } 
+}
+
+itemDef {
+	name window
+      	rect 441 78 184 20
+	text "Server Options"
+      	textscale .25     
+      	textalignx 4    
+      	textaligny 16    	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+}
+
+
+itemDef {
+	name window
+      	rect 202 340 229 20
+	text "Bot Skill"
+      	textscale .25     
+      	textalignx 4     
+      	textaligny 16    
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 .55 .5
+	visible 1
+	decoration
+}
+
+
+// ANGLES	   //
+
+itemDef {
+      	name serveropangle
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle.tga"
+      	rect 415 80 16 16
+      	visible 1
+	decoration 
+    	}
+
+itemDef {
+      	name serveropangle_on
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle_on.tga"
+      	rect 415 80 16 16
+      	visible 0
+	decoration 
+    	}
+
+itemDef {
+      	name serversetangle
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle.tga"
+      	rect 173 80 16 16
+      	visible 1
+	decoration 
+    	}
+
+itemDef {
+      	name serversetangle_on
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle_on.tga"
+      	rect 173 80 16 16
+      	visible 0
+	decoration 
+    	}
+
+itemDef {
+      	name botangle
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle.tga"
+      	rect 609 80 16 16
+      	visible 1
+	decoration 
+    	}
+
+itemDef {
+      	name botangle_on
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle_on.tga"
+      	rect 609 80 16 16
+      	visible 0
+	decoration 
+    	}
+
+// gametype window //
+
+
+
+itemDef {
+	name window
+      	rect 443 140 182 125		
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	 cvarTest "ui_actualNetGameType"
+	  hideCvar { "0" ; "1" ; "2" }
+	decoration
+}
+
+itemDef {
+	name window
+      	rect 443 140 182 125	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	 cvarTest "ui_actualNetGameType"
+	  hideCvar { "0" ; "1" ; "2" }
+	decoration
+}
+itemDef {
+	name window
+      	rect 443 275 182 125	
+	style WINDOW_STYLE_FILLED
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+	 cvarTest "ui_actualNetGameType"
+	  showCvar { "0" ; "1" ; "2" }
+	decoration
+}
+
+
+// GLOBAL SETTINGS
+
+
+
+itemDef {
+      	name gametypefield
+      	style 0	
+	ownerdraw UI_NETGAMETYPE
+	text " "
+	textstyle 0
+      	rect 230 98 227 38
+      	textalign ITEM_ALIGN_LEFT
+      	textalignx 5     
+      	textaligny 25    
+	textscale .25    
+      	forecolor 1 1 1 1
+      	visible 1
+	action { play "sound/misc/kcaction.wav" }
+    }
+
+
+itemDef {
+      	name gametypefield
+      	style 0	
+	ownerdraw UI_SKILL
+	textstyle 6
+	text " "
+      	rect 230 360 229 40	
+      	textalign ITEM_ALIGN_LEFT		
+      	textalignx 5     
+      	textaligny 25    
+	textscale .25   
+      	forecolor 1 1 1 1
+      	visible 1
+	action { play "sound/misc/kcaction.wav" }
+    }
+
+
+// map selection
+
+
+itemDef {
+      	name mappreview
+      	style 0	
+ 	ownerdraw UI_STARTMAPCINEMATIC
+      	rect 11 98 177 130
+      	border 1
+      	bordercolor .5 .5 .5 1
+      	visible 1 
+    	}
+
+itemDef {
+      	name mappreview
+     	style WINDOW_STYLE_FILLED
+      	rect 10 97 179 132
+      	border 1
+      	bordercolor .5 .5 .5 .5
+      	visible 1
+    }
+
+
+// MAPLIST FEEDER BOX //
+
+ itemDef {
+	name maplist
+      	rect 10 235 179 160
+	type ITEM_TYPE_LISTBOX
+	style WINDOW_STYLE_FILLED
+	elementwidth 120
+	elementheight 20
+	textscale .22
+	elementtype LISTBOX_TEXT
+	feeder FEEDER_ALLMAPS
+	textstyle 6
+	textalign 3
+	textaligny 14
+//	border 1
+//	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+//	backcolor 0 0 0 .8
+	outlinecolor 1 1 1 .15
+	visible 1
+	columns 1 2 190 25
+  	}
+
+ itemDef {
+	name maplist
+      	rect 10 229 161 171
+	type 0
+	style WINDOW_STYLE_FILLED
+	border 1
+	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	visible 1
+  	}
+
+//	SETTINGS	//
+
+
+
+// 	NORMAL	//	
+
+
+    itemDef {
+      	name normal
+	group grpsettings
+        type ITEM_TYPE_NUMERICFIELD
+	text "Capture Limit:"
+	cvar "capturelimit" 
+	ownerdrawflag UI_SHOW_NETANYTEAMGAME  
+ 	rect 220 175 230 12 
+	textalign ITEM_ALIGN_RIGHT
+	textalignx 105
+	textaligny 12
+	maxchars 4
+	textscale .22       
+	forecolor 1 1 1 1
+	visible 1 
+    	}
+
+	itemDef {
+      	name normal
+	group grpsettings
+	type ITEM_TYPE_NUMERICFIELD
+	text "Frag Limit:"
+	cvar "fraglimit"
+	ownerdrawflag UI_SHOW_NETANYNONTEAMGAME 
+      	rect 220 175 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+	maxchars 4
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Time Limit:"
+	cvar "timelimit"
+      	rect 220 192 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+	maxchars 4
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Spawn Protection:"
+	cvar "g_spawnprotect"
+      	rect 220 209 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+	maxchars 4
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Friendly Fire:"
+	cvar "g_friendlyfire"
+      	rect 220 226 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+  	name normal
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Pure Server:"
+	cvar "sv_pure"
+      	rect 220 243 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_MULTI
+	text "Dedicated:"
+	// syntax for this is cvar name followed by a semicolan separated list of choices first choice equals 0
+	// dedicated is a special cvar in that as soon as it is set, the game goes to console only so the ui catches this one specifically
+	cvar "ui_dedicated"
+	cvarFloatList { "No" 0 "LAN" 1 "Internet" 2 }
+	rect 220 260 230 12 
+	textalign ITEM_ALIGN_RIGHT
+	textalignx 105
+	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+     	visible 1 
+    	}
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_EDITFIELD
+	text "Host Name:"
+	cvar "sv_hostname"
+	maxChars 32
+	maxPaintChars 20
+	rect 220 277 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_EDITFIELD
+	text "DMFLAGS:"
+	cvar "dmflags"
+	maxChars 32
+	maxPaintChars 20
+	rect 220 294 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+      	name normal
+	group grpsettings
+      	type ITEM_TYPE_EDITFIELD
+	text "GenFlags:"
+	cvar "genflags"
+	maxChars 32
+	maxPaintChars 20
+	rect 220 311 230 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 105
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+
+// 	EXPERT	//	
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Auto Download:"
+	cvar "sv_allowdownload"
+	rect 482 107 128 12 
+	textalign ITEM_ALIGN_RIGHT
+	textalignx 85
+	textaligny 12
+	textscale .22       
+	forecolor 1 1 1 1
+	visible 1  
+    }
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Enable Voting:"
+	cvar "g_allowvote"
+      	rect 482 122 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Maximum Players:"
+	cvar "sv_maxclients"
+      	rect 482 137 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+	maxchars 4
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Minimum Players:"
+	cvar "bot_minplayers"
+      	rect 482 152 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+	maxchars 4
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Minimum Ping:"
+	cvar "sv_minping"
+      	rect 482 167 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+	maxchars 4
+      	textaligny 12
+	textscale .22    
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Maximum Ping:"
+	cvar "sv_maxping"
+      	rect 482 182 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	maxchars 4
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    }
+
+    itemDef {
+	name expert
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Force Join:"
+	cvar "g_teamautojoin"
+      	rect 482 197 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Even Teams:"
+	cvar "g_teamforcebalance"
+      	rect 482 212 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Do Warmup:"
+	cvar "g_dowarmup"
+      	rect 482 227 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Warmup Time:"
+	cvar "g_warmup"
+      	rect 482 242 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22 
+	maxchars 4
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_YESNO
+	text "Synchronous Client:"
+	cvar "g_synchronousclients"
+      	rect 482 257 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Max Rate:"
+	cvar "sv_maxrate"
+      	rect 482 272 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+	maxchars 4
+      	textaligny 12
+	textscale .22       
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Zombie Time:"
+	cvar "sv_zombietime"
+      	rect 482 287 128 12 
+	maxchars 4
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type ITEM_TYPE_NUMERICFIELD
+	text "Reconnect Limit:"
+	cvar "sv_reconnectlimit"
+	maxchars 4
+      	rect 482 302 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+    itemDef {
+      	name expert
+	group grpsettings
+ 	type ITEM_TYPE_YESNO
+	text "Require Password:"
+	cvar "g_needpassword"
+      	rect 482 317 128 12 
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type 4
+	text "Password:"
+	cvar "g_password"
+      	rect 482 332 128 12 
+	maxchars 10
+	maxPaintChars 10
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type 4
+	text "Rcon Password:"
+	cvar "rconpassword"
+      	rect 482 347 128 12 
+	maxchars 10
+	maxPaintChars 10
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+    itemDef {
+      	name expert
+	group grpsettings
+      	type 4
+	text "Red Team:"
+	cvar "g_redteam"
+      	rect 482 362 128 12 
+	maxchars 10
+	maxPaintChars 10
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+    itemDef {
+      	name expert
+	group grpsettings
+      	type 4
+	text "Blue Team:"
+	cvar "g_blueteam"
+      	rect 482 379 128 12 
+	maxchars 10
+	maxPaintChars 10
+      	textalign ITEM_ALIGN_RIGHT
+      	textalignx 85
+      	textaligny 12
+	textscale .22        
+      	forecolor 1 1 1 1
+      	visible 1  
+    	}
+
+// BACK		//
+
+itemDef {
+      	name back
+	style 3
+      	background "ui/assets/backarrow.tga"
+	rect 20 426 32 32 
+      	visible 1 
+	mouseEnter { hide back ; show back_on }
+    	}
+
+itemDef {
+      	name back_on
+      	style WINDOW_STYLE_SHADER
+	background "ui/assets/backarrow_on.tga"
+	rect 20 426 32 32 
+//     	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 0
+	type ITEM_TYPE_BUTTON
+      	mouseExit { hide back_on ; show back }	  
+      	action { close createserver ; play "sound/misc/kcaction.wav" ; open main }	  
+    	}
+
+itemDef {
+	name back_text
+	group grpControlbutton
+	text "Back"
+	textscale .25
+	textalignx 11
+	textaligny 12
+	rect 11 462 60 20 
+	style 1
+//	border 1
+//	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+//	backcolor 0 0 0 .65
+	visible 1
+	decoration
+	}
+
+// ACCEPT	//
+
+itemDef {
+      	name accept
+	style 3
+      	background "ui/assets/acceptarrow.tga"
+	rect 584 426 32 32 
+      	visible 1 
+	mouseEnter { hide accept ; show accept_on }
+    	}
+
+itemDef {
+      	name accept_on
+      	style WINDOW_STYLE_SHADER
+	background "ui/assets/acceptarrow_on.tga"
+	rect 584 426 32 32 
+//     	backcolor 0 0 0 0
+      	forecolor 1 1 1 1
+      	visible 0
+	type ITEM_TYPE_BUTTON
+      	mouseExit { hide accept_on ; show accept }	  
+      	action { uiScript StartServer ; play "sound/misc/kcaction.wav" }	  
+    	}
+
+itemDef {
+	name accept_text
+	group grpControlbutton
+	text "Start Server"
+	textscale .25
+	textalignx 11
+	textaligny 12
+	rect 557 462 60 20 
+	style 1
+//	border 1
+//	bordercolor .5 .5 .5 1
+	forecolor 1 1 1 1
+//	backcolor 0 0 0 .65
+	visible 1
+	decoration
+	}
+
+}
+}
+
+}

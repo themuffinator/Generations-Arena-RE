@@ -1,0 +1,423 @@
+#include "ui/menudef.h"
+
+{
+  assetGlobalDef {
+    	font "fonts/font" 16				// font
+    	smallFont "fonts/smallfont" 12				// font
+    	bigFont "fonts/bigfont" 20				// font
+	cursor "ui/assets/3_cursor3"			// cursor	
+	itemFocusSound "sound/misc/menu2.wav"		// sound for item getting focus (via keyboard or mouse )
+	
+    	fadeClamp 1.0					// sets the fadeup alpha
+	fadeCycle 1					// how often fade happens in milliseconds
+	fadeAmount 0.1					// amount to adjust alpha per cycle
+
+	shadowColor 0.1 0.1 0.1 0.0			// shadow color
+  	}
+							   
+
+
+
+
+menuDef {
+    	name "main"
+	background "ui/assets/gen_menuback.tga"
+  	fullScreen MENU_TRUE	
+	rect 0 0 640 480				// Size and position of the menu
+    	visible MENU_TRUE				// Visible on open
+	focusColor 1 1 1 1				// Menu focus color for text and items
+
+						
+	onOpen { uiScript stopRefresh ; playlooped "music/mainmenu.wav" }
+	onESC { open quit_popmenu }
+
+
+
+itemDef {
+	name modelselection 				//Precache player model	
+	ownerdraw UI_PLAYERMODEL			//Ownerdraw for player models
+	rect 0 0 0 0 
+	style 1
+	decoration 
+	visible 1
+    	}
+
+
+
+// LOOPED MOVIE //
+itemDef {
+	name cinematic
+      	style 5						// Style for cinematic
+	cinematic "logo-loop.RoQ"
+	rect 0 64 640 358
+	backcolor 1 1 1 .25
+	decoration
+	visible 1
+	}
+
+
+
+// BLACK TOP BAR    //
+itemDef {
+	name window
+	rect -5 -5 650 76	
+	style 1
+	border 0
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+// BLACK BOTTOM BAR    //
+itemDef {
+	name window
+	rect -5 411 650 76	
+	style 1
+	border 0
+	backcolor 0 0 0 1
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+      	name gen_logo_graphic
+  	style WINDOW_STYLE_SHADER
+	background "ui/assets/genlogo.tga"
+	rect 0 0 640 64
+	visible 1
+//     	forecolor .25 .25 .25 1
+	decoration
+   	}
+
+// UI ANIMATIONS	//
+
+itemDef {
+      	name ui_lines1					
+     	style WINDOW_STYLE_SHADER
+     	rect 0 0 640 64
+     	visible 1
+     	background "ui_lines1"
+    	decoration 
+	}
+
+itemDef {
+      	name ui_lines2
+     	style WINDOW_STYLE_SHADER
+     	rect 0 70 1600 343
+     	visible 1
+     	background "ui_lines2"
+    	decoration 
+	}
+
+
+//   COPYRIGHT TEXT	//
+
+itemDef {
+      	name copyright
+      	text "Generations Arena Modification (c) WireHead Studios"
+      	style 0
+      	textscale .2
+      	rect 0 400 640 40
+//     	textalign 1	
+      	textaligny 32
+      	textalignx 10 
+      	visible 1 
+      	decoration 
+	}
+
+itemDef {
+      	name copyright
+      	text "Quake III Arena (c) id Software, inc. All Rights Reserved"
+      	style 0
+      	textscale .2
+      	rect 0 415 640 40
+//     	textalign 1	
+      	textaligny 32
+      	textalignx 10 
+      	visible 1 
+      	decoration 
+	}
+
+itemDef {
+      	name version
+      	text "BETA Version 0.99f"
+      	style 0
+      	textscale .2
+      	rect 0 400 640 40
+     	textalign 1	
+      	textaligny 32
+      	textalignx 550
+      	visible 1 
+      	decoration 
+	}
+
+itemDef {
+      	name version
+      	text "January 28th, 2005"
+      	style 0
+      	textscale .2
+      	rect 0 415 640 40
+     	textalign 1	
+      	textaligny 32
+      	textalignx 550
+      	visible 1 
+      	decoration 
+	}
+
+// MENU BAR	//
+itemDef {
+      	name menubar
+	type 0
+      	rect 469 156 162 234
+      	style 1
+      	border 1
+      	bordercolor 0.5 0.5 0.5 1
+      	bordersize 1
+      	backcolor 0 0 0 .8
+      	visible 1
+	decoration
+     	mouseEnter { show angle_on ; hide angle }
+     	mouseExit { show angle ; hide angle_on } 
+    	}
+
+itemDef {
+      	name angle
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle.tga"
+      	rect 615 158 16 16
+      	visible 1
+	decoration 
+    	}
+
+itemDef {
+      	name angle_on
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/angle_on.tga"
+      	rect 615 158 16 16
+      	visible 0
+	decoration 
+    	}
+
+
+//  BUTTONS		//
+
+itemDef {
+      	name multiplayeroption
+	type 1
+	style 1
+      	rect 471 180 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; 
+	close main ; 
+	open joinserver }
+     	mouseEnter { setcolor backcolor 0 0 .55 1 }
+     	mouseExit { setcolor backcolor 0 0 0 0 }
+    	}
+
+itemDef {
+      	name startserveroption
+	type 1
+	style 1
+      	rect 471 210 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; 
+	close main ; 
+	open createserver }
+     	mouseEnter { setcolor backcolor 0 0 .55 1 }
+     	mouseExit { setcolor backcolor 0 0 0 0 }
+    	}
+
+itemDef {
+      	name setupoption
+	type 1
+	style 1
+      	rect 471 240 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; 
+	close main ; 
+	open setup_menu ; open psetup_menu}
+     	mouseEnter { setcolor backcolor 0 0 .55 1 }
+     	mouseExit { setcolor backcolor 0 0 0 0 }
+    	}
+
+
+itemDef {
+      	name modsoption
+	type 1
+	style 1
+      	rect 471 300 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; close main ; open mod }
+     	mouseEnter { setcolor backcolor 0 0 .55 1 }
+     	mouseExit { setcolor backcolor 0 0 0 0 }
+    	}
+
+itemDef {
+      	name demooption
+	type 1
+	style 1
+      	rect 471 330 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; 
+	close main ; 
+	open demo }
+     	mouseEnter { setcolor backcolor 0 0 .55 1 }
+     	mouseExit { setcolor backcolor 0 0 0 0 }
+    	}
+
+itemDef {
+      	name quitoption
+	type 1
+	style 1
+      	rect 471 360 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+      	action { play "sound/misc/kcaction.wav" ; 
+	open quit_popmenu }
+     	mouseEnter { setcolor backcolor 0 0 .55 1 }
+     	mouseExit { setcolor backcolor 0 0 0 0 }
+    	}
+
+
+//  TEXT FOR BUTTONS		//
+
+itemDef {
+      	name multiplayeroption
+      	text "Multiplayer"
+      	textscale 0.3
+      	textalign 0		        // center
+      	textalignx 10        // x alignment point for text
+                            // use it to offset left/right text from the edge 
+                            // or to center the text on a different point
+      	textaligny 21
+	style 1
+      	rect 471 180 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+      	name startserveroption
+      	text "Start Server"
+      	textscale 0.3
+      	textalign 0		        // center
+      	textalignx 10        // x alignment point for text
+                            // use it to offset left/right text from the edge 
+                            // or to center the text on a different point
+      	textaligny 21
+	style 1
+      	rect 471 210 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+      	name setupoption
+      	text "Setup"
+      	textscale 0.3
+      	textalign 0		        // center
+      	textalignx 10        // x alignment point for text
+                            // use it to offset left/right text from the edge 
+                            // or to center the text on a different point
+      	textaligny 21
+	style 1
+      	rect 471 240 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+      	name modsoption
+      	text "Other Mods"
+      	textscale 0.3
+      	textalign 0		        // center
+      	textalignx 10        // x alignment point for text
+                            // use it to offset left/right text from the edge 
+                            // or to center the text on a different point
+      	textaligny 21
+	style 1
+      	rect 471 300 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+      	name demooption
+      	text "Demos"
+      	textscale 0.3
+      	textalign 0		        // center
+      	textalignx 10        // x alignment point for text
+                            // use it to offset left/right text from the edge 
+                            // or to center the text on a different point
+      	textaligny 21
+	style 1
+      	rect 471 330 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+	decoration
+    	}
+
+itemDef {
+      	name quitoption
+      	text "Quit"
+      	textscale 0.3
+      	textalign 0		        // center
+      	textalignx 10        // x alignment point for text
+                            // use it to offset left/right text from the edge 
+                            // or to center the text on a different point
+      	textaligny 21
+	style 1
+      	rect 471 360 160 30 
+      	border 0
+      	backcolor 0 0 0 0
+   	forecolor 1 1 1 1
+      	visible 1 
+	decoration
+    	}
+
+
+}
+}
+}
+
+   }
+
+
+
+  }
+
+}

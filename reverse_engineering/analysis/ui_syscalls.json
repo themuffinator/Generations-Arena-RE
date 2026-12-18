@@ -1,0 +1,692 @@
+{
+  "generations_099f": {
+    "unique_syscalls_used": 72,
+    "total_syscall_sites": 869,
+    "unknown_syscalls": [],
+    "syscalls": [
+      {
+        "target": -1,
+        "syscall_num": 0,
+        "name": "trap_Error",
+        "call_sites": 4,
+        "caller_func_count": 3
+      },
+      {
+        "target": -2,
+        "syscall_num": 1,
+        "name": "trap_Print",
+        "call_sites": 11,
+        "caller_func_count": 7
+      },
+      {
+        "target": -3,
+        "syscall_num": 2,
+        "name": "trap_Milliseconds",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -4,
+        "syscall_num": 3,
+        "name": "trap_Cvar_Set",
+        "call_sites": 188,
+        "caller_func_count": 37
+      },
+      {
+        "target": -5,
+        "syscall_num": 4,
+        "name": "trap_Cvar_VariableValue",
+        "call_sites": 104,
+        "caller_func_count": 34
+      },
+      {
+        "target": -6,
+        "syscall_num": 5,
+        "name": "trap_Cvar_VariableStringBuffer",
+        "call_sites": 6,
+        "caller_func_count": 6
+      },
+      {
+        "target": -7,
+        "syscall_num": 6,
+        "name": "trap_Cvar_SetValue",
+        "call_sites": 68,
+        "caller_func_count": 5
+      },
+      {
+        "target": -11,
+        "syscall_num": 10,
+        "name": "trap_Argc",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -12,
+        "syscall_num": 11,
+        "name": "trap_Argv",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -13,
+        "syscall_num": 12,
+        "name": "trap_Cmd_ExecuteText",
+        "call_sites": 38,
+        "caller_func_count": 4
+      },
+      {
+        "target": -14,
+        "syscall_num": 13,
+        "name": "trap_FS_FOpenFile",
+        "call_sites": 13,
+        "caller_func_count": 10
+      },
+      {
+        "target": -15,
+        "syscall_num": 14,
+        "name": "trap_FS_Read",
+        "call_sites": 9,
+        "caller_func_count": 7
+      },
+      {
+        "target": -16,
+        "syscall_num": 15,
+        "name": "trap_FS_Write",
+        "call_sites": 4,
+        "caller_func_count": 2
+      },
+      {
+        "target": -17,
+        "syscall_num": 16,
+        "name": "trap_FS_FCloseFile",
+        "call_sites": 13,
+        "caller_func_count": 8
+      },
+      {
+        "target": -18,
+        "syscall_num": 17,
+        "name": "trap_FS_GetFileList",
+        "call_sites": 9,
+        "caller_func_count": 8
+      },
+      {
+        "target": -19,
+        "syscall_num": 18,
+        "name": "trap_R_RegisterModel",
+        "call_sites": 25,
+        "caller_func_count": 2
+      },
+      {
+        "target": -20,
+        "syscall_num": 19,
+        "name": "trap_R_RegisterSkin",
+        "call_sites": 5,
+        "caller_func_count": 1
+      },
+      {
+        "target": -21,
+        "syscall_num": 20,
+        "name": "trap_R_RegisterShaderNoMip",
+        "call_sites": 58,
+        "caller_func_count": 20
+      },
+      {
+        "target": -22,
+        "syscall_num": 21,
+        "name": "trap_R_ClearScene",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -23,
+        "syscall_num": 22,
+        "name": "trap_R_AddRefEntityToScene",
+        "call_sites": 7,
+        "caller_func_count": 2
+      },
+      {
+        "target": -25,
+        "syscall_num": 24,
+        "name": "trap_R_AddLightToScene",
+        "call_sites": 3,
+        "caller_func_count": 1
+      },
+      {
+        "target": -26,
+        "syscall_num": 25,
+        "name": "trap_R_RenderScene",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -27,
+        "syscall_num": 26,
+        "name": "trap_R_SetColor",
+        "call_sites": 40,
+        "caller_func_count": 16
+      },
+      {
+        "target": -28,
+        "syscall_num": 27,
+        "name": "trap_R_DrawStretchPic",
+        "call_sites": 12,
+        "caller_func_count": 8
+      },
+      {
+        "target": -29,
+        "syscall_num": 28,
+        "name": "trap_UpdateScreen",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -30,
+        "syscall_num": 29,
+        "name": "trap_CM_LerpTag",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -32,
+        "syscall_num": 31,
+        "name": "trap_S_RegisterSound",
+        "call_sites": 5,
+        "caller_func_count": 2
+      },
+      {
+        "target": -33,
+        "syscall_num": 32,
+        "name": "trap_S_StartLocalSound",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -40,
+        "syscall_num": 39,
+        "name": "trap_Key_ClearStates",
+        "call_sites": 7,
+        "caller_func_count": 4
+      },
+      {
+        "target": -41,
+        "syscall_num": 40,
+        "name": "trap_Key_GetCatcher",
+        "call_sites": 7,
+        "caller_func_count": 4
+      },
+      {
+        "target": -42,
+        "syscall_num": 41,
+        "name": "trap_Key_SetCatcher",
+        "call_sites": 14,
+        "caller_func_count": 4
+      },
+      {
+        "target": -44,
+        "syscall_num": 43,
+        "name": "trap_GetGlconfig",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -45,
+        "syscall_num": 44,
+        "name": "trap_GetClientState",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -46,
+        "syscall_num": 45,
+        "name": "trap_GetConfigString",
+        "call_sites": 5,
+        "caller_func_count": 3
+      },
+      {
+        "target": -51,
+        "syscall_num": 50,
+        "name": "trap_Cvar_Register",
+        "call_sites": 4,
+        "caller_func_count": 4
+      },
+      {
+        "target": -52,
+        "syscall_num": 51,
+        "name": "trap_Cvar_Update",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -54,
+        "syscall_num": 53,
+        "name": "trap_GetCDKey",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -55,
+        "syscall_num": 54,
+        "name": "trap_SetCDKey",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -56,
+        "syscall_num": 55,
+        "name": "trap_R_RegisterFont",
+        "call_sites": 3,
+        "caller_func_count": 1
+      },
+      {
+        "target": -59,
+        "syscall_num": 58,
+        "name": "trap_PC_LoadSource",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -60,
+        "syscall_num": 59,
+        "name": "trap_PC_FreeSource",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -61,
+        "syscall_num": 60,
+        "name": "trap_PC_ReadToken",
+        "call_sites": 21,
+        "caller_func_count": 12
+      },
+      {
+        "target": -62,
+        "syscall_num": 61,
+        "name": "trap_PC_SourceFileAndLine",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -65,
+        "syscall_num": 64,
+        "name": "trap_RealTime",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -66,
+        "syscall_num": 65,
+        "name": "trap_LAN_GetServerCount",
+        "call_sites": 5,
+        "caller_func_count": 4
+      },
+      {
+        "target": -67,
+        "syscall_num": 66,
+        "name": "trap_LAN_GetServerAddressString",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -68,
+        "syscall_num": 67,
+        "name": "trap_LAN_GetServerInfo",
+        "call_sites": 6,
+        "caller_func_count": 5
+      },
+      {
+        "target": -69,
+        "syscall_num": 68,
+        "name": "trap_LAN_MarkServerVisible",
+        "call_sites": 7,
+        "caller_func_count": 2
+      },
+      {
+        "target": -70,
+        "syscall_num": 69,
+        "name": "trap_LAN_UpdateVisiblePings",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -71,
+        "syscall_num": 70,
+        "name": "trap_LAN_ResetPings",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -72,
+        "syscall_num": 71,
+        "name": "trap_LAN_LoadCachedServers",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -73,
+        "syscall_num": 72,
+        "name": "trap_LAN_SaveCachedServers",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -74,
+        "syscall_num": 73,
+        "name": "trap_LAN_AddServer",
+        "call_sites": 2,
+        "caller_func_count": 1
+      },
+      {
+        "target": -75,
+        "syscall_num": 74,
+        "name": "trap_LAN_RemoveServer",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -76,
+        "syscall_num": 75,
+        "name": "trap_CIN_PlayCinematic",
+        "call_sites": 7,
+        "caller_func_count": 5
+      },
+      {
+        "target": -77,
+        "syscall_num": 76,
+        "name": "trap_CIN_StopCinematic",
+        "call_sites": 9,
+        "caller_func_count": 4
+      },
+      {
+        "target": -78,
+        "syscall_num": 77,
+        "name": "trap_CIN_RunCinematic",
+        "call_sites": 5,
+        "caller_func_count": 5
+      },
+      {
+        "target": -79,
+        "syscall_num": 78,
+        "name": "trap_CIN_DrawCinematic",
+        "call_sites": 5,
+        "caller_func_count": 5
+      },
+      {
+        "target": -80,
+        "syscall_num": 79,
+        "name": "trap_CIN_SetExtents",
+        "call_sites": 5,
+        "caller_func_count": 5
+      },
+      {
+        "target": -81,
+        "syscall_num": 80,
+        "name": "trap_R_RemapShader",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -82,
+        "syscall_num": 81,
+        "name": "trap_VerifyCDKey",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -83,
+        "syscall_num": 82,
+        "name": "trap_LAN_ServerStatus",
+        "call_sites": 4,
+        "caller_func_count": 3
+      },
+      {
+        "target": -84,
+        "syscall_num": 83,
+        "name": "trap_LAN_GetServerPing",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -85,
+        "syscall_num": 84,
+        "name": "trap_LAN_ServerIsVisible",
+        "call_sites": 1,
+        "caller_func_count": 1
+      },
+      {
+        "target": -86,
+        "syscall_num": 85,
+        "name": "trap_LAN_CompareServers",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -101,
+        "syscall_num": 100,
+        "name": "memset",
+        "call_sites": 35,
+        "caller_func_count": 27
+      },
+      {
+        "target": -102,
+        "syscall_num": 101,
+        "name": "memcpy",
+        "call_sites": 19,
+        "caller_func_count": 13
+      },
+      {
+        "target": -103,
+        "syscall_num": 102,
+        "name": "strncpy",
+        "call_sites": 2,
+        "caller_func_count": 2
+      },
+      {
+        "target": -104,
+        "syscall_num": 103,
+        "name": "sin",
+        "call_sites": 19,
+        "caller_func_count": 14
+      },
+      {
+        "target": -105,
+        "syscall_num": 104,
+        "name": "cos",
+        "call_sites": 8,
+        "caller_func_count": 5
+      },
+      {
+        "target": -106,
+        "syscall_num": 105,
+        "name": "atan2",
+        "call_sites": 3,
+        "caller_func_count": 2
+      },
+      {
+        "target": -107,
+        "syscall_num": 106,
+        "name": "sqrt",
+        "call_sites": 4,
+        "caller_func_count": 4
+      }
+    ]
+  },
+  "diff_vs_baseq3_132b": {
+    "only_in_generations": [
+      {
+        "target": -3,
+        "name": "trap_Milliseconds"
+      },
+      {
+        "target": -11,
+        "name": "trap_Argc"
+      },
+      {
+        "target": -16,
+        "name": "trap_FS_Write"
+      },
+      {
+        "target": -56,
+        "name": "trap_R_RegisterFont"
+      },
+      {
+        "target": -59,
+        "name": "trap_PC_LoadSource"
+      },
+      {
+        "target": -60,
+        "name": "trap_PC_FreeSource"
+      },
+      {
+        "target": -61,
+        "name": "trap_PC_ReadToken"
+      },
+      {
+        "target": -62,
+        "name": "trap_PC_SourceFileAndLine"
+      },
+      {
+        "target": -65,
+        "name": "trap_RealTime"
+      },
+      {
+        "target": -68,
+        "name": "trap_LAN_GetServerInfo"
+      },
+      {
+        "target": -69,
+        "name": "trap_LAN_MarkServerVisible"
+      },
+      {
+        "target": -70,
+        "name": "trap_LAN_UpdateVisiblePings"
+      },
+      {
+        "target": -71,
+        "name": "trap_LAN_ResetPings"
+      },
+      {
+        "target": -72,
+        "name": "trap_LAN_LoadCachedServers"
+      },
+      {
+        "target": -73,
+        "name": "trap_LAN_SaveCachedServers"
+      },
+      {
+        "target": -74,
+        "name": "trap_LAN_AddServer"
+      },
+      {
+        "target": -75,
+        "name": "trap_LAN_RemoveServer"
+      },
+      {
+        "target": -76,
+        "name": "trap_CIN_PlayCinematic"
+      },
+      {
+        "target": -77,
+        "name": "trap_CIN_StopCinematic"
+      },
+      {
+        "target": -78,
+        "name": "trap_CIN_RunCinematic"
+      },
+      {
+        "target": -79,
+        "name": "trap_CIN_DrawCinematic"
+      },
+      {
+        "target": -80,
+        "name": "trap_CIN_SetExtents"
+      },
+      {
+        "target": -81,
+        "name": "trap_R_RemapShader"
+      },
+      {
+        "target": -83,
+        "name": "trap_LAN_ServerStatus"
+      },
+      {
+        "target": -84,
+        "name": "trap_LAN_GetServerPing"
+      },
+      {
+        "target": -85,
+        "name": "trap_LAN_ServerIsVisible"
+      },
+      {
+        "target": -86,
+        "name": "trap_LAN_CompareServers"
+      }
+    ],
+    "only_in_baseq3": [
+      {
+        "target": -8,
+        "name": "trap_Cvar_Reset"
+      },
+      {
+        "target": -34,
+        "name": "trap_Key_KeynumToStringBuf"
+      },
+      {
+        "target": -35,
+        "name": "trap_Key_GetBindingBuf"
+      },
+      {
+        "target": -36,
+        "name": "trap_Key_SetBinding"
+      },
+      {
+        "target": -37,
+        "name": "trap_Key_IsDown"
+      },
+      {
+        "target": -38,
+        "name": "trap_Key_GetOverstrikeMode"
+      },
+      {
+        "target": -39,
+        "name": "trap_Key_SetOverstrikeMode"
+      },
+      {
+        "target": -43,
+        "name": "trap_GetClipboardData"
+      },
+      {
+        "target": -47,
+        "name": "trap_LAN_GetPingQueueCount"
+      },
+      {
+        "target": -48,
+        "name": "trap_LAN_ClearPing"
+      },
+      {
+        "target": -49,
+        "name": "trap_LAN_GetPing"
+      },
+      {
+        "target": -50,
+        "name": "trap_LAN_GetPingInfo"
+      },
+      {
+        "target": -53,
+        "name": "trap_MemoryRemaining"
+      },
+      {
+        "target": -88,
+        "name": "trap_SetPbClStatus"
+      }
+    ]
+  },
+  "diff_vs_missionpack_132b": {
+    "only_in_generations": [],
+    "only_in_missionpack": [
+      {
+        "target": -88,
+        "name": "trap_SetPbClStatus"
+      }
+    ]
+  }
+}

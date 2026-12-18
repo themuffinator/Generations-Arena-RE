@@ -1,0 +1,995 @@
+#include "ui/menudef.h"
+
+{
+\\ SETUP MENU \\
+
+menuDef {
+    	name "ingame_controls"
+    	visible 0
+    	fullscreen 0
+	outOfBoundsClick			// this closes the window if it gets a click out of the rectangle
+    	rect 163 30 375 380
+    	focusColor 1 1 1 1
+    	style 1
+    	border 1
+	onClose {
+	    uiScript saveControls
+	}
+	onopen { hide grpControls ; show look ; uiScript loadControls }
+
+itemdef
+	{
+	name background
+	rect 10 15 355 315
+	style WINDOW_STYLE_SHADER
+	background "ui/assets/ingame_bg_controls.jpg"
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name window
+	rect 20 55 335 260
+	style 1
+	border 1
+	backcolor 0 0 0 .7
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+itemDef {
+	name ctr_look
+	type 1
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 20 25 59 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpControls ; show look }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name ctr_look
+	text "Look"
+	type 0
+	textscale .22
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 20 25 59 20
+	textalign 2
+	textalignx 55
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+	itemDef {
+      		name look
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Look Up:"
+		cvar "+lookup"
+		rect 0 75 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12		
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name look
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Look Down:"
+		cvar "+lookdown"
+		rect 0 90 320 12 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name look
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Mouse Look:"
+		cvar "+mlook"
+		rect 0 105 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	
+	itemDef {
+      		name look
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Center View:"
+		cvar "centerview"
+		rect 0 120 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name look
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Zoom View:"
+		cvar "+zoom"
+		rect 0 135 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0
+    		}
+
+	itemDef {
+      		name look
+		group grpControls
+      		type ITEM_TYPE_YESNO
+		text "Free Look:"
+		cvar "cl_freelook"
+		rect 0 150 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+
+itemDef {
+	name ctr_move
+	type 1
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 89 25 59 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpControls ; show move }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name ctr_move
+	text "Move"
+	type 0
+	textscale .22
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 89 25 59 20
+	textalign 2
+	textalignx 55
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+ 	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_YESNO
+		text "Always Run:"
+		cvar "cl_run"
+		rect 0 75 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Run / Walk:"
+		cvar "+speed"
+		rect 0 90 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Forward:"
+		cvar "+forward"
+		rect 0 105 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Backpedal:"
+		cvar "+back"
+		rect 0 120 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Move Left:"
+		cvar "+moveleft"
+		rect 0 135 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Move Right:"
+		cvar "+moveright"
+		rect 0 150 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Jump:"
+		cvar "+moveup"
+		rect 0 165 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Crouch:"
+		cvar "+movedown"
+		rect 0 180 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Turn Left:"
+		cvar "+left"
+		rect 0 195 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Turn Right:"
+		cvar "+right"
+		rect 0 210 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	
+	itemDef {
+      		name move
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Strafe:"
+		cvar "+strafe"
+		rect 0 225 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22        
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+itemDef {
+	name ctr_shoot
+	type 1
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 158 25 59 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpControls ; show shoot }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name ctr_shoot
+	text "Shoot"
+	type 0
+	textscale .22
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 158 25 59 20
+	textalign 2
+	textalignx 55
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+	itemDef {
+      		name shoot				
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Attack:"
+		cvar "+attack"
+		rect 0 75 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Previous Weapon:"
+		cvar "weapprev"
+		rect 0 90 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Next Weapon:"
+		cvar "weapnext"
+		rect 0 105 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_YESNO
+		text "Auto Switch:"
+		cvar "cg_autoswitch"
+		rect 0 120 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Melee:"
+		cvar "weapon 1"
+		rect 0 135 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Sub-MGs/Chainsaw:"
+		cvar "weapon 2"
+		rect 0 150 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Super SG/Gat:"
+		cvar "weapon 3"
+		rect 0 165 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22      
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Grenade Launchers:"
+		cvar "weapon 4"
+		rect 0 180 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22       
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Rocket Launchers:"
+		cvar "weapon 5"
+		rect 0 195 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22     
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Lightning/Chaingun:"
+		cvar "weapon 6"
+		rect 0 210 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22      
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Railgun/Sniper:"
+		cvar "Weapon 7"
+		rect 0 225 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22     
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Plasma/Flamethrower:"
+		cvar "weapon 8"
+		rect 0 240 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22   
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "BFGs/Dual Gats:"
+		cvar "weapon 9"
+		rect 0 255 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22      
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Pistols/Blaster:"
+		cvar "weapon 11"
+		rect 0 270 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Shotgun:"
+		cvar "weapon 12"
+		rect 0 285 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22 
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name shoot
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Hand Grenades:"
+		cvar "weapon 13"
+		rect 0 300 320 15 
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22   
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+
+itemDef {
+	name ctr_miscellaneous
+	type 1
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 227 25 59 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpControls ; show misc }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name ctr_miscellaneous
+	text "Misc."
+	type 0
+	textscale .22
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 227 25 59 20
+	textalign 2
+	textalignx 55
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Show Scores:"
+		cvar "+scores"
+		rect 0 75 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Scroll Scores Up:"
+		cvar "scoresUp"
+		rect 0 90 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Scroll Scores Down:"
+		cvar "scoresDown"
+		rect 0 105 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Use Item:"
+		cvar "+button2"
+		rect 0 120 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_SLIDER
+		text "Sensitivity:"
+		cvarfloat "sensitivity" 5 1 30
+		rect 0 135 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_YESNO
+		text "Invert Mouse:"
+		cvar "ui_mousePitch"
+		rect 0 150 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+			action { uiScript update ui_mousePitch }
+    		}
+
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_YESNO
+		text "Smooth Mouse:"
+		cvar "m_filter"
+		rect 0 165 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Weapon Grapple:"
+		cvar "weapon 10"
+		rect 0 180 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Next Team Member:"
+		cvar "nextteammember"
+		rect 0 210 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+	itemDef {
+      		name misc
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Prev Team Member:"
+		cvar "prevteammember"
+		rect 0 225 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+
+itemDef {
+	name ctr_chat
+	type 1
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 296 25 59 20
+	forecolor 1 1 1 1
+	backcolor 0 0 0 .7
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	action { play "sound/misc/kcaction.wav" ; hide grpControls ; show chat }
+	mouseEnter { setcolor backcolor 0 0 .55 1 }
+      	mouseExit { setcolor backcolor 0 0 0 .7 }
+	}
+
+itemDef {
+	name ctr_chat
+	text "Chat"
+	type 0
+	textscale .22
+	group grpControlbutton
+	style WINDOW_STYLE_FILLED
+	rect 296 25 59 20
+	textalign 2
+	textalignx 55
+	textaligny 16
+	forecolor 1 1 1 1
+	backcolor 0 0 0 0
+	border 1
+	bordercolor .5 .5 .5 1
+	visible 1
+	decoration
+	}
+
+
+	
+	itemDef {
+      		name chat
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Chat:"
+		cvar "messagemode"
+		rect 0 75 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22            
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name chat
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Team Chat:"
+		cvar "messagemode2"
+		rect 0 90 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22            
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name chat
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Target Chat:"
+		cvar "messagemode3"
+		rect 0 105 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22              
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name chat
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Attack Chat:"
+		cvar "messagemode4"
+		rect 0 120 320 15
+      		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22             
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+	itemDef {
+      		name chat
+		group grpControls
+      		type ITEM_TYPE_BIND
+		text "Taunt Gesture:"
+		cvar "+button3"
+		rect 0 135 320 15
+     		textalign ITEM_ALIGN_RIGHT
+      		textalignx 187
+		maxPaintChars 20
+      		textaligny 12
+		textscale .22             
+      		forecolor 1 1 1 1
+      		visible 0 
+    		}
+
+
+
+
+
+
+}
+
+
+}

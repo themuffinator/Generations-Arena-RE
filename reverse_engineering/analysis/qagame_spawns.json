@@ -1,0 +1,705 @@
+{
+  "retail_count": 93,
+  "baseq3_count": 48,
+  "added_vs_baseq3": [
+    "func_breakable",
+    "func_explodebarrel",
+    "shooter_bfg",
+    "shooter_doom_12gauge",
+    "shooter_doom_bfg9000",
+    "shooter_doom_combat_shotgun",
+    "shooter_doom_heavy_chaingun",
+    "shooter_doom_pistol",
+    "shooter_doom_plasma",
+    "shooter_doom_rocket",
+    "shooter_earth_dualgats",
+    "shooter_earth_gat",
+    "shooter_earth_handgrenade",
+    "shooter_earth_mortar",
+    "shooter_earth_mp40",
+    "shooter_earth_napalm",
+    "shooter_earth_pistol",
+    "shooter_earth_rifle",
+    "shooter_laser",
+    "shooter_lavaball",
+    "shooter_lightning",
+    "shooter_machinegun",
+    "shooter_napalm",
+    "shooter_napalm2",
+    "shooter_old_bfg",
+    "shooter_railgun",
+    "shooter_shotgun",
+    "shooter_slipgate_boomstick",
+    "shooter_slipgate_double_shotgun",
+    "shooter_slipgate_grenade",
+    "shooter_slipgate_nailgun",
+    "shooter_slipgate_rocket",
+    "shooter_slipgate_shaft",
+    "shooter_slipgate_super_nailgun",
+    "shooter_strogg_bfg10k",
+    "shooter_strogg_blaster",
+    "shooter_strogg_chaingun",
+    "shooter_strogg_grenade",
+    "shooter_strogg_handgrenade",
+    "shooter_strogg_hyperblaster",
+    "shooter_strogg_machinegun",
+    "shooter_strogg_railgun",
+    "shooter_strogg_rocket",
+    "shooter_strogg_shotgun",
+    "shooter_strogg_super_shotgun"
+  ],
+  "removed_vs_baseq3": [],
+  "spawns": [
+    {
+      "index": 0,
+      "data_offset": 12504,
+      "name": "info_player_start",
+      "func_ip": 122116,
+      "func_id": 564
+    },
+    {
+      "index": 1,
+      "data_offset": 12512,
+      "name": "info_player_deathmatch",
+      "func_ip": 122059,
+      "func_id": 563
+    },
+    {
+      "index": 2,
+      "data_offset": 12520,
+      "name": "info_player_intermission",
+      "func_ip": 122131,
+      "func_id": 565
+    },
+    {
+      "index": 3,
+      "data_offset": 12528,
+      "name": "info_null",
+      "func_ip": 176062,
+      "func_id": 683
+    },
+    {
+      "index": 4,
+      "data_offset": 12536,
+      "name": "info_notnull",
+      "func_ip": 176071,
+      "func_id": 684
+    },
+    {
+      "index": 5,
+      "data_offset": 12544,
+      "name": "info_camp",
+      "func_ip": 176044,
+      "func_id": 682
+    },
+    {
+      "index": 6,
+      "data_offset": 12552,
+      "name": "func_plat",
+      "func_ip": 211872,
+      "func_id": 867
+    },
+    {
+      "index": 7,
+      "data_offset": 12560,
+      "name": "func_button",
+      "func_ip": 212252,
+      "func_id": 869
+    },
+    {
+      "index": 8,
+      "data_offset": 12568,
+      "name": "func_door",
+      "func_ip": 211108,
+      "func_id": 863
+    },
+    {
+      "index": 9,
+      "data_offset": 12576,
+      "name": "func_static",
+      "func_ip": 213380,
+      "func_id": 876
+    },
+    {
+      "index": 10,
+      "data_offset": 12584,
+      "name": "func_rotating",
+      "func_ip": 213604,
+      "func_id": 878
+    },
+    {
+      "index": 11,
+      "data_offset": 12592,
+      "name": "func_bobbing",
+      "func_ip": 213776,
+      "func_id": 879
+    },
+    {
+      "index": 12,
+      "data_offset": 12600,
+      "name": "func_pendulum",
+      "func_ip": 213954,
+      "func_id": 880
+    },
+    {
+      "index": 13,
+      "data_offset": 12608,
+      "name": "func_train",
+      "func_ip": 213225,
+      "func_id": 875
+    },
+    {
+      "index": 14,
+      "data_offset": 12616,
+      "name": "func_group",
+      "func_ip": 176062,
+      "func_id": 683
+    },
+    {
+      "index": 15,
+      "data_offset": 12624,
+      "name": "func_timer",
+      "func_ip": 226487,
+      "func_id": 997
+    },
+    {
+      "index": 16,
+      "data_offset": 12632,
+      "name": "func_breakable",
+      "func_ip": 182783,
+      "func_id": 761
+    },
+    {
+      "index": 17,
+      "data_offset": 12640,
+      "name": "func_explodebarrel",
+      "func_ip": 183105,
+      "func_id": 763
+    },
+    {
+      "index": 18,
+      "data_offset": 12648,
+      "name": "trigger_always",
+      "func_ip": 225376,
+      "func_id": 984
+    },
+    {
+      "index": 19,
+      "data_offset": 12656,
+      "name": "trigger_multiple",
+      "func_ip": 225259,
+      "func_id": 982
+    },
+    {
+      "index": 20,
+      "data_offset": 12664,
+      "name": "trigger_push",
+      "func_ip": 225679,
+      "func_id": 987
+    },
+    {
+      "index": 21,
+      "data_offset": 12672,
+      "name": "trigger_teleport",
+      "func_ip": 226095,
+      "func_id": 991
+    },
+    {
+      "index": 22,
+      "data_offset": 12680,
+      "name": "trigger_hurt",
+      "func_ip": 226317,
+      "func_id": 994
+    },
+    {
+      "index": 23,
+      "data_offset": 12688,
+      "name": "target_give",
+      "func_ip": 218236,
+      "func_id": 914
+    },
+    {
+      "index": 24,
+      "data_offset": 12696,
+      "name": "target_remove_powerups",
+      "func_ip": 218629,
+      "func_id": 916
+    },
+    {
+      "index": 25,
+      "data_offset": 12704,
+      "name": "target_delay",
+      "func_ip": 218716,
+      "func_id": 919
+    },
+    {
+      "index": 26,
+      "data_offset": 12712,
+      "name": "target_speaker",
+      "func_ip": 219072,
+      "func_id": 925
+    },
+    {
+      "index": 27,
+      "data_offset": 12720,
+      "name": "target_print",
+      "func_ip": 218948,
+      "func_id": 923
+    },
+    {
+      "index": 28,
+      "data_offset": 12728,
+      "name": "target_laser",
+      "func_ip": 219891,
+      "func_id": 931
+    },
+    {
+      "index": 29,
+      "data_offset": 12736,
+      "name": "target_score",
+      "func_ip": 218791,
+      "func_id": 921
+    },
+    {
+      "index": 30,
+      "data_offset": 12744,
+      "name": "target_teleporter",
+      "func_ip": 219962,
+      "func_id": 933
+    },
+    {
+      "index": 31,
+      "data_offset": 12752,
+      "name": "target_relay",
+      "func_ip": 220146,
+      "func_id": 935
+    },
+    {
+      "index": 32,
+      "data_offset": 12760,
+      "name": "target_kill",
+      "func_ip": 220188,
+      "func_id": 937
+    },
+    {
+      "index": 33,
+      "data_offset": 12768,
+      "name": "target_position",
+      "func_ip": 220197,
+      "func_id": 938
+    },
+    {
+      "index": 34,
+      "data_offset": 12776,
+      "name": "target_location",
+      "func_ip": 220327,
+      "func_id": 940
+    },
+    {
+      "index": 35,
+      "data_offset": 12784,
+      "name": "target_push",
+      "func_ip": 225819,
+      "func_id": 989
+    },
+    {
+      "index": 36,
+      "data_offset": 12792,
+      "name": "light",
+      "func_ip": 176089,
+      "func_id": 685
+    },
+    {
+      "index": 37,
+      "data_offset": 12800,
+      "name": "path_corner",
+      "func_ip": 213192,
+      "func_id": 874
+    },
+    {
+      "index": 38,
+      "data_offset": 12808,
+      "name": "misc_teleporter_dest",
+      "func_ip": 176419,
+      "func_id": 687
+    },
+    {
+      "index": 39,
+      "data_offset": 12816,
+      "name": "misc_model",
+      "func_ip": 176422,
+      "func_id": 688
+    },
+    {
+      "index": 40,
+      "data_offset": 12824,
+      "name": "misc_portal_surface",
+      "func_ip": 176654,
+      "func_id": 690
+    },
+    {
+      "index": 41,
+      "data_offset": 12832,
+      "name": "misc_portal_camera",
+      "func_ip": 176768,
+      "func_id": 691
+    },
+    {
+      "index": 42,
+      "data_offset": 12840,
+      "name": "shooter_earth_pistol",
+      "func_ip": 180665,
+      "func_id": 713
+    },
+    {
+      "index": 43,
+      "data_offset": 12848,
+      "name": "shooter_earth_mp40",
+      "func_ip": 180698,
+      "func_id": 714
+    },
+    {
+      "index": 44,
+      "data_offset": 12856,
+      "name": "shooter_earth_gat",
+      "func_ip": 180731,
+      "func_id": 715
+    },
+    {
+      "index": 45,
+      "data_offset": 12864,
+      "name": "shooter_earth_dualgats",
+      "func_ip": 180764,
+      "func_id": 716
+    },
+    {
+      "index": 46,
+      "data_offset": 12872,
+      "name": "shooter_earth_mortar",
+      "func_ip": 180797,
+      "func_id": 717
+    },
+    {
+      "index": 47,
+      "data_offset": 12880,
+      "name": "shooter_earth_rifle",
+      "func_ip": 180842,
+      "func_id": 718
+    },
+    {
+      "index": 48,
+      "data_offset": 12888,
+      "name": "shooter_earth_napalm",
+      "func_ip": 180887,
+      "func_id": 719
+    },
+    {
+      "index": 49,
+      "data_offset": 12896,
+      "name": "shooter_earth_handgrenade",
+      "func_ip": 180926,
+      "func_id": 720
+    },
+    {
+      "index": 50,
+      "data_offset": 12904,
+      "name": "shooter_doom_pistol",
+      "func_ip": 180971,
+      "func_id": 721
+    },
+    {
+      "index": 51,
+      "data_offset": 12912,
+      "name": "shooter_doom_12gauge",
+      "func_ip": 181004,
+      "func_id": 722
+    },
+    {
+      "index": 52,
+      "data_offset": 12920,
+      "name": "shooter_doom_combat_shotgun",
+      "func_ip": 181037,
+      "func_id": 723
+    },
+    {
+      "index": 53,
+      "data_offset": 12928,
+      "name": "shooter_doom_heavy_chaingun",
+      "func_ip": 181070,
+      "func_id": 724
+    },
+    {
+      "index": 54,
+      "data_offset": 12936,
+      "name": "shooter_doom_rocket",
+      "func_ip": 181103,
+      "func_id": 725
+    },
+    {
+      "index": 55,
+      "data_offset": 12944,
+      "name": "shooter_doom_plasma",
+      "func_ip": 181142,
+      "func_id": 726
+    },
+    {
+      "index": 56,
+      "data_offset": 12952,
+      "name": "shooter_doom_bfg9000",
+      "func_ip": 181181,
+      "func_id": 727
+    },
+    {
+      "index": 57,
+      "data_offset": 12960,
+      "name": "shooter_slipgate_boomstick",
+      "func_ip": 181220,
+      "func_id": 728
+    },
+    {
+      "index": 58,
+      "data_offset": 12968,
+      "name": "shooter_slipgate_double_shotgun",
+      "func_ip": 181253,
+      "func_id": 729
+    },
+    {
+      "index": 59,
+      "data_offset": 12976,
+      "name": "shooter_slipgate_nailgun",
+      "func_ip": 181286,
+      "func_id": 730
+    },
+    {
+      "index": 60,
+      "data_offset": 12984,
+      "name": "shooter_slipgate_super_nailgun",
+      "func_ip": 181325,
+      "func_id": 731
+    },
+    {
+      "index": 61,
+      "data_offset": 12992,
+      "name": "shooter_slipgate_grenade",
+      "func_ip": 181364,
+      "func_id": 732
+    },
+    {
+      "index": 62,
+      "data_offset": 13000,
+      "name": "shooter_slipgate_rocket",
+      "func_ip": 181409,
+      "func_id": 733
+    },
+    {
+      "index": 63,
+      "data_offset": 13008,
+      "name": "shooter_slipgate_shaft",
+      "func_ip": 181448,
+      "func_id": 734
+    },
+    {
+      "index": 64,
+      "data_offset": 13016,
+      "name": "shooter_strogg_blaster",
+      "func_ip": 181481,
+      "func_id": 735
+    },
+    {
+      "index": 65,
+      "data_offset": 13024,
+      "name": "shooter_strogg_shotgun",
+      "func_ip": 181520,
+      "func_id": 736
+    },
+    {
+      "index": 66,
+      "data_offset": 13032,
+      "name": "shooter_strogg_super_shotgun",
+      "func_ip": 181553,
+      "func_id": 737
+    },
+    {
+      "index": 67,
+      "data_offset": 13040,
+      "name": "shooter_strogg_machinegun",
+      "func_ip": 181586,
+      "func_id": 738
+    },
+    {
+      "index": 68,
+      "data_offset": 13048,
+      "name": "shooter_strogg_chaingun",
+      "func_ip": 181619,
+      "func_id": 739
+    },
+    {
+      "index": 69,
+      "data_offset": 13056,
+      "name": "shooter_strogg_grenade",
+      "func_ip": 181652,
+      "func_id": 740
+    },
+    {
+      "index": 70,
+      "data_offset": 13064,
+      "name": "shooter_strogg_rocket",
+      "func_ip": 181697,
+      "func_id": 741
+    },
+    {
+      "index": 71,
+      "data_offset": 13072,
+      "name": "shooter_strogg_hyperblaster",
+      "func_ip": 181736,
+      "func_id": 742
+    },
+    {
+      "index": 72,
+      "data_offset": 13080,
+      "name": "shooter_strogg_railgun",
+      "func_ip": 181775,
+      "func_id": 743
+    },
+    {
+      "index": 73,
+      "data_offset": 13088,
+      "name": "shooter_strogg_bfg10k",
+      "func_ip": 181808,
+      "func_id": 744
+    },
+    {
+      "index": 74,
+      "data_offset": 13096,
+      "name": "shooter_strogg_handgrenade",
+      "func_ip": 181847,
+      "func_id": 745
+    },
+    {
+      "index": 75,
+      "data_offset": 13104,
+      "name": "shooter_machinegun",
+      "func_ip": 181892,
+      "func_id": 746
+    },
+    {
+      "index": 76,
+      "data_offset": 13112,
+      "name": "shooter_shotgun",
+      "func_ip": 181925,
+      "func_id": 747
+    },
+    {
+      "index": 77,
+      "data_offset": 13120,
+      "name": "shooter_grenade",
+      "func_ip": 181958,
+      "func_id": 748
+    },
+    {
+      "index": 78,
+      "data_offset": 13128,
+      "name": "shooter_rocket",
+      "func_ip": 182003,
+      "func_id": 749
+    },
+    {
+      "index": 79,
+      "data_offset": 13136,
+      "name": "shooter_lightning",
+      "func_ip": 182042,
+      "func_id": 750
+    },
+    {
+      "index": 80,
+      "data_offset": 13144,
+      "name": "shooter_railgun",
+      "func_ip": 182075,
+      "func_id": 751
+    },
+    {
+      "index": 81,
+      "data_offset": 13152,
+      "name": "shooter_plasma",
+      "func_ip": 182108,
+      "func_id": 752
+    },
+    {
+      "index": 82,
+      "data_offset": 13160,
+      "name": "shooter_old_bfg",
+      "func_ip": 182147,
+      "func_id": 753
+    },
+    {
+      "index": 83,
+      "data_offset": 13168,
+      "name": "shooter_bfg",
+      "func_ip": 182192,
+      "func_id": 754
+    },
+    {
+      "index": 84,
+      "data_offset": 13176,
+      "name": "shooter_lavaball",
+      "func_ip": 182237,
+      "func_id": 755
+    },
+    {
+      "index": 85,
+      "data_offset": 13184,
+      "name": "shooter_laser",
+      "func_ip": 182282,
+      "func_id": 756
+    },
+    {
+      "index": 86,
+      "data_offset": 13192,
+      "name": "shooter_napalm",
+      "func_ip": 182375,
+      "func_id": 757
+    },
+    {
+      "index": 87,
+      "data_offset": 13200,
+      "name": "shooter_napalm2",
+      "func_ip": 182414,
+      "func_id": 758
+    },
+    {
+      "index": 88,
+      "data_offset": 13208,
+      "name": "team_CTF_redplayer",
+      "func_ip": 224966,
+      "func_id": 972
+    },
+    {
+      "index": 89,
+      "data_offset": 13216,
+      "name": "team_CTF_blueplayer",
+      "func_ip": 224969,
+      "func_id": 973
+    },
+    {
+      "index": 90,
+      "data_offset": 13224,
+      "name": "team_CTF_redspawn",
+      "func_ip": 224972,
+      "func_id": 974
+    },
+    {
+      "index": 91,
+      "data_offset": 13232,
+      "name": "team_CTF_bluespawn",
+      "func_ip": 224975,
+      "func_id": 975
+    },
+    {
+      "index": 92,
+      "data_offset": 13240,
+      "name": "item_botroam",
+      "func_ip": 224978,
+      "func_id": 976
+    }
+  ]
+}
