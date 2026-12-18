@@ -465,6 +465,7 @@ void CheckAlmostCapture( gentity_t *self, gentity_t *attacker ) {
 	gentity_t	*ent;
 	vec3_t		dir;
 	char		*classname;
+	int			unused1, unused2;
 
 	// if this player was carrying a flag
 	if ( self->client->ps.powerups[PW_REDFLAG] ||
@@ -564,9 +565,11 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		meansOfDeath != MOD_LAVA && meansOfDeath != MOD_CRUSH && meansOfDeath != MOD_FALLING &&
 		meansOfDeath != MOD_SUICIDE && meansOfDeath != MOD_TARGET_LASER && meansOfDeath != MOD_TRIGGER_HURT &&
 		meansOfDeath != MOD_LAVABALL ) {
-		vec3_t		dir, start, end, start2;
+		vec3_t		dir, start;
 		gentity_t	*spawner;
+		vec3_t		end;
 		trace_t		tr;
+		vec3_t		start2;
 		float		dist, h;
 
 		VectorCopy( self->client->ps.origin, start );
@@ -609,7 +612,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 		VectorSet( dir, 0, 0, -1 );
 		bolt = G_Spawn();
-		bolt->think = G_EarthHandGrenadeExplode;
+		bolt->think = G_ExplodeEarthMissile;
 		bolt->nextthink = level.time + self->client->ps.weaponTime;
 		bolt->s.eType = ET_EARTHMISSILE;
 		bolt->r.svFlags = SVF_USE_CURRENT_ORIGIN;
@@ -654,7 +657,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		bolt->splashMethodOfDeath = MOD_STROGG_HG_HOLD;
 		bolt->clipmask = MASK_SHOT;
 		bolt->target_ent = NULL;
-		bolt->think = G_StroggHandGrenadeExplode;
+		bolt->think = G_ExplodeStroggMissile;
 		bolt->s.eType = ET_STROGGMISSILE;
 		bolt->s.pos.trType = TR_GRAVITY;
 		bolt->s.pos.trTime = level.time;
@@ -1495,7 +1498,7 @@ qboolean G_RadiusDamage ( vec3_t origin, gentity_t *attacker, float damage, floa
 			continue;
 		if (!ent->takedamage)
 			continue;
-		if ( mod == MOD_VENGEANCE_SPLASH && ent->s.eType == ET_GENERICMISSILE1 )
+		if ( mod == MOD_VENGEANCE_SPLASH && ent->s.eType == ET_VENGEANCEMISSILE )
 			continue;
 
 		// find the distance from the edge of the bounding box
@@ -1778,13 +1781,12 @@ qboolean G_WaterRadiusDamage( vec3_t origin, gentity_t *attacker, float damage, 
 
 		// find the distance from the edge of the bounding box
 		for ( i = 0 ; i < 3 ; i++ ) {
-			if ( origin[i] < ent->r.absmin[i] ) {
+			if ( origin[i] < ent->r.absmin[i] )
 				v[i] = ent->r.absmin[i] - origin[i];
-			} else if ( origin[i] > ent->r.absmax[i] ) {
+			else if ( origin[i] > ent->r.absmax[i] )
 				v[i] = origin[i] - ent->r.absmax[i];
-			} else {
+			else
 				v[i] = 0;
-			}
 		}
 
 		dist = VectorLength( v );

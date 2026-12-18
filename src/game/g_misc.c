@@ -252,7 +252,7 @@ void SP_misc_portal_camera(gentity_t *ent) {
 static void Shooter_ScanTarget( gentity_t *ent ) {
 	gentity_t	*other = NULL;
 	gentity_t	*target = NULL;
-	vec3_t		mid, a, b, diff, scanOrg;
+	vec3_t		mid, b, a, diff, scanOrg;
 	int			i;
 	float		bestDist;
 	qboolean	found;
@@ -1243,9 +1243,8 @@ qboolean G_FindRandomPoint( gentity_t *ent ) {
 	VectorSet( ent->r.maxs, 15, 15, 15 );
 
 	for ( tries = 0; tries < 99; tries++ ) {
-		for ( i = 0; i < 3; i++ ) {
+		for ( i = 0; i < 3; i++ )
 			ent->s.origin[i] = rand() % (int)( abs( (int)level.mapMins[i] ) + level.mapMaxs[i] ) + (int)level.mapMins[i];
-		}
 		contents = trap_PointContents( ent->s.origin, -1 );
 		if ( ( contents & CONTENTS_FOG ) || contents == 0 || ( contents & CONTENTS_WATER ) ) {
 			if ( G_CheckRandomPoint( ent ) == qtrue ) {
@@ -1311,6 +1310,7 @@ void G_BreakGlass( gentity_t *ent, vec3_t point, int mod ) {
 			break;
 		}
 		switch ( type ) {
+			int unused;
 		case 1:
 			tent = G_TempEntity( center, EV_BREAK_GLASS );
 			break;

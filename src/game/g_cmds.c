@@ -24,10 +24,69 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../../ui/menudef.h"			// for the voice chats
 
-int numDroppedItems;
 
-int G_PickRandomClass( int currentClass ) {
-	return currentClass;
+/*
+==================
+DeathmatchScoreboardMessage
+==================
+*/
+void DeathmatchScoreboardMessage( gentity_t *ent ) {
+	char		entry[1024];
+	char		string[1400];
+	int			stringlength;
+	int			i, j;
+	gclient_t	*cl;
+	int			numSorted, scoreFlags, accuracy, perfect;
+
+	// send the latest information on all clients
+	string[0] = 0;
+	stringlength = 0;
+	scoreFlags = 0;
+
+	numSorted = level.numConnectedClients;
+	
+	for (i=0 ; i < numSorted ; i++) {
+		int		ping;
+
+		cl = &level.clients[level.sortedClients[i]];
+
+		if ( cl->pers.connected == CON_CONNECTING ) {
+			ping = -1;
+		} else {
+			ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
+		}
+
+		if( cl->accuracy_shots ) {
+			accuracy = cl->accuracy_hits * 100 / cl->accuracy_shots;
+		}
+		else {
+			accuracy = 0;
+		}
+		perfect = ( cl->ps.persistant[PERS_RANK] == 0 && cl->ps.persistant[PERS_KILLED] == 0 ) ? 1 : 0;
+
+		Com_sprintf (entry, sizeof(entry),
+			" %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i", level.sortedClients[i],
+			cl->ps.persistant[PERS_SCORE], ping, (level.time - cl->pers.enterTime)/60000,
+			scoreFlags, g_entities[level.sortedClients[i]].s.powerups, accuracy, 
+			cl->ps.persistant[PERS_IMPRESSIVE_COUNT],
+			cl->ps.persistant[PERS_EXCELLENT_COUNT],
+			cl->ps.persistant[PERS_GAUNTLET_FRAG_COUNT], 
+			cl->ps.persistant[PERS_DEFEND_COUNT], 
+			cl->ps.persistant[PERS_ASSIST_COUNT], 
+			perfect,
+			cl->ps.persistant[PERS_CAPTURES],
+			cl->sess.wins,
+			cl->sess.losses);
+		j = strlen(entry);
+		if (stringlength + j > 1024)
+			break;
+		strcpy (string + stringlength, entry);
+		stringlength += j;
+	}
+
+	trap_SendServerCommand( ent-g_entities, va("scores %i %i %i%s", i, 
+		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE],
+		string ) );
 }
 
 
@@ -40,6 +99,24 @@ Request current scoreboard information
 */
 void Cmd_Score_f( gentity_t *ent ) {
 	DeathmatchScoreboardMessage( ent );
+}
+
+
+/*
+==================
+Cmd_MapList_f
+==================
+*/
+void Cmd_MapList_f( void ) {
+	int i, j;
+
+	for ( i = 0; i < level.numMaps; i++ ) {
+		G_Printf( "%i %s - ", level.mapFlag[i], level.mapList[i] );
+		for ( j = 0; j < 32; j++ ) {
+			G_Printf( "%s ", level.mapOptions[i][j] );
+		}
+		G_Printf( "\n" );
+	}
 }
 
 
@@ -165,6 +242,31 @@ int ClientNumberFromString( gentity_t *to, char *s ) {
 
 /*
 ==================
+Cmd_IDKFA_f
+==================
+*/
+void Cmd_IDKFA_f( gentity_t *ent ) {
+	if ( !CheatsOk( ent ) ) {
+		return;
+	}
+
+	if ( ent->client->sess.playerClass != CLASS_DOOM ) {
+		return;
+	}
+
+	ent->client->ps.stats[STAT_WEAPONS] = 7022;
+	ent->client->ps.ammo[WP_SHOTGUN] = 100;
+	ent->client->ps.ammo[WP_BOOMSTICK] = 100;
+	ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+	ent->client->ps.ammo[WP_LIGHTNING] = 400;
+	ent->client->ps.ammo[WP_PISTOL] = 400;
+	ent->client->ps.ammo[WP_PLASMAGUN] = 600;
+	ent->client->ps.ammo[WP_BFG] = 600;
+	ent->client->ps.stats[STAT_ARMOR] = 200;
+}
+
+/*
+==================
 Cmd_Give_f
 
 Give items to a client
@@ -183,6 +285,10 @@ void Cmd_Give_f (gentity_t *ent)
 		return;
 	}
 
+	if ( g_dmflags.integer & DF_FULLY_LOADED ) {
+		return;
+	}
+
 	name = ConcatArgs( 1 );
 
 	if (Q_stricmp(name, "all") == 0)
@@ -197,28 +303,115 @@ void Cmd_Give_f (gentity_t *ent)
 			return;
 	}
 
-	if (give_all || Q_stricmp(name, "weapons") == 0)
+	if (give_all || Q_stricmp(name, "weapons") == 0 || Q_stricmp(name, "ammo") == 0)
 	{
-		ent->client->ps.stats[STAT_WEAPONS] = (1 << WP_NUM_WEAPONS) - 1 - 
-			( 1 << WP_GRAPPLING_HOOK ) - ( 1 << WP_NONE );
-		if (!give_all)
-			return;
-	}
-
-	if (give_all || Q_stricmp(name, "ammo") == 0)
-	{
-		for ( i = 0 ; i < MAX_WEAPONS ; i++ ) {
-			ent->client->ps.ammo[i] = 999;
+		if ( ent->client->sess.playerClass == CLASS_EARTH ) {
+			if ( Q_stricmp( name, "ammo" ) != 0 ) {
+				ent->client->ps.stats[STAT_WEAPONS] = 13230;
+			}
+			if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+			} else {
+				ent->client->ps.ammo[WP_MACHINEGUN] = 300;
+				ent->client->ps.ammo[WP_SHOTGUN] = 300;
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				ent->client->ps.ammo[WP_RAILGUN] = 100;
+				ent->client->ps.ammo[WP_PLASMAGUN] = 200;
+				ent->client->ps.ammo[WP_BFG] = 300;
+				ent->client->ps.ammo[WP_HANDGRENADES] = 50;
+				ent->client->ps.ammo[WP_PISTOL] = 300;
+			}
 		}
-		if (!give_all)
-			return;
-	}
+		if ( ent->client->sess.playerClass == CLASS_DOOM ) {
+			if ( Q_stricmp( name, "ammo" ) != 0 ) {
+				ent->client->ps.stats[STAT_WEAPONS] = 7022;
+			}
+			if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+			} else {
+				ent->client->ps.ammo[WP_PISTOL] = 400;
+				ent->client->ps.ammo[WP_LIGHTNING] = 400;
+				ent->client->ps.ammo[WP_SHOTGUN] = 100;
+				ent->client->ps.ammo[WP_BOOMSTICK] = 100;
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				ent->client->ps.ammo[WP_PLASMAGUN] = 600;
+				ent->client->ps.ammo[WP_BFG] = 600;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_SLIPGATE ) {
+			if ( Q_stricmp( name, "ammo" ) != 0 ) {
+				ent->client->ps.stats[STAT_WEAPONS] = 2430;
+			}
+			if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+			} else {
+				ent->client->ps.ammo[WP_MACHINEGUN] = 200;
+				ent->client->ps.ammo[WP_SHOTGUN] = 100;
+				ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				ent->client->ps.ammo[WP_LIGHTNING] = 200;
+				ent->client->ps.ammo[WP_PLASMAGUN] = 200;
+				ent->client->ps.ammo[WP_BOOMSTICK] = 100;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_STROGG ) {
+			if ( Q_stricmp( name, "ammo" ) != 0 ) {
+				ent->client->ps.stats[STAT_WEAPONS] = 15356;
+			}
+			if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+			} else {
+				ent->client->ps.ammo[WP_MACHINEGUN] = 300;
+				ent->client->ps.ammo[WP_SHOTGUN] = 200;
+				ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = 100;
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = 100;
+				ent->client->ps.ammo[WP_LIGHTNING] = 300;
+				ent->client->ps.ammo[WP_RAILGUN] = 100;
+				ent->client->ps.ammo[WP_PLASMAGUN] = 300;
+				ent->client->ps.ammo[WP_BFG] = 300;
+				ent->client->ps.ammo[WP_PISTOL] = -1;
+				ent->client->ps.ammo[WP_BOOMSTICK] = 200;
+				ent->client->ps.ammo[WP_HANDGRENADES] = 100;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_ARENA ) {
+			if ( Q_stricmp( name, "ammo" ) != 0 ) {
+				ent->client->ps.stats[STAT_WEAPONS] = 1022;
+			}
+			if ( g_dmflags.integer & DF_INFINITE_AMMO ) {
+			} else {
+				for ( i = 0; i < MAX_WEAPONS; i++ ) {
+					ent->client->ps.ammo[i] = 200;
+				}
+			}
+		}
 
-	if (give_all || Q_stricmp(name, "armor") == 0)
-	{
-		ent->client->ps.stats[STAT_ARMOR] = 200;
-
-		if (!give_all)
+		if ( give_all ) {
+			switch ( ent->client->sess.playerClass ) {
+			case CLASS_SLIPGATE:
+			case CLASS_STROGG:
+				if ( !( ent->client->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) ) {
+					ent->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+					ent->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_YELLOW;
+					ent->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_RED;
+				}
+				break;
+			case CLASS_DOOM:
+				if ( !( ent->client->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) ) {
+					ent->client->ps.stats[STAT_ARMORTYPE] &= ~ARMOR_GREEN;
+					ent->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_SHARD;
+				}
+				break;
+			case CLASS_EARTH:
+				if ( !( ent->client->ps.stats[STAT_ARMORTYPE] & 256 ) ) {
+					ent->client->ps.stats[STAT_ARMORTYPE] ^= 256;
+				}
+				break;
+			case CLASS_ARENA:
+				if ( !( ent->client->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) ) {
+					ent->client->ps.stats[STAT_ARMORTYPE] ^= ARMOR_YELLOW;
+				}
+				break;
+			}
+			ent->client->ps.stats[STAT_ARMOR] = 200;
+		}
+		if ( !give_all )
 			return;
 	}
 
@@ -231,6 +424,10 @@ void Cmd_Give_f (gentity_t *ent)
 		return;
 	}
 	if (Q_stricmp(name, "gauntletaward") == 0) {
+		ent->client->ps.persistant[PERS_GAUNTLET_FRAG_COUNT]++;
+		return;
+	}
+	if (Q_stricmp(name, "humiliation") == 0) {
 		ent->client->ps.persistant[PERS_GAUNTLET_FRAG_COUNT]++;
 		return;
 	}
@@ -412,8 +609,23 @@ void Cmd_Kill_f( gentity_t *ent ) {
 		return;
 	}
 	ent->flags &= ~FL_GODMODE;
-	ent->client->ps.stats[STAT_HEALTH] = ent->health = -999;
-	player_die (ent, ent, ent, 100000, MOD_SUICIDE);
+	G_Damage( ent, ent, ent, NULL, ent->r.currentOrigin, ent->client->ps.stats[STAT_HEALTH] + 10, DAMAGE_NO_PROTECTION, MOD_SUICIDE );
+}
+
+/*
+=================
+Cmd_Gib_f
+=================
+*/
+void Cmd_Gib_f( gentity_t *ent ) {
+	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return;
+	}
+	if (ent->health <= 0) {
+		return;
+	}
+	ent->flags &= ~FL_GODMODE;
+	G_Damage( ent, ent, ent, NULL, ent->r.currentOrigin, ent->client->ps.stats[STAT_HEALTH] + 50, DAMAGE_NO_PROTECTION, MOD_SUICIDE );
 }
 
 /*
@@ -449,6 +661,7 @@ void SetTeam( gentity_t *ent, char *s ) {
 	int					team, oldTeam;
 	gclient_t			*client;
 	int					clientNum;
+	char				userinfo[MAX_INFO_STRING];
 	spectatorState_t	specState;
 	int					specClient;
 	int					teamLeader;
@@ -459,11 +672,13 @@ void SetTeam( gentity_t *ent, char *s ) {
 	client = ent->client;
 
 	clientNum = client - level.clients;
+	trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );
 	specClient = 0;
 	specState = SPECTATOR_NOT;
-	if ( !Q_stricmp( s, "scoreboard" ) || !Q_stricmp( s, "score" )  ) {
+	if ( !Q_stricmp( s, "dedicated" ) || !Q_stricmp( s, "d" ) ) {
 		team = TEAM_SPECTATOR;
 		specState = SPECTATOR_SCOREBOARD;
+		client->sess.dedicatedSpectator = qtrue;
 	} else if ( !Q_stricmp( s, "follow1" ) ) {
 		team = TEAM_SPECTATOR;
 		specState = SPECTATOR_FOLLOW;
@@ -475,9 +690,11 @@ void SetTeam( gentity_t *ent, char *s ) {
 	} else if ( !Q_stricmp( s, "spectator" ) || !Q_stricmp( s, "s" ) ) {
 		team = TEAM_SPECTATOR;
 		specState = SPECTATOR_FREE;
+		client->sess.dedicatedSpectator = qfalse;
 	} else if ( g_gametype.integer >= GT_TEAM ) {
 		// if running a team game, assign player to one of the teams
 		specState = SPECTATOR_NOT;
+		client->sess.dedicatedSpectator = qfalse;
 		if ( !Q_stricmp( s, "red" ) || !Q_stricmp( s, "r" ) ) {
 			team = TEAM_RED;
 		} else if ( !Q_stricmp( s, "blue" ) || !Q_stricmp( s, "b" ) ) {
@@ -485,6 +702,59 @@ void SetTeam( gentity_t *ent, char *s ) {
 		} else {
 			// pick the team with the least number of players
 			team = PickTeam( clientNum );
+			if ( g_gametype.integer >= GT_TEAM && ( g_genflags.integer & GF_CLASS_TEAMS ) ) {
+				if ( team == TEAM_RED ) {
+					if ( !Q_stricmp( g_redteam.string, "Earth" ) ) {
+						ent->client->sess.nextClass = CLASS_EARTH;
+					} else if ( !Q_stricmp( g_redteam.string, "Doom" ) ) {
+						ent->client->sess.nextClass = CLASS_DOOM;
+					} else if ( !Q_stricmp( g_redteam.string, "Slipgate" ) ) {
+						ent->client->sess.nextClass = CLASS_SLIPGATE;
+					} else if ( !Q_stricmp( g_redteam.string, "Strogg" ) ) {
+						ent->client->sess.nextClass = CLASS_STROGG;
+					} else if ( !Q_stricmp( g_redteam.string, "Arena" ) ) {
+						ent->client->sess.nextClass = CLASS_ARENA;
+					} else {
+						trap_SendServerCommand( ent - g_entities, "print \"Error:  Team's class is undefined.\n\"" );
+						return;
+					}
+					if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
+						team = TEAM_SPECTATOR;
+						specState = SPECTATOR_FREE;
+						client->sess.dedicatedSpectator = qfalse;
+					}
+					Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "red", 64 );
+					ent->client->switchClassTime = level.time + 5000;
+					bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+					ent->client->sess.randomClass = qfalse;
+					return;
+				} else if ( team == TEAM_BLUE ) {
+					if ( !Q_stricmp( g_blueteam.string, "Earth" ) ) {
+						ent->client->sess.nextClass = CLASS_EARTH;
+					} else if ( !Q_stricmp( g_blueteam.string, "Doom" ) ) {
+						ent->client->sess.nextClass = CLASS_DOOM;
+					} else if ( !Q_stricmp( g_blueteam.string, "Slipgate" ) ) {
+						ent->client->sess.nextClass = CLASS_SLIPGATE;
+					} else if ( !Q_stricmp( g_blueteam.string, "Strogg" ) ) {
+						ent->client->sess.nextClass = CLASS_STROGG;
+					} else if ( !Q_stricmp( g_blueteam.string, "Arena" ) ) {
+						ent->client->sess.nextClass = CLASS_ARENA;
+					} else {
+						trap_SendServerCommand( ent - g_entities, "print \"Error:  Team's class is undefined.\n\"" );
+						return;
+					}
+					if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
+						team = TEAM_SPECTATOR;
+						specState = SPECTATOR_FREE;
+						client->sess.dedicatedSpectator = qfalse;
+					}
+					Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "blue", 64 );
+					ent->client->switchClassTime = level.time + 5000;
+					bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+					ent->client->sess.randomClass = qfalse;
+					return;
+				}
+			}
 		}
 
 		if ( g_teamForceBalance.integer  ) {
@@ -494,12 +764,12 @@ void SetTeam( gentity_t *ent, char *s ) {
 			counts[TEAM_RED] = TeamCount( ent->client->ps.clientNum, TEAM_RED );
 
 			// We allow a spread of two
-			if ( team == TEAM_RED && counts[TEAM_RED] - counts[TEAM_BLUE] > 1 ) {
+			if ( team == TEAM_RED && counts[TEAM_RED] - counts[TEAM_BLUE] > 0 ) {
 				trap_SendServerCommand( ent->client->ps.clientNum, 
 					"cp \"Red team has too many players.\n\"" );
 				return; // ignore the request
 			}
-			if ( team == TEAM_BLUE && counts[TEAM_BLUE] - counts[TEAM_RED] > 1 ) {
+			if ( team == TEAM_BLUE && counts[TEAM_BLUE] - counts[TEAM_RED] > 0 ) {
 				trap_SendServerCommand( ent->client->ps.clientNum, 
 					"cp \"Blue team has too many players.\n\"" );
 				return; // ignore the request
@@ -558,6 +828,17 @@ void SetTeam( gentity_t *ent, char *s ) {
 	client->sess.spectatorClient = specClient;
 
 	client->sess.teamLeader = qfalse;
+	if ( team == TEAM_RED ) {
+		Info_SetValueForKey( userinfo, "team", "red" );
+	} else if ( team == TEAM_BLUE ) {
+		Info_SetValueForKey( userinfo, "team", "blue" );
+	} else if ( team == TEAM_FREE ) {
+		Info_SetValueForKey( userinfo, "team", "free" );
+	} else if ( team == TEAM_SPECTATOR ) {
+		Info_SetValueForKey( userinfo, "team", "spectator" );
+	}
+	trap_SetUserinfo( clientNum, userinfo );
+
 	if ( team == TEAM_RED || team == TEAM_BLUE ) {
 		teamLeader = TeamLeader( team );
 		// if there is no team leader or the team leader is a bot and this client is not a bot
@@ -576,6 +857,10 @@ void SetTeam( gentity_t *ent, char *s ) {
 	ClientUserinfoChanged( clientNum );
 
 	ClientBegin( clientNum );
+
+	if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+		trap_SendServerCommand( ent - g_entities, "print \"You are now a dedicated spectator.  Use the TEAM menu to rejoin the action!\n\"" );
+	}
 }
 
 /*
@@ -589,7 +874,11 @@ to free floating spectator mode
 void StopFollowing( gentity_t *ent ) {
 	ent->client->ps.persistant[ PERS_TEAM ] = TEAM_SPECTATOR;	
 	ent->client->sess.sessionTeam = TEAM_SPECTATOR;	
-	ent->client->sess.spectatorState = SPECTATOR_FREE;
+	if ( ent->client->sess.dedicatedSpectator ) {
+		ent->client->sess.spectatorState = SPECTATOR_SCOREBOARD;
+	} else {
+		ent->client->sess.spectatorState = SPECTATOR_FREE;
+	}
 	ent->client->ps.pm_flags &= ~PMF_FOLLOW;
 	ent->r.svFlags &= ~SVF_BOT;
 	ent->client->ps.clientNum = ent - g_entities;
@@ -603,6 +892,18 @@ Cmd_Team_f
 void Cmd_Team_f( gentity_t *ent ) {
 	int			oldTeam;
 	char		s[MAX_TOKEN_CHARS];
+
+	if ( !ent->client->sess.playerClass ) {
+		trap_Argv( 1, s, sizeof( s ) );
+		if ( s[0] != 's' && s[0] != 'd' ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You must first choose a class\n\"" );
+			return;
+		}
+		if ( ent->client->ps.pm_flags & PMF_FOLLOW ) {
+			StopFollowing( ent );
+			return;
+		}
+	}
 
 	if ( trap_Argc() != 2 ) {
 		oldTeam = ent->client->sess.sessionTeam;
@@ -636,7 +937,89 @@ void Cmd_Team_f( gentity_t *ent ) {
 
 	trap_Argv( 1, s, sizeof( s ) );
 
-	SetTeam( ent, s );
+	if ( g_gametype.integer >= GT_TEAM && ( g_genflags.integer & GF_CLASS_TEAMS ) ) {
+		if ( s[0] == 'r' ) {
+			if ( !Q_stricmp( g_redteam.string, "Earth" ) ) {
+				ent->client->sess.nextClass = CLASS_EARTH;
+			} else if ( !Q_stricmp( g_redteam.string, "Doom" ) ) {
+				ent->client->sess.nextClass = CLASS_DOOM;
+			} else if ( !Q_stricmp( g_redteam.string, "Slipgate" ) ) {
+				ent->client->sess.nextClass = CLASS_SLIPGATE;
+			} else if ( !Q_stricmp( g_redteam.string, "Strogg" ) ) {
+				ent->client->sess.nextClass = CLASS_STROGG;
+			} else if ( !Q_stricmp( g_redteam.string, "Arena" ) ) {
+				ent->client->sess.nextClass = CLASS_ARENA;
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"Error:  Team's class is undefined.\n\"" );
+				return;
+			}
+			if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
+				SetTeam( ent, "spectator" );
+			}
+			Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "red", 64 );
+			ent->client->switchClassTime = level.time + 5000;
+			bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+			ent->client->sess.randomClass = qfalse;
+			return;
+		} else if ( s[0] == 'b' ) {
+			if ( !Q_stricmp( g_blueteam.string, "Earth" ) ) {
+				ent->client->sess.nextClass = CLASS_EARTH;
+			} else if ( !Q_stricmp( g_blueteam.string, "Doom" ) ) {
+				ent->client->sess.nextClass = CLASS_DOOM;
+			} else if ( !Q_stricmp( g_blueteam.string, "Slipgate" ) ) {
+				ent->client->sess.nextClass = CLASS_SLIPGATE;
+			} else if ( !Q_stricmp( g_blueteam.string, "Strogg" ) ) {
+				ent->client->sess.nextClass = CLASS_STROGG;
+			} else if ( !Q_stricmp( g_blueteam.string, "Arena" ) ) {
+				ent->client->sess.nextClass = CLASS_ARENA;
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"Error:  Team's class is undefined.\n\"" );
+				return;
+			}
+			if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
+				SetTeam( ent, "spectator" );
+			}
+			Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "blue", 64 );
+			ent->client->switchClassTime = level.time + 5000;
+			bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+			ent->client->sess.randomClass = qfalse;
+			return;
+		}
+	}
+
+	if ( ent->client->ps.pm_flags & PMF_FOLLOW ) {
+		switch ( ent->client->sess.playerClass ) {
+		case CLASS_EARTH:
+			ent->client->sess.nextClass = CLASS_EARTH;
+			break;
+		case CLASS_DOOM:
+			ent->client->sess.nextClass = CLASS_DOOM;
+			break;
+		case CLASS_SLIPGATE:
+			ent->client->sess.nextClass = CLASS_SLIPGATE;
+			break;
+		case CLASS_STROGG:
+			ent->client->sess.nextClass = CLASS_STROGG;
+			break;
+		case CLASS_ARENA:
+		default:
+			ent->client->sess.nextClass = CLASS_ARENA;
+			break;
+		}
+		if ( s[0] == 's' ) {
+			ent->client->sess.dedicatedSpectator = qfalse;
+			StopFollowing( ent );
+		} else if ( s[0] == 'd' ) {
+			ent->client->sess.dedicatedSpectator = qtrue;
+			StopFollowing( ent );
+		} else {
+			StopFollowing( ent );
+			bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+			Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, s, 64 );
+		}
+	} else {
+		SetTeam( ent, s );
+	}
 
 	ent->client->switchTeamTime = level.time + 5000;
 }
@@ -655,6 +1038,10 @@ void Cmd_Follow_f( gentity_t *ent ) {
 		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
 			StopFollowing( ent );
 		}
+		return;
+	}
+
+	if ( bg_events[ent->client->ps.clientNum].teamSwitchTime > level.time ) {
 		return;
 	}
 
@@ -703,6 +1090,11 @@ void Cmd_FollowCycle_f( gentity_t *ent, int dir ) {
 		&& ent->client->sess.sessionTeam == TEAM_FREE ) {
 		ent->client->sess.losses++;
 	}
+
+	if ( bg_events[ent->client->ps.clientNum].teamSwitchTime > level.time ) {
+		return;
+	}
+
 	// first set them to spectator
 	if ( ent->client->sess.spectatorState == SPECTATOR_NOT ) {
 		SetTeam( ent, "spectator" );
@@ -1196,9 +1588,14 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	} else if ( !Q_stricmp( arg1, "g_doWarmup" ) ) {
 	} else if ( !Q_stricmp( arg1, "timelimit" ) ) {
 	} else if ( !Q_stricmp( arg1, "fraglimit" ) ) {
+	} else if ( !Q_stricmp( arg1, "dmflags" ) ) {
+	} else if ( !Q_stricmp( arg1, "genflags" ) ) {
+	} else if ( !Q_stricmp( arg1, "g_redteam" ) ) {
+	} else if ( !Q_stricmp( arg1, "g_blueteam" ) ) {
+	} else if ( !Q_stricmp( arg1, "matchlimit" ) ) {
 	} else {
 		trap_SendServerCommand( ent-g_entities, "print \"Invalid vote string.\n\"" );
-		trap_SendServerCommand( ent-g_entities, "print \"Vote commands are: map_restart, nextmap, map <mapname>, g_gametype <n>, kick <player>, clientkick <clientnum>, g_doWarmup, timelimit <time>, fraglimit <frags>.\n\"" );
+		trap_SendServerCommand( ent-g_entities, "print \"Vote commands are: map_restart, nextmap, map <mapname>, g_gametype <n>, kick <player>, clientkick <clientnum>, g_doWarmup, timelimit <time>, fraglimit <frags>, dmflags <flags>, genflags <flags>, g_redteam <playerclass>, g_blueteam <playerclass>, matchlimit <wins>.\n\"" );
 		return;
 	}
 
@@ -1218,6 +1615,24 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 		Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %d", arg1, i );
 		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s %s", arg1, gameNames[i] );
+	} else if ( !Q_stricmp( arg1, "dmflags" ) ) {
+		i = atoi( arg2 );
+		if ( i < 0 || i > 65535 ) {
+			trap_SendServerCommand( ent-g_entities, "print \"Dmflags out of range.\n\"" );
+			return;
+		}
+
+		Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %d", arg1, i );
+		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s %s", arg1, arg2 );
+	} else if ( !Q_stricmp( arg1, "genflags" ) ) {
+		i = atoi( arg2 );
+		if ( i < 0 || i > 256 ) {
+			trap_SendServerCommand( ent-g_entities, "print \"Genflags out of range.\n\"" );
+			return;
+		}
+
+		Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %d", arg1, i );
+		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s %s", arg1, arg2 );
 	} else if ( !Q_stricmp( arg1, "map" ) ) {
 		// special case for map changes, we want to reset the nextmap setting
 		// this allows a player to change maps, but not upset the map rotation
@@ -1535,6 +1950,1752 @@ void Cmd_Stats_f( gentity_t *ent ) {
 
 /*
 =================
+Cmd_Drop_f
+=================
+*/
+void Cmd_Drop_f( gentity_t *ent ) {
+	char		*name;
+	int			status;
+	vec3_t		velocity;
+	gitem_t		*it;
+	vec3_t		dest;
+	vec3_t		forward;
+	vec3_t		muzzle;
+	vec3_t		angles;
+	gentity_t	*drop;
+	vec3_t		right;
+	vec3_t		up;
+	trace_t		tr;
+
+	name = ConcatArgs( 1 );
+	it = NULL;
+	status = 0;
+
+	if ( Q_stricmp( name, "" ) == 0 ) {
+		if ( !g_cheats.integer ) {
+			trap_SendServerCommand( ent - g_entities, va( "print \"Item drop usage: FLAG, TECH.\n\"" ) );
+		} else {
+			trap_SendServerCommand( ent - g_entities, va( "print \"Item drop usage: FLAG, TECH, WEAPON NAME, CURRENT AMMO, AMMO PICKUP NAME.\n\"" ) );
+		}
+		return;
+	}
+
+	if ( !g_cheats.integer && Q_stricmp( name, "Tech" ) != 0 && Q_stricmp( name, "Flag" ) != 0 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Only flags and CTF techs may be dropped.\n\"" ) );
+		return;
+	}
+
+	if ( numDroppedItems > 64 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"There's already too much stuff laying around.\n\"" ) );
+		return;
+	}
+
+	if ( ent->client->ps.weaponstate != WEAPON_READY ) {
+		return;
+	}
+
+	if ( ent->client->buttons & BUTTON_ATTACK ) {
+		return;
+	}
+
+	AngleVectors( ent->client->ps.viewangles, forward, right, up );
+	CalcMuzzlePoint( ent, forward, right, up, muzzle );
+	VectorMA( muzzle, 50, forward, dest );
+	trap_Trace( &tr, ent->s.pos.trBase, NULL, NULL, dest, ent->s.number, MASK_SOLID );
+	if ( tr.fraction < 1.0 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"You cannot drop that here.\n\"" ) );
+		return;
+	}
+
+	if ( Q_stricmp( name, "Tech" ) == 0 ) {
+		status = 3;
+		if ( ent->client->ps.powerups[PW_AUTODOC] ) {
+			it = BG_FindItemForPowerup( PW_AUTODOC );
+			ent->client->ps.powerups[PW_AUTODOC] = 0;
+			status = 1;
+		}
+		if ( ent->client->ps.powerups[PW_AMPLIFIER] ) {
+			it = BG_FindItemForPowerup( PW_AMPLIFIER );
+			ent->client->ps.powerups[PW_AMPLIFIER] = 0;
+			status = 1;
+		}
+		if ( ent->client->ps.powerups[PW_DISRUPTOR] ) {
+			it = BG_FindItemForPowerup( PW_DISRUPTOR );
+			ent->client->ps.powerups[PW_DISRUPTOR] = 0;
+			status = 1;
+		}
+		if ( ent->client->ps.powerups[PW_TIMEACCEL] ) {
+			it = BG_FindItemForPowerup( PW_TIMEACCEL );
+			ent->client->ps.powerups[PW_TIMEACCEL] = 0;
+			status = 1;
+		}
+	}
+
+	if ( Q_stricmp( name, "Flag" ) == 0 ) {
+		if ( ent->client->ps.powerups[PW_REDFLAG] ) {
+			it = BG_FindItemForPowerup( PW_REDFLAG );
+			ent->client->ps.powerups[PW_REDFLAG] = 0;
+			status = 1;
+		} else if ( ent->client->ps.powerups[PW_BLUEFLAG] ) {
+			it = BG_FindItemForPowerup( PW_BLUEFLAG );
+			ent->client->ps.powerups[PW_BLUEFLAG] = 0;
+			status = 1;
+		} else if ( ent->client->ps.powerups[PW_NEUTRALFLAG] ) {
+			it = BG_FindItemForPowerup( PW_NEUTRALFLAG );
+			ent->client->ps.powerups[PW_NEUTRALFLAG] = 0;
+			status = 1;
+		}
+	}
+
+	if ( Q_stricmp( name, "current ammo" ) == 0 ) {
+		if ( ent->client->sess.playerClass == CLASS_EARTH ) {
+			switch ( ent->client->ps.weapon ) {
+			case WP_MACHINEGUN:
+				name = "Bullets";
+				break;
+			case WP_SHOTGUN:
+				name = "Bullets";
+				break;
+			case WP_ROCKET_LAUNCHER:
+				name = "Rockets";
+				break;
+			case WP_RAILGUN:
+				name = "Rifle Shells";
+				break;
+			case WP_PLASMAGUN:
+				name = "Napalm";
+				break;
+			case WP_BFG:
+				name = "Bullets";
+				break;
+			case WP_HANDGRENADES:
+				name = "Grenades";
+				break;
+			case WP_PISTOL:
+				name = "Bullets";
+				break;
+			default:
+				trap_SendServerCommand( ent - g_entities, va( "print \"Item cannot be dropped.\n\"" ) );
+				return;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_DOOM ) {
+			switch ( ent->client->ps.weapon ) {
+			case WP_SHOTGUN:
+				name = "Shells";
+				break;
+			case WP_ROCKET_LAUNCHER:
+				name = "Rockets";
+				break;
+			case WP_LIGHTNING:
+				name = "Bullets";
+				break;
+			case WP_PLASMAGUN:
+				name = "Cells";
+				break;
+			case WP_BFG:
+				name = "Cells";
+				break;
+			case WP_PISTOL:
+				name = "Bullets";
+				break;
+			case WP_BOOMSTICK:
+				name = "Shells";
+				break;
+			default:
+				trap_SendServerCommand( ent - g_entities, va( "print \"Item cannot be dropped.\n\"" ) );
+				return;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_SLIPGATE ) {
+			switch ( ent->client->ps.weapon ) {
+			case WP_MACHINEGUN:
+				name = "Nails";
+				break;
+			case WP_SHOTGUN:
+				name = "Shells";
+				break;
+			case WP_GRENADE_LAUNCHER:
+				name = "Rockets";
+				break;
+			case WP_ROCKET_LAUNCHER:
+				name = "Rockets";
+				break;
+			case WP_LIGHTNING:
+				name = "Cells";
+				break;
+			case WP_PLASMAGUN:
+				name = "Nails";
+				break;
+			case WP_BOOMSTICK:
+				name = "Shells";
+				break;
+			default:
+				trap_SendServerCommand( ent - g_entities, va( "print \"Item cannot be dropped.\n\"" ) );
+				return;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_STROGG ) {
+			switch ( ent->client->ps.weapon ) {
+			case WP_MACHINEGUN:
+				name = "Bullets";
+				break;
+			case WP_SHOTGUN:
+				name = "Shells";
+				break;
+			case WP_GRENADE_LAUNCHER:
+				name = "Grenades";
+				break;
+			case WP_ROCKET_LAUNCHER:
+				name = "Rockets";
+				break;
+			case WP_LIGHTNING:
+				name = "Bullets";
+				break;
+			case WP_RAILGUN:
+				name = "Slugs";
+				break;
+			case WP_PLASMAGUN:
+				name = "Cells";
+				break;
+			case WP_BFG:
+				name = "Cells";
+				break;
+			case WP_HANDGRENADES:
+				name = "Grenades";
+				break;
+			case WP_BOOMSTICK:
+				name = "Shells";
+				break;
+			default:
+				trap_SendServerCommand( ent - g_entities, va( "print \"Item cannot be dropped.\n\"" ) );
+				return;
+			}
+		}
+		if ( ent->client->sess.playerClass == CLASS_ARENA ) {
+			switch ( ent->client->ps.weapon ) {
+			case WP_MACHINEGUN:
+				name = "Bullets";
+				break;
+			case WP_SHOTGUN:
+				name = "Shells";
+				break;
+			case WP_GRENADE_LAUNCHER:
+				name = "Grenades";
+				break;
+			case WP_ROCKET_LAUNCHER:
+				name = "Rockets";
+				break;
+			case WP_LIGHTNING:
+				name = "Lightning";
+				break;
+			case WP_RAILGUN:
+				name = "Slugs";
+				break;
+			case WP_PLASMAGUN:
+				name = "Cells";
+				break;
+			case WP_BFG:
+				name = "BFG Ammo";
+				break;
+			default:
+				trap_SendServerCommand( ent - g_entities, va( "print \"Item cannot be dropped.\n\"" ) );
+				return;
+			}
+		}
+	}
+
+	if ( ent->client->sess.playerClass == CLASS_EARTH ) {
+		if ( Q_stricmp( name, "Clip" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_MACHINEGUN] >= 25 ) {
+				it = BG_FindItem( "Bullets" );
+				ent->client->ps.ammo[WP_MACHINEGUN] -= 25;
+				ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+				ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_MACHINEGUN];
+				ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_MACHINEGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Ammo Box" ) == 0 || Q_stricmp( name, "Bullets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_MACHINEGUN] >= 50 ) {
+				it = BG_FindItem( "Shells" );
+				ent->client->ps.ammo[WP_MACHINEGUN] -= 50;
+				ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+				ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_MACHINEGUN];
+				ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_MACHINEGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Large Ammo Box" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_MACHINEGUN] >= 100 ) {
+				it = BG_FindItem( "Bfg Ammo" );
+				ent->client->ps.ammo[WP_MACHINEGUN] -= 100;
+				ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+				ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_MACHINEGUN];
+				ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_MACHINEGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Hand Grenades" ) == 0 || Q_stricmp( name, "Grenades" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_HANDGRENADES] >= 5 ) {
+				it = BG_FindItem( "grenades" );
+				ent->client->ps.ammo[WP_HANDGRENADES] -= 5;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Rockets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 5 ) {
+				it = BG_FindItem( "rockets" );
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Rifle Shells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_RAILGUN] >= 10 ) {
+				it = BG_FindItem( "slugs" );
+				ent->client->ps.ammo[WP_RAILGUN] -= 10;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Napalm" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_PLASMAGUN] >= 50 ) {
+				it = BG_FindItem( "cells" );
+				ent->client->ps.ammo[WP_PLASMAGUN] -= 50;
+				ent->client->ps.ammo[WP_LIGHTNING] = ent->client->ps.ammo[WP_PLASMAGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Knife" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "Luger" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "MP-40" ) == 0 || Q_stricmp( name, "MP40" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) {
+				if ( ent->client->ps.weapon == WP_MACHINEGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_MACHINEGUN] < 50 && ent->client->ps.ammo[WP_MACHINEGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "machinegun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_MACHINEGUN );
+					ent->client->ps.ammo[WP_MACHINEGUN] -= 50;
+					ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+					ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_MACHINEGUN];
+					ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_MACHINEGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Gatling Gun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) {
+				if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) {
+					if ( ent->client->ps.weapon == WP_BFG ) {
+						status = 5;
+					} else if ( ent->client->ps.ammo[WP_SHOTGUN] < 50 && ent->client->ps.ammo[WP_SHOTGUN] >= 0 ) {
+						status = 2;
+					} else {
+						it = BG_FindItem( "shotgun" );
+						ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BFG );
+						ent->client->ps.ammo[WP_SHOTGUN] -= 50;
+						ent->client->ps.ammo[WP_MACHINEGUN] = ent->client->ps.ammo[WP_SHOTGUN];
+						ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_SHOTGUN];
+						ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_SHOTGUN];
+						status = 1;
+					}
+				} else {
+					if ( ent->client->ps.weapon == WP_SHOTGUN ) {
+						status = 5;
+					} else if ( ent->client->ps.ammo[WP_SHOTGUN] < 50 && ent->client->ps.ammo[WP_SHOTGUN] >= 0 ) {
+						status = 2;
+					} else {
+						it = BG_FindItem( "shotgun" );
+						ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_SHOTGUN );
+						ent->client->ps.ammo[WP_SHOTGUN] -= 50;
+						ent->client->ps.ammo[WP_MACHINEGUN] = ent->client->ps.ammo[WP_SHOTGUN];
+						ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_SHOTGUN];
+						ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_SHOTGUN];
+						status = 1;
+					}
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Mortar" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_ROCKET_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 && ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "rocket launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_ROCKET_LAUNCHER );
+					ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Sniper Rifle" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_RAILGUN ) ) {
+				if ( ent->client->ps.weapon == WP_RAILGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_RAILGUN] < 10 && ent->client->ps.ammo[WP_RAILGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "railgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_RAILGUN );
+					ent->client->ps.ammo[WP_RAILGUN] -= 10;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Napalm Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) {
+				if ( ent->client->ps.weapon == WP_PLASMAGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_PLASMAGUN] < 50 && ent->client->ps.ammo[WP_PLASMAGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "plasma gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_PLASMAGUN );
+					ent->client->ps.ammo[WP_PLASMAGUN] -= 50;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Dual Gatling Guns" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) {
+				if ( ent->client->ps.weapon == WP_BFG || ent->client->ps.weapon == WP_SHOTGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_BFG] < 100 && ent->client->ps.ammo[WP_BFG] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "bfg" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BFG );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_SHOTGUN );
+					ent->client->ps.ammo[WP_SHOTGUN] -= 100;
+					ent->client->ps.ammo[WP_MACHINEGUN] = ent->client->ps.ammo[WP_SHOTGUN];
+					ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_SHOTGUN];
+					ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_SHOTGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grappling Hook" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRAPPLING_HOOK ) ) {
+				if ( ent->client->ps.weapon == WP_GRAPPLING_HOOK ) {
+					status = 5;
+				} else {
+					it = BG_FindItem( "Grappling Hook" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRAPPLING_HOOK );
+					ent->client->ps.ammo[WP_GRAPPLING_HOOK] = 0;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+	}
+
+	if ( ent->client->sess.playerClass == CLASS_DOOM ) {
+		if ( Q_stricmp( name, "Shells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_SHOTGUN] >= 20 ) {
+				it = BG_FindItem( "shells" );
+				ent->client->ps.ammo[WP_SHOTGUN] -= 20;
+				ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Cells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_PLASMAGUN] >= 20 ) {
+				it = BG_FindItem( "cells" );
+				ent->client->ps.ammo[WP_PLASMAGUN] -= 20;
+				ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_PLASMAGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Bullets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_PISTOL] >= 10 ) {
+				it = BG_FindItem( "bullets" );
+				ent->client->ps.ammo[WP_LIGHTNING] -= 10;
+				ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_LIGHTNING];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Rockets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 5 ) {
+				it = BG_FindItem( "rockets" );
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Fists" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "Pistol" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "Chainsaw" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) {
+				if ( ent->client->ps.weapon == WP_MACHINEGUN ) {
+					status = 5;
+				} else {
+					it = BG_FindItem( "machinegun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_MACHINEGUN );
+					ent->client->ps.ammo[WP_MACHINEGUN] = 0;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "12 Gauge" ) == 0 || Q_stricmp( name, "Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BOOMSTICK ) ) {
+				if ( ent->client->ps.weapon == WP_BOOMSTICK ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_BOOMSTICK] < 8 && ent->client->ps.ammo[WP_BOOMSTICK] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "boomstick" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BOOMSTICK );
+					ent->client->ps.ammo[WP_BOOMSTICK] -= 8;
+					ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_BOOMSTICK];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Combat Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) {
+				if ( ent->client->ps.weapon == WP_SHOTGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_SHOTGUN] < 8 && ent->client->ps.ammo[WP_SHOTGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "shotgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_SHOTGUN );
+					ent->client->ps.ammo[WP_SHOTGUN] -= 8;
+					ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Rocket Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_ROCKET_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 && ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "rocket launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_ROCKET_LAUNCHER );
+					ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Heavy Chaingun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) {
+				if ( ent->client->ps.weapon == WP_LIGHTNING ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_LIGHTNING] < 20 && ent->client->ps.ammo[WP_LIGHTNING] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "lightning gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_LIGHTNING );
+					ent->client->ps.ammo[WP_LIGHTNING] -= 20;
+					ent->client->ps.ammo[WP_PISTOL] = ent->client->ps.ammo[WP_LIGHTNING];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Plasma Rifle" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) {
+				if ( ent->client->ps.weapon == WP_PLASMAGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_PLASMAGUN] < 40 && ent->client->ps.ammo[WP_PLASMAGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "plasma gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_PLASMAGUN );
+					ent->client->ps.ammo[WP_PLASMAGUN] -= 40;
+					ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_PLASMAGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Bfg9000" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) {
+				if ( ent->client->ps.weapon == WP_BFG ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_BFG] < 40 && ent->client->ps.ammo[WP_BFG] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "bfg" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BFG );
+					ent->client->ps.ammo[WP_BFG] -= 40;
+					ent->client->ps.ammo[WP_PLASMAGUN] = ent->client->ps.ammo[WP_BFG];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grappling Hook" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRAPPLING_HOOK ) ) {
+				if ( ent->client->ps.weapon == WP_GRAPPLING_HOOK ) {
+					status = 5;
+				} else {
+					it = BG_FindItem( "Grappling Hook" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRAPPLING_HOOK );
+					ent->client->ps.ammo[WP_GRAPPLING_HOOK] = 0;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+	}
+
+	if ( ent->client->sess.playerClass == CLASS_SLIPGATE ) {
+		if ( Q_stricmp( name, "Nails" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_MACHINEGUN] >= 25 ) {
+				it = BG_FindItem( "bullets" );
+				ent->client->ps.ammo[WP_MACHINEGUN] -= 25;
+				ent->client->ps.ammo[WP_PLASMAGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Shells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_SHOTGUN] >= 20 ) {
+				it = BG_FindItem( "shells" );
+				ent->client->ps.ammo[WP_SHOTGUN] -= 20;
+				ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Rockets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 5 ) {
+				it = BG_FindItem( "rockets" );
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+				ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = ent->client->ps.ammo[WP_ROCKET_LAUNCHER];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Cells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_LIGHTNING] >= 12 ) {
+				it = BG_FindItem( "lightning" );
+				ent->client->ps.ammo[WP_LIGHTNING] -= 12;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Axe" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BOOMSTICK ) ) {
+				if ( ent->client->ps.weapon == WP_BOOMSTICK ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_BOOMSTICK] < 5 && ent->client->ps.ammo[WP_BOOMSTICK] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "boomstick" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BOOMSTICK );
+					ent->client->ps.ammo[WP_BOOMSTICK] -= 5;
+					ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_BOOMSTICK];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Nailgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) {
+				if ( ent->client->ps.weapon == WP_MACHINEGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_MACHINEGUN] < 30 && ent->client->ps.ammo[WP_MACHINEGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "machinegun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_MACHINEGUN );
+					ent->client->ps.ammo[WP_MACHINEGUN] -= 30;
+					ent->client->ps.ammo[WP_PLASMAGUN] = ent->client->ps.ammo[WP_MACHINEGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Double Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) {
+				if ( ent->client->ps.weapon == WP_SHOTGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_SHOTGUN] < 5 && ent->client->ps.ammo[WP_SHOTGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "shotgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_SHOTGUN );
+					ent->client->ps.ammo[WP_SHOTGUN] -= 5;
+					ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grenade Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRENADE_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_GRENADE_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_GRENADE_LAUNCHER] < 5 && ent->client->ps.ammo[WP_GRENADE_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "grenade launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRENADE_LAUNCHER );
+					ent->client->ps.ammo[WP_GRENADE_LAUNCHER] -= 5;
+					ent->client->ps.ammo[WP_ROCKET_LAUNCHER] = ent->client->ps.ammo[WP_GRENADE_LAUNCHER];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Rocket Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_ROCKET_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 && ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "rocket launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_ROCKET_LAUNCHER );
+					ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+					ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = ent->client->ps.ammo[WP_ROCKET_LAUNCHER];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Shaft" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) {
+				if ( ent->client->ps.weapon == WP_LIGHTNING ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_LIGHTNING] < 15 && ent->client->ps.ammo[WP_LIGHTNING] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "lightning gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_LIGHTNING );
+					ent->client->ps.ammo[WP_LIGHTNING] -= 15;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Super Nailgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) {
+				if ( ent->client->ps.weapon == WP_PLASMAGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_PLASMAGUN] < 30 && ent->client->ps.ammo[WP_PLASMAGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "plasma gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_PLASMAGUN );
+					ent->client->ps.ammo[WP_PLASMAGUN] -= 30;
+					ent->client->ps.ammo[WP_MACHINEGUN] = ent->client->ps.ammo[WP_PLASMAGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grappling Hook" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRAPPLING_HOOK ) ) {
+				if ( ent->client->ps.weapon == WP_GRAPPLING_HOOK ) {
+					status = 5;
+				} else {
+					it = BG_FindItem( "Grappling Hook" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRAPPLING_HOOK );
+					ent->client->ps.ammo[WP_GRAPPLING_HOOK] = 0;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+	}
+
+	if ( ent->client->sess.playerClass == CLASS_STROGG ) {
+		if ( Q_stricmp( name, "Bullets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_MACHINEGUN] >= 50 ) {
+				it = BG_FindItem( "bullets" );
+				ent->client->ps.ammo[WP_MACHINEGUN] -= 50;
+				ent->client->ps.ammo[WP_LIGHTNING] = ent->client->ps.ammo[WP_MACHINEGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Shells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_SHOTGUN] >= 10 ) {
+				it = BG_FindItem( "shells" );
+				ent->client->ps.ammo[WP_SHOTGUN] -= 10;
+				ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Hand Grenades" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_HANDGRENADES] >= 5 ) {
+				it = BG_FindItem( "grenades" );
+				ent->client->ps.ammo[WP_HANDGRENADES] -= 5;
+				ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = ent->client->ps.ammo[WP_HANDGRENADES];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Grenades" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_HANDGRENADES] >= 5 ) {
+				it = BG_FindItem( "grenades" );
+				ent->client->ps.ammo[WP_HANDGRENADES] -= 5;
+				ent->client->ps.ammo[WP_GRENADE_LAUNCHER] = ent->client->ps.ammo[WP_HANDGRENADES];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Rockets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 5 ) {
+				it = BG_FindItem( "rockets" );
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Slugs" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_RAILGUN] >= 10 ) {
+				it = BG_FindItem( "slugs" );
+				ent->client->ps.ammo[WP_RAILGUN] -= 10;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Cells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_PLASMAGUN] >= 50 ) {
+				it = BG_FindItem( "cells" );
+				ent->client->ps.ammo[WP_PLASMAGUN] -= 50;
+				ent->client->ps.ammo[WP_LIGHTNING] = ent->client->ps.ammo[WP_PLASMAGUN];
+				ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_PLASMAGUN];
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Blaster" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "Machinegun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) {
+				if ( ent->client->ps.weapon == WP_MACHINEGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_MACHINEGUN] < 50 && ent->client->ps.ammo[WP_MACHINEGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "machinegun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_MACHINEGUN );
+					ent->client->ps.ammo[WP_MACHINEGUN] -= 50;
+					ent->client->ps.ammo[WP_LIGHTNING] = ent->client->ps.ammo[WP_MACHINEGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BOOMSTICK ) ) {
+				if ( ent->client->ps.weapon == WP_BOOMSTICK ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_BOOMSTICK] < 10 && ent->client->ps.ammo[WP_BOOMSTICK] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "boomstick" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BOOMSTICK );
+					ent->client->ps.ammo[WP_BOOMSTICK] -= 10;
+					ent->client->ps.ammo[WP_SHOTGUN] = ent->client->ps.ammo[WP_BOOMSTICK];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Super Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) {
+				if ( ent->client->ps.weapon == WP_SHOTGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_SHOTGUN] < 10 && ent->client->ps.ammo[WP_SHOTGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "shotgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_SHOTGUN );
+					ent->client->ps.ammo[WP_SHOTGUN] -= 10;
+					ent->client->ps.ammo[WP_BOOMSTICK] = ent->client->ps.ammo[WP_SHOTGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grenade Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRENADE_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_GRENADE_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_GRENADE_LAUNCHER] < 5 && ent->client->ps.ammo[WP_GRENADE_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "grenade launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRENADE_LAUNCHER );
+					ent->client->ps.ammo[WP_GRENADE_LAUNCHER] -= 5;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Rocket Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_ROCKET_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] < 5 && ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "rocket launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_ROCKET_LAUNCHER );
+					ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Chaingun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) {
+				if ( ent->client->ps.weapon == WP_LIGHTNING ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_LIGHTNING] < 50 && ent->client->ps.ammo[WP_LIGHTNING] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "lightning gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_LIGHTNING );
+					ent->client->ps.ammo[WP_LIGHTNING] -= 50;
+					ent->client->ps.ammo[WP_MACHINEGUN] = ent->client->ps.ammo[WP_LIGHTNING];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Railgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_RAILGUN ) ) {
+				if ( ent->client->ps.weapon == WP_RAILGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_RAILGUN] < 10 && ent->client->ps.ammo[WP_RAILGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "railgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_RAILGUN );
+					ent->client->ps.ammo[WP_RAILGUN] -= 10;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Hyperblaster" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) {
+				if ( ent->client->ps.weapon == WP_PLASMAGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_PLASMAGUN] < 50 && ent->client->ps.ammo[WP_PLASMAGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "plasma gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_PLASMAGUN );
+					ent->client->ps.ammo[WP_PLASMAGUN] -= 50;
+					ent->client->ps.ammo[WP_BFG] = ent->client->ps.ammo[WP_PLASMAGUN];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Bfg10k" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) {
+				if ( ent->client->ps.weapon == WP_BFG ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_BFG] < 50 && ent->client->ps.ammo[WP_BFG] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "bfg" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BFG );
+					ent->client->ps.ammo[WP_BFG] -= 50;
+					ent->client->ps.ammo[WP_PLASMAGUN] = ent->client->ps.ammo[WP_BFG];
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grappling Hook" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRAPPLING_HOOK ) ) {
+				if ( ent->client->ps.weapon == WP_GRAPPLING_HOOK ) {
+					status = 5;
+				} else {
+					it = BG_FindItem( "Grappling Hook" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRAPPLING_HOOK );
+					ent->client->ps.ammo[WP_GRAPPLING_HOOK] = 0;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+	}
+
+	if ( ent->client->sess.playerClass == CLASS_ARENA ) {
+		if ( Q_stricmp( name, "Bullets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_MACHINEGUN] >= 50 ) {
+				it = BG_FindItem( "bullets" );
+				ent->client->ps.ammo[WP_MACHINEGUN] -= 50;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Shells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_SHOTGUN] >= 10 ) {
+				it = BG_FindItem( "shells" );
+				ent->client->ps.ammo[WP_SHOTGUN] -= 10;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Grenades" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_GRENADE_LAUNCHER] >= 5 ) {
+				it = BG_FindItem( "grenades" );
+				ent->client->ps.ammo[WP_GRENADE_LAUNCHER] -= 5;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Rockets" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 5 ) {
+				it = BG_FindItem( "rockets" );
+				ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 5;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Lightning" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_LIGHTNING] >= 60 ) {
+				it = BG_FindItem( "lightning" );
+				ent->client->ps.ammo[WP_LIGHTNING] -= 60;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Slugs" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_RAILGUN] >= 10 ) {
+				it = BG_FindItem( "slugs" );
+				ent->client->ps.ammo[WP_RAILGUN] -= 10;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Cells" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( ent->client->ps.ammo[WP_PLASMAGUN] >= 30 ) {
+				it = BG_FindItem( "cells" );
+				ent->client->ps.ammo[WP_PLASMAGUN] -= 30;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Bfg Ammo" ) == 0 ) {
+			if ( ( g_dmflags.integer & DF_INFINITE_AMMO ) || ( g_dmflags.integer & DF_FULLY_LOADED ) ) {
+				status = 6;
+			} else if ( !( g_dmflags.integer & DF_OLD_Q3_BFG ) ) {
+				if ( ent->client->ps.ammo[WP_BFG] >= 50 ) {
+					it = BG_FindItem( "bfg ammo" );
+					ent->client->ps.ammo[WP_BFG] -= 50;
+					status = 1;
+				}
+			} else if ( ent->client->ps.ammo[WP_BFG] >= 15 ) {
+				it = BG_FindItem( "bfg ammo" );
+				ent->client->ps.ammo[WP_BFG] -= 15;
+				status = 1;
+			} else {
+				status = 2;
+			}
+		}
+		if ( Q_stricmp( name, "Gauntlet" ) == 0 ) {
+			status = 4;
+		}
+		if ( Q_stricmp( name, "Machinegun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_MACHINEGUN ) ) {
+				if ( ent->client->ps.weapon == WP_MACHINEGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_MACHINEGUN] < 50 && ent->client->ps.ammo[WP_MACHINEGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "machinegun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_MACHINEGUN );
+					ent->client->ps.ammo[WP_MACHINEGUN] -= 50;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Shotgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_SHOTGUN ) ) {
+				if ( ent->client->ps.weapon == WP_SHOTGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_SHOTGUN] < 10 && ent->client->ps.ammo[WP_SHOTGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "shotgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_SHOTGUN );
+					ent->client->ps.ammo[WP_SHOTGUN] -= 10;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grenade Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRENADE_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_GRENADE_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_GRENADE_LAUNCHER] < 10 && ent->client->ps.ammo[WP_GRENADE_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "grenade launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRENADE_LAUNCHER );
+					ent->client->ps.ammo[WP_GRENADE_LAUNCHER] -= 10;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Rocket Launcher" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_ROCKET_LAUNCHER ) ) {
+				if ( ent->client->ps.weapon == WP_ROCKET_LAUNCHER ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_ROCKET_LAUNCHER] < 10 && ent->client->ps.ammo[WP_ROCKET_LAUNCHER] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "rocket launcher" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_ROCKET_LAUNCHER );
+					ent->client->ps.ammo[WP_ROCKET_LAUNCHER] -= 10;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Lightning Gun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_LIGHTNING ) ) {
+				if ( ent->client->ps.weapon == WP_LIGHTNING ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_LIGHTNING] < 100 && ent->client->ps.ammo[WP_LIGHTNING] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "lightning gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_LIGHTNING );
+					ent->client->ps.ammo[WP_LIGHTNING] -= 100;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Railgun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_RAILGUN ) ) {
+				if ( ent->client->ps.weapon == WP_RAILGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_RAILGUN] < 10 && ent->client->ps.ammo[WP_RAILGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "railgun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_RAILGUN );
+					ent->client->ps.ammo[WP_RAILGUN] -= 10;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Plasma Gun" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_PLASMAGUN ) ) {
+				if ( ent->client->ps.weapon == WP_PLASMAGUN ) {
+					status = 5;
+				} else if ( ent->client->ps.ammo[WP_PLASMAGUN] < 50 && ent->client->ps.ammo[WP_PLASMAGUN] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "plasma gun" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_PLASMAGUN );
+					ent->client->ps.ammo[WP_PLASMAGUN] -= 50;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "bfg" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_BFG ) ) {
+				if ( ent->client->ps.weapon == WP_BFG ) {
+					status = 5;
+				} else if ( !( g_dmflags.integer & DF_OLD_Q3_BFG ) ) {
+					if ( ent->client->ps.ammo[WP_BFG] < 25 && ent->client->ps.ammo[WP_BFG] >= 0 ) {
+						status = 2;
+					}
+				} else if ( ent->client->ps.ammo[WP_BFG] < 20 && ent->client->ps.ammo[WP_BFG] >= 0 ) {
+					status = 2;
+				} else {
+					it = BG_FindItem( "bfg" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_BFG );
+					if ( !( g_dmflags.integer & DF_OLD_Q3_BFG ) ) {
+						ent->client->ps.ammo[WP_BFG] -= 25;
+					} else {
+						ent->client->ps.ammo[WP_BFG] -= 20;
+					}
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+		if ( Q_stricmp( name, "Grappling Hook" ) == 0 ) {
+			if ( ent->client->ps.stats[STAT_WEAPONS] & ( 1 << WP_GRAPPLING_HOOK ) ) {
+				if ( ent->client->ps.weapon == WP_GRAPPLING_HOOK ) {
+					status = 5;
+				} else {
+					it = BG_FindItem( "Grappling Hook" );
+					ent->client->ps.stats[STAT_WEAPONS] &= ~( 1 << WP_GRAPPLING_HOOK );
+					ent->client->ps.ammo[WP_GRAPPLING_HOOK] = 0;
+					status = 1;
+				}
+			} else {
+				status = 3;
+			}
+		}
+	}
+
+	if ( status == 0 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Item not found: %s.\n\"", name ) );
+		return;
+	}
+	if ( status == 2 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Not enough ammo to drop %s.\n\"", name ) );
+		return;
+	}
+	if ( status == 3 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Out of item: %s.\n\"", name ) );
+		return;
+	}
+	if ( status == 4 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Item cannot be dropped.\n\"" ) );
+		return;
+	}
+	if ( status == 5 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Cannot drop current weapon.\n\"" ) );
+		return;
+	}
+	if ( status == 6 ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Cannot drop ammo if Infinite Ammo or Fully Loaded is set.\n\"" ) );
+		return;
+	}
+
+	VectorCopy( ent->s.apos.trBase, angles );
+	angles[PITCH] = 0;
+	AngleVectors( angles, velocity, NULL, NULL );
+	VectorScale( velocity, 150, velocity );
+	velocity[2] += 200 + crandom() * 50;
+
+	numDroppedItems++;
+	drop = LaunchItem( it, dest, velocity );
+	drop->isDropped = qtrue;
+	trap_SendServerCommand( ent - g_entities, va( "print \"Dropping %s\n\"", name ) );
+}
+
+/*
+=================
+G_PickRandomClass
+=================
+*/
+int G_PickRandomClass( int currentClass ) {
+	int tries = 0;
+	int newClass = 0;
+
+	{
+		newClass = (int)( random() * 5 + 1 );
+	}
+
+	if ( g_genflags.integer != 31 ) {
+retry:
+		if ( ( g_genflags.integer & GF_NO_EARTH ) && newClass == CLASS_EARTH ) {
+			newClass++;
+		}
+		if ( ( g_genflags.integer & GF_NO_DOOM ) && newClass == CLASS_DOOM ) {
+			newClass++;
+		}
+		if ( ( g_genflags.integer & GF_NO_SLIPGATE ) && newClass == CLASS_SLIPGATE ) {
+			newClass++;
+		}
+		if ( ( g_genflags.integer & GF_NO_STROGG ) && newClass == CLASS_STROGG ) {
+			newClass++;
+		}
+		if ( ( g_genflags.integer & GF_NO_ARENA ) && newClass == CLASS_ARENA ) {
+			newClass = CLASS_EARTH;
+			if ( tries < 5 ) {
+				tries++;
+				goto retry;
+			}
+		}
+		if ( newClass == currentClass ) {
+			if ( newClass == CLASS_ARENA ) {
+				newClass = CLASS_EARTH;
+			} else {
+				newClass++;
+			}
+			if ( tries < 5 ) {
+				tries++;
+				goto retry;
+			}
+		}
+	} else {
+		if ( newClass == currentClass ) {
+			if ( newClass == CLASS_ARENA ) {
+				newClass = CLASS_EARTH;
+			} else {
+				newClass++;
+			}
+		}
+	}
+
+	return newClass;
+}
+
+/*
+=================
+Cmd_Class_f
+=================
+*/
+void Cmd_Class_f( gentity_t *ent ) {
+	char	*name;
+	int		team = 0;
+
+	if ( ent->client->switchClassTime > level.time ) {
+		trap_SendServerCommand( ent - g_entities, "print \"May not switch classes more than once per 5 seconds.\n\"" );
+		return;
+	}
+
+	name = ConcatArgs( 1 );
+
+	if ( g_gametype.integer >= GT_TEAM && ( g_genflags.integer & GF_CLASS_TEAMS ) ) {
+		if ( Q_stricmp( name, g_redteam.string ) == 0 ) {
+			team = TEAM_RED;
+		} else if ( Q_stricmp( name, g_blueteam.string ) == 0 ) {
+			team = TEAM_BLUE;
+		} else {
+			trap_SendServerCommand( ent - g_entities, va( "print \"Please choose %s for red team or %s for blue team.\n\"", g_redteam.string, g_blueteam.string ) );
+			return;
+		}
+	}
+
+	if ( Q_stricmp( name, "earth" ) == 0 || name[0] == 'e' ) {
+		if ( g_genflags.integer == 31 && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_EARTH ) && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Earth Soldiers are not allowed on this server.\n\"" );
+			return;
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become an Earth Soldier when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become an Earth Soldier when you respawn.\n\"" );
+		}
+		ent->client->sess.nextClass = CLASS_EARTH;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+	} else if ( Q_stricmp( name, "doom" ) == 0 || name[0] == 'd' ) {
+		if ( g_genflags.integer == 31 && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_DOOM ) && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Doom Warriors are not allowed on this server.\n\"" );
+			return;
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a Doom Warrior when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a Doom Warrior when you respawn.\n\"" );
+		}
+		ent->client->sess.nextClass = CLASS_DOOM;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+	} else if ( Q_stricmp( name, "strogg" ) == 0 || ( name[0] == 's' && name[1] == 't' ) ) {
+		if ( g_genflags.integer == 31 && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_STROGG ) && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Strogg Troopers are not allowed on this server.\n\"" );
+			return;
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a Strogg Trooper when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a Strogg Trooper when you respawn.\n\"" );
+		}
+		ent->client->sess.nextClass = CLASS_STROGG;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+	} else if ( Q_stricmp( name, "slipgate" ) == 0 || ( name[0] == 's' && name[1] == 'l' ) ) {
+		if ( g_genflags.integer == 31 && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_SLIPGATE ) && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Slipgaters are not allowed on this server.\n\"" );
+			return;
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a Slipgater when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a Slipgater when you respawn.\n\"" );
+		}
+		ent->client->sess.nextClass = CLASS_SLIPGATE;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+	} else if ( Q_stricmp( name, "arena" ) == 0 || ( name[0] == 'a' && name[1] == 'r' ) ) {
+		if ( g_genflags.integer == 31 && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_ARENA ) && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Arena Gladiators are not allowed on this server.\n\"" );
+			return;
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become an Arena Gladiator when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become an Arena Gladiator when you respawn.\n\"" );
+		}
+		ent->client->sess.nextClass = CLASS_ARENA;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+	} else if ( Q_stricmp( name, "gladiator" ) == 0 ) {
+		if ( g_genflags.integer == 31 && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_ARENA ) && ( !( g_genflags.integer & GF_CLASS_TEAMS ) || g_gametype.integer < GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Arena Gladiators are not allowed on this server.\n\"" );
+			return;
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become an Arena Gladiator when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become an Arena Gladiator when you respawn.\n\"" );
+		}
+		ent->client->sess.nextClass = CLASS_ARENA;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+	} else if ( Q_stricmp( name, "random" ) == 0 || name[0] == 'r' ) {
+		int newClass;
+
+		if ( ( g_genflags.integer & GF_NO_RANDOM ) || ( ( g_genflags.integer & GF_CLASS_TEAMS ) && g_gametype.integer >= GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is not allowed on this server.\n\"" );
+			return;
+		}
+		if ( g_genflags.integer == 62 || g_genflags.integer == 61 || g_genflags.integer == 59 || g_genflags.integer == 55 || g_genflags.integer == 47 ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is not allowed on this server.\n\"" );
+			return;
+		}
+		if ( g_genflags.integer == 30 || g_genflags.integer == 29 || g_genflags.integer == 27 || g_genflags.integer == 23 || g_genflags.integer == 15 ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is not allowed on this server.\n\"" );
+			return;
+		}
+		newClass = G_PickRandomClass( ent->client->ps.stats[STAT_PLAYERCLASS] );
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		ent->client->sess.nextClass = newClass;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qtrue;
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Your class will be randomized when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"Your class is now randomized!\n\"" );
+		}
+	} else if ( Q_stricmp( name, "auto" ) == 0 || ( name[0] == 'a' && name[1] == 'u' ) ) {
+		int newClass;
+
+		if ( g_genflags.integer == 31 ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is required on this server.\n\"" );
+			return;
+		}
+		if ( ( g_genflags.integer & GF_NO_RANDOM ) || ( ( g_genflags.integer & GF_CLASS_TEAMS ) && g_gametype.integer >= GT_TEAM ) ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is not allowed on this server.\n\"" );
+			return;
+		}
+		if ( g_genflags.integer == 62 || g_genflags.integer == 61 || g_genflags.integer == 59 || g_genflags.integer == 55 || g_genflags.integer == 47 ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is not allowed on this server.\n\"" );
+			return;
+		}
+		if ( g_genflags.integer == 30 || g_genflags.integer == 29 || g_genflags.integer == 27 || g_genflags.integer == 23 || g_genflags.integer == 15 ) {
+			trap_SendServerCommand( ent - g_entities, "print \"Random class is not allowed on this server.\n\"" );
+			return;
+		}
+		newClass = G_PickRandomClass( ent->client->ps.stats[STAT_PLAYERCLASS] );
+		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+			StopFollowing( ent );
+		}
+		ent->client->sess.nextClass = newClass;
+		ent->client->switchClassTime = level.time + 5000;
+		ent->client->sess.randomClass = qfalse;
+		if ( ent->client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a random class when you enter the game.\n\"" );
+		} else {
+			trap_SendServerCommand( ent - g_entities, "print \"You will become a random class when you respawn.\n\"" );
+		}
+	} else {
+		switch ( ent->client->sess.playerClass ) {
+		case CLASS_EARTH:
+			if ( ent->client->sess.randomClass ) {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently an Earth Soldier.  Your class is randomized.\n\"" );
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently an Earth Soldier.\n\"" );
+			}
+			break;
+		case CLASS_DOOM:
+			if ( ent->client->sess.randomClass ) {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently a Doom Warrior.  Your class is randomized.\n\"" );
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently a Doom Warrior.\n\"" );
+			}
+			break;
+		case CLASS_SLIPGATE:
+			if ( ent->client->sess.randomClass ) {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently a Slipgater.  Your class is randomized.\n\"" );
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently a Slipgater.\n\"" );
+			}
+			break;
+		case CLASS_STROGG:
+			if ( ent->client->sess.randomClass ) {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently a Strogg Trooper.  Your class is randomized.\n\"" );
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently a Strogg Trooper.\n\"" );
+			}
+			break;
+		case CLASS_ARENA:
+			if ( ent->client->sess.randomClass ) {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently an Arena Gladiator.  Your class is randomized.\n\"" );
+			} else {
+				trap_SendServerCommand( ent - g_entities, "print \"You are currently an Arena Gladiator.\n\"" );
+			}
+			break;
+		case CLASS_NONE:
+			trap_SendServerCommand( ent - g_entities, "print \"You have not yet chosen a class.\n\"" );
+			break;
+		}
+		ent->client->switchClassTime = level.time + 5000;
+		return;
+	}
+
+	if ( g_gametype.integer == GT_FFA || g_gametype.integer == GT_TOURNAMENT ) {
+		if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR &&
+			 ent->client->sess.spectatorState != SPECTATOR_SCOREBOARD &&
+			 ent->client->sess.nextClass ) {
+			Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "free", 64 );
+			bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+		}
+	}
+
+	if ( g_gametype.integer >= GT_TEAM && ( g_genflags.integer & GF_CLASS_TEAMS ) ) {
+		if ( ent->client->sess.spectatorState != SPECTATOR_SCOREBOARD &&
+			 ent->client->sess.nextClass ) {
+			switch ( team ) {
+			case TEAM_RED:
+				Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "red", 64 );
+				break;
+			case TEAM_BLUE:
+				Q_strncpyz( bg_events[ent->client->ps.clientNum].teamSwitchName, "blue", 64 );
+				break;
+			}
+			if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
+				SetTeam( ent, "spectator" );
+			}
+			bg_events[ent->client->ps.clientNum].teamSwitchTime = level.time + 3500;
+		}
+	}
+}
+
+/*
+=================
+Cmd_Hook_f
+=================
+*/
+void Cmd_Hook_f( gentity_t *ent, int clientNum, int state ) {
+	if ( g_dmflags.integer & DF_OFFHAND_GRAPPLE ) {
+		ent->client->hookFire = state;
+	}
+}
+
+/*
+=================
 ClientCommand
 =================
 */
@@ -1611,6 +3772,8 @@ void ClientCommand( int clientNum ) {
 		Cmd_Noclip_f (ent);
 	else if (Q_stricmp (cmd, "kill") == 0)
 		Cmd_Kill_f (ent);
+	else if (Q_stricmp (cmd, "gib") == 0)
+		Cmd_Gib_f (ent);
 	else if (Q_stricmp (cmd, "teamtask") == 0)
 		Cmd_TeamTask_f (ent);
 	else if (Q_stricmp (cmd, "levelshot") == 0)
@@ -1637,6 +3800,20 @@ void ClientCommand( int clientNum ) {
 		Cmd_GameCommand_f( ent );
 	else if (Q_stricmp (cmd, "setviewpos") == 0)
 		Cmd_SetViewpos_f( ent );
+	else if (Q_stricmp (cmd, "class") == 0)
+		Cmd_Class_f( ent );
+	else if (Q_stricmp (cmd, "maplist") == 0)
+		Cmd_MapList_f();
+	else if (Q_stricmp (cmd, "idkfa") == 0)
+		Cmd_IDKFA_f( ent );
+	else if (Q_stricmp (cmd, "drop") == 0)
+		Cmd_Drop_f( ent );
+	else if (Q_stricmp (cmd, "hooktoggle") == 0)
+		Cmd_Hook_f( ent, clientNum, !ent->client->hookFire );
+	else if (Q_stricmp (cmd, "hookon") == 0)
+		Cmd_Hook_f( ent, clientNum, 1 );
+	else if (Q_stricmp (cmd, "hookoff") == 0)
+		Cmd_Hook_f( ent, clientNum, 0 );
 	else if (Q_stricmp (cmd, "stats") == 0)
 		Cmd_Stats_f( ent );
 	else

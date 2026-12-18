@@ -55,7 +55,7 @@ void G_WriteClientSessionData( gclient_t *client ) {
 		client->sess.playerClass,
 		client->sess.nextClass,
 		client->sess.randomClass,
-		client->sess.sessReserved3,
+		client->sess.dedicatedSpectator,
 		client->sess.resetMatch
 		);
 
@@ -94,7 +94,7 @@ void G_ReadSessionData( gclient_t *client ) {
 		&client->sess.playerClass,
 		&client->sess.nextClass,
 		&client->sess.randomClass,
-		&client->sess.sessReserved3,
+		&client->sess.dedicatedSpectator,
 		&client->sess.resetMatch
 		);
 
@@ -209,6 +209,7 @@ G_InitWorldSession
 void G_InitWorldSession( void ) {
 	char	s[MAX_STRING_CHARS];
 	int			gt;
+	int			unused;
 
 	trap_Cvar_VariableStringBuffer( "session", s, sizeof(s) );
 	gt = atoi( s );

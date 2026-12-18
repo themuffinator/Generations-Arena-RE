@@ -594,12 +594,10 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 	}
 
 	for ( i = 0; i < 3; i++ ) {
-		if ( ent->r.currentOrigin[i] < level.mapMins[i] ) {
+		if ( ent->r.currentOrigin[i] < level.mapMins[i] )
 			level.mapMins[i] = ent->r.currentOrigin[i];
-		}
-		if ( ent->r.currentOrigin[i] > level.mapMaxs[i] ) {
+		if ( ent->r.currentOrigin[i] > level.mapMaxs[i] )
 			level.mapMaxs[i] = ent->r.currentOrigin[i];
-		}
 	}
 }
 

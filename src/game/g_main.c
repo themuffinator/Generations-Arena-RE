@@ -37,6 +37,7 @@ typedef struct {
 
 gentity_t		g_entities[MAX_GENTITIES];
 gclient_t		g_clients[MAX_CLIENTS];
+int				numDroppedItems;
 
 vmCvar_t	g_gametype;
 vmCvar_t	g_dmflags;
@@ -503,6 +504,7 @@ void G_LoadMapList( int gametype, qboolean readSession ) {
 	int				len;
 	char			buffer[20000];
 	char			*p, *token;
+	int				unused1, unused2;
 
 	if ( gametype == GT_FFA ) {
 		strcpy( filename, g_ffaMapList.string );
@@ -687,6 +689,7 @@ void G_NextMap( void ) {
 	char	cmd[64];
 	int		i, j;
 	int		found, playedCount;
+	int		unused;
 
 	trap_GetServerinfo( serverinfo, sizeof(serverinfo) );
 	Q_strncpyz( mapname, Info_ValueForKey( serverinfo, "mapname" ), sizeof(mapname) );
@@ -2225,11 +2228,11 @@ int start, end;
 			continue;
 		}
 
-		if ( ent->s.eType == ET_GENERICMISSILE1 ) {
+		if ( ent->s.eType == ET_VENGEANCEMISSILE ) {
 			G_RunGenericMissile( ent );
 		}
 
-		if ( ent->s.eType == ET_VENGEANCEMISSILE ) {
+		if ( ent->s.eType == ET_GENERICMISSILE1 ) {
 			G_RunVengeanceMissile( ent );
 		}
 

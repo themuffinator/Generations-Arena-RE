@@ -1527,7 +1527,7 @@ void BotMatch_WhereAreYou(bot_state_t *bs, bot_match_t *match) {
 		"BFG10K",
 		"Quad Damage",
 		"Regeneration",
-		"Battle Suit",
+		"Invulnerability",
 		"Speed",
 		"Invisibility",
 		"Flight",

@@ -286,7 +286,7 @@ typedef struct {
 	int			playerClass;		// +648: active player class (CLASS_*)
 	int			nextClass;			// +652: pending class on respawn
 	qboolean	randomClass;		// +656: randomize class each spawn
-	int			sessReserved3;		// +660
+	qboolean	dedicatedSpectator;	// +660: dedicated spectator mode ("team d")
 	qboolean	resetMatch;			// +664: tournament matchlimit reached
 	int			sessStats[39];		// +668..+823 (156 bytes, total sizeof = 204)
 } clientSession_t;
@@ -614,15 +614,39 @@ void G_RunDoomMissile( gentity_t *ent );
 void G_RunStroggMissile( gentity_t *ent );
 void G_RunVengeanceMissile( gentity_t *ent );
 void G_RunGenericMissile( gentity_t *ent );
+void G_ExplodeEarthMissile( gentity_t *ent );
+void G_ExplodeStroggMissile( gentity_t *ent );
 
-gentity_t *fire_blaster (gentity_t *self, vec3_t start, vec3_t aimdir);
+gentity_t *fire_earthflame (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_earthshooterflame (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_mortar (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_earthrifle (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_earthhandgrenade (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_earthblownshrapnelgrenade (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_shrapnel (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_doomrocket (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_doomplasma (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_bfg9000 (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_nail (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_supernail (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_slipgategrenade (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_slipgaterocket (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_blaster (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_hyperblaster (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_strogggrenade (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_stroggrocket (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_bfg10k (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_strogghandgrenade (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_stroggblownhandgrenade (gentity_t *self, vec3_t start, vec3_t dir);
 gentity_t *fire_plasma (gentity_t *self, vec3_t start, vec3_t aimdir);
 gentity_t *fire_grenade (gentity_t *self, vec3_t start, vec3_t aimdir);
 gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir);
 gentity_t *fire_bfg (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_newbfg (gentity_t *self, vec3_t start, vec3_t dir);
 gentity_t *fire_grapple (gentity_t *self, vec3_t start, vec3_t dir);
+gentity_t *fire_vengeance (gentity_t *self, vec3_t start, vec3_t dir, gentity_t *target);
+gentity_t *fire_lavaball (gentity_t *self, vec3_t start, vec3_t dir);
 #ifdef MISSIONPACK
-gentity_t *fire_nail( gentity_t *self, vec3_t start, vec3_t forward, vec3_t right, vec3_t up );
 gentity_t *fire_prox( gentity_t *self, vec3_t start, vec3_t aimdir );
 #endif
 
@@ -804,14 +828,12 @@ void G_BreakGlass( gentity_t *ent, vec3_t point, int mod );
 void G_ExplodeBarrel( gentity_t *ent, vec3_t point, int mod, vec3_t dir );
 void G_IgnitePlayer( gentity_t *attacker, gentity_t *targ );
 void Vengeance_SkullSpawner( gentity_t *ent );
-void G_EarthHandGrenadeExplode( gentity_t *ent );
-void G_StroggHandGrenadeExplode( gentity_t *ent );
+void DoomBFG_FireFlash( gentity_t *ent, vec3_t dir );
 int G_SlipgateSplashKnockback( int damage, int quad );
 void TossClientPersistantPowerups( gentity_t *ent );
 qboolean G_IsMissile( int eType );
 void G_CheckGround( gentity_t *ent );
 void G_CrushMissile( gentity_t *ent );
-extern int numDroppedItems;
 
 // ai_main.c
 #define MAX_FILEPATH			144
@@ -853,21 +875,6 @@ extern	vmCvar_t	g_fraglimit;
 extern	vmCvar_t	g_timelimit;
 extern	vmCvar_t	g_capturelimit;
 extern	vmCvar_t	g_matchlimit;
-extern	vmCvar_t	g_genflags;
-extern	vmCvar_t	g_hookpull;
-extern	vmCvar_t	g_hookthrow;
-extern	vmCvar_t	g_hookdamage;
-extern	vmCvar_t	g_botsOff;
-extern	vmCvar_t	g_noweapons;
-extern	vmCvar_t	g_mapsort;
-extern	vmCvar_t	g_useMapLists;
-extern	vmCvar_t	g_ffaMapList;
-extern	vmCvar_t	g_tourneyMapList;
-extern	vmCvar_t	g_teamdmMapList;
-extern	vmCvar_t	g_ctfMapList;
-extern	vmCvar_t	g_spawnprotect;
-extern	vmCvar_t	g_invulnFactor;
-extern	vmCvar_t	g_invulnSplashFactor;
 extern	vmCvar_t	g_friendlyFire;
 extern	vmCvar_t	g_password;
 extern	vmCvar_t	g_needpass;
@@ -903,6 +910,22 @@ extern	vmCvar_t	g_smoothClients;
 extern	vmCvar_t	pmove_fixed;
 extern	vmCvar_t	pmove_msec;
 extern	vmCvar_t	g_rankings;
+extern	vmCvar_t	g_genflags;
+extern	vmCvar_t	g_hookpull;
+extern	vmCvar_t	g_hookthrow;
+extern	vmCvar_t	g_hookdamage;
+extern	vmCvar_t	g_botsOff;
+extern	vmCvar_t	g_noweapons;
+extern	vmCvar_t	g_mapsort;
+extern	vmCvar_t	g_useMapLists;
+extern	vmCvar_t	g_ffaMapList;
+extern	vmCvar_t	g_tourneyMapList;
+extern	vmCvar_t	g_ctfMapList;
+extern	vmCvar_t	g_teamdmMapList;
+extern	vmCvar_t	g_spawnprotect;
+extern	vmCvar_t	g_invulnFactor;
+extern	vmCvar_t	g_invulnSplashFactor;
+extern	int			numDroppedItems;
 extern	vmCvar_t	g_enableDust;
 extern	vmCvar_t	g_enableBreath;
 extern	vmCvar_t	g_singlePlayer;

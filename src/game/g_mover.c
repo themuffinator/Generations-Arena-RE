@@ -135,6 +135,7 @@ qboolean	G_TryPushingEntity( gentity_t *check, gentity_t *pusher, vec3_t move, v
 	vec3_t		matrix[3], transpose[3];
 	vec3_t		org, org2, move2;
 	gentity_t	*block;
+	vec3_t		unused;
 
 	// EF_MOVER_STOP will just stop when contacting another entity
 	// instead of pushing it, but entities can still ride on top of it
@@ -1029,7 +1030,7 @@ void SP_func_door (gentity_t *ent) {
 	ent->sound1to2 = ent->sound2to1 = G_SoundIndex("sound/movers/doors/dr1_strt.wav");
 	ent->soundPos1 = ent->soundPos2 = G_SoundIndex("sound/movers/doors/dr1_end.wav");
 
-	ent->blocked = Blocked_Door;
+	ent->blocked = Blocked_Plat;
 
 	// default speed of 400
 	if (!ent->speed)

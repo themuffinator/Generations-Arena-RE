@@ -2342,8 +2342,10 @@ static void PM_WeaponDoom( void ) {
 	// start the animation even if out of ammo
 	if ( pm->ps->weapon == WP_GAUNTLET ) {
 		PM_StartTorsoAnim( TORSO_ATTACK2 );
-	} else if ( pm->ps->weaponstate != WEAPON_COOLDOWN && pm->ps->weapon != WP_LIGHTNING && pm->ps->weapon != WP_PLASMAGUN ) {
-		PM_StartTorsoAnim( TORSO_ATTACK );
+	} else {
+		if ( pm->ps->weaponstate != WEAPON_COOLDOWN && pm->ps->weapon != WP_LIGHTNING && pm->ps->weapon != WP_PLASMAGUN ) {
+			PM_StartTorsoAnim( TORSO_ATTACK );
+		}
 	}
 
 	if ( pm->ps->weaponstate != WEAPON_COOLDOWN ) {

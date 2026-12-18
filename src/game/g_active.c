@@ -483,9 +483,8 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 	client->timeResidual += msec;
 
 	if ( client->ps.powerups[PW_BURNING] ) {
-		if ( client->burnResidual <= 0 ) {
+		if ( client->burnResidual <= 0 )
 			client->burnResidual += 2001;
-		}
 		client->burnResidual += msec;
 		if ( client->burnResidual >= 2000 ) {
 			client->burnResidual -= 2000;
@@ -498,8 +497,10 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 	while ( client->timeResidual >= 1000 ) {
 		client->timeResidual -= 1000;
 
-		if ( client->ps.stats[STAT_PLAYERCLASS] == CLASS_KEEN && client->ps.ammo[WP_BFG] < 5 ) {
-			client->ps.ammo[WP_BFG]++;
+		if ( client->ps.stats[STAT_PLAYERCLASS] == CLASS_KEEN ) {
+			if ( client->ps.ammo[WP_BFG] < 5 ) {
+				client->ps.ammo[WP_BFG]++;
+			}
 		}
 
 		if ( client->ps.powerups[PW_BURNING] ) {
@@ -576,8 +577,12 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 			}
 		} else {
 			// count down health when over max
-			if ( client->sess.playerClass != CLASS_DOOM && !client->ps.powerups[PW_AUTODOC] && ent->health > client->ps.stats[STAT_MAX_HEALTH] ) {
-				ent->health--;
+			if ( client->sess.playerClass != CLASS_DOOM ) {
+				if ( !client->ps.powerups[PW_AUTODOC] ) {
+					if ( ent->health > client->ps.stats[STAT_MAX_HEALTH] ) {
+						ent->health--;
+					}
+				}
 			}
 		}
 
@@ -937,6 +942,7 @@ void ClientThink_real( gentity_t *ent ) {
 	int			oldEventSequence;
 	int			msec;
 	usercmd_t	*ucmd;
+	int			unused1, unused2;
 
 	client = ent->client;
 
@@ -1263,9 +1269,10 @@ void ClientThink_real( gentity_t *ent ) {
 	if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
 		// wait for the attack button to be pressed
 		if ( level.time > client->respawnTime ) {
-			if ( ( g_dmflags.integer & DF_FORCE_RESPAWN ) && !( client->ps.eFlags & EF_KAMIKAZE ) &&
-				( level.time - client->respawnTime ) > 1700 ) {
-				respawn( ent );
+			if ( ( g_dmflags.integer & DF_FORCE_RESPAWN ) && !( client->ps.eFlags & EF_KAMIKAZE ) ) {
+				if ( ( level.time - client->respawnTime ) > 1700 ) {
+					respawn( ent );
+				}
 			}
 			// forcerespawn is to prevent users from waiting out powerups
 			if ( g_forcerespawn.integer > 0 && 
@@ -1355,7 +1362,7 @@ void SpectatorClientEndFrame( gentity_t *ent ) {
 			} else {
 				// drop them to free spectators unless they are dedicated camera followers
 				if ( ent->client->sess.spectatorClient >= 0 ) {
-					if ( ent->client->sess.sessReserved3 ) {
+					if ( ent->client->sess.dedicatedSpectator ) {
 						ent->client->sess.spectatorState = SPECTATOR_SCOREBOARD;
 					} else {
 						ent->client->sess.spectatorState = SPECTATOR_FREE;

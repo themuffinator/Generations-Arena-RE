@@ -690,9 +690,8 @@ gentity_t *findradius( gentity_t *from, vec3_t org, float rad ) {
 		if ( !from->inuse ) {
 			continue;
 		}
-		for ( j = 0; j < 3; j++ ) {
+		for ( j = 0; j < 3; j++ )
 			eorg[j] = org[j] - ( from->r.currentOrigin[j] + ( from->r.mins[j] + from->r.maxs[j] ) * 0.5f );
-		}
 		if ( VectorLength( eorg ) > rad ) {
 			continue;
 		}

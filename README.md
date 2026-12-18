@@ -2,16 +2,16 @@
 
 Accurate reverse engineering and source code reconstruction of **Generations Arena v0.99f** (by Wirehead Studios) for Quake III Arena, rooted in the official **id Software Quake III Arena 1.32b** game source code and validated directly against the retail QVM binaries (`qagame.qvm`, `cgame.qvm`, `ui.qvm`).
 
-## Reconstruction Status (Round 4 — 30/33 `qagame` TUs 100% Verified + `ui.qvm` 100% Bit-Exact)
+## Reconstruction Status (Round 5 — `qagame.qvm` & `ui.qvm` Both 100.00% Bit-for-Bit SHA-256 Identical)
 
-Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVMs compile cleanly via `lcc` + `q3asm` (zero warnings in `qagame`). Round 4 reconstructed retail struct layouts (`gentity_t = 8,012 B`, `gclient_t = 980 B`, `pmove_t = 236 B`) and brought **30 of 33 `qagame` translation units (905/905 functions, plus 2 helpers in `g_weapon.c`)** to 100% opcode and operand verification — clearing **all structural `qagame` parity gaps** (`spawns[]=93/93`, `cvars=66/66`, `items=44/44`) while preserving **`ui.qvm` 100.00% bit-for-bit SHA-256 identity** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`) against retail **Generations Arena v0.99f**:
+Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVMs compile cleanly via `lcc` + `q3asm` (zero warnings in `qagame`). Round 5 completed all remaining `qagame` translation units (`g_cmds.c`, `g_missile.c`, `g_weapon.c`) and closed every remaining `.code`, `.data`, `.lit`, and stack-frame delta — achieving **100.00% bit-for-bit SHA-256 identity** for **`qagame.qvm`** (`cb0a5aaa451712f05c334187c6c8c6f70c9de16e76445b6afa1c497d43b2f390`, 792,444 B, 1,093/1,093 functions, 250,106/250,106 instructions) alongside **`ui.qvm`** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`, 300,372 B, 620/620 functions) against retail **Generations Arena v0.99f**:
 
-| Module | Retail QVM (v0.99f) | Built QVM (R4) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
+| Module | Retail QVM (v0.99f) | Built QVM (R5) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
 | --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | 635,676 B | 197,658 / 250,106 (**79.03%**) | 987 / 1,093 | **66 / 66 (0 diffs)** | **44 / 44 (76 B)** | 1,677 / 1,808 (**92.75%**) |
+| `qagame` | 792,444 B | **792,444 B** | **250,106 / 250,106 (100.00%)** | **1,093 / 1,093** | **66 / 66 (0 diffs)** | **44 / 44 (76 B)** | **1,808 / 1,808 (100.00%)** |
 | `cgame` | 850,924 B | 540,432 B | 164,753 / 260,740 (63.19%) | 904 / 1,039 | 101 / 141 (43 diffs) | **44 / 44 (76 B)** | 1,549 / 2,460 (62.97%) |
 | `ui` | 300,372 B | **300,372 B** | **87,401 / 87,401 (100.00%)** | **620 / 620** | **110 / 110 (0 diffs)** | **44 / 44 (76 B)** | **1,343 / 1,343 (100.00%)** |
-| **Total** | **1,943,740 B** | **1,476,480 B** | **449,812 / 598,247 (75.19%)** | **2,511 / 2,752** | **277 / 317 (43 diffs)** | **44/44 (76 B) × 3** | **4,569 / 5,611 (81.43%)** |
+| **Total** | **1,943,740 B** | **1,633,248 B** | **502,260 / 598,247 (83.96%)** | **2,617 / 2,752** | **277 / 317 (43 diffs)** | **44/44 (76 B) × 3** | **4,700 / 5,611 (83.76%)** |
 
 See [docs/README.md](docs/README.md), [docs/project_status.md](docs/project_status.md), [docs/architecture_overview.md](docs/architecture_overview.md), and [docs/retail_divergence_backlog.md](docs/retail_divergence_backlog.md) for the complete evidence inventory and reconstruction plan.
 

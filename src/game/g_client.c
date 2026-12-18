@@ -239,35 +239,35 @@ Chooses a player start, deathmatch start, etc
 ============
 */
 gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles ) {
-	gentity_t	*spot;
-	gentity_t	*nearestSpot;
-
 	if ( g_dmflags.integer & DF_SPAWN_FARTHEST ) {
 		return SelectRandomFurthestSpawnPoint( avoidPoint, origin, angles );
-	}
+	} else {
+		gentity_t	*spot;
+		gentity_t	*nearestSpot;
 
-	nearestSpot = SelectNearestDeathmatchSpawnPoint( avoidPoint );
+		nearestSpot = SelectNearestDeathmatchSpawnPoint( avoidPoint );
 
-	spot = SelectRandomDeathmatchSpawnPoint ( );
-	if ( spot == nearestSpot ) {
-		// roll again if it would be real close to point of death
 		spot = SelectRandomDeathmatchSpawnPoint ( );
 		if ( spot == nearestSpot ) {
-			// last try
+			// roll again if it would be real close to point of death
 			spot = SelectRandomDeathmatchSpawnPoint ( );
-		}		
+			if ( spot == nearestSpot ) {
+				// last try
+				spot = SelectRandomDeathmatchSpawnPoint ( );
+			}
+		}
+
+		// find a single player start spot
+		if (!spot) {
+			G_Error( "Couldn't find a spawn point" );
+		}
+
+		VectorCopy (spot->s.origin, origin);
+		origin[2] += 9;
+		VectorCopy (spot->s.angles, angles);
+
+		return spot;
 	}
-
-	// find a single player start spot
-	if (!spot) {
-		G_Error( "Couldn't find a spawn point" );
-	}
-
-	VectorCopy (spot->s.origin, origin);
-	origin[2] += 9;
-	VectorCopy (spot->s.angles, angles);
-
-	return spot;
 }
 
 /*
@@ -700,7 +700,7 @@ if desired.
 */
 void ClientUserinfoChanged( int clientNum ) {
 	gentity_t *ent;
-	int		teamTask, teamLeader, team, health, pclass;
+	int		teamTask, teamLeader, team, health;
 	char	*s;
 	char	model[MAX_QPATH];
 	char	headModel[MAX_QPATH];
@@ -708,9 +708,11 @@ void ClientUserinfoChanged( int clientNum ) {
 	gclient_t	*client;
 	char	c1[MAX_INFO_STRING];
 	char	c2[MAX_INFO_STRING];
+	int		pclass;
 	char	redTeam[MAX_INFO_STRING];
 	char	blueTeam[MAX_INFO_STRING];
 	char	userinfo[MAX_INFO_STRING];
+	int		unused;
 
 	ent = g_entities + clientNum;
 	client = ent->client;
@@ -1661,13 +1663,13 @@ G_SpawnTechs
 ===========
 */
 void G_SpawnTechs( void ) {
-	gitem_t		*timeaccel, *disruptor, *amplifier, *autodoc;
+	gitem_t		*techs[5];
 	gentity_t	*t_ent, *a_ent, *d_ent, *ad_ent;
 
-	timeaccel = BG_FindItemForPowerup( PW_TIMEACCEL );
-	disruptor = BG_FindItemForPowerup( PW_DISRUPTOR );
-	amplifier = BG_FindItemForPowerup( PW_AMPLIFIER );
-	autodoc = BG_FindItemForPowerup( PW_AUTODOC );
+	techs[0] = BG_FindItemForPowerup( PW_TIMEACCEL );
+	techs[1] = BG_FindItemForPowerup( PW_DISRUPTOR );
+	techs[2] = BG_FindItemForPowerup( PW_AMPLIFIER );
+	techs[3] = BG_FindItemForPowerup( PW_AUTODOC );
 
 	t_ent = G_Spawn();
 	d_ent = G_Spawn();
@@ -1675,101 +1677,38 @@ void G_SpawnTechs( void ) {
 	a_ent = G_Spawn();
 
 	if ( G_FindRandomPoint( t_ent ) ) {
-		t_ent->classname = timeaccel->classname;
-		G_SpawnItem( t_ent, timeaccel );
+		t_ent->classname = techs[0]->classname;
+		G_SpawnItem( t_ent, techs[0] );
 		FinishSpawningItem( t_ent );
 		t_ent->think = TechRespawnThink;
 		t_ent->nextthink = level.time + 30000 + crandom() * 5000;
 	}
 
 	if ( G_FindRandomPoint( d_ent ) ) {
-		d_ent->classname = disruptor->classname;
-		G_SpawnItem( d_ent, disruptor );
+		d_ent->classname = techs[1]->classname;
+		G_SpawnItem( d_ent, techs[1] );
 		FinishSpawningItem( d_ent );
 		d_ent->think = TechRespawnThink;
 		d_ent->nextthink = level.time + 30000 + crandom() * 5000;
 	}
 
 	if ( G_FindRandomPoint( ad_ent ) ) {
-		ad_ent->classname = amplifier->classname;
-		G_SpawnItem( ad_ent, amplifier );
+		ad_ent->classname = techs[2]->classname;
+		G_SpawnItem( ad_ent, techs[2] );
 		FinishSpawningItem( ad_ent );
 		ad_ent->think = TechRespawnThink;
 		ad_ent->nextthink = level.time + 30000 + crandom() * 5000;
 	}
 
 	if ( G_FindRandomPoint( a_ent ) ) {
-		a_ent->classname = autodoc->classname;
-		G_SpawnItem( a_ent, autodoc );
+		a_ent->classname = techs[3]->classname;
+		G_SpawnItem( a_ent, techs[3] );
 		FinishSpawningItem( a_ent );
 		a_ent->think = TechRespawnThink;
 		a_ent->nextthink = level.time + 30000 + crandom() * 5000;
 	}
 }
 
-/*
-==================
-DeathmatchScoreboardMessage
-==================
-*/
-void DeathmatchScoreboardMessage( gentity_t *ent ) {
-	char		entry[1024];
-	char		string[1400];
-	int			stringlength;
-	int			i, j;
-	gclient_t	*cl;
-	int			numSorted, scoreFlags, accuracy, perfect;
-
-	// send the latest information on all clients
-	string[0] = 0;
-	stringlength = 0;
-	scoreFlags = 0;
-
-	numSorted = level.numConnectedClients;
-	
-	for (i=0 ; i < numSorted ; i++) {
-		int		ping;
-
-		cl = &level.clients[level.sortedClients[i]];
-
-		if ( cl->pers.connected == CON_CONNECTING ) {
-			ping = -1;
-		} else {
-			ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
-		}
-
-		if( cl->accuracy_shots ) {
-			accuracy = cl->accuracy_hits * 100 / cl->accuracy_shots;
-		}
-		else {
-			accuracy = 0;
-		}
-		perfect = ( cl->ps.persistant[PERS_RANK] == 0 && cl->ps.persistant[PERS_KILLED] == 0 ) ? 1 : 0;
-
-		Com_sprintf (entry, sizeof(entry),
-			" %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i", level.sortedClients[i],
-			cl->ps.persistant[PERS_SCORE], ping, (level.time - cl->pers.enterTime)/60000,
-			scoreFlags, g_entities[level.sortedClients[i]].s.powerups, accuracy, 
-			cl->ps.persistant[PERS_IMPRESSIVE_COUNT],
-			cl->ps.persistant[PERS_EXCELLENT_COUNT],
-			cl->ps.persistant[PERS_GAUNTLET_FRAG_COUNT], 
-			cl->ps.persistant[PERS_DEFEND_COUNT], 
-			cl->ps.persistant[PERS_ASSIST_COUNT], 
-			perfect,
-			cl->ps.persistant[PERS_CAPTURES],
-			cl->sess.wins,
-			cl->sess.losses);
-		j = strlen(entry);
-		if (stringlength + j > 1024)
-			break;
-		strcpy (string + stringlength, entry);
-		stringlength += j;
-	}
-
-	trap_SendServerCommand( ent-g_entities, va("scores %i %i %i%s", i, 
-		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE],
-		string ) );
-}
 
 
 
