@@ -52,9 +52,6 @@ void CG_CheckAmmo( void ) {
 		case WP_GRENADE_LAUNCHER:
 		case WP_RAILGUN:
 		case WP_SHOTGUN:
-#ifdef MISSIONPACK
-		case WP_PROX_LAUNCHER:
-#endif
 			total += cg.snap->ps.ammo[i] * 1000;
 			break;
 		default:
@@ -189,6 +186,8 @@ A respawn happened this snapshot
 ================
 */
 void CG_Respawn( void ) {
+	clientInfo_t	*ci;
+
 	// no error decay on player movement
 	cg.thisFrameTeleport = qtrue;
 
@@ -197,6 +196,9 @@ void CG_Respawn( void ) {
 
 	// select the weapon the server says we are using
 	cg.weaponSelect = cg.snap->ps.weapon;
+
+	trap_Cvar_Set( "tempac", "none" );
+	ci = &cgs.clientinfo[ cg.snap->ps.clientNum ];
 }
 
 extern char *eventnames[];
@@ -307,26 +309,9 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 	if ( ps->persistant[PERS_HITS] > ops->persistant[PERS_HITS] ) {
 		armor  = ps->persistant[PERS_ATTACKEE_ARMOR] & 0xff;
 		health = ps->persistant[PERS_ATTACKEE_ARMOR] >> 8;
-#ifdef MISSIONPACK
-		if (armor > 50 ) {
-			trap_S_StartLocalSound( cgs.media.hitSoundHighArmor, CHAN_LOCAL_SOUND );
-		} else if (armor || health > 100) {
-			trap_S_StartLocalSound( cgs.media.hitSoundLowArmor, CHAN_LOCAL_SOUND );
-		} else {
-			trap_S_StartLocalSound( cgs.media.hitSound, CHAN_LOCAL_SOUND );
-		}
-#else
 		trap_S_StartLocalSound( cgs.media.hitSound, CHAN_LOCAL_SOUND );
-#endif
 	} else if ( ps->persistant[PERS_HITS] < ops->persistant[PERS_HITS] ) {
 		trap_S_StartLocalSound( cgs.media.hitTeamSound, CHAN_LOCAL_SOUND );
-	}
-
-	// health changes of more than -1 should make pain sounds
-	if ( ps->stats[STAT_HEALTH] < ops->stats[STAT_HEALTH] - 1 ) {
-		if ( ps->stats[STAT_HEALTH] > 0 ) {
-			CG_PainEvent( &cg.predictedPlayerEntity, ps->stats[STAT_HEALTH] );
-		}
 	}
 
 
@@ -338,59 +323,101 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 	// reward sounds
 	reward = qfalse;
 	if (ps->persistant[PERS_CAPTURES] != ops->persistant[PERS_CAPTURES]) {
-		pushReward(cgs.media.captureAwardSound, cgs.media.medalCapture, ps->persistant[PERS_CAPTURES]);
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
+			pushReward(cgs.media.captureAwardSound, cgs.media.medalCapture, ps->persistant[PERS_CAPTURES]);
+			break;
+		case 1:
+			pushReward(cgs.media.captureAwardSoundM, cgs.media.medalCapture, ps->persistant[PERS_CAPTURES]);
+			break;
+		case 2:
+			pushReward(cgs.media.captureAwardSoundF, cgs.media.medalCapture, ps->persistant[PERS_CAPTURES]);
+			break;
+		}
 		reward = qtrue;
 		//Com_Printf("capture\n");
 	}
 	if (ps->persistant[PERS_IMPRESSIVE_COUNT] != ops->persistant[PERS_IMPRESSIVE_COUNT]) {
-#ifdef MISSIONPACK
-		if (ps->persistant[PERS_IMPRESSIVE_COUNT] == 1) {
-			sfx = cgs.media.firstImpressiveSound;
-		} else {
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
 			sfx = cgs.media.impressiveSound;
+			break;
+		case 1:
+			sfx = cgs.media.impressiveSoundM;
+			break;
+		case 2:
+			sfx = cgs.media.impressiveSoundF;
+			break;
 		}
-#else
-		sfx = cgs.media.impressiveSound;
-#endif
 		pushReward(sfx, cgs.media.medalImpressive, ps->persistant[PERS_IMPRESSIVE_COUNT]);
 		reward = qtrue;
 		//Com_Printf("impressive\n");
 	}
 	if (ps->persistant[PERS_EXCELLENT_COUNT] != ops->persistant[PERS_EXCELLENT_COUNT]) {
-#ifdef MISSIONPACK
-		if (ps->persistant[PERS_EXCELLENT_COUNT] == 1) {
-			sfx = cgs.media.firstExcellentSound;
-		} else {
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
 			sfx = cgs.media.excellentSound;
+			break;
+		case 1:
+			sfx = cgs.media.excellentSoundM;
+			break;
+		case 2:
+			sfx = cgs.media.excellentSoundF;
+			break;
 		}
-#else
-		sfx = cgs.media.excellentSound;
-#endif
 		pushReward(sfx, cgs.media.medalExcellent, ps->persistant[PERS_EXCELLENT_COUNT]);
 		reward = qtrue;
 		//Com_Printf("excellent\n");
 	}
 	if (ps->persistant[PERS_GAUNTLET_FRAG_COUNT] != ops->persistant[PERS_GAUNTLET_FRAG_COUNT]) {
-#ifdef MISSIONPACK
-		if (ops->persistant[PERS_GAUNTLET_FRAG_COUNT] == 1) {
-			sfx = cgs.media.firstHumiliationSound;
-		} else {
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
 			sfx = cgs.media.humiliationSound;
+			break;
+		case 1:
+			sfx = cgs.media.humiliationSoundM;
+			break;
+		case 2:
+			sfx = cgs.media.humiliationSoundF;
+			break;
 		}
-#else
-		sfx = cgs.media.humiliationSound;
-#endif
 		pushReward(sfx, cgs.media.medalGauntlet, ps->persistant[PERS_GAUNTLET_FRAG_COUNT]);
 		reward = qtrue;
 		//Com_Printf("guantlet frag\n");
 	}
 	if (ps->persistant[PERS_DEFEND_COUNT] != ops->persistant[PERS_DEFEND_COUNT]) {
-		pushReward(cgs.media.defendSound, cgs.media.medalDefend, ps->persistant[PERS_DEFEND_COUNT]);
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
+			pushReward(cgs.media.defendSound, cgs.media.medalDefend, ps->persistant[PERS_DEFEND_COUNT]);
+			break;
+		case 1:
+			pushReward(cgs.media.defendSoundM, cgs.media.medalDefend, ps->persistant[PERS_DEFEND_COUNT]);
+			break;
+		case 2:
+			pushReward(cgs.media.defendSoundF, cgs.media.medalDefend, ps->persistant[PERS_DEFEND_COUNT]);
+			break;
+		}
 		reward = qtrue;
 		//Com_Printf("defend\n");
 	}
 	if (ps->persistant[PERS_ASSIST_COUNT] != ops->persistant[PERS_ASSIST_COUNT]) {
-		pushReward(cgs.media.assistSound, cgs.media.medalAssist, ps->persistant[PERS_ASSIST_COUNT]);
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
+			pushReward(cgs.media.assistSound, cgs.media.medalAssist, ps->persistant[PERS_ASSIST_COUNT]);
+			break;
+		case 1:
+			pushReward(cgs.media.assistSoundM, cgs.media.medalAssist, ps->persistant[PERS_ASSIST_COUNT]);
+			break;
+		case 2:
+			pushReward(cgs.media.assistSoundF, cgs.media.medalAssist, ps->persistant[PERS_ASSIST_COUNT]);
+			break;
+		}
 		reward = qtrue;
 		//Com_Printf("assist\n");
 	}
@@ -398,15 +425,48 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 	if (ps->persistant[PERS_PLAYEREVENTS] != ops->persistant[PERS_PLAYEREVENTS]) {
 		if ((ps->persistant[PERS_PLAYEREVENTS] & PLAYEREVENT_DENIEDREWARD) !=
 				(ops->persistant[PERS_PLAYEREVENTS] & PLAYEREVENT_DENIEDREWARD)) {
-			trap_S_StartLocalSound( cgs.media.deniedSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.deniedSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.deniedSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.deniedSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 		else if ((ps->persistant[PERS_PLAYEREVENTS] & PLAYEREVENT_GAUNTLETREWARD) !=
 				(ops->persistant[PERS_PLAYEREVENTS] & PLAYEREVENT_GAUNTLETREWARD)) {
-			trap_S_StartLocalSound( cgs.media.humiliationSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.humiliationSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.humiliationSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.humiliationSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 		else if ((ps->persistant[PERS_PLAYEREVENTS] & PLAYEREVENT_HOLYSHIT) !=
 				(ops->persistant[PERS_PLAYEREVENTS] & PLAYEREVENT_HOLYSHIT)) {
-			trap_S_StartLocalSound( cgs.media.holyShitSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.holyShitSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.holyShitSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.holyShitSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 		reward = qtrue;
 	}
@@ -417,7 +477,18 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 			(ps->powerups[PW_BLUEFLAG] != ops->powerups[PW_BLUEFLAG] && ps->powerups[PW_BLUEFLAG]) ||
 			(ps->powerups[PW_NEUTRALFLAG] != ops->powerups[PW_NEUTRALFLAG] && ps->powerups[PW_NEUTRALFLAG]) )
 		{
-			trap_S_StartLocalSound( cgs.media.youHaveFlagSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.youHaveFlagSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.youHaveFlagSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.youHaveFlagSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 	}
 
@@ -429,11 +500,44 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 			if ( ps->persistant[PERS_RANK] != ops->persistant[PERS_RANK] ) {
 				if ( cgs.gametype < GT_TEAM) {
 					if (  ps->persistant[PERS_RANK] == 0 ) {
-						CG_AddBufferedSound(cgs.media.takenLeadSound);
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound(cgs.media.takenLeadSound);
+							break;
+						case 1:
+							CG_AddBufferedSound(cgs.media.takenLeadSoundM);
+							break;
+						case 2:
+							CG_AddBufferedSound(cgs.media.takenLeadSoundF);
+							break;
+						}
 					} else if ( ps->persistant[PERS_RANK] == RANK_TIED_FLAG ) {
-						CG_AddBufferedSound(cgs.media.tiedLeadSound);
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound(cgs.media.tiedLeadSound);
+							break;
+						case 1:
+							CG_AddBufferedSound(cgs.media.tiedLeadSoundM);
+							break;
+						case 2:
+							CG_AddBufferedSound(cgs.media.tiedLeadSoundF);
+							break;
+						}
 					} else if ( ( ops->persistant[PERS_RANK] & ~RANK_TIED_FLAG ) == 0 ) {
-						CG_AddBufferedSound(cgs.media.lostLeadSound);
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound(cgs.media.lostLeadSound);
+							break;
+						case 1:
+							CG_AddBufferedSound(cgs.media.lostLeadSoundM);
+							break;
+						case 2:
+							CG_AddBufferedSound(cgs.media.lostLeadSoundF);
+							break;
+						}
 					}
 				}
 			}
@@ -447,15 +551,48 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 		msec = cg.time - cgs.levelStartTime;
 		if ( !( cg.timelimitWarnings & 4 ) && msec > ( cgs.timelimit * 60 + 2 ) * 1000 ) {
 			cg.timelimitWarnings |= 1 | 2 | 4;
-			trap_S_StartLocalSound( cgs.media.suddenDeathSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.suddenDeathSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.suddenDeathSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.suddenDeathSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 		else if ( !( cg.timelimitWarnings & 2 ) && msec > (cgs.timelimit - 1) * 60 * 1000 ) {
 			cg.timelimitWarnings |= 1 | 2;
-			trap_S_StartLocalSound( cgs.media.oneMinuteSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.oneMinuteSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.oneMinuteSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.oneMinuteSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 		else if ( cgs.timelimit > 5 && !( cg.timelimitWarnings & 1 ) && msec > (cgs.timelimit - 5) * 60 * 1000 ) {
 			cg.timelimitWarnings |= 1;
-			trap_S_StartLocalSound( cgs.media.fiveMinuteSound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.fiveMinuteSound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.fiveMinuteSoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.fiveMinuteSoundF, CHAN_ANNOUNCER );
+				break;
+			}
 		}
 	}
 
@@ -464,15 +601,48 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 		highScore = cgs.scores1;
 		if ( !( cg.fraglimitWarnings & 4 ) && highScore == (cgs.fraglimit - 1) ) {
 			cg.fraglimitWarnings |= 1 | 2 | 4;
-			CG_AddBufferedSound(cgs.media.oneFragSound);
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				CG_AddBufferedSound(cgs.media.oneFragSound);
+				break;
+			case 1:
+				CG_AddBufferedSound(cgs.media.oneFragSoundM);
+				break;
+			case 2:
+				CG_AddBufferedSound(cgs.media.oneFragSoundF);
+				break;
+			}
 		}
 		else if ( cgs.fraglimit > 2 && !( cg.fraglimitWarnings & 2 ) && highScore == (cgs.fraglimit - 2) ) {
 			cg.fraglimitWarnings |= 1 | 2;
-			CG_AddBufferedSound(cgs.media.twoFragSound);
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				CG_AddBufferedSound(cgs.media.twoFragSound);
+				break;
+			case 1:
+				CG_AddBufferedSound(cgs.media.twoFragSoundM);
+				break;
+			case 2:
+				CG_AddBufferedSound(cgs.media.twoFragSoundF);
+				break;
+			}
 		}
 		else if ( cgs.fraglimit > 3 && !( cg.fraglimitWarnings & 1 ) && highScore == (cgs.fraglimit - 3) ) {
 			cg.fraglimitWarnings |= 1;
-			CG_AddBufferedSound(cgs.media.threeFragSound);
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				CG_AddBufferedSound(cgs.media.threeFragSound);
+				break;
+			case 1:
+				CG_AddBufferedSound(cgs.media.threeFragSoundM);
+				break;
+			case 2:
+				CG_AddBufferedSound(cgs.media.threeFragSoundF);
+				break;
+			}
 		}
 	}
 }
@@ -501,6 +671,10 @@ void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops ) {
 		CG_Respawn();
 	}
 
+	if ( ps->persistant[PERS_TEAM] != ops->persistant[PERS_TEAM] && ps->persistant[PERS_TEAM] != TEAM_SPECTATOR ) {
+		CG_Respawn();
+	}
+
 	if ( cg.mapRestart ) {
 		CG_Respawn();
 		cg.mapRestart = qfalse;
@@ -512,7 +686,9 @@ void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops ) {
 	}
 
 	// check for going low on ammo
-	CG_CheckAmmo();
+	if ( ps->stats[STAT_PLAYERCLASS] == CLASS_ARENA && !( cgs.dmflags & 32 ) ) {
+		CG_CheckAmmo();
+	}
 
 	// run events
 	CG_CheckPlayerstateEvents( ps, ops );

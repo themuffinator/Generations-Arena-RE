@@ -29,7 +29,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 extern menuDef_t *menuScoreboard;
 #endif
 
-
+static char heldButtons[16][256];
 
 void CG_TargetCommand_f( void ) {
 	int		targetNum;
@@ -42,6 +42,198 @@ void CG_TargetCommand_f( void ) {
 
 	trap_Argv( 1, test, 4 );
 	trap_SendConsoleCommand( va( "gc %i %i", targetNum, atoi( test ) ) );
+}
+
+static void CG_ChooseClass_f( void ) {
+	int		choice;
+	int		clientNum;
+
+	clientNum = cg.clientNum;
+	if ( cg.snap->ps.stats[STAT_PLAYERCLASS] != 0 ) {
+		return;
+	}
+	if ( cg.snap->ps.pm_flags & PMF_FOLLOW ) {
+		return;
+	}
+	if ( cg.classBindState == 2 ) {
+		return;
+	}
+
+	choice = atoi( CG_Argv( 1 ) );
+
+	if ( ( cgs.genflags & GF_CLASS_TEAMS ) && cgs.gametype >= GT_TEAM ) {
+		switch ( choice ) {
+		case 1:
+			if ( !Q_stricmp( cgs.redTeam, "earth" ) ) {
+				trap_SendConsoleCommand( va( "class earth\n" ) );
+			} else if ( !Q_stricmp( cgs.redTeam, "doom" ) ) {
+				trap_SendConsoleCommand( va( "class doom\n" ) );
+			} else if ( !Q_stricmp( cgs.redTeam, "slipgate" ) ) {
+				trap_SendConsoleCommand( va( "class slipgate\n" ) );
+			} else if ( !Q_stricmp( cgs.redTeam, "strogg" ) ) {
+				trap_SendConsoleCommand( va( "class strogg\n" ) );
+			} else if ( !Q_stricmp( cgs.redTeam, "arena" ) ) {
+				trap_SendConsoleCommand( va( "class arena\n" ) );
+			}
+			break;
+		case 2:
+			if ( !Q_stricmp( cgs.blueTeam, "earth" ) ) {
+				trap_SendConsoleCommand( va( "class earth\n" ) );
+			} else if ( !Q_stricmp( cgs.blueTeam, "doom" ) ) {
+				trap_SendConsoleCommand( va( "class doom\n" ) );
+			} else if ( !Q_stricmp( cgs.blueTeam, "slipgate" ) ) {
+				trap_SendConsoleCommand( va( "class slipgate\n" ) );
+			} else if ( !Q_stricmp( cgs.blueTeam, "strogg" ) ) {
+				trap_SendConsoleCommand( va( "class strogg\n" ) );
+			} else if ( !Q_stricmp( cgs.blueTeam, "arena" ) ) {
+				trap_SendConsoleCommand( va( "class arena\n" ) );
+			}
+			break;
+		case 3:
+			cg.classBindState = 3;
+			break;
+		}
+	} else if ( cgs.genflags == 31 ) {
+		switch ( choice ) {
+		case 1:
+			trap_SendConsoleCommand( va( "class random\n" ) );
+			break;
+		case 2:
+			cg.classBindState = 3;
+			break;
+		}
+	} else if ( cgs.genflags == 62 || cgs.genflags == 30 ) {
+		switch ( choice ) {
+		case 1:
+			trap_SendConsoleCommand( va( "class earth\n" ) );
+			break;
+		case 2:
+			cg.classBindState = 3;
+			break;
+		}
+	} else if ( cgs.genflags == 61 || cgs.genflags == 29 ) {
+		switch ( choice ) {
+		case 1:
+			trap_SendConsoleCommand( va( "class doom\n" ) );
+			break;
+		case 2:
+			cg.classBindState = 3;
+			break;
+		}
+	} else if ( cgs.genflags == 59 || cgs.genflags == 27 ) {
+		switch ( choice ) {
+		case 1:
+			trap_SendConsoleCommand( va( "class slipgate\n" ) );
+			break;
+		case 2:
+			cg.classBindState = 3;
+			break;
+		}
+	} else if ( cgs.genflags == 55 || cgs.genflags == 23 ) {
+		switch ( choice ) {
+		case 1:
+			trap_SendConsoleCommand( va( "class strogg\n" ) );
+			break;
+		case 2:
+			cg.classBindState = 3;
+			break;
+		}
+	} else if ( cgs.genflags == 47 || cgs.genflags == 15 ) {
+		switch ( choice ) {
+		case 1:
+			trap_SendConsoleCommand( va( "class arena\n" ) );
+			break;
+		case 2:
+			cg.classBindState = 3;
+			break;
+		}
+	} else {
+		switch ( choice ) {
+		case 1:
+			if ( !( cgs.genflags & 1 ) ) {
+				cg.classBindState = 2;
+			}
+			trap_SendConsoleCommand( va( "class earth\n" ) );
+			break;
+		case 2:
+			if ( !( cgs.genflags & 2 ) ) {
+				cg.classBindState = 2;
+			}
+			trap_SendConsoleCommand( va( "class doom\n" ) );
+			break;
+		case 3:
+			if ( !( cgs.genflags & 4 ) ) {
+				cg.classBindState = 2;
+			}
+			trap_SendConsoleCommand( va( "class slipgate\n" ) );
+			break;
+		case 4:
+			if ( !( cgs.genflags & 8 ) ) {
+				cg.classBindState = 2;
+			}
+			trap_SendConsoleCommand( va( "class strogg\n" ) );
+			break;
+		case 5:
+			if ( !( cgs.genflags & 16 ) ) {
+				cg.classBindState = 2;
+			}
+			trap_SendConsoleCommand( va( "class arena\n" ) );
+			break;
+		case 6:
+			if ( !( cgs.genflags & 32 ) ) {
+				cg.classBindState = 2;
+			}
+			trap_SendConsoleCommand( va( "class random\n" ) );
+			break;
+		case 7:
+			if ( !( cgs.genflags & 32 ) ) {
+				cg.classBindState = 2;
+				trap_SendConsoleCommand( va( "class auto\n" ) );
+			} else {
+				cg.classBindState = 3;
+			}
+			break;
+		case 8:
+			if ( !( cgs.genflags & 32 ) ) {
+				cg.classBindState = 3;
+			}
+			break;
+		}
+	}
+}
+
+static void CG_FModel_f( void ) {
+	char			model[MAX_QPATH];
+	char			filename[MAX_QPATH];
+	char			stripped[MAX_QPATH];
+	clientInfo_t	*ci;
+
+	ci = &cgs.clientinfo[cg.clientNum];
+	Q_strncpyz( model, CG_Argv( 1 ), sizeof( model ) );
+	CG_StripSkin( model, stripped );
+
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", stripped );
+	if ( !CG_ParseClassFile2( filename, ci ) ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", stripped );
+		if ( !CG_ParseClassFile2( filename, ci ) ) {
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", stripped );
+			CG_Printf( "This model cannot be used for this class.\n" );
+			return;
+		}
+	}
+
+	trap_Cvar_Set( "model", model );
+	trap_Cvar_Set( "headmodel", model );
+	trap_Cvar_Set( "team_model", model );
+	trap_Cvar_Set( "team_headmodel", model );
+}
+
+static void CG_DemoRecord_f( void ) {
+	trap_SendConsoleCommand( va( "seta %s %s\n", "g_synchronousclients", "1" ) );
+	trap_SendConsoleCommand( va( "record %s\n", CG_Argv( 1 ) ) );
+	if ( !cgs.localServer ) {
+		trap_SendConsoleCommand( va( "seta %s %s\n", "g_synchronousclients", "0" ) );
+	}
 }
 
 
@@ -500,7 +692,14 @@ static consoleCommand_t	commands[] = {
 #endif
 	{ "startOrbit", CG_StartOrbit_f },
 	//{ "camera", CG_Camera_f },
-	{ "loaddeferred", CG_LoadDeferredPlayers }	
+	{ "loaddeferred", CG_LoadDeferredPlayers },
+	{ "testlight", CG_TestLight_f },
+	{ "testlight2", CG_TestLight2_f },
+	{ "testlightdual", CG_TestLightDual_f },
+	{ "flipweapon", CG_FlipWeapon_f },
+	{ "demorecord", CG_DemoRecord_f },
+	{ "chooseclass", CG_ChooseClass_f },
+	{ "fmodel", CG_FModel_f }
 };
 
 
@@ -523,6 +722,47 @@ qboolean CG_ConsoleCommand( void ) {
 			commands[i].function();
 			return qtrue;
 		}
+	}
+
+	if ( cmd[0] == '+' ) {
+		qboolean found = qtrue;
+		for ( i = 0 ; i < 16 ; i++ ) {
+			if ( heldButtons[i][0] ) {
+				if ( !Q_stricmp( cmd + 1, heldButtons[i] ) ) {
+					found = qfalse;
+					break;
+				}
+			}
+		}
+		if ( found ) {
+			found = qfalse;
+			for ( i = 0 ; i < 16 ; i++ ) {
+				if ( !heldButtons[i][0] ) {
+					found = qtrue;
+					strcpy( heldButtons[i], cmd + 1 );
+					break;
+				}
+			}
+			if ( found ) {
+				trap_SendConsoleCommand( va( "vstr %sdown\n", cmd + 1 ) );
+			} else {
+				Com_Printf( "^1ERROR^7: Sorry, too many held buttons (+/- aliases)\n" );
+			}
+		}
+		return qtrue;
+	} else if ( cmd[0] == '-' ) {
+		qboolean found = qfalse;
+		for ( i = 0 ; i < 16 ; i++ ) {
+			if ( !Q_stricmp( cmd + 1, heldButtons[i] ) ) {
+				found = qtrue;
+				heldButtons[i][0] = 0;
+				break;
+			}
+		}
+		if ( found ) {
+			trap_SendConsoleCommand( va( "vstr %sup\n", cmd + 1 ) );
+		}
+		return qtrue;
 	}
 
 	return qfalse;
@@ -549,6 +789,7 @@ void CG_InitConsoleCommands( void ) {
 	// forwarded to the server after they are not recognized locally
 	//
 	trap_AddCommand ("kill");
+	trap_AddCommand ("gib");
 	trap_AddCommand ("say");
 	trap_AddCommand ("say_team");
 	trap_AddCommand ("tell");
@@ -575,4 +816,11 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("stats");
 	trap_AddCommand ("teamtask");
 	trap_AddCommand ("loaddefered");	// spelled wrong, but not changing for demo
+	trap_AddCommand ("idkfa");
+	trap_AddCommand ("drop");
+	trap_AddCommand ("class");
+
+	for ( i = 0 ; i < 16 ; i++ ) {
+		heldButtons[i][0] = 0;
+	}
 }

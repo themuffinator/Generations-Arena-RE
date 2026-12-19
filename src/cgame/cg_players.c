@@ -39,6 +39,75 @@ char	*cg_customSoundNames[MAX_CUSTOM_SOUNDS] = {
 	"*taunt.wav"
 };
 
+void CG_StripSkin( const char *in, char *out ) {
+	while ( *in && *in != '/' ) {
+		*out++ = *in++;
+	}
+	*out = 0;
+}
+
+void CG_CheckClassBinds( void ) {
+	if ( cgs.gametype != GT_TOURNAMENT ) {
+		if ( cg_dedicatedSpectator.integer != 2 ) {
+			trap_Cvar_Set( "cg_dedicatedSpectator", "2" );
+		}
+	} else if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR && ( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) ) {
+		if ( cg_dedicatedSpectator.integer != 1 ) {
+			trap_Cvar_Set( "cg_dedicatedSpectator", "1" );
+		}
+	} else if ( !( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) ) {
+		if ( cg_dedicatedSpectator.integer != 0 ) {
+			trap_Cvar_Set( "cg_dedicatedSpectator", "0" );
+		}
+	}
+
+	if ( cg.snap->ps.stats[STAT_PLAYERCLASS] && cg.classBindState != 2 ) {
+		cg.classBindState = 2;
+	}
+
+	if ( !cg.snap->ps.stats[STAT_PLAYERCLASS] && cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR && cg.classBindState == 2 ) {
+		cg.classBindState = 0;
+	}
+
+	if ( !cg.demoPlayback ) {
+		if ( cg.classBindState == 0 ) {
+			trap_SendConsoleCommand( va( "bind 1 chooseclass 1\n" ) );
+			trap_SendConsoleCommand( va( "bind 2 chooseclass 2\n" ) );
+			trap_SendConsoleCommand( va( "bind 3 chooseclass 3\n" ) );
+			trap_SendConsoleCommand( va( "bind 4 chooseclass 4\n" ) );
+			trap_SendConsoleCommand( va( "bind 5 chooseclass 5\n" ) );
+			trap_SendConsoleCommand( va( "bind 6 chooseclass 6\n" ) );
+			trap_SendConsoleCommand( va( "bind 7 chooseclass 7\n" ) );
+			trap_SendConsoleCommand( va( "bind 8 chooseclass 8\n" ) );
+			cg.classBindState = 1;
+		}
+	}
+
+	if ( cgs.lastPlayerClass != cg.snap->ps.stats[STAT_PLAYERCLASS] && cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR && !( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) {
+		switch ( cg.snap->ps.stats[STAT_PLAYERCLASS] ) {
+		case CLASS_NONE:
+			break;
+		case CLASS_EARTH:
+			trap_SendConsoleCommand( va( "exec earth.cfg\n" ) );
+			break;
+		case CLASS_DOOM:
+			trap_SendConsoleCommand( va( "exec doom.cfg\n" ) );
+			break;
+		case CLASS_SLIPGATE:
+			trap_SendConsoleCommand( va( "exec slipgate.cfg\n" ) );
+			break;
+		case CLASS_STROGG:
+			trap_SendConsoleCommand( va( "exec strogg.cfg\n" ) );
+			break;
+		case CLASS_ARENA:
+			trap_SendConsoleCommand( va( "exec arena.cfg\n" ) );
+			break;
+		default:
+			break;
+		}
+		cgs.lastPlayerClass = cg.snap->ps.stats[STAT_PLAYERCLASS];
+	}
+}
 
 /*
 ================
@@ -97,6 +166,7 @@ static qboolean	CG_ParseAnimationFile( const char *filename, clientInfo_t *ci ) 
 	char		text[20000];
 	fileHandle_t	f;
 	animation_t *animations;
+	int			unknown = 0;
 
 	animations = ci->animations;
 
@@ -184,7 +254,12 @@ static qboolean	CG_ParseAnimationFile( const char *filename, clientInfo_t *ci ) 
 			text_p = prev;	// unget the token
 			break;
 		}
-		Com_Printf( "unknown token '%s' is %s\n", token, filename );
+		CG_Printf( "CG_PLAYERS:  unknown token '%s' is %s\n", token, filename );
+		if ( unknown > 5 ) {
+			CG_Printf( "Too many unknown tokens!\n" );
+			return qfalse;
+		}
+		unknown++;
 	}
 
 	// read information for each frame
@@ -286,6 +361,181 @@ static qboolean	CG_ParseAnimationFile( const char *filename, clientInfo_t *ci ) 
 //	animations[TORSO_AFFIRMATIVE].flipflop = qtrue;
 //	animations[TORSO_NEGATIVE].flipflop = qtrue;
 	//
+	return qtrue;
+}
+
+/*
+======================
+CG_ParseClassFile
+======================
+*/
+static qboolean CG_ParseClassFile( const char *filename, clientInfo_t *ci ) {
+	char		*text_p, *prev;
+	int			len;
+	char		*token;
+	int			skip;
+	char		text[20000];
+	fileHandle_t	f;
+	animation_t *animations;
+	int			wrongClass;
+	int			unknown = 0;
+
+	animations = ci->animations;
+
+	// load the file
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( len <= 0 ) {
+		return qfalse;
+	}
+	if ( len >= sizeof( text ) - 1 ) {
+		CG_Printf( "File %s too long\n", filename );
+		return qfalse;
+	}
+	trap_FS_Read( text, len, f );
+	text[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	// parse the text
+	text_p = text;
+	skip = 0;
+	wrongClass = 1;
+
+	while ( 1 ) {
+		prev = text_p;
+		token = COM_Parse( &text_p );
+		if ( !token ) {
+			break;
+		}
+		if ( !Q_stricmp( token, "class" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				CG_Printf( "Missing class token from within file.\n" );
+				return qfalse;
+			}
+			if ( !Q_stricmp( token, "earth" ) ) {
+				if ( ci->playerClass == CLASS_EARTH ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "doom" ) ) {
+				if ( ci->playerClass == CLASS_DOOM ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "slipgate" ) ) {
+				if ( ci->playerClass == CLASS_SLIPGATE ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "strogg" ) ) {
+				if ( ci->playerClass == CLASS_STROGG ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "arena" ) ) {
+				if ( ci->playerClass == CLASS_ARENA || ci->playerClass == CLASS_NONE ) {
+					wrongClass = 0;
+				}
+			}
+			continue;
+		}
+		if ( wrongClass == 1 ) {
+			return qfalse;
+		}
+		if ( token[0] >= '0' && token[0] <= '9' ) {
+			text_p = prev;
+			break;
+		}
+		CG_Printf( "CG_PLAYERS:  unknown token '%s' is %s\n", token, filename );
+		if ( unknown > 5 ) {
+			CG_Printf( "Too many unknown tokens!\n" );
+			return qfalse;
+		}
+		unknown++;
+	}
+
+	return qtrue;
+}
+
+/*
+======================
+CG_ParseClassFile2
+======================
+*/
+qboolean CG_ParseClassFile2( const char *filename, clientInfo_t *ci ) {
+	char		*text_p, *prev;
+	int			len;
+	char		*token;
+	int			skip;
+	char		text[20000];
+	fileHandle_t	f;
+	int			wrongClass;
+	int			unknown = 0;
+
+	// load the file
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( len <= 0 ) {
+		return qfalse;
+	}
+	if ( len >= sizeof( text ) - 1 ) {
+		CG_Printf( "File %s too long\n", filename );
+		return qfalse;
+	}
+	trap_FS_Read( text, len, f );
+	text[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	// parse the text
+	text_p = text;
+	skip = 0;
+	wrongClass = 1;
+
+	while ( 1 ) {
+		prev = text_p;
+		token = COM_Parse( &text_p );
+		if ( !token ) {
+			break;
+		}
+		if ( !Q_stricmp( token, "class" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				CG_Printf( "Missing class token from within file.\n" );
+				return qfalse;
+			}
+			if ( !Q_stricmp( token, "earth" ) ) {
+				if ( ci->playerClass == CLASS_EARTH ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "doom" ) ) {
+				if ( ci->playerClass == CLASS_DOOM ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "slipgate" ) ) {
+				if ( ci->playerClass == CLASS_SLIPGATE ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "strogg" ) ) {
+				if ( ci->playerClass == CLASS_STROGG ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "arena" ) ) {
+				if ( ci->playerClass == CLASS_ARENA || ci->playerClass == CLASS_NONE ) {
+					wrongClass = 0;
+				}
+			}
+			continue;
+		}
+		if ( wrongClass == 1 ) {
+			return qfalse;
+		}
+		if ( token[0] >= '0' && token[0] <= '9' ) {
+			text_p = prev;
+			break;
+		}
+		CG_Printf( "CG_PLAYERS:  unknown token '%s' is %s\n", token, filename );
+		if ( unknown > 5 ) {
+			CG_Printf( "Too many unknown tokens!\n" );
+			return qfalse;
+		}
+		unknown++;
+	}
+
 	return qtrue;
 }
 
@@ -489,21 +739,21 @@ static qboolean	CG_RegisterClientSkin( clientInfo_t *ci, const char *teamName, c
 		ci->legsSkin = trap_R_RegisterSkin( filename );
 	}
 	if (!ci->legsSkin) {
-		Com_Printf( "Leg skin load failure: %s\n", filename );
+		CG_Printf( "Leg skin load failure: %s\n", filename );
 	}
 
 	if ( CG_FindClientModelFile( filename, sizeof(filename), ci, teamName, modelName, skinName, "upper", "skin" ) ) {
 		ci->torsoSkin = trap_R_RegisterSkin( filename );
 	}
 	if (!ci->torsoSkin) {
-		Com_Printf( "Torso skin load failure: %s\n", filename );
+		CG_Printf( "Torso skin load failure: %s\n", filename );
 	}
 
 	if ( CG_FindClientHeadFile( filename, sizeof(filename), ci, teamName, headModelName, headSkinName, "head", "skin" ) ) {
 		ci->headSkin = trap_R_RegisterSkin( filename );
 	}
 	if (!ci->headSkin) {
-		Com_Printf( "Head skin load failure: %s\n", filename );
+		CG_Printf( "Head skin load failure: %s\n", filename );
 	}
 
 	// if any skins failed to load
@@ -518,7 +768,7 @@ static qboolean	CG_RegisterClientSkin( clientInfo_t *ci, const char *teamName, c
 CG_RegisterClientModelname
 ==========================
 */
-static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelName, const char *skinName, const char *headModelName, const char *headSkinName, const char *teamName ) {
+static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelName, const char *skinName, const char *headModelName, const char *headSkinName, const char *teamName, int clientNum ) {
 	char	filename[MAX_QPATH*2];
 	const char		*headName;
 	char newTeamName[MAX_QPATH*2];
@@ -535,7 +785,7 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/lower.md3", modelName );
 		ci->legsModel = trap_R_RegisterModel( filename );
 		if ( !ci->legsModel ) {
-			Com_Printf( "Failed to load model file %s\n", filename );
+			CG_Printf( "Failed to load model file %s\n", filename );
 			return qfalse;
 		}
 	}
@@ -546,7 +796,7 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/upper.md3", modelName );
 		ci->torsoModel = trap_R_RegisterModel( filename );
 		if ( !ci->torsoModel ) {
-			Com_Printf( "Failed to load model file %s\n", filename );
+			CG_Printf( "Failed to load model file %s\n", filename );
 			return qfalse;
 		}
 	}
@@ -564,7 +814,7 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 		ci->headModel = trap_R_RegisterModel( filename );
 	}
 	if ( !ci->headModel ) {
-		Com_Printf( "Failed to load model file %s\n", filename );
+		CG_Printf( "Failed to load model file %s\n", filename );
 		return qfalse;
 	}
 
@@ -573,17 +823,30 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 		if ( teamName && *teamName) {
 			Com_Printf( "Failed to load skin file: %s : %s : %s, %s : %s\n", teamName, modelName, skinName, headName, headSkinName );
 			if( ci->team == TEAM_BLUE ) {
-				Com_sprintf(newTeamName, sizeof(newTeamName), "%s/", DEFAULT_BLUETEAM_NAME);
+				Com_sprintf(newTeamName, sizeof(newTeamName), "%s/", "Strogg");
 			}
 			else {
-				Com_sprintf(newTeamName, sizeof(newTeamName), "%s/", DEFAULT_REDTEAM_NAME);
+				Com_sprintf(newTeamName, sizeof(newTeamName), "%s/", "Doom");
 			}
 			if ( !CG_RegisterClientSkin( ci, newTeamName, modelName, skinName, headName, headSkinName ) ) {
-				Com_Printf( "Failed to load skin file: %s : %s : %s, %s : %s\n", newTeamName, modelName, skinName, headName, headSkinName );
+				CG_Printf( "Failed to load skin file: %s : %s : %s, %s : %s\n", newTeamName, modelName, skinName, headName, headSkinName );
 				return qfalse;
 			}
 		} else {
-			Com_Printf( "Failed to load skin file: %s : %s, %s : %s\n", modelName, skinName, headName, headSkinName );
+			CG_Printf( "Failed to load skin file: %s : %s, %s : %s\n", modelName, skinName, headName, headSkinName );
+			return qfalse;
+		}
+	}
+
+	// load the class file
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", modelName );
+	if ( !CG_ParseClassFile( filename, ci ) ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", modelName );
+		if ( !CG_ParseClassFile( filename, ci ) ) {
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", ci->modelName );
+			if ( clientNum == cg.clientNum ) {
+				CG_Printf( "Failed to load animation2.cfg file %s\n", filename );
+			}
 			return qfalse;
 		}
 	}
@@ -593,7 +856,10 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 	if ( !CG_ParseAnimationFile( filename, ci ) ) {
 		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation.cfg", modelName );
 		if ( !CG_ParseAnimationFile( filename, ci ) ) {
-			Com_Printf( "Failed to load animation file %s\n", filename );
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", ci->modelName );
+			if ( clientNum == cg.clientNum ) {
+				CG_Printf( "Failed to load animation file %s\n", filename );
+			}
 			return qfalse;
 		}
 	}
@@ -648,46 +914,98 @@ Load it now, taking the disk hits.
 This will usually be deferred to a safe time
 ===================
 */
-static void CG_LoadClientInfo( clientInfo_t *ci ) {
+static void CG_LoadClientInfo( clientInfo_t *ci, int clientNum ) {
 	const char	*dir, *fallback;
 	int			i, modelloaded;
 	const char	*s;
-	int			clientNum;
+	int			cnum;
 	char		teamname[MAX_QPATH];
+	char		defaultModel[32];
+	char		defaultName[64];
 
-	teamname[0] = 0;
-#ifdef MISSIONPACK
-	if( cgs.gametype >= GT_TEAM) {
-		if( ci->team == TEAM_BLUE ) {
-			Q_strncpyz(teamname, cg_blueTeamName.string, sizeof(teamname) );
-		} else {
-			Q_strncpyz(teamname, cg_redTeamName.string, sizeof(teamname) );
+	if ( clientNum == cg.clientNum ) {
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			trap_Cvar_Set( "playerclass", "earth" );
+			trap_Cvar_Set( "ui_q3model", "1" );
+			break;
+		case CLASS_DOOM:
+			trap_Cvar_Set( "playerclass", "doom" );
+			trap_Cvar_Set( "ui_q3model", "2" );
+			break;
+		case CLASS_SLIPGATE:
+			trap_Cvar_Set( "playerclass", "slipgate" );
+			trap_Cvar_Set( "ui_q3model", "3" );
+			break;
+		case CLASS_STROGG:
+			trap_Cvar_Set( "playerclass", "strogg" );
+			trap_Cvar_Set( "ui_q3model", "4" );
+			break;
+		case CLASS_ARENA:
+			trap_Cvar_Set( "playerclass", "arena" );
+			trap_Cvar_Set( "ui_q3model", "0" );
+			break;
+		case CLASS_NONE:
+			trap_Cvar_Set( "playerclass", "arena" );
+			trap_Cvar_Set( "ui_q3model", "0" );
+			break;
+		default:
+			trap_Cvar_Set( "playerclass", "arena" );
+			trap_Cvar_Set( "ui_q3model", "0" );
+			break;
 		}
 	}
-	if( teamname[0] ) {
-		strcat( teamname, "/" );
-	}
-#endif
+
+	teamname[0] = 0;
 	modelloaded = qtrue;
-	if ( !CG_RegisterClientModelname( ci, ci->modelName, ci->skinName, ci->headModelName, ci->headSkinName, teamname ) ) {
+
+	switch ( ci->playerClass ) {
+	case CLASS_EARTH:
+		Q_strncpyz( defaultModel, "sarge", sizeof( defaultModel ) );
+		Q_strncpyz( defaultName, "Default Earth Model", sizeof( defaultName ) );
+		break;
+	case CLASS_DOOM:
+		Q_strncpyz( defaultModel, "doom", sizeof( defaultModel ) );
+		Q_strncpyz( defaultName, "Default Doom Model", sizeof( defaultName ) );
+		break;
+	case CLASS_SLIPGATE:
+		Q_strncpyz( defaultModel, "ranger", sizeof( defaultModel ) );
+		Q_strncpyz( defaultName, "Default Slipgate Model", sizeof( defaultName ) );
+		break;
+	case CLASS_STROGG:
+		Q_strncpyz( defaultModel, "grunt", sizeof( defaultModel ) );
+		Q_strncpyz( defaultName, "Default Strogg Model", sizeof( defaultName ) );
+		break;
+	case CLASS_ARENA:
+	default:
+		Q_strncpyz( defaultModel, "visor", sizeof( defaultModel ) );
+		Q_strncpyz( defaultName, "Default Arena Model", sizeof( defaultName ) );
+		break;
+	}
+
+	if ( !CG_RegisterClientModelname( ci, ci->modelName, ci->skinName, ci->headModelName, ci->headSkinName, teamname, clientNum ) ) {
 		if ( cg_buildScript.integer ) {
 			CG_Error( "CG_RegisterClientModelname( %s, %s, %s, %s %s ) failed", ci->modelName, ci->skinName, ci->headModelName, ci->headSkinName, teamname );
 		}
 
 		// fall back to default team name
-		if( cgs.gametype >= GT_TEAM) {
+		if ( cgs.gametype >= GT_TEAM ) {
 			// keep skin name
-			if( ci->team == TEAM_BLUE ) {
-				Q_strncpyz(teamname, DEFAULT_BLUETEAM_NAME, sizeof(teamname) );
+			if ( ci->team == TEAM_BLUE ) {
+				Q_strncpyz( teamname, "Strogg", sizeof( teamname ) );
 			} else {
-				Q_strncpyz(teamname, DEFAULT_REDTEAM_NAME, sizeof(teamname) );
+				Q_strncpyz( teamname, "Doom", sizeof( teamname ) );
 			}
-			if ( !CG_RegisterClientModelname( ci, DEFAULT_TEAM_MODEL, ci->skinName, DEFAULT_TEAM_HEAD, ci->skinName, teamname ) ) {
-				CG_Error( "DEFAULT_TEAM_MODEL / skin (%s/%s) failed to register", DEFAULT_TEAM_MODEL, ci->skinName );
+			if ( !CG_RegisterClientModelname( ci, defaultModel, ci->skinName, defaultModel, ci->skinName, teamname, clientNum ) ) {
+				CG_Error( "%s / skin (%s/%s) failed to register", defaultName, defaultModel, ci->skinName );
+			} else {
+				Q_strncpyz( ci->modelName, defaultModel, sizeof( ci->modelName ) );
 			}
 		} else {
-			if ( !CG_RegisterClientModelname( ci, DEFAULT_MODEL, "default", DEFAULT_MODEL, "default", teamname ) ) {
-				CG_Error( "DEFAULT_MODEL (%s) failed to register", DEFAULT_MODEL );
+			if ( !CG_RegisterClientModelname( ci, defaultModel, "default", defaultModel, "default", teamname, clientNum ) ) {
+				CG_Error( "%s / skin (%s/%s) failed to register", defaultName, defaultModel, ci->skinName );
+			} else {
+				Q_strncpyz( ci->modelName, defaultModel, sizeof( ci->modelName ) );
 			}
 		}
 		modelloaded = qfalse;
@@ -704,7 +1022,24 @@ static void CG_LoadClientInfo( clientInfo_t *ci ) {
 
 	// sounds
 	dir = ci->modelName;
-	fallback = (cgs.gametype >= GT_TEAM) ? DEFAULT_TEAM_MODEL : DEFAULT_MODEL;
+	switch ( ci->playerClass ) {
+	case CLASS_DOOM:
+		fallback = ( cgs.gametype >= GT_TEAM ) ? "doom" : "doom";
+		break;
+	case CLASS_EARTH:
+		fallback = ( cgs.gametype >= GT_TEAM ) ? "sarge" : "sarge";
+		break;
+	case CLASS_SLIPGATE:
+		fallback = ( cgs.gametype >= GT_TEAM ) ? "ranger" : "ranger";
+		break;
+	case CLASS_STROGG:
+		fallback = ( cgs.gametype >= GT_TEAM ) ? "grunt" : "grunt";
+		break;
+	case CLASS_ARENA:
+	default:
+		fallback = ( cgs.gametype >= GT_TEAM ) ? "visor" : "visor";
+		break;
+	}
 
 	for ( i = 0 ; i < MAX_CUSTOM_SOUNDS ; i++ ) {
 		s = cg_customSoundNames[i];
@@ -713,11 +1048,11 @@ static void CG_LoadClientInfo( clientInfo_t *ci ) {
 		}
 		ci->sounds[i] = 0;
 		// if the model didn't load use the sounds of the default model
-		if (modelloaded) {
-			ci->sounds[i] = trap_S_RegisterSound( va("sound/player/%s/%s", dir, s + 1), qfalse );
+		if ( modelloaded ) {
+			ci->sounds[i] = trap_S_RegisterSound( va( "sound/player/%s/%s", dir, s + 1 ), qfalse );
 		}
 		if ( !ci->sounds[i] ) {
-			ci->sounds[i] = trap_S_RegisterSound( va("sound/player/%s/%s", fallback, s + 1), qfalse );
+			ci->sounds[i] = trap_S_RegisterSound( va( "sound/player/%s/%s", fallback, s + 1 ), qfalse );
 		}
 	}
 
@@ -725,9 +1060,9 @@ static void CG_LoadClientInfo( clientInfo_t *ci ) {
 
 	// reset any existing players and bodies, because they might be in bad
 	// frames for this new model
-	clientNum = ci - cgs.clientinfo;
+	cnum = ci - cgs.clientinfo;
 	for ( i = 0 ; i < MAX_GENTITIES ; i++ ) {
-		if ( cg_entities[i].currentState.clientNum == clientNum
+		if ( cg_entities[i].currentState.clientNum == cnum
 			&& cg_entities[i].currentState.eType == ET_PLAYER ) {
 			CG_ResetPlayerEntity( &cg_entities[i] );
 		}
@@ -760,6 +1095,31 @@ static void CG_CopyClientInfoModel( clientInfo_t *from, clientInfo_t *to ) {
 
 /*
 ======================
+CG_CopyClassModelToClientInfo
+======================
+*/
+static void CG_CopyClassModelToClientInfo( classModelInfo_t *from, clientInfo_t *to ) {
+	VectorCopy( from->headOffset, to->headOffset );
+	to->footsteps = from->footsteps;
+	to->gender = from->gender;
+
+	to->legsSkin = from->legsSkin;
+	to->torsoSkin = from->torsoSkin;
+	to->headSkin = from->headSkin;
+	to->modelIcon = from->modelIcon;
+
+	to->legsModel = from->legsModel;
+	to->torsoModel = from->torsoModel;
+	to->headModel = from->headModel;
+
+	to->newAnims = from->newAnims;
+
+	memcpy( to->animations, from->animations, sizeof( to->animations ) );
+	memcpy( to->sounds, from->sounds, sizeof( to->sounds ) );
+}
+
+/*
+======================
 CG_ScanForExistingClientInfo
 ======================
 */
@@ -775,12 +1135,13 @@ static qboolean CG_ScanForExistingClientInfo( clientInfo_t *ci ) {
 		if ( match->deferred ) {
 			continue;
 		}
+		if ( match->playerClass != ci->playerClass ) {
+			continue;
+		}
 		if ( !Q_stricmp( ci->modelName, match->modelName )
 			&& !Q_stricmp( ci->skinName, match->skinName )
 			&& !Q_stricmp( ci->headModelName, match->headModelName )
-			&& !Q_stricmp( ci->headSkinName, match->headSkinName ) 
-			&& !Q_stricmp( ci->blueTeam, match->blueTeam ) 
-			&& !Q_stricmp( ci->redTeam, match->redTeam )
+			&& !Q_stricmp( ci->headSkinName, match->headSkinName )
 			&& (cgs.gametype < GT_TEAM || ci->team == match->team) ) {
 			// this clientinfo is identical, so use it's handles
 
@@ -798,15 +1159,68 @@ static qboolean CG_ScanForExistingClientInfo( clientInfo_t *ci ) {
 
 /*
 ======================
+CG_ClassCheck
+======================
+*/
+static qboolean CG_ClassCheck( clientInfo_t *ci ) {
+	char	filename[MAX_QPATH];
+
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", ci->modelName );
+	if ( !CG_ParseClassFile2( filename, ci ) ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", ci->modelName );
+		if ( !CG_ParseClassFile2( filename, ci ) ) {
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", ci->modelName );
+			if ( ci == &cgs.clientinfo[cg.clientNum] ) {
+				CG_Printf( "CG_ClassCheck: Failed to load animation2.cfg file %s\n", filename );
+			}
+			return qfalse;
+		}
+	}
+	return qtrue;
+}
+
+/*
+======================
+CG_ForceClassDefault
+======================
+*/
+static void CG_ForceClassDefault( clientInfo_t *ci, int clientNum ) {
+	classModelInfo_t	*defaultModel;
+
+	defaultModel = &cg_classModels[ci->playerClass];
+	if ( cgs.gametype >= GT_TEAM ) {
+		defaultModel->pad4 = ci->team;
+	}
+	CG_PrecacheClassModel( ci->playerClass );
+	CG_CopyClassModelToClientInfo( defaultModel, ci );
+	ci->deferred = qfalse;
+	if ( clientNum == cg.clientNum ) {
+		if ( ci->playerClass != CLASS_NONE ) {
+			CG_Printf( "This model cannot be used for this class.  Forcing default.\n" );
+		}
+		if ( cgs.gametype >= GT_TEAM ) {
+			trap_Cvar_Set( "team_model", defaultModel->modelName );
+			trap_Cvar_Set( "team_headmodel", defaultModel->modelName );
+		} else {
+			trap_Cvar_Set( "model", defaultModel->modelName );
+			trap_Cvar_Set( "headmodel", defaultModel->modelName );
+		}
+	}
+}
+
+/*
+======================
 CG_SetDeferredClientInfo
 
 We aren't going to load it now, so grab some other
 client's info to use until we have some spare time.
 ======================
 */
-static void CG_SetDeferredClientInfo( clientInfo_t *ci ) {
-	int		i;
-	clientInfo_t	*match;
+static void CG_SetDeferredClientInfo( clientInfo_t *ci, int clientNum, qboolean teamChanged ) {
+	int					i;
+	clientInfo_t		*match;
+	char				filename[MAX_QPATH];
+	classModelInfo_t	*defaultModel;
 
 	// if someone else is already the same models and skins we
 	// can just load the client info
@@ -815,15 +1229,16 @@ static void CG_SetDeferredClientInfo( clientInfo_t *ci ) {
 		if ( !match->infoValid || match->deferred ) {
 			continue;
 		}
+		if ( match->playerClass != ci->playerClass ) {
+			continue;
+		}
 		if ( Q_stricmp( ci->skinName, match->skinName ) ||
 			 Q_stricmp( ci->modelName, match->modelName ) ||
-//			 Q_stricmp( ci->headModelName, match->headModelName ) ||
-//			 Q_stricmp( ci->headSkinName, match->headSkinName ) ||
 			 (cgs.gametype >= GT_TEAM && ci->team != match->team) ) {
 			continue;
 		}
 		// just load the real info cause it uses the same models and skins
-		CG_LoadClientInfo( ci );
+		CG_LoadClientInfo( ci, clientNum );
 		return;
 	}
 
@@ -831,41 +1246,179 @@ static void CG_SetDeferredClientInfo( clientInfo_t *ci ) {
 	if ( cgs.gametype >= GT_TEAM ) {
 		for ( i = 0 ; i < cgs.maxclients ; i++ ) {
 			match = &cgs.clientinfo[ i ];
+			if ( !strcmp( ci->modelName, "doom" ) && ci->playerClass == CLASS_DOOM ) {
+				if ( ci->team == match->team ) {
+					CG_LoadClientInfo( ci, clientNum );
+					if ( clientNum == cg.clientNum && !cg_forceModel.integer ) {
+						trap_Cvar_Set( "team_headmodel", ci->modelName );
+					}
+					return;
+				}
+			}
+			if ( !strcmp( ci->modelName, "sarge" ) && ci->playerClass == CLASS_EARTH ) {
+				if ( ci->team == match->team ) {
+					CG_LoadClientInfo( ci, clientNum );
+					if ( clientNum == cg.clientNum && !cg_forceModel.integer ) {
+						trap_Cvar_Set( "team_headmodel", ci->modelName );
+					}
+					return;
+				}
+			}
+			if ( !strcmp( ci->modelName, "ranger" ) && ci->playerClass == CLASS_SLIPGATE ) {
+				if ( ci->team == match->team ) {
+					CG_LoadClientInfo( ci, clientNum );
+					if ( clientNum == cg.clientNum && !cg_forceModel.integer ) {
+						trap_Cvar_Set( "team_headmodel", ci->modelName );
+					}
+					return;
+				}
+			}
+			if ( !strcmp( ci->modelName, "grunt" ) && ci->playerClass == CLASS_STROGG ) {
+				if ( ci->team == match->team ) {
+					CG_LoadClientInfo( ci, clientNum );
+					if ( clientNum == cg.clientNum && !cg_forceModel.integer ) {
+						trap_Cvar_Set( "team_headmodel", ci->modelName );
+					}
+					return;
+				}
+			}
+			if ( !strcmp( ci->modelName, "visor" ) && ( ci->playerClass == CLASS_ARENA || ci->playerClass == CLASS_NONE ) ) {
+				if ( ci->team == match->team ) {
+					CG_LoadClientInfo( ci, clientNum );
+					if ( clientNum == cg.clientNum && !cg_forceModel.integer ) {
+						trap_Cvar_Set( "team_headmodel", ci->modelName );
+					}
+					return;
+				}
+			}
+			if ( clientNum == cg.clientNum ) {
+				match = &cgs.clientinfo[ clientNum ];
+				if ( !CG_ClassCheck( ci ) ) {
+					CG_ForceClassDefault( ci, clientNum );
+					return;
+				}
+				if ( teamChanged ) {
+					CG_LoadClientInfo( ci, clientNum );
+					return;
+				}
+				ci->deferred = qtrue;
+				CG_CopyClientInfoModel( match, ci );
+				return;
+			}
 			if ( !match->infoValid || match->deferred ) {
 				continue;
 			}
-			if ( Q_stricmp( ci->skinName, match->skinName ) ||
-				(cgs.gametype >= GT_TEAM && ci->team != match->team) ) {
+			if ( match->playerClass != ci->playerClass ) {
 				continue;
 			}
-			ci->deferred = qtrue;
-			CG_CopyClientInfoModel( match, ci );
-			return;
+			if ( Q_stricmp( ci->skinName, match->skinName ) || ci->team != match->team ) {
+				continue;
+			}
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", ci->modelName );
+			if ( !CG_ParseClassFile2( filename, ci ) ) {
+				Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", ci->modelName );
+				if ( !CG_ParseClassFile2( filename, ci ) ) {
+					Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", ci->modelName );
+					if ( clientNum == cg.clientNum ) {
+						CG_Printf( "Failed to load animation2.cfg file %s\n", filename );
+					}
+					ci->deferred = qfalse;
+					CG_ForceClassDefault( ci, clientNum );
+					if ( clientNum == cg.clientNum ) {
+						if ( ci->playerClass != CLASS_NONE ) {
+							CG_Printf( "This model cannot be used for this class.  Forcing default.\n" );
+						}
+						if ( cgs.gametype >= GT_TEAM ) {
+							trap_Cvar_Set( "team_model", defaultModel->modelName );
+							trap_Cvar_Set( "team_headmodel", defaultModel->modelName );
+						} else {
+							trap_Cvar_Set( "model", defaultModel->modelName );
+							trap_Cvar_Set( "headmodel", defaultModel->modelName );
+						}
+					}
+					return;
+				}
+			}
+			if ( ci->team == match->team ) {
+				ci->deferred = qtrue;
+				CG_CopyClientInfoModel( match, ci );
+				if ( clientNum == cg.clientNum ) {
+					trap_Cvar_Set( "team_model", ci->modelName );
+					trap_Cvar_Set( "team_headmodel", ci->modelName );
+				}
+				return;
+			}
 		}
-		// load the full model, because we don't ever want to show
-		// an improper team skin.  This will cause a hitch for the first
-		// player, when the second enters.  Combat shouldn't be going on
-		// yet, so it shouldn't matter
-		CG_LoadClientInfo( ci );
+		CG_LoadClientInfo( ci, clientNum );
+		if ( clientNum == cg.clientNum ) {
+			trap_Cvar_Set( "team_model", ci->modelName );
+			trap_Cvar_Set( "team_headmodel", ci->modelName );
+		}
 		return;
 	}
 
 	// find the first valid clientinfo and grab its stuff
 	for ( i = 0 ; i < cgs.maxclients ; i++ ) {
 		match = &cgs.clientinfo[ i ];
-		if ( !match->infoValid ) {
+		if ( !strcmp( ci->modelName, "doom" ) && ci->playerClass == CLASS_DOOM && !strcmp( ci->skinName, "default" ) ) {
+			if ( cgs.gametype < GT_TEAM || ci->team == match->team ) {
+				CG_LoadClientInfo( ci, clientNum );
+				return;
+			}
+		}
+		if ( !strcmp( ci->modelName, "sarge" ) && ci->playerClass == CLASS_EARTH && !strcmp( ci->skinName, "default" ) ) {
+			if ( cgs.gametype < GT_TEAM || ci->team == match->team ) {
+				CG_LoadClientInfo( ci, clientNum );
+				return;
+			}
+		}
+		if ( !strcmp( ci->modelName, "ranger" ) && ci->playerClass == CLASS_SLIPGATE && !strcmp( ci->skinName, "default" ) ) {
+			if ( cgs.gametype < GT_TEAM || ci->team == match->team ) {
+				CG_LoadClientInfo( ci, clientNum );
+				return;
+			}
+		}
+		if ( !strcmp( ci->modelName, "grunt" ) && ci->playerClass == CLASS_STROGG && !strcmp( ci->skinName, "default" ) ) {
+			if ( cgs.gametype < GT_TEAM || ci->team == match->team ) {
+				CG_LoadClientInfo( ci, clientNum );
+				return;
+			}
+		}
+		if ( !strcmp( ci->modelName, "visor" ) && ( ci->playerClass == CLASS_ARENA || ci->playerClass == CLASS_NONE ) && !strcmp( ci->skinName, "default" ) ) {
+			if ( cgs.gametype < GT_TEAM || ci->team == match->team ) {
+				CG_LoadClientInfo( ci, clientNum );
+				return;
+			}
+		}
+		if ( clientNum == cg.clientNum ) {
+			match = &cgs.clientinfo[ clientNum ];
+			if ( !CG_ClassCheck( ci ) ) {
+				CG_ForceClassDefault( ci, clientNum );
+				return;
+			}
+			ci->deferred = qtrue;
+			CG_CopyClientInfoModel( match, ci );
+			return;
+		}
+		if ( !match->infoValid || match->deferred ) {
 			continue;
 		}
-
+		if ( match->playerClass != ci->playerClass ) {
+			continue;
+		}
+		if ( !CG_ClassCheck( ci ) ) {
+			CG_ForceClassDefault( ci, clientNum );
+			return;
+		}
 		ci->deferred = qtrue;
 		CG_CopyClientInfoModel( match, ci );
 		return;
 	}
 
-	// we should never get here...
-	CG_Printf( "CG_SetDeferredClientInfo: no valid clients!\n" );
-
-	CG_LoadClientInfo( ci );
+	ci->deferred = qtrue;
+	CG_PrecacheClassModel( ci->playerClass );
+	defaultModel = &cg_classModels[ci->playerClass];
+	CG_CopyClassModelToClientInfo( defaultModel, ci );
 }
 
 
@@ -880,6 +1433,8 @@ void CG_NewClientInfo( int clientNum ) {
 	const char	*configstring;
 	const char	*v;
 	char		*slash;
+	qboolean	classChanged = qfalse;
+	qboolean	teamChanged = qfalse;
 
 	ci = &cgs.clientinfo[clientNum];
 
@@ -894,7 +1449,7 @@ void CG_NewClientInfo( int clientNum ) {
 	memset( &newInfo, 0, sizeof( newInfo ) );
 
 	// isolate the player's name
-	v = Info_ValueForKey(configstring, "n");
+	v = Info_ValueForKey( configstring, "n" );
 	Q_strncpyz( newInfo.name, v, sizeof( newInfo.name ) );
 
 	// colors
@@ -904,61 +1459,104 @@ void CG_NewClientInfo( int clientNum ) {
 	v = Info_ValueForKey( configstring, "c2" );
 	CG_ColorFromString( v, newInfo.color2 );
 
+	// handedness
+	v = Info_ValueForKey( configstring, "h" );
+	newInfo.hand = atoi( v );
+
 	// bot skill
 	v = Info_ValueForKey( configstring, "skill" );
 	newInfo.botSkill = atoi( v );
+
+	// player class
+	v = Info_ValueForKey( configstring, "class" );
+	newInfo.playerClass = atoi( v );
+	if ( ci->playerClass != newInfo.playerClass ) {
+		classChanged = qtrue;
+	}
 
 	// handicap
 	v = Info_ValueForKey( configstring, "hc" );
 	newInfo.handicap = atoi( v );
 
-	// wins
-	v = Info_ValueForKey( configstring, "w" );
-	newInfo.wins = atoi( v );
-
-	// losses
-	v = Info_ValueForKey( configstring, "l" );
-	newInfo.losses = atoi( v );
-
 	// team
 	v = Info_ValueForKey( configstring, "t" );
 	newInfo.team = atoi( v );
 
+	if ( clientNum == cg.clientNum ) {
+		if ( cgs.gametype >= GT_TEAM ) {
+			if ( newInfo.team == TEAM_BLUE ) {
+				trap_Cvar_Set( "cg_team", "2" );
+			} else {
+				trap_Cvar_Set( "cg_team", "1" );
+			}
+		} else {
+			trap_Cvar_Set( "cg_team", "0" );
+		}
+	}
+
+	if ( ci->team != newInfo.team && ( newInfo.team == TEAM_RED || newInfo.team == TEAM_BLUE ) ) {
+		teamChanged = qtrue;
+	}
+
 	// team task
 	v = Info_ValueForKey( configstring, "tt" );
-	newInfo.teamTask = atoi(v);
+	newInfo.teamTask = atoi( v );
 
 	// team leader
 	v = Info_ValueForKey( configstring, "tl" );
-	newInfo.teamLeader = atoi(v);
-
-	v = Info_ValueForKey( configstring, "g_redteam" );
-	Q_strncpyz(newInfo.redTeam, v, MAX_TEAMNAME);
-
-	v = Info_ValueForKey( configstring, "g_blueteam" );
-	Q_strncpyz(newInfo.blueTeam, v, MAX_TEAMNAME);
+	newInfo.teamLeader = atoi( v );
 
 	// model
 	v = Info_ValueForKey( configstring, "model" );
 	if ( cg_forceModel.integer ) {
-		// forcemodel makes everyone use a single model
-		// to prevent load hitches
-		char modelStr[MAX_QPATH];
-		char *skin;
-
-		if( cgs.gametype >= GT_TEAM ) {
-			Q_strncpyz( newInfo.modelName, DEFAULT_TEAM_MODEL, sizeof( newInfo.modelName ) );
-			Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
-		} else {
-			trap_Cvar_VariableStringBuffer( "model", modelStr, sizeof( modelStr ) );
-			if ( ( skin = strchr( modelStr, '/' ) ) == NULL) {
-				skin = "default";
-			} else {
-				*skin++ = 0;
+		if ( cgs.gametype >= GT_TEAM ) {
+			switch ( newInfo.playerClass ) {
+			case CLASS_DOOM:
+				Q_strncpyz( newInfo.modelName, "doom", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_EARTH:
+				Q_strncpyz( newInfo.modelName, "sarge", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_STROGG:
+				Q_strncpyz( newInfo.modelName, "grunt", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_SLIPGATE:
+				Q_strncpyz( newInfo.modelName, "ranger", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_ARENA:
+			default:
+				Q_strncpyz( newInfo.modelName, "visor", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
 			}
-
-			Q_strncpyz( newInfo.skinName, skin, sizeof( newInfo.skinName ) );
-			Q_strncpyz( newInfo.modelName, modelStr, sizeof( newInfo.modelName ) );
+		} else {
+			switch ( newInfo.playerClass ) {
+			case CLASS_DOOM:
+				Q_strncpyz( newInfo.modelName, "doom", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_EARTH:
+				Q_strncpyz( newInfo.modelName, "sarge", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_STROGG:
+				Q_strncpyz( newInfo.modelName, "grunt", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_SLIPGATE:
+				Q_strncpyz( newInfo.modelName, "ranger", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			case CLASS_ARENA:
+			default:
+				Q_strncpyz( newInfo.modelName, "visor", sizeof( newInfo.modelName ) );
+				Q_strncpyz( newInfo.skinName, "default", sizeof( newInfo.skinName ) );
+				break;
+			}
 		}
 
 		if ( cgs.gametype >= GT_TEAM ) {
@@ -970,6 +1568,97 @@ void CG_NewClientInfo( int clientNum ) {
 		}
 	} else {
 		Q_strncpyz( newInfo.modelName, v, sizeof( newInfo.modelName ) );
+		if ( cgs.gametype >= GT_TEAM ) {
+			CG_StripSkin( newInfo.modelName, newInfo.modelName );
+		}
+
+		if ( classChanged && clientNum == cg.clientNum && !cg.demoPlayback ) {
+			char modelStr[MAX_QPATH];
+			if ( cgs.gametype >= GT_TEAM ) {
+				switch ( newInfo.playerClass ) {
+				case CLASS_DOOM:
+					trap_Cvar_VariableStringBuffer( "doom_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_EARTH:
+					trap_Cvar_VariableStringBuffer( "earth_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_STROGG:
+					trap_Cvar_VariableStringBuffer( "strogg_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_SLIPGATE:
+					trap_Cvar_VariableStringBuffer( "slipgate_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_ARENA:
+				default:
+					trap_Cvar_VariableStringBuffer( "arena_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				}
+				CG_StripSkin( modelStr, modelStr );
+			} else {
+				switch ( newInfo.playerClass ) {
+				case CLASS_DOOM:
+					trap_Cvar_VariableStringBuffer( "doom_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_EARTH:
+					trap_Cvar_VariableStringBuffer( "earth_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_STROGG:
+					trap_Cvar_VariableStringBuffer( "strogg_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_SLIPGATE:
+					trap_Cvar_VariableStringBuffer( "slipgate_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_ARENA:
+				default:
+					trap_Cvar_VariableStringBuffer( "arena_model", modelStr, sizeof( modelStr ) );
+					break;
+				}
+			}
+			Q_strncpyz( newInfo.modelName, modelStr, sizeof( newInfo.modelName ) );
+			if ( cgs.gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "team_model", modelStr );
+			} else {
+				trap_Cvar_Set( "model", modelStr );
+			}
+		} else if ( clientNum == cg.clientNum && !cg.demoPlayback ) {
+			if ( cgs.gametype >= GT_TEAM ) {
+				switch ( newInfo.playerClass ) {
+				case CLASS_DOOM:
+					trap_Cvar_Set( "doom_teammodel", newInfo.modelName );
+					break;
+				case CLASS_EARTH:
+					trap_Cvar_Set( "earth_teammodel", newInfo.modelName );
+					break;
+				case CLASS_SLIPGATE:
+					trap_Cvar_Set( "slipgate_teammodel", newInfo.modelName );
+					break;
+				case CLASS_STROGG:
+					trap_Cvar_Set( "strogg_teammodel", newInfo.modelName );
+					break;
+				case CLASS_ARENA:
+					trap_Cvar_Set( "arena_teammodel", newInfo.modelName );
+					break;
+				}
+			} else {
+				switch ( newInfo.playerClass ) {
+				case CLASS_DOOM:
+					trap_Cvar_Set( "doom_model", newInfo.modelName );
+					break;
+				case CLASS_EARTH:
+					trap_Cvar_Set( "earth_model", newInfo.modelName );
+					break;
+				case CLASS_SLIPGATE:
+					trap_Cvar_Set( "slipgate_model", newInfo.modelName );
+					break;
+				case CLASS_STROGG:
+					trap_Cvar_Set( "strogg_model", newInfo.modelName );
+					break;
+				case CLASS_ARENA:
+					trap_Cvar_Set( "arena_model", newInfo.modelName );
+					break;
+				}
+			}
+		}
 
 		slash = strchr( newInfo.modelName, '/' );
 		if ( !slash ) {
@@ -983,26 +1672,60 @@ void CG_NewClientInfo( int clientNum ) {
 	}
 
 	// head model
-	v = Info_ValueForKey( configstring, "hmodel" );
+	if ( cg_headmodels.integer > 0 ) {
+		v = Info_ValueForKey( configstring, "hmodel" );
+	} else {
+		v = Info_ValueForKey( configstring, "model" );
+	}
 	if ( cg_forceModel.integer ) {
-		// forcemodel makes everyone use a single model
-		// to prevent load hitches
-		char modelStr[MAX_QPATH];
-		char *skin;
-
-		if( cgs.gametype >= GT_TEAM ) {
-			Q_strncpyz( newInfo.headModelName, DEFAULT_TEAM_MODEL, sizeof( newInfo.headModelName ) );
-			Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
-		} else {
-			trap_Cvar_VariableStringBuffer( "headmodel", modelStr, sizeof( modelStr ) );
-			if ( ( skin = strchr( modelStr, '/' ) ) == NULL) {
-				skin = "default";
-			} else {
-				*skin++ = 0;
+		if ( cgs.gametype >= GT_TEAM ) {
+			switch ( newInfo.playerClass ) {
+			case CLASS_DOOM:
+				Q_strncpyz( newInfo.headModelName, "doom", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_EARTH:
+				Q_strncpyz( newInfo.headModelName, "sarge", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_STROGG:
+				Q_strncpyz( newInfo.headModelName, "grunt", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_SLIPGATE:
+				Q_strncpyz( newInfo.headModelName, "ranger", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_ARENA:
+			default:
+				Q_strncpyz( newInfo.headModelName, "visor", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
 			}
-
-			Q_strncpyz( newInfo.headSkinName, skin, sizeof( newInfo.headSkinName ) );
-			Q_strncpyz( newInfo.headModelName, modelStr, sizeof( newInfo.headModelName ) );
+		} else {
+			switch ( newInfo.playerClass ) {
+			case CLASS_DOOM:
+				Q_strncpyz( newInfo.headModelName, "doom", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_EARTH:
+				Q_strncpyz( newInfo.headModelName, "sarge", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_STROGG:
+				Q_strncpyz( newInfo.headModelName, "grunt", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_SLIPGATE:
+				Q_strncpyz( newInfo.headModelName, "ranger", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			case CLASS_ARENA:
+			default:
+				Q_strncpyz( newInfo.headModelName, "visor", sizeof( newInfo.headModelName ) );
+				Q_strncpyz( newInfo.headSkinName, "default", sizeof( newInfo.headSkinName ) );
+				break;
+			}
 		}
 
 		if ( cgs.gametype >= GT_TEAM ) {
@@ -1014,6 +1737,59 @@ void CG_NewClientInfo( int clientNum ) {
 		}
 	} else {
 		Q_strncpyz( newInfo.headModelName, v, sizeof( newInfo.headModelName ) );
+		if ( cgs.gametype >= GT_TEAM ) {
+			CG_StripSkin( newInfo.headModelName, newInfo.headModelName );
+		}
+
+		if ( classChanged && clientNum == cg.clientNum && !cg.demoPlayback ) {
+			char modelStr[MAX_QPATH];
+			if ( cgs.gametype >= GT_TEAM ) {
+				switch ( newInfo.playerClass ) {
+				case CLASS_DOOM:
+					trap_Cvar_VariableStringBuffer( "doom_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_EARTH:
+					trap_Cvar_VariableStringBuffer( "earth_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_STROGG:
+					trap_Cvar_VariableStringBuffer( "strogg_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_SLIPGATE:
+					trap_Cvar_VariableStringBuffer( "slipgate_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_ARENA:
+				default:
+					trap_Cvar_VariableStringBuffer( "arena_teammodel", modelStr, sizeof( modelStr ) );
+					break;
+				}
+				CG_StripSkin( modelStr, modelStr );
+			} else {
+				switch ( newInfo.playerClass ) {
+				case CLASS_DOOM:
+					trap_Cvar_VariableStringBuffer( "doom_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_EARTH:
+					trap_Cvar_VariableStringBuffer( "earth_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_STROGG:
+					trap_Cvar_VariableStringBuffer( "strogg_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_SLIPGATE:
+					trap_Cvar_VariableStringBuffer( "slipgate_model", modelStr, sizeof( modelStr ) );
+					break;
+				case CLASS_ARENA:
+				default:
+					trap_Cvar_VariableStringBuffer( "arena_model", modelStr, sizeof( modelStr ) );
+					break;
+				}
+			}
+			Q_strncpyz( newInfo.modelName, modelStr, sizeof( newInfo.modelName ) );
+			if ( cgs.gametype >= GT_TEAM ) {
+				trap_Cvar_Set( "team_headmodel", modelStr );
+			} else {
+				trap_Cvar_Set( "headmodel", modelStr );
+			}
+		}
 
 		slash = strchr( newInfo.headModelName, '/' );
 		if ( !slash ) {
@@ -1026,6 +1802,9 @@ void CG_NewClientInfo( int clientNum ) {
 		}
 	}
 
+	CG_StripSkin( newInfo.modelName, newInfo.modelName );
+	CG_StripSkin( newInfo.headModelName, newInfo.headModelName );
+
 	// scan for an existing clientinfo that matches this modelname
 	// so we can avoid loading checks if possible
 	if ( !CG_ScanForExistingClientInfo( &newInfo ) ) {
@@ -1033,17 +1812,20 @@ void CG_NewClientInfo( int clientNum ) {
 
 		forceDefer = trap_MemoryRemaining() < 4000000;
 
-		// if we are defering loads, just have it pick the first valid
-		if ( forceDefer || (cg_deferPlayers.integer && !cg_buildScript.integer && !cg.loading ) ) {
+		if ( cg.predictedPlayerState.persistant[PERS_TEAM] == TEAM_SPECTATOR
+			&& ( !( cg.snap->ps.pm_flags & PMF_FOLLOW ) || cg.demoPlayback )
+			&& CG_ClassCheck( &newInfo ) ) {
+			CG_LoadClientInfo( &newInfo, clientNum );
+		} else if ( forceDefer || ( cg_deferPlayers.integer && !cg_buildScript.integer && !cg.loading ) ) {
 			// keep whatever they had if it won't violate team skins
-			CG_SetDeferredClientInfo( &newInfo );
+			CG_SetDeferredClientInfo( &newInfo, clientNum, teamChanged );
 			// if we are low on memory, leave them with this model
 			if ( forceDefer ) {
 				CG_Printf( "Memory is low.  Using deferred model.\n" );
 				newInfo.deferred = qfalse;
 			}
 		} else {
-			CG_LoadClientInfo( &newInfo );
+			CG_LoadClientInfo( &newInfo, clientNum );
 		}
 	}
 
@@ -1076,8 +1858,7 @@ void CG_LoadDeferredPlayers( void ) {
 				ci->deferred = qfalse;
 				continue;
 			}
-			CG_LoadClientInfo( ci );
-//			break;
+			CG_LoadClientInfo( ci, i );
 		}
 	}
 }
@@ -1522,93 +2303,51 @@ static void CG_HasteTrail( centity_t *cent ) {
 	smoke->leType = LE_SCALE_FADE;
 }
 
-#ifdef MISSIONPACK
 /*
 ===============
-CG_BreathPuffs
+CG_BurningTrail
 ===============
 */
-static void CG_BreathPuffs( centity_t *cent, refEntity_t *head) {
-	clientInfo_t *ci;
-	vec3_t up, origin;
-	int contents;
+static void CG_BurningTrail( centity_t *cent ) {
+	localEntity_t	*smoke, *flame;
+	vec3_t			origin, vel;
 
-	ci = &cgs.clientinfo[ cent->currentState.number ];
-
-	if (!cg_enableBreath.integer) {
-		return;
-	}
-	if ( cent->currentState.number == cg.snap->ps.clientNum && !cg.renderingThirdPerson) {
-		return;
-	}
-	if ( cent->currentState.eFlags & EF_DEAD ) {
-		return;
-	}
-	contents = trap_CM_PointContents( head->origin, 0 );
-	if ( contents & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ) {
-		return;
-	}
-	if ( ci->breathPuffTime > cg.time ) {
+	if ( cent->trailTime > cg.time ) {
 		return;
 	}
 
-	VectorSet( up, 0, 0, 8 );
-	VectorMA(head->origin, 8, head->axis[0], origin);
-	VectorMA(origin, -4, head->axis[2], origin);
-	CG_SmokePuff( origin, up, 16, 1, 1, 1, 0.66f, 1500, cg.time, cg.time + 400, LEF_PUFF_DONT_SCALE, cgs.media.shotgunSmokePuffShader );
-	ci->breathPuffTime = cg.time + 2000;
-}
-
-/*
-===============
-CG_DustTrail
-===============
-*/
-static void CG_DustTrail( centity_t *cent ) {
-	int				anim;
-	localEntity_t	*dust;
-	vec3_t end, vel;
-	trace_t tr;
-
-	if (!cg_enableDust.integer)
-		return;
-
-	if ( cent->dustTrailTime > cg.time ) {
-		return;
+	cent->trailTime += 50;
+	if ( cent->trailTime < cg.time ) {
+		cent->trailTime = cg.time;
 	}
 
-	anim = cent->pe.legs.animationNumber & ~ANIM_TOGGLEBIT;
-	if ( anim != LEGS_LANDB && anim != LEGS_LAND ) {
-		return;
+	VectorCopy( cent->lerpOrigin, origin );
+	if ( !( cent->currentState.eFlags & EF_DEAD ) ) {
+		origin[2] += 30;
 	}
 
-	cent->dustTrailTime += 40;
-	if ( cent->dustTrailTime < cg.time ) {
-		cent->dustTrailTime = cg.time;
-	}
-
-	VectorCopy(cent->currentState.pos.trBase, end);
-	end[2] -= 64;
-	CG_Trace( &tr, cent->currentState.pos.trBase, NULL, NULL, end, cent->currentState.number, MASK_PLAYERSOLID );
-
-	if ( !(tr.surfaceFlags & SURF_DUST) )
-		return;
-
-	VectorCopy( cent->currentState.pos.trBase, end );
-	end[2] -= 16;
-
-	VectorSet(vel, 0, 0, -30);
-	dust = CG_SmokePuff( end, vel,
-				  24,
-				  .8f, .8f, 0.7f, 0.33f,
+	vel[2] = 50;
+	smoke = CG_SmokePuff( origin, vel,
+				  20,
+				  1, 1, 1, 1,
 				  500,
 				  cg.time,
 				  0,
 				  0,
-				  cgs.media.dustPuffShader );
-}
+				  cgs.media.hastePuffShader );
+	smoke->leType = LE_RISE_SCALE_FADE;
 
-#endif
+	vel[2] = 10;
+	flame = CG_SmokePuff( origin, vel,
+				  10,
+				  1, 1, 1, 0.5f,
+				  200,
+				  cg.time,
+				  0,
+				  LEF_PUFF_DONT_SCALE,
+				  cgs.media.genMedia556[3] );
+	flame->leType = LE_RISE_SCALE_FADE;
+}
 
 /*
 ===============
@@ -1753,91 +2492,81 @@ static void CG_PlayerFlag( centity_t *cent, qhandle_t hSkin, refEntity_t *torso 
 }
 
 
-#ifdef MISSIONPACK // bk001204
-/*
-===============
-CG_PlayerTokens
-===============
-*/
-static void CG_PlayerTokens( centity_t *cent, int renderfx ) {
-	int			tokens, i, j;
-	float		angle;
-	refEntity_t	ent;
-	vec3_t		dir, origin;
-	skulltrail_t *trail;
-	trail = &cg.skulltrails[cent->currentState.number];
-	tokens = cent->currentState.generic1;
-	if ( !tokens ) {
-		trail->numpositions = 0;
-		return;
-	}
-
-	if ( tokens > MAX_SKULLTRAIL ) {
-		tokens = MAX_SKULLTRAIL;
-	}
-
-	// add skulls if there are more than last time
-	for (i = 0; i < tokens - trail->numpositions; i++) {
-		for (j = trail->numpositions; j > 0; j--) {
-			VectorCopy(trail->positions[j-1], trail->positions[j]);
-		}
-		VectorCopy(cent->lerpOrigin, trail->positions[0]);
-	}
-	trail->numpositions = tokens;
-
-	// move all the skulls along the trail
-	VectorCopy(cent->lerpOrigin, origin);
-	for (i = 0; i < trail->numpositions; i++) {
-		VectorSubtract(trail->positions[i], origin, dir);
-		if (VectorNormalize(dir) > 30) {
-			VectorMA(origin, 30, dir, trail->positions[i]);
-		}
-		VectorCopy(trail->positions[i], origin);
-	}
-
-	memset( &ent, 0, sizeof( ent ) );
-	if( cgs.clientinfo[ cent->currentState.clientNum ].team == TEAM_BLUE ) {
-		ent.hModel = cgs.media.redCubeModel;
-	} else {
-		ent.hModel = cgs.media.blueCubeModel;
-	}
-	ent.renderfx = renderfx;
-
-	VectorCopy(cent->lerpOrigin, origin);
-	for (i = 0; i < trail->numpositions; i++) {
-		VectorSubtract(origin, trail->positions[i], ent.axis[0]);
-		ent.axis[0][2] = 0;
-		VectorNormalize(ent.axis[0]);
-		VectorSet(ent.axis[2], 0, 0, 1);
-		CrossProduct(ent.axis[0], ent.axis[2], ent.axis[1]);
-
-		VectorCopy(trail->positions[i], ent.origin);
-		angle = (((cg.time + 500 * MAX_SKULLTRAIL - 500 * i) / 16) & 255) * (M_PI * 2) / 255;
-		ent.origin[2] += sin(angle) * 10;
-		trap_R_AddRefEntityToScene( &ent );
-		VectorCopy(trail->positions[i], origin);
-	}
-}
-#endif
-
-
 /*
 ===============
 CG_PlayerPowerups
 ===============
 */
 static void CG_PlayerPowerups( centity_t *cent, refEntity_t *torso ) {
-	int		powerups;
+	int				powerups;
 	clientInfo_t	*ci;
+	burstFire_t		*bf = &cg_burstFire[cent->currentState.clientNum];
 
 	powerups = cent->currentState.powerups;
+	ci = &cgs.clientinfo[ cent->currentState.clientNum ];
 	if ( !powerups ) {
 		return;
 	}
 
 	// quad gives a dlight
 	if ( powerups & ( 1 << PW_QUAD ) ) {
-		trap_R_AddLightToScene( cent->lerpOrigin, 200 + (rand()&31), 0.2f, 0.2f, 1 );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			switch ( ci->playerClass ) {
+			case CLASS_EARTH:
+				CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 120), 0, 0, 1 );
+				break;
+			case CLASS_DOOM:
+				CG_AddDLight( cent->lerpOrigin, 200, 0, 0, 1 );
+				break;
+			case CLASS_SLIPGATE:
+				CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 20), 0.5f, 0.5f, 1 );
+				break;
+			case CLASS_STROGG:
+				CG_AddDLight( cent->lerpOrigin, 200, 0, 0, 0.7f );
+				break;
+			case CLASS_ARENA:
+			default:
+				CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 31), 0.2f, 0.2f, 1 );
+				break;
+			}
+		}
+	}
+
+	// battlesuit gives a dlight
+	if ( ( powerups & ( 1 << PW_BATTLESUIT ) ) && cg_dlightLevel.integer >= 1 ) {
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			CG_AddDLight( cent->lerpOrigin, 200, 1, 1, 1 );
+			break;
+		case CLASS_DOOM:
+			CG_AddDLight( cent->lerpOrigin, 200, 1, 1, 1 );
+			break;
+		case CLASS_SLIPGATE:
+			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 20), 1, 0.5f, 0.5f );
+			break;
+		case CLASS_STROGG:
+			CG_AddDLight( cent->lerpOrigin, 200, 1, 0, 0 );
+			break;
+		case CLASS_ARENA:
+		default:
+			CG_AddDLight( cent->lerpOrigin, 200, 0.6f, 0.3f, 0 );
+			break;
+		}
+	}
+
+	// berserker gives a red dlight
+	if ( ( powerups & ( 1 << PW_BERSERKER ) ) && cg_dlightLevel.integer >= 1 ) {
+		if ( cent->genField756 > cg.time ) {
+			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 120), 1.0f * ( (float)( cent->genField756 - cg.time ) / 30000.0f ), 0, 0 );
+		}
+	}
+
+	// burning leaves smoke and flame trails + dlight
+	if ( powerups & ( 1 << PW_BURNING ) ) {
+		CG_BurningTrail( cent );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( cent->lerpOrigin, 100 + (rand() & 31), 0.7f, 0.2f, 0 );
+		}
 	}
 
 	// flight plays a looped sound
@@ -1845,38 +2574,43 @@ static void CG_PlayerPowerups( centity_t *cent, refEntity_t *torso ) {
 		trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, cgs.media.flightSound );
 	}
 
-	ci = &cgs.clientinfo[ cent->currentState.clientNum ];
 	// redflag
 	if ( powerups & ( 1 << PW_REDFLAG ) ) {
-		if (ci->newAnims) {
+		if ( ci->newAnims ) {
 			CG_PlayerFlag( cent, cgs.media.redFlagFlapSkin, torso );
 		}
 		else {
 			CG_TrailItem( cent, cgs.media.redFlagModel );
 		}
-		trap_R_AddLightToScene( cent->lerpOrigin, 200 + (rand()&31), 1.0, 0.2f, 0.2f );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 31), 1.0, 0.2f, 0.2f );
+		}
 	}
 
 	// blueflag
 	if ( powerups & ( 1 << PW_BLUEFLAG ) ) {
-		if (ci->newAnims){
+		if ( ci->newAnims ) {
 			CG_PlayerFlag( cent, cgs.media.blueFlagFlapSkin, torso );
 		}
 		else {
 			CG_TrailItem( cent, cgs.media.blueFlagModel );
 		}
-		trap_R_AddLightToScene( cent->lerpOrigin, 200 + (rand()&31), 0.2f, 0.2f, 1.0 );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 31), 0.2f, 0.2f, 1.0 );
+		}
 	}
 
 	// neutralflag
 	if ( powerups & ( 1 << PW_NEUTRALFLAG ) ) {
-		if (ci->newAnims) {
+		if ( ci->newAnims ) {
 			CG_PlayerFlag( cent, cgs.media.neutralFlagFlapSkin, torso );
 		}
 		else {
 			CG_TrailItem( cent, cgs.media.neutralFlagModel );
 		}
-		trap_R_AddLightToScene( cent->lerpOrigin, 200 + (rand()&31), 1.0, 1.0, 1.0 );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 31), 1.0, 1.0, 1.0 );
+		}
 	}
 
 	// haste leaves smoke trails
@@ -2129,6 +2863,37 @@ static void CG_PlayerSplash( centity_t *cent ) {
 
 /*
 ===============
+CG_DisruptorEffect
+===============
+*/
+void CG_DisruptorEffect( int clientNum ) {
+	centity_t	*cent;
+	int			i;
+
+	if ( clientNum == cg.predictedPlayerState.clientNum ) {
+		cent = &cg_entities[cg.predictedPlayerState.clientNum];
+		if ( cent->currentState.eFlags & EF_DEAD ) {
+			cent->genField736 = 0;
+		} else {
+			cent->genField736 = 1;
+		}
+		return;
+	}
+
+	for ( i = 0; i < cg.snap->numEntities; i++ ) {
+		cent = &cg_entities[cg.snap->entities[i].number];
+		if ( cent->currentState.clientNum == clientNum ) {
+			if ( cent->currentState.eFlags & EF_DEAD ) {
+				cent->genField736 = 0;
+				return;
+			}
+			cent->genField736 = 1;
+		}
+	}
+}
+
+/*
+===============
 CG_AddRefEntityWithPowerups
 
 Adds a piece with modifications or duplications for powerups
@@ -2136,41 +2901,153 @@ Also called by CG_Missile for quad rockets, but nobody can tell...
 ===============
 */
 void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int team ) {
+	centity_t		*cent;
+	int				t;
+	float			c;
+	clientInfo_t	*ci = &cgs.clientinfo[state->clientNum];
+
+	if ( state->clientNum == cg.predictedPlayerState.clientNum ) {
+		cent = &cg_entities[cg.predictedPlayerState.clientNum];
+	} else {
+		cent = &cg_entities[state->number];
+	}
+
+	if ( cent->currentState.powerups & ( 1 << PW_INVIS ) ) {
+		if ( !cgs.clientinfo[state->clientNum].genPad1660 ) {
+			cgs.clientinfo[state->clientNum].genPad1660 = cg.time + 8000;
+		}
+	} else {
+		cgs.clientinfo[state->clientNum].genPad1660 = 0;
+		cgs.clientinfo[state->clientNum].genPad1664 = 0;
+	}
 
 	if ( state->powerups & ( 1 << PW_INVIS ) ) {
-		ent->customShader = cgs.media.invisShader;
+		if ( cgs.clientinfo[state->clientNum].playerClass == CLASS_EARTH ) {
+			t = cgs.clientinfo[state->clientNum].genPad1660 - cg.time;
+			if ( t <= 8000 && t >= 6001 ) {
+				if ( !cgs.clientinfo[state->clientNum].genPad1664 ) {
+					cgs.clientinfo[state->clientNum].genPad1664 = cg.time + 2000;
+				}
+				c = (float)( cgs.clientinfo[state->clientNum].genPad1664 - cg.time ) /
+					( cgs.clientinfo[state->clientNum].genPad1664 - ( cgs.clientinfo[state->clientNum].genPad1664 - 2000 ) );
+				ent->customShader = cgs.media.invisEarthShader;
+				if ( c < 0 ) {
+					c = 0;
+				}
+				ent->shaderRGBA[0] = 255 * c;
+				ent->shaderRGBA[1] = 255 * c;
+				ent->shaderRGBA[2] = 255 * c;
+				ent->shaderRGBA[3] = 255 * c * 0.33f;
+			}
+			if ( t <= 6000 && t >= 2001 ) {
+				cgs.clientinfo[state->clientNum].genPad1664 = 0;
+				ent->customShader = cgs.media.invisSlipgateShader;
+			}
+			if ( t <= 2000 && t >= 1 ) {
+				ent->customShader = cgs.media.invisEarthShader;
+				if ( !cgs.clientinfo[state->clientNum].genPad1664 ) {
+					cgs.clientinfo[state->clientNum].genPad1664 = cg.time + 2000;
+				}
+				c = 1.0f - ( cg.time - cgs.clientinfo[state->clientNum].genPad1664 / 2000 );
+				if ( c > 1.0f ) {
+					c = 1.0f;
+				}
+				ent->shaderRGBA[0] = 255 * c;
+				ent->shaderRGBA[1] = 255 * c;
+				ent->shaderRGBA[2] = 255 * c;
+				ent->shaderRGBA[3] = 255 * c * 0.33f;
+			}
+			if ( t <= 0 ) {
+				cgs.clientinfo[state->clientNum].genPad1664 = 0;
+				cgs.clientinfo[state->clientNum].genPad1660 = cg.time + 8000;
+			}
+		} else if ( cgs.clientinfo[state->clientNum].playerClass == CLASS_DOOM ) {
+			ent->customShader = cgs.media.invisDoomShader;
+		} else if ( cgs.clientinfo[state->clientNum].playerClass == CLASS_SLIPGATE ) {
+			ent->customShader = cgs.media.invisSlipgateShader;
+		} else if ( cgs.clientinfo[state->clientNum].playerClass == CLASS_STROGG ) {
+			ent->customShader = cgs.media.invisStroggShader;
+		} else {
+			ent->customShader = cgs.media.invisShader;
+		}
 		trap_R_AddRefEntityToScene( ent );
 	} else {
-		/*
-		if ( state->eFlags & EF_KAMIKAZE ) {
-			if (team == TEAM_BLUE)
-				ent->customShader = cgs.media.blueKamikazeShader;
-			else
-				ent->customShader = cgs.media.redKamikazeShader;
-			trap_R_AddRefEntityToScene( ent );
-		}
-		else {*/
-			trap_R_AddRefEntityToScene( ent );
-		//}
+		trap_R_AddRefEntityToScene( ent );
 
-		if ( state->powerups & ( 1 << PW_QUAD ) )
-		{
-			if (team == TEAM_RED)
-				ent->customShader = cgs.media.redQuadShader;
-			else
-				ent->customShader = cgs.media.quadShader;
+		if ( state->powerups & ( 1 << PW_BERSERKER ) ) {
+			if ( cent->genField756 > cg.time ) {
+				ent->customShader = cgs.media.berserkShader;
+				ent->shaderRGBA[0] = 255 * ( (float)( cent->genField756 - cg.time ) / 30000.0f );
+				ent->shaderRGBA[1] = 255 * ( (float)( cent->genField756 - cg.time ) / 30000.0f );
+				ent->shaderRGBA[2] = 255 * ( (float)( cent->genField756 - cg.time ) / 30000.0f );
+				ent->shaderRGBA[3] = 255;
+			}
 			trap_R_AddRefEntityToScene( ent );
 		}
+
+		if ( state->powerups & ( 1 << PW_QUAD ) ) {
+			switch ( cgs.clientinfo[state->clientNum].playerClass ) {
+			case CLASS_EARTH:
+				ent->customShader = cgs.media.quadEarthShader;
+				break;
+			case CLASS_DOOM:
+				ent->customShader = cgs.media.quadDoomShader;
+				break;
+			case CLASS_SLIPGATE:
+				ent->customShader = cgs.media.quadSlipgateShader;
+				break;
+			case CLASS_STROGG:
+				ent->customShader = cgs.media.quadStroggShader;
+				break;
+			case CLASS_ARENA:
+			default:
+				ent->customShader = cgs.media.quadShader;
+				break;
+			}
+			trap_R_AddRefEntityToScene( ent );
+		}
+
 		if ( state->powerups & ( 1 << PW_REGEN ) ) {
 			if ( ( ( cg.time / 100 ) % 10 ) == 1 ) {
 				ent->customShader = cgs.media.regenShader;
 				trap_R_AddRefEntityToScene( ent );
 			}
 		}
+
 		if ( state->powerups & ( 1 << PW_BATTLESUIT ) ) {
-			ent->customShader = cgs.media.battleSuitShader;
+			switch ( cgs.clientinfo[state->clientNum].playerClass ) {
+			case CLASS_EARTH:
+				ent->customShader = cgs.media.invulnEarthShader;
+				break;
+			case CLASS_DOOM:
+				if ( !cg.snap->ps.powerups[PW_BATTLESUIT] || ( cg.snap->ps.pm_flags & PMF_SPAWNPROTECT ) || cg.snap->ps.stats[STAT_PLAYERCLASS] != CLASS_DOOM || cg_testblend.integer ) {
+					ent->customShader = cgs.media.invulnDoomShader;
+				}
+				break;
+			case CLASS_SLIPGATE:
+				ent->customShader = cgs.media.invulnSlipgateShader;
+				break;
+			case CLASS_STROGG:
+				ent->customShader = cgs.media.invulnStroggShader;
+				break;
+			case CLASS_ARENA:
+			default:
+				ent->customShader = cgs.media.battleSuitShader;
+				break;
+			}
 			trap_R_AddRefEntityToScene( ent );
 		}
+	}
+
+	if ( ( state->powerups & ( 1 << PW_DISRUPTOR ) ) && cent->genField736 == 1 ) {
+		if ( cent->genField740 < cg.time ) {
+			cent->genField740 = cg.time + 150;
+		}
+		cent->genField736 = 0;
+	}
+	if ( cent->genField740 >= cg.time ) {
+		ent->customShader = cgs.media.invulnDoomShader;
+		trap_R_AddRefEntityToScene( ent );
 	}
 }
 
@@ -2231,27 +3108,46 @@ void CG_Player( centity_t *cent ) {
 	refEntity_t		legs;
 	refEntity_t		torso;
 	refEntity_t		head;
+	refEntity_t		eyes;
 	int				clientNum;
 	int				renderfx;
 	qboolean		shadow;
 	float			shadowPlane;
-#ifdef MISSIONPACK
-	refEntity_t		skull;
-	refEntity_t		powerup;
-	int				t;
-	float			c;
-	float			angle;
-	vec3_t			dir, angles;
-#endif
+	char			armorColor[10];
+	burstFire_t		*bf = &cg_burstFire[cent->currentState.clientNum];
 
 	// the client number is stored in clientNum.  It can't be derived
 	// from the entity number, because a single client may have
 	// multiple corpses on the level using the same clientinfo
 	clientNum = cent->currentState.clientNum;
 	if ( clientNum < 0 || clientNum >= MAX_CLIENTS ) {
-		CG_Error( "Bad clientNum on player entity");
+		CG_Error( "Bad clientNum on player entity" );
 	}
 	ci = &cgs.clientinfo[ clientNum ];
+
+	if ( cent->currentState.clientNum == cg.predictedPlayerState.clientNum ) {
+		ci->genTime = cg.predictedPlayerState.stats[STAT_TIME];
+		ci->genTime2 = cg.predictedPlayerState.stats[STAT_TIME2];
+		ci->genField1684 = cg.predictedPlayerState.weaponstate;
+	} else {
+		ci->genTime = cent->currentState.time;
+		ci->genTime2 = cent->currentState.time2;
+		ci->genField1684 = cent->currentState.otherEntityNum;
+	}
+
+	if ( ci->genTime != cent->currentState.time ) {
+		ci->genPrevTime = ci->genTime;
+	}
+
+	if ( ( cent->currentState.eFlags & EF_DEAD ) && cent->currentState.number == cent->currentState.clientNum ) {
+		CG_Invisible( cent );
+	}
+
+	if ( ( cg.predictedPlayerState.pm_type == PM_DEAD || cg.snap->ps.pm_type == PM_DEAD ) && !cg_draw2D.integer ) {
+		if ( ( !( cg.snap->ps.eFlags & EF_KAMIKAZE ) || cg.snap->ps.stats[STAT_HEALTH] > 0 ) && cg.deferredPlayerLoadingTime < cg.time ) {
+			CG_LoadDeferredPlayers();
+		}
+	}
 
 	// it is possible to see corpses from disconnected players that may
 	// not have valid clientinfo
@@ -2259,22 +3155,120 @@ void CG_Player( centity_t *cent ) {
 		return;
 	}
 
+	if ( cent->currentState.groundEntityNum > 0
+		&& cg_entities[cent->currentState.groundEntityNum].currentState.eType != ET_MOVER ) {
+		if ( ( cent->currentState.eFlags & EF_DEAD )
+			&& cent->currentState.number > cgs.maxclients ) {
+			CG_LerpOrigin( cent->currentState.pos.trBase, cent->nextState.pos.trBase, cent->lerpOrigin );
+		}
+	}
+
+	if ( cent->currentState.clientNum == cg.snap->ps.clientNum ) {
+		trap_Cvar_VariableStringBuffer( "tempac", armorColor, sizeof( armorColor ) );
+		if ( !strcmp( armorColor, "green" ) ) {
+			if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+				trap_Cvar_Set( "tempac", "yellow" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+				trap_Cvar_Set( "tempac", "red" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) {
+				trap_Cvar_Set( "tempac", "blue" );
+			}
+			if ( cg.snap->ps.stats[STAT_ARMOR] <= 0 ) {
+				trap_Cvar_Set( "tempac", "none" );
+			}
+		} else if ( !strcmp( armorColor, "yellow" ) ) {
+			if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				trap_Cvar_Set( "tempac", "green" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+				trap_Cvar_Set( "tempac", "red" );
+			}
+			if ( cg.snap->ps.stats[STAT_ARMOR] <= 0 ) {
+				trap_Cvar_Set( "tempac", "none" );
+			}
+		} else if ( !strcmp( armorColor, "red" ) ) {
+			if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				trap_Cvar_Set( "tempac", "green" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+				trap_Cvar_Set( "tempac", "yellow" );
+			}
+			if ( cg.snap->ps.stats[STAT_ARMOR] <= 0 ) {
+				trap_Cvar_Set( "tempac", "none" );
+			}
+		} else if ( !strcmp( armorColor, "blue" ) ) {
+			if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				trap_Cvar_Set( "tempac", "green" );
+			}
+			if ( cg.snap->ps.stats[STAT_ARMOR] <= 0 ) {
+				trap_Cvar_Set( "tempac", "none" );
+			}
+		} else if ( !strcmp( armorColor, "silver" ) ) {
+			if ( cg.snap->ps.stats[STAT_ARMOR] <= 0 ) {
+				trap_Cvar_Set( "tempac", "none" );
+			}
+		} else if ( !strcmp( armorColor, "none" ) ) {
+			if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_GREEN ) {
+				trap_Cvar_Set( "tempac", "green" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+				trap_Cvar_Set( "tempac", "yellow" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+				trap_Cvar_Set( "tempac", "red" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_SHARD ) {
+				trap_Cvar_Set( "tempac", "blue" );
+			} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & 256 ) {
+				trap_Cvar_Set( "tempac", "silver" );
+			}
+		}
+	}
+
 	// get the player model information
 	renderfx = 0;
-	if ( cent->currentState.number == cg.snap->ps.clientNum) {
-		if (!cg.renderingThirdPerson) {
+	if ( cent->currentState.number == cg.snap->ps.clientNum ) {
+		if ( !cg.renderingThirdPerson ) {
 			renderfx = RF_THIRD_PERSON;			// only draw in mirrors
 		} else {
-			if (cg_cameraMode.integer) {
+			if ( cg_cameraMode.integer ) {
 				return;
 			}
 		}
 	}
 
+	memset( &legs, 0, sizeof( legs ) );
+	memset( &torso, 0, sizeof( torso ) );
+	memset( &head, 0, sizeof( head ) );
+	memset( &eyes, 0, sizeof( eyes ) );
 
-	memset( &legs, 0, sizeof(legs) );
-	memset( &torso, 0, sizeof(torso) );
-	memset( &head, 0, sizeof(head) );
+	legs.shaderRGBA[0] = ci->color1[0] * 255;
+	legs.shaderRGBA[1] = ci->color1[1] * 255;
+	legs.shaderRGBA[2] = ci->color1[2] * 255;
+	legs.shaderRGBA[3] = cg_playerColorLevel.value;
+	if ( cg_playerColorLevel.value > 255 ) {
+		legs.shaderRGBA[3] = 255;
+	}
+	if ( cg_playerColorLevel.value < 0 ) {
+		legs.shaderRGBA[3] = 0;
+	}
+
+	torso.shaderRGBA[0] = ci->color2[0] * 255;
+	torso.shaderRGBA[1] = ci->color2[1] * 255;
+	torso.shaderRGBA[2] = ci->color2[2] * 255;
+	torso.shaderRGBA[3] = cg_playerColorLevel.value;
+	if ( cg_playerColorLevel.value > 255 ) {
+		torso.shaderRGBA[3] = 255;
+	}
+	if ( cg_playerColorLevel.value < 0 ) {
+		torso.shaderRGBA[3] = 0;
+	}
+
+	head.shaderRGBA[0] = ci->color1[0] * 255;
+	head.shaderRGBA[1] = ci->color1[1] * 255;
+	head.shaderRGBA[2] = ci->color1[2] * 255;
+	head.shaderRGBA[3] = cg_playerColorLevel.value;
+	if ( cg_playerColorLevel.value > 255 ) {
+		head.shaderRGBA[3] = 255;
+	}
+	if ( cg_playerColorLevel.value < 0 ) {
+		head.shaderRGBA[3] = 0;
+	}
 
 	// get the rotation information
 	CG_PlayerAngles( cent, legs.axis, torso.axis, head.axis );
@@ -2296,11 +3290,7 @@ void CG_Player( centity_t *cent ) {
 		renderfx |= RF_SHADOW_PLANE;
 	}
 	renderfx |= RF_LIGHTING_ORIGIN;			// use the same origin for all
-#ifdef MISSIONPACK
-	if( cgs.gametype == GT_HARVESTER ) {
-		CG_PlayerTokens( cent, renderfx );
-	}
-#endif
+
 	//
 	// add the legs
 	//
@@ -2312,12 +3302,12 @@ void CG_Player( centity_t *cent ) {
 	VectorCopy( cent->lerpOrigin, legs.lightingOrigin );
 	legs.shadowPlane = shadowPlane;
 	legs.renderfx = renderfx;
-	VectorCopy (legs.origin, legs.oldorigin);	// don't positionally lerp at all
+	VectorCopy( legs.origin, legs.oldorigin );	// don't positionally lerp at all
 
 	CG_AddRefEntityWithPowerups( &legs, &cent->currentState, ci->team );
 
 	// if the model failed, allow the default nullmodel to be displayed
-	if (!legs.hModel) {
+	if ( !legs.hModel ) {
 		return;
 	}
 
@@ -2325,7 +3315,7 @@ void CG_Player( centity_t *cent ) {
 	// add the torso
 	//
 	torso.hModel = ci->torsoModel;
-	if (!torso.hModel) {
+	if ( !torso.hModel ) {
 		return;
 	}
 
@@ -2333,245 +3323,96 @@ void CG_Player( centity_t *cent ) {
 
 	VectorCopy( cent->lerpOrigin, torso.lightingOrigin );
 
-	CG_PositionRotatedEntityOnTag( &torso, &legs, ci->legsModel, "tag_torso");
+	CG_PositionRotatedEntityOnTag( &torso, &legs, ci->legsModel, "tag_torso" );
 
 	torso.shadowPlane = shadowPlane;
 	torso.renderfx = renderfx;
 
 	CG_AddRefEntityWithPowerups( &torso, &cent->currentState, ci->team );
 
-#ifdef MISSIONPACK
-	if ( cent->currentState.eFlags & EF_KAMIKAZE ) {
+	if ( cent->currentState.powerups & ( 1 << PW_VENGEANCE ) ) {
+		refEntity_t		skull;
+		vec3_t			dir;
+		float			angle;
 
-		memset( &skull, 0, sizeof(skull) );
-
+		memset( &skull, 0, sizeof( skull ) );
 		VectorCopy( cent->lerpOrigin, skull.lightingOrigin );
 		skull.shadowPlane = shadowPlane;
 		skull.renderfx = renderfx;
 
-		if ( cent->currentState.eFlags & EF_DEAD ) {
-			// one skull bobbing above the dead body
-			angle = ((cg.time / 7) & 255) * (M_PI * 2) / 255;
-			if (angle > M_PI * 2)
-				angle -= (float)M_PI * 2;
-			dir[0] = sin(angle) * 20;
-			dir[1] = cos(angle) * 20;
-			angle = ((cg.time / 4) & 255) * (M_PI * 2) / 255;
-			dir[2] = 15 + sin(angle) * 8;
-			VectorAdd(torso.origin, dir, skull.origin);
-			
-			dir[2] = 0;
-			VectorCopy(dir, skull.axis[1]);
-			VectorNormalize(skull.axis[1]);
-			VectorSet(skull.axis[2], 0, 0, 1);
-			CrossProduct(skull.axis[1], skull.axis[2], skull.axis[0]);
+		angle = ( ( cg.time / 3 ) & 255 ) * ( M_PI * 2 ) / 255 + 0.5 * M_PI;
+		if ( angle > M_PI * 2 )
+			angle -= (float)M_PI * 2;
+		dir[0] = sin( angle ) * 20;
+		dir[1] = cos( angle ) * 20;
+		dir[2] = 0;
+		VectorAdd( torso.origin, dir, skull.origin );
 
-			skull.hModel = cgs.media.kamikazeHeadModel;
-			trap_R_AddRefEntityToScene( &skull );
-			skull.hModel = cgs.media.kamikazeHeadTrail;
-			trap_R_AddRefEntityToScene( &skull );
-		}
-		else {
-			// three skulls spinning around the player
-			angle = ((cg.time / 4) & 255) * (M_PI * 2) / 255;
-			dir[0] = cos(angle) * 20;
-			dir[1] = sin(angle) * 20;
-			dir[2] = cos(angle) * 20;
-			VectorAdd(torso.origin, dir, skull.origin);
+		VectorCopy( dir, skull.axis[1] );
+		VectorNormalize( skull.axis[1] );
+		VectorSet( skull.axis[2], 0, 0, 1 );
+		CrossProduct( skull.axis[1], skull.axis[2], skull.axis[0] );
 
-			angles[0] = sin(angle) * 30;
-			angles[1] = (angle * 180 / M_PI) + 90;
-			if (angles[1] > 360)
-				angles[1] -= 360;
-			angles[2] = 0;
-			AnglesToAxis( angles, skull.axis );
-
-			/*
-			dir[2] = 0;
-			VectorInverse(dir);
-			VectorCopy(dir, skull.axis[1]);
-			VectorNormalize(skull.axis[1]);
-			VectorSet(skull.axis[2], 0, 0, 1);
-			CrossProduct(skull.axis[1], skull.axis[2], skull.axis[0]);
-			*/
-
-			skull.hModel = cgs.media.kamikazeHeadModel;
-			trap_R_AddRefEntityToScene( &skull );
-			// flip the trail because this skull is spinning in the other direction
-			VectorInverse(skull.axis[1]);
-			skull.hModel = cgs.media.kamikazeHeadTrail;
-			trap_R_AddRefEntityToScene( &skull );
-
-			angle = ((cg.time / 4) & 255) * (M_PI * 2) / 255 + M_PI;
-			if (angle > M_PI * 2)
-				angle -= (float)M_PI * 2;
-			dir[0] = sin(angle) * 20;
-			dir[1] = cos(angle) * 20;
-			dir[2] = cos(angle) * 20;
-			VectorAdd(torso.origin, dir, skull.origin);
-
-			angles[0] = cos(angle - 0.5 * M_PI) * 30;
-			angles[1] = 360 - (angle * 180 / M_PI);
-			if (angles[1] > 360)
-				angles[1] -= 360;
-			angles[2] = 0;
-			AnglesToAxis( angles, skull.axis );
-
-			/*
-			dir[2] = 0;
-			VectorCopy(dir, skull.axis[1]);
-			VectorNormalize(skull.axis[1]);
-			VectorSet(skull.axis[2], 0, 0, 1);
-			CrossProduct(skull.axis[1], skull.axis[2], skull.axis[0]);
-			*/
-
-			skull.hModel = cgs.media.kamikazeHeadModel;
-			trap_R_AddRefEntityToScene( &skull );
-			skull.hModel = cgs.media.kamikazeHeadTrail;
-			trap_R_AddRefEntityToScene( &skull );
-
-			angle = ((cg.time / 3) & 255) * (M_PI * 2) / 255 + 0.5 * M_PI;
-			if (angle > M_PI * 2)
-				angle -= (float)M_PI * 2;
-			dir[0] = sin(angle) * 20;
-			dir[1] = cos(angle) * 20;
-			dir[2] = 0;
-			VectorAdd(torso.origin, dir, skull.origin);
-			
-			VectorCopy(dir, skull.axis[1]);
-			VectorNormalize(skull.axis[1]);
-			VectorSet(skull.axis[2], 0, 0, 1);
-			CrossProduct(skull.axis[1], skull.axis[2], skull.axis[0]);
-
-			skull.hModel = cgs.media.kamikazeHeadModel;
-			trap_R_AddRefEntityToScene( &skull );
-			skull.hModel = cgs.media.kamikazeHeadTrail;
-			trap_R_AddRefEntityToScene( &skull );
-		}
+		skull.hModel = cgs.media.kamikazeHeadModel;
+		trap_R_AddRefEntityToScene( &skull );
 	}
-
-	if ( cent->currentState.powerups & ( 1 << PW_GUARD ) ) {
-		memcpy(&powerup, &torso, sizeof(torso));
-		powerup.hModel = cgs.media.guardPowerupModel;
-		powerup.frame = 0;
-		powerup.oldframe = 0;
-		powerup.customSkin = 0;
-		trap_R_AddRefEntityToScene( &powerup );
-	}
-	if ( cent->currentState.powerups & ( 1 << PW_SCOUT ) ) {
-		memcpy(&powerup, &torso, sizeof(torso));
-		powerup.hModel = cgs.media.scoutPowerupModel;
-		powerup.frame = 0;
-		powerup.oldframe = 0;
-		powerup.customSkin = 0;
-		trap_R_AddRefEntityToScene( &powerup );
-	}
-	if ( cent->currentState.powerups & ( 1 << PW_DOUBLER ) ) {
-		memcpy(&powerup, &torso, sizeof(torso));
-		powerup.hModel = cgs.media.doublerPowerupModel;
-		powerup.frame = 0;
-		powerup.oldframe = 0;
-		powerup.customSkin = 0;
-		trap_R_AddRefEntityToScene( &powerup );
-	}
-	if ( cent->currentState.powerups & ( 1 << PW_AMMOREGEN ) ) {
-		memcpy(&powerup, &torso, sizeof(torso));
-		powerup.hModel = cgs.media.ammoRegenPowerupModel;
-		powerup.frame = 0;
-		powerup.oldframe = 0;
-		powerup.customSkin = 0;
-		trap_R_AddRefEntityToScene( &powerup );
-	}
-	if ( cent->currentState.powerups & ( 1 << PW_INVULNERABILITY ) ) {
-		if ( !ci->invulnerabilityStartTime ) {
-			ci->invulnerabilityStartTime = cg.time;
-		}
-		ci->invulnerabilityStopTime = cg.time;
-	}
-	else {
-		ci->invulnerabilityStartTime = 0;
-	}
-	if ( (cent->currentState.powerups & ( 1 << PW_INVULNERABILITY ) ) ||
-		cg.time - ci->invulnerabilityStopTime < 250 ) {
-
-		memcpy(&powerup, &torso, sizeof(torso));
-		powerup.hModel = cgs.media.invulnerabilityPowerupModel;
-		powerup.customSkin = 0;
-		// always draw
-		powerup.renderfx &= ~RF_THIRD_PERSON;
-		VectorCopy(cent->lerpOrigin, powerup.origin);
-
-		if ( cg.time - ci->invulnerabilityStartTime < 250 ) {
-			c = (float) (cg.time - ci->invulnerabilityStartTime) / 250;
-		}
-		else if (cg.time - ci->invulnerabilityStopTime < 250 ) {
-			c = (float) (250 - (cg.time - ci->invulnerabilityStopTime)) / 250;
-		}
-		else {
-			c = 1;
-		}
-		VectorSet( powerup.axis[0], c, 0, 0 );
-		VectorSet( powerup.axis[1], 0, c, 0 );
-		VectorSet( powerup.axis[2], 0, 0, c );
-		trap_R_AddRefEntityToScene( &powerup );
-	}
-
-	t = cg.time - ci->medkitUsageTime;
-	if ( ci->medkitUsageTime && t < 500 ) {
-		memcpy(&powerup, &torso, sizeof(torso));
-		powerup.hModel = cgs.media.medkitUsageModel;
-		powerup.customSkin = 0;
-		// always draw
-		powerup.renderfx &= ~RF_THIRD_PERSON;
-		VectorClear(angles);
-		AnglesToAxis(angles, powerup.axis);
-		VectorCopy(cent->lerpOrigin, powerup.origin);
-		powerup.origin[2] += -24 + (float) t * 80 / 500;
-		if ( t > 400 ) {
-			c = (float) (t - 1000) * 0xff / 100;
-			powerup.shaderRGBA[0] = 0xff - c;
-			powerup.shaderRGBA[1] = 0xff - c;
-			powerup.shaderRGBA[2] = 0xff - c;
-			powerup.shaderRGBA[3] = 0xff - c;
-		}
-		else {
-			powerup.shaderRGBA[0] = 0xff;
-			powerup.shaderRGBA[1] = 0xff;
-			powerup.shaderRGBA[2] = 0xff;
-			powerup.shaderRGBA[3] = 0xff;
-		}
-		trap_R_AddRefEntityToScene( &powerup );
-	}
-#endif // MISSIONPACK
 
 	//
 	// add the head
 	//
 	head.hModel = ci->headModel;
-	if (!head.hModel) {
+	if ( !head.hModel ) {
 		return;
 	}
 	head.customSkin = ci->headSkin;
 
 	VectorCopy( cent->lerpOrigin, head.lightingOrigin );
 
-	CG_PositionRotatedEntityOnTag( &head, &torso, ci->torsoModel, "tag_head");
+	CG_PositionRotatedEntityOnTag( &head, &torso, ci->torsoModel, "tag_head" );
 
 	head.shadowPlane = shadowPlane;
 	head.renderfx = renderfx;
 
 	CG_AddRefEntityWithPowerups( &head, &cent->currentState, ci->team );
 
-#ifdef MISSIONPACK
-	CG_BreathPuffs(cent, &head);
+	eyes.hModel = cgs.media.eyesModel;
+	AxisCopy( head.axis, eyes.axis );
+	VectorCopy( cent->lerpOrigin, eyes.origin );
+	VectorCopy( cent->lerpOrigin, eyes.lightingOrigin );
+	eyes.origin[2] += 32;
+	if ( ( cent->currentState.powerups & ( 1 << PW_INVIS ) ) && ci->playerClass == CLASS_SLIPGATE ) {
+		if ( clientNum != cg.snap->ps.clientNum || cg.renderingThirdPerson ) {
+			trap_R_AddRefEntityToScene( &eyes );
+		}
+	}
 
-	CG_DustTrail(cent);
-#endif
+	if ( ( cg.snap->ps.pm_flags & PMF_FOLLOW ) && clientNum == cg.snap->ps.clientNum && !cg.renderingThirdPerson ) {
+		return;
+	}
 
 	//
 	// add the gun / barrel / flash
 	//
-	CG_AddPlayerWeapon( &torso, NULL, cent, ci->team );
+	if ( !( cent->currentState.eFlags & EF_DEAD ) ) {
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			CG_AddPlayerWeaponEarth( &torso, NULL, cent, 0 );
+			break;
+		case CLASS_DOOM:
+			CG_AddPlayerWeaponDoom( &torso, NULL, cent, 0 );
+			break;
+		case CLASS_SLIPGATE:
+			CG_AddPlayerWeaponSlipgate( &torso, NULL, cent, 0 );
+			break;
+		case CLASS_STROGG:
+			CG_AddPlayerWeaponStrogg( &torso, NULL, cent, 0 );
+			break;
+		case CLASS_ARENA:
+		default:
+			CG_AddPlayerWeapon( &torso, NULL, cent, 0 );
+			break;
+		}
+	}
 
 	// add powerups floating behind the player
 	CG_PlayerPowerups( cent, &torso );
@@ -2594,8 +3435,8 @@ void CG_ResetPlayerEntity( centity_t *cent ) {
 	CG_ClearLerpFrame( &cgs.clientinfo[ cent->currentState.clientNum ], &cent->pe.legs, cent->currentState.legsAnim );
 	CG_ClearLerpFrame( &cgs.clientinfo[ cent->currentState.clientNum ], &cent->pe.torso, cent->currentState.torsoAnim );
 
-	BG_EvaluateTrajectory( &cent->currentState.pos, cg.time, cent->lerpOrigin, DEFAULT_GRAVITY );
-	BG_EvaluateTrajectory( &cent->currentState.apos, cg.time, cent->lerpAngles, DEFAULT_GRAVITY );
+	BG_EvaluateTrajectory( &cent->currentState.pos, cg.time, cent->lerpOrigin, cgs.gravity );
+	BG_EvaluateTrajectory( &cent->currentState.apos, cg.time, cent->lerpAngles, cgs.gravity );
 
 	VectorCopy( cent->lerpOrigin, cent->rawOrigin );
 	VectorCopy( cent->lerpAngles, cent->rawAngles );
@@ -2614,6 +3455,645 @@ void CG_ResetPlayerEntity( centity_t *cent ) {
 
 	if ( cg_debugPosition.integer ) {
 		CG_Printf("%i ResetPlayerEntity yaw=%i\n", cent->currentState.number, cent->pe.torso.yawAngle );
+	}
+}
+
+/*
+======================
+CG_PrecacheAnimationFile
+======================
+*/
+static qboolean CG_PrecacheAnimationFile( const char *filename, classModelInfo_t *cm ) {
+	char		*text_p, *prev;
+	int			len;
+	int			i;
+	char		*token;
+	float		fps;
+	int			skip;
+	char		text[20000];
+	fileHandle_t	f;
+	animation_t *animations;
+	int			unknown = 0;
+
+	animations = cm->animations;
+
+	// load the file
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( len <= 0 ) {
+		return qfalse;
+	}
+	if ( len >= sizeof( text ) - 1 ) {
+		CG_Printf( "File %s too long\n", filename );
+		return qfalse;
+	}
+	trap_FS_Read( text, len, f );
+	text[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	// parse the text
+	text_p = text;
+	skip = 0;
+
+	cm->footsteps = FOOTSTEP_NORMAL;
+	VectorClear( cm->headOffset );
+	cm->gender = GENDER_MALE;
+	cm->fixedlegs = qfalse;
+	cm->fixedtorso = qfalse;
+
+	// read optional parameters
+	while ( 1 ) {
+		prev = text_p;
+		token = COM_Parse( &text_p );
+		if ( !token ) {
+			break;
+		}
+		if ( !Q_stricmp( token, "footsteps" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				break;
+			}
+			if ( !Q_stricmp( token, "default" ) || !Q_stricmp( token, "normal" ) ) {
+				cm->footsteps = FOOTSTEP_NORMAL;
+			} else if ( !Q_stricmp( token, "boot" ) ) {
+				cm->footsteps = FOOTSTEP_BOOT;
+			} else if ( !Q_stricmp( token, "flesh" ) ) {
+				cm->footsteps = FOOTSTEP_FLESH;
+			} else if ( !Q_stricmp( token, "mech" ) ) {
+				cm->footsteps = FOOTSTEP_MECH;
+			} else if ( !Q_stricmp( token, "energy" ) ) {
+				cm->footsteps = FOOTSTEP_ENERGY;
+			} else {
+				CG_Printf( "Bad footsteps parm in %s: %s\n", filename, token );
+			}
+			continue;
+		} else if ( !Q_stricmp( token, "headoffset" ) ) {
+			for ( i = 0 ; i < 3 ; i++ ) {
+				token = COM_Parse( &text_p );
+				if ( !token ) {
+					break;
+				}
+				cm->headOffset[i] = atof( token );
+			}
+			continue;
+		} else if ( !Q_stricmp( token, "sex" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				break;
+			}
+			if ( token[0] == 'f' || token[0] == 'F' ) {
+				cm->gender = GENDER_FEMALE;
+			} else if ( token[0] == 'n' || token[0] == 'N' ) {
+				cm->gender = GENDER_NEUTER;
+			} else {
+				cm->gender = GENDER_MALE;
+			}
+			continue;
+		} else if ( !Q_stricmp( token, "fixedlegs" ) ) {
+			cm->fixedlegs = qtrue;
+			continue;
+		} else if ( !Q_stricmp( token, "fixedtorso" ) ) {
+			cm->fixedtorso = qtrue;
+			continue;
+		}
+
+		// if it is a number, start parsing animations
+		if ( token[0] >= '0' && token[0] <= '9' ) {
+			text_p = prev;
+			break;
+		}
+		Com_Printf( "CG_PLAYERS:  unknown token '%s' is %s\n", token, filename );
+		if ( unknown > 5 ) {
+			Com_Printf( "Too many unknown tokens!\n" );
+			return qfalse;
+		}
+		unknown++;
+	}
+
+	// read information for each frame
+	for ( i = 0 ; i < MAX_ANIMATIONS ; i++ ) {
+		token = COM_Parse( &text_p );
+		if ( !*token ) {
+			if ( i >= TORSO_GETFLAG && i <= TORSO_NEGATIVE ) {
+				animations[i].firstFrame = animations[TORSO_GESTURE].firstFrame;
+				animations[i].frameLerp = animations[TORSO_GESTURE].frameLerp;
+				animations[i].initialLerp = animations[TORSO_GESTURE].initialLerp;
+				animations[i].loopFrames = animations[TORSO_GESTURE].loopFrames;
+				animations[i].numFrames = animations[TORSO_GESTURE].numFrames;
+				animations[i].reversed = qfalse;
+				animations[i].flipflop = qfalse;
+				continue;
+			}
+			break;
+		}
+		animations[i].firstFrame = atoi( token );
+		if ( i == LEGS_WALKCR ) {
+			skip = animations[LEGS_WALKCR].firstFrame - animations[TORSO_GESTURE].firstFrame;
+		}
+		if ( i >= LEGS_WALKCR && i < TORSO_GETFLAG ) {
+			animations[i].firstFrame -= skip;
+		}
+
+		token = COM_Parse( &text_p );
+		if ( !*token ) {
+			break;
+		}
+		animations[i].numFrames = atoi( token );
+
+		animations[i].reversed = qfalse;
+		animations[i].flipflop = qfalse;
+		if ( animations[i].numFrames < 0 ) {
+			animations[i].numFrames = -animations[i].numFrames;
+			animations[i].reversed = qtrue;
+		}
+
+		token = COM_Parse( &text_p );
+		if ( !*token ) {
+			break;
+		}
+		animations[i].loopFrames = atoi( token );
+
+		token = COM_Parse( &text_p );
+		if ( !*token ) {
+			break;
+		}
+		fps = atof( token );
+		if ( fps == 0 ) {
+			fps = 1;
+		}
+		animations[i].frameLerp = 1000 / fps;
+		animations[i].initialLerp = 1000 / fps;
+	}
+
+	if ( i != MAX_ANIMATIONS ) {
+		CG_Printf( "Error parsing animation file: %s", filename );
+		return qfalse;
+	}
+
+	memcpy( &animations[LEGS_BACKCR], &animations[LEGS_WALKCR], sizeof( animation_t ) );
+	animations[LEGS_BACKCR].reversed = qtrue;
+	memcpy( &animations[LEGS_BACKWALK], &animations[LEGS_WALK], sizeof( animation_t ) );
+	animations[LEGS_BACKWALK].reversed = qtrue;
+	animations[FLAG_RUN].firstFrame = 0;
+	animations[FLAG_RUN].numFrames = 16;
+	animations[FLAG_RUN].loopFrames = 16;
+	animations[FLAG_RUN].frameLerp = 1000 / 15;
+	animations[FLAG_RUN].initialLerp = 1000 / 15;
+	animations[FLAG_RUN].reversed = qfalse;
+	animations[FLAG_STAND].firstFrame = 16;
+	animations[FLAG_STAND].numFrames = 5;
+	animations[FLAG_STAND].loopFrames = 0;
+	animations[FLAG_STAND].frameLerp = 1000 / 20;
+	animations[FLAG_STAND].initialLerp = 1000 / 20;
+	animations[FLAG_STAND].reversed = qfalse;
+	animations[FLAG_STAND2RUN].firstFrame = 16;
+	animations[FLAG_STAND2RUN].numFrames = 5;
+	animations[FLAG_STAND2RUN].loopFrames = 1;
+	animations[FLAG_STAND2RUN].frameLerp = 1000 / 15;
+	animations[FLAG_STAND2RUN].initialLerp = 1000 / 15;
+	animations[FLAG_STAND2RUN].reversed = qtrue;
+
+	return qtrue;
+}
+
+/*
+======================
+CG_PrecacheClassFile
+======================
+*/
+static qboolean CG_PrecacheClassFile( const char *filename, classModelInfo_t *cm ) {
+	char		*text_p, *prev;
+	int			len;
+	char		*token;
+	int			skip;
+	char		text[20000];
+	fileHandle_t	f;
+	animation_t *animations;
+	int			wrongClass;
+	int			unknown = 0;
+
+	animations = cm->animations;
+
+	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	if ( len <= 0 ) {
+		return qfalse;
+	}
+	if ( len >= sizeof( text ) - 1 ) {
+		CG_Printf( "File %s too long\n", filename );
+		return qfalse;
+	}
+	trap_FS_Read( text, len, f );
+	text[len] = 0;
+	trap_FS_FCloseFile( f );
+
+	text_p = text;
+	skip = 0;
+	wrongClass = 1;
+
+	while ( 1 ) {
+		prev = text_p;
+		token = COM_Parse( &text_p );
+		if ( !token ) {
+			break;
+		}
+		if ( !Q_stricmp( token, "class" ) ) {
+			token = COM_Parse( &text_p );
+			if ( !token ) {
+				Com_Printf( "Missing class token from within file.  Forcing default.\n" );
+				return qfalse;
+			}
+			if ( !Q_stricmp( token, "earth" ) ) {
+				if ( cm->playerClass == CLASS_EARTH ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "doom" ) ) {
+				if ( cm->playerClass == CLASS_DOOM ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "slipgate" ) ) {
+				if ( cm->playerClass == CLASS_SLIPGATE ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "strogg" ) ) {
+				if ( cm->playerClass == CLASS_STROGG ) {
+					wrongClass = 0;
+				}
+			} else if ( !Q_stricmp( token, "arena" ) ) {
+				if ( cm->playerClass == CLASS_ARENA || cm->playerClass == CLASS_NONE ) {
+					wrongClass = 0;
+				}
+			}
+			continue;
+		}
+		if ( wrongClass == 1 ) {
+			if ( cm->playerClass != CLASS_NONE ) {
+				Com_Printf( "CG_PrecacheAnimation2File:  This model cannot be used for this class, forcing default.\n" );
+			}
+			return qfalse;
+		}
+		if ( token[0] >= '0' && token[0] <= '9' ) {
+			text_p = prev;
+			break;
+		}
+		Com_Printf( "CG_PLAYERS:  unknown token '%s' is %s\n", token, filename );
+		if ( unknown > 5 ) {
+			Com_Printf( "Too many unknown tokens!\n" );
+			return qfalse;
+		}
+		unknown++;
+	}
+
+	return qtrue;
+}
+
+/*
+==========================
+CG_FindClassModelFile
+==========================
+*/
+static qboolean CG_FindClassModelFile( char *filename, int length, classModelInfo_t *cm, const char *teamName, const char *modelName, const char *skinName, const char *base, const char *ext ) {
+	char *team, *charactersFolder;
+	int i;
+
+	if ( cgs.gametype >= GT_TEAM ) {
+		switch ( cm->pad4 ) {
+			case TEAM_BLUE: {
+				team = "blue";
+				break;
+			}
+			default: {
+				team = "red";
+				break;
+			}
+		}
+	}
+	else {
+		team = "default";
+	}
+	charactersFolder = "";
+	while ( 1 ) {
+		for ( i = 0; i < 2; i++ ) {
+			if ( i == 0 && teamName && *teamName ) {
+				Com_sprintf( filename, length, "models/players/%s%s/%s%s_%s_%s.%s", charactersFolder, modelName, teamName, base, skinName, team, ext );
+			}
+			else {
+				Com_sprintf( filename, length, "models/players/%s%s/%s_%s_%s.%s", charactersFolder, modelName, base, skinName, team, ext );
+			}
+			if ( CG_FileExists( filename ) ) {
+				return qtrue;
+			}
+			if ( cgs.gametype >= GT_TEAM ) {
+				if ( i == 0 && teamName && *teamName ) {
+					Com_sprintf( filename, length, "models/players/%s%s/%s%s_%s.%s", charactersFolder, modelName, teamName, base, team, ext );
+				}
+				else {
+					Com_sprintf( filename, length, "models/players/%s%s/%s_%s.%s", charactersFolder, modelName, base, team, ext );
+				}
+			}
+			else {
+				if ( i == 0 && teamName && *teamName ) {
+					Com_sprintf( filename, length, "models/players/%s%s/%s%s_%s.%s", charactersFolder, modelName, teamName, base, skinName, ext );
+				}
+				else {
+					Com_sprintf( filename, length, "models/players/%s%s/%s_%s.%s", charactersFolder, modelName, base, skinName, ext );
+				}
+			}
+			if ( CG_FileExists( filename ) ) {
+				return qtrue;
+			}
+			if ( !teamName || !*teamName ) {
+				break;
+			}
+		}
+		if ( charactersFolder[0] ) {
+			break;
+		}
+		charactersFolder = "characters/";
+	}
+
+	return qfalse;
+}
+
+/*
+==========================
+CG_FindClassHeadFile
+==========================
+*/
+static qboolean CG_FindClassHeadFile( char *filename, int length, classModelInfo_t *cm, const char *teamName, const char *headModelName, const char *headSkinName, const char *base, const char *ext ) {
+	char *team, *headsFolder;
+	int i;
+
+	if ( cgs.gametype >= GT_TEAM ) {
+		switch ( cm->pad4 ) {
+			case TEAM_BLUE: {
+				team = "blue";
+				break;
+			}
+			default: {
+				team = "red";
+				break;
+			}
+		}
+	}
+	else {
+		team = "default";
+	}
+
+	if ( headModelName[0] == '*' ) {
+		headsFolder = "heads/";
+		headModelName++;
+	}
+	else {
+		headsFolder = "";
+	}
+	while ( 1 ) {
+		for ( i = 0; i < 2; i++ ) {
+			if ( i == 0 && teamName && *teamName ) {
+				Com_sprintf( filename, length, "models/players/%s%s/%s/%s%s_%s.%s", headsFolder, headModelName, headSkinName, teamName, base, team, ext );
+			}
+			else {
+				Com_sprintf( filename, length, "models/players/%s%s/%s/%s_%s.%s", headsFolder, headModelName, headSkinName, base, team, ext );
+			}
+			if ( CG_FileExists( filename ) ) {
+				return qtrue;
+			}
+			if ( cgs.gametype >= GT_TEAM ) {
+				if ( i == 0 && teamName && *teamName ) {
+					Com_sprintf( filename, length, "models/players/%s%s/%s%s_%s.%s", headsFolder, headModelName, teamName, base, team, ext );
+				}
+				else {
+					Com_sprintf( filename, length, "models/players/%s%s/%s_%s.%s", headsFolder, headModelName, base, team, ext );
+				}
+			}
+			else {
+				if ( i == 0 && teamName && *teamName ) {
+					Com_sprintf( filename, length, "models/players/%s%s/%s%s_%s.%s", headsFolder, headModelName, teamName, base, headSkinName, ext );
+				}
+				else {
+					Com_sprintf( filename, length, "models/players/%s%s/%s_%s.%s", headsFolder, headModelName, base, headSkinName, ext );
+				}
+			}
+			if ( CG_FileExists( filename ) ) {
+				return qtrue;
+			}
+			if ( !teamName || !*teamName ) {
+				break;
+			}
+		}
+		if ( headsFolder[0] ) {
+			break;
+		}
+		headsFolder = "heads/";
+	}
+
+	return qfalse;
+}
+
+/*
+==========================
+CG_RegisterClassSkin
+==========================
+*/
+static qboolean CG_RegisterClassSkin( classModelInfo_t *cm, const char *teamName, const char *modelName, const char *skinName, const char *headModelName, const char *headSkinName ) {
+	char filename[MAX_QPATH];
+
+	if ( CG_FindClassModelFile( filename, sizeof( filename ), cm, teamName, modelName, skinName, "lower", "skin" ) ) {
+		cm->legsSkin = trap_R_RegisterSkin( filename );
+	}
+	if ( !cm->legsSkin ) {
+		Com_Printf( "Leg skin load failure: %s\n", filename );
+	}
+
+	if ( CG_FindClassModelFile( filename, sizeof( filename ), cm, teamName, modelName, skinName, "upper", "skin" ) ) {
+		cm->torsoSkin = trap_R_RegisterSkin( filename );
+	}
+	if ( !cm->torsoSkin ) {
+		Com_Printf( "Torso skin load failure: %s\n", filename );
+	}
+
+	if ( CG_FindClassHeadFile( filename, sizeof( filename ), cm, teamName, headModelName, headSkinName, "head", "skin" ) ) {
+		cm->headSkin = trap_R_RegisterSkin( filename );
+	}
+	if ( !cm->headSkin ) {
+		Com_Printf( "Head skin load failure: %s\n", filename );
+	}
+
+	if ( !cm->legsSkin || !cm->torsoSkin || !cm->headSkin ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+/*
+==========================
+CG_RegisterClassModelname
+==========================
+*/
+static qboolean CG_RegisterClassModelname( classModelInfo_t *cm, const char *modelName, const char *skinName, const char *headModelName, const char *headSkinName, const char *teamName ) {
+	char	filename[MAX_QPATH*2];
+	const char		*headName;
+	char newTeamName[MAX_QPATH*2];
+
+	if ( headModelName[0] == '\0' ) {
+		headName = modelName;
+	}
+	else {
+		headName = headModelName;
+	}
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/lower.md3", modelName );
+	cm->legsModel = trap_R_RegisterModel( filename );
+	if ( !cm->legsModel ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/lower.md3", modelName );
+		cm->legsModel = trap_R_RegisterModel( filename );
+		if ( !cm->legsModel ) {
+			Com_Printf( "Failed to load model file %s\n", filename );
+			return qfalse;
+		}
+	}
+
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/upper.md3", modelName );
+	cm->torsoModel = trap_R_RegisterModel( filename );
+	if ( !cm->torsoModel ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/upper.md3", modelName );
+		cm->torsoModel = trap_R_RegisterModel( filename );
+		if ( !cm->torsoModel ) {
+			Com_Printf( "Failed to load model file %s\n", filename );
+			return qfalse;
+		}
+	}
+
+	if ( headName[0] == '*' ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/heads/%s/%s.md3", &headModelName[1], &headModelName[1] );
+	}
+	else {
+		Com_sprintf( filename, sizeof( filename ), "models/players/%s/head.md3", headName );
+	}
+	cm->headModel = trap_R_RegisterModel( filename );
+	if ( !cm->headModel && headName[0] != '*' ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/heads/%s/%s.md3", headModelName, headModelName );
+		cm->headModel = trap_R_RegisterModel( filename );
+	}
+	if ( !cm->headModel ) {
+		Com_Printf( "Failed to load model file %s\n", filename );
+		return qfalse;
+	}
+
+	if ( !CG_RegisterClassSkin( cm, teamName, modelName, skinName, headName, headSkinName ) ) {
+		if ( teamName && *teamName ) {
+			Com_Printf( "Failed to load skin file: %s : %s : %s, %s : %s\n", teamName, modelName, skinName, headName, headSkinName );
+			if ( cm->pad4 == TEAM_BLUE ) {
+				Com_sprintf( newTeamName, sizeof( newTeamName ), "%s/", "Strogg" );
+			}
+			else {
+				Com_sprintf( newTeamName, sizeof( newTeamName ), "%s/", "Doom" );
+			}
+			if ( !CG_RegisterClassSkin( cm, newTeamName, modelName, skinName, headName, headSkinName ) ) {
+				Com_Printf( "Failed to load skin file: %s : %s : %s, %s : %s\n", newTeamName, modelName, skinName, headName, headSkinName );
+				return qfalse;
+			}
+		} else {
+			Com_Printf( "Failed to load skin file: %s : %s, %s : %s\n", modelName, skinName, headName, headSkinName );
+			return qfalse;
+		}
+	}
+
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", modelName );
+	if ( !CG_PrecacheClassFile( filename, cm ) ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation2.cfg", modelName );
+		if ( !CG_PrecacheClassFile( filename, cm ) ) {
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", modelName );
+			Com_Printf( "Failed to precache animation2.cfg file %s\n", filename );
+			return qfalse;
+		}
+	}
+
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation.cfg", modelName );
+	if ( !CG_PrecacheAnimationFile( filename, cm ) ) {
+		Com_sprintf( filename, sizeof( filename ), "models/players/characters/%s/animation.cfg", modelName );
+		if ( !CG_PrecacheAnimationFile( filename, cm ) ) {
+			Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation2.cfg", modelName );
+			Com_Printf( "Failed to precache animation file %s\n", filename );
+			return qfalse;
+		}
+	}
+
+	if ( CG_FindClassHeadFile( filename, sizeof( filename ), cm, teamName, headName, headSkinName, "icon", "skin" ) ) {
+		cm->modelIcon = trap_R_RegisterShaderNoMip( filename );
+	}
+	else if ( CG_FindClassHeadFile( filename, sizeof( filename ), cm, teamName, headName, headSkinName, "icon", "tga" ) ) {
+		cm->modelIcon = trap_R_RegisterShaderNoMip( filename );
+	}
+
+	if ( !cm->modelIcon ) {
+		return qfalse;
+	}
+
+	return qtrue;
+}
+
+/*
+======================
+CG_PrecacheClassModel
+======================
+*/
+void CG_PrecacheClassModel( int playerClass ) {
+	const char			*dir;
+	int					i;
+	const char			*s;
+	char				teamname[MAX_QPATH];
+	classModelInfo_t	*cm;
+
+	teamname[0] = 0;
+	cm = &cg_classModels[playerClass];
+	cm->playerClass = playerClass;
+
+	switch ( playerClass ) {
+	case CLASS_DOOM:
+		strcpy( cm->modelName, "doom" );
+		strcpy( cm->headModelName, "doom" );
+		break;
+	case CLASS_EARTH:
+		strcpy( cm->modelName, "sarge" );
+		strcpy( cm->headModelName, "sarge" );
+		break;
+	case CLASS_SLIPGATE:
+		strcpy( cm->modelName, "ranger" );
+		strcpy( cm->headModelName, "ranger" );
+		break;
+	case CLASS_STROGG:
+		strcpy( cm->modelName, "grunt" );
+		strcpy( cm->headModelName, "grunt" );
+		break;
+	case CLASS_ARENA:
+	default:
+		strcpy( cm->modelName, "visor" );
+		strcpy( cm->headModelName, "visor" );
+		break;
+	}
+
+	dir = cm->modelName;
+	for ( i = 0; i < MAX_CUSTOM_SOUNDS; i++ ) {
+		s = cg_customSoundNames[i];
+		if ( !s ) {
+			break;
+		}
+		cm->sounds[i] = 0;
+		cm->sounds[i] = trap_S_RegisterSound( va( "sound/player/%s/%s", dir, s + 1 ), qfalse );
+	}
+
+	strcpy( cm->skinName, "default" );
+	strcpy( cm->headSkinName, "default" );
+
+	if ( !CG_RegisterClassModelname( cm, cm->modelName, cm->skinName, cm->headModelName, cm->headSkinName, teamname ) ) {
+		if ( cg_buildScript.integer ) {
+			CG_Error( "CG_PrecacheClientModelname( %s, %s, %s, %s %s ) failed", cm->modelName, cm->skinName, cm->headModelName, cm->headSkinName, teamname );
+		}
+		cm->newAnims = qfalse;
+		if ( cm->torsoModel ) {
+			orientation_t tag;
+			if ( trap_R_LerpTag( &tag, cm->torsoModel, 0, 0, 1, "tag_flag" ) ) {
+				cm->newAnims = qtrue;
+			}
+		}
 	}
 }
 

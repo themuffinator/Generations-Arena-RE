@@ -130,7 +130,7 @@ void CG_BloodTrail( localEntity_t *le ) {
 	t2 = step * ( cg.time / step );
 
 	for ( ; t <= t2; t += step ) {
-		BG_EvaluateTrajectory( &le->pos, t, newOrigin, DEFAULT_GRAVITY );
+		BG_EvaluateTrajectory( &le->pos, t, newOrigin, cgs.gravity );
 
 		blood = CG_SmokePuff( newOrigin, vec3_origin, 
 					  20,		// radius
@@ -197,6 +197,8 @@ void CG_FragmentBounceSound( localEntity_t *le, trace_t *trace ) {
 		}
 	} else if ( le->leBounceSoundType == LEBS_BRASS ) {
 
+	} else if ( le->leBounceSoundType == 3 ) {
+		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.genSound2260 );
 	}
 
 	// don't allow a fragment to make multiple bounce sounds,
@@ -210,14 +212,14 @@ void CG_FragmentBounceSound( localEntity_t *le, trace_t *trace ) {
 CG_ReflectVelocity
 ================
 */
-void CG_ReflectVelocity( localEntity_t *le, trace_t *trace ) {
+void CG_ReflectVelocity( localEntity_t *le, trace_t *trace, int gravity ) {
 	vec3_t	velocity;
 	float	dot;
 	int		hitTime;
 
 	// reflect the velocity on the trace plane
 	hitTime = cg.time - cg.frametime + cg.frametime * trace->fraction;
-	BG_EvaluateTrajectoryDelta( &le->pos, hitTime, velocity, DEFAULT_GRAVITY );
+	BG_EvaluateTrajectoryDelta( &le->pos, hitTime, velocity, gravity );
 	dot = DotProduct( velocity, trace->plane.normal );
 	VectorMA( velocity, -2*dot, trace->plane.normal, le->pos.trDelta );
 
@@ -234,6 +236,41 @@ void CG_ReflectVelocity( localEntity_t *le, trace_t *trace ) {
 		le->pos.trType = TR_STATIONARY;
 	} else {
 
+	}
+}
+
+/*
+================
+CG_FlameTrail
+================
+*/
+void CG_FlameTrail( localEntity_t *le ) {
+	int		t;
+	int		t2;
+	int		step;
+	vec3_t	newOrigin;
+	localEntity_t	*flame;
+
+	step = 75;
+	t = step * ( (cg.time - cg.frametime + step ) / step );
+	t2 = step * ( cg.time / step );
+
+	for ( ; t <= t2; t += step ) {
+		BG_EvaluateTrajectory( &le->pos, t, newOrigin, cgs.gravity );
+
+		flame = CG_SmokePuff( newOrigin, vec3_origin, 
+					  15,
+					  1, 1, 1, 1,
+					  500,
+					  t,
+					  0,
+					  0,
+					  cgs.media.flameShader[0] );
+		flame->startTime = cg.time;
+		flame->endTime = cg.time + 500;
+		flame->lifeRate = 1.0 / ( flame->endTime - flame->startTime );
+		flame->leType = LE_FLAME_SCALE_FADE;
+		flame->pos.trDelta[2] = 40;
 	}
 }
 
@@ -270,7 +307,7 @@ void CG_AddFragment( localEntity_t *le ) {
 	}
 
 	// calculate new position
-	BG_EvaluateTrajectory( &le->pos, cg.time, newOrigin, DEFAULT_GRAVITY );
+	BG_EvaluateTrajectory( &le->pos, cg.time, newOrigin, cgs.gravity );
 
 	// trace a line from previous position to new position
 	CG_Trace( &trace, le->refEntity.origin, NULL, NULL, newOrigin, -1, CONTENTS_SOLID );
@@ -281,7 +318,7 @@ void CG_AddFragment( localEntity_t *le ) {
 		if ( le->leFlags & LEF_TUMBLE ) {
 			vec3_t angles;
 
-			BG_EvaluateTrajectory( &le->angles, cg.time, angles, DEFAULT_GRAVITY );
+			BG_EvaluateTrajectory( &le->angles, cg.time, angles, cgs.gravity );
 			AnglesToAxis( angles, le->refEntity.axis );
 		}
 
@@ -290,6 +327,9 @@ void CG_AddFragment( localEntity_t *le ) {
 		// add a blood trail
 		if ( le->leBounceSoundType == LEBS_BLOOD ) {
 			CG_BloodTrail( le );
+		}
+		if ( le->leBounceSoundType == 3 ) {
+			CG_FlameTrail( le );
 		}
 
 		return;
@@ -310,7 +350,68 @@ void CG_AddFragment( localEntity_t *le ) {
 	CG_FragmentBounceSound( le, &trace );
 
 	// reflect the velocity on the trace plane
-	CG_ReflectVelocity( le, &trace );
+	CG_ReflectVelocity( le, &trace, cgs.gravity );
+
+	trap_R_AddRefEntityToScene( &le->refEntity );
+}
+
+/*
+================
+CG_AddAnimFragment
+================
+*/
+void CG_AddAnimFragment( localEntity_t *le ) {
+	vec3_t	newOrigin;
+	trace_t	trace;
+
+	if ( le->pos.trType == TR_STATIONARY ) {
+		int		t;
+		float	oldZ;
+		
+		t = le->endTime - cg.time;
+		if ( t < SINK_TIME ) {
+			VectorCopy( le->refEntity.origin, le->refEntity.lightingOrigin );
+			le->refEntity.renderfx |= RF_LIGHTING_ORIGIN;
+			oldZ = le->refEntity.origin[2];
+			le->refEntity.origin[2] -= 16 * ( 1.0 - (float)t / SINK_TIME );
+			trap_R_AddRefEntityToScene( &le->refEntity );
+			le->refEntity.origin[2] = oldZ;
+		} else {
+			trap_R_AddRefEntityToScene( &le->refEntity );
+		}
+
+		return;
+	}
+
+	BG_EvaluateTrajectory( &le->pos, cg.time, newOrigin, cgs.gravity );
+
+	CG_Trace( &trace, le->refEntity.origin, NULL, NULL, newOrigin, -1, CONTENTS_SOLID );
+	if ( trace.fraction == 1.0 ) {
+		VectorCopy( newOrigin, le->refEntity.origin );
+
+		if ( cg.time % 5 == 0 && le->refEntity.frame != 55 ) {
+			le->refEntity.frame++;
+		}
+		if ( le->refEntity.frame >= 15 ) {
+			le->refEntity.shaderRGBA[0] = 0;
+			le->refEntity.shaderRGBA[1] = 0;
+			le->refEntity.shaderRGBA[2] = 0;
+			le->refEntity.shaderRGBA[3] = 0;
+			return;
+		}
+
+		trap_R_AddRefEntityToScene( &le->refEntity );
+		return;
+	}
+
+	if ( trap_CM_PointContents( trace.endpos, 0 ) & CONTENTS_NODROP ) {
+		CG_FreeLocalEntity( le );
+		return;
+	}
+
+	CG_FragmentBounceMark( le, &trace );
+	CG_FragmentBounceSound( le, &trace );
+	CG_ReflectVelocity( le, &trace, cgs.gravity );
 
 	trap_R_AddRefEntityToScene( &le->refEntity );
 }
@@ -323,6 +424,36 @@ TRIVIAL LOCAL ENTITIES
 These only do simple scaling or modulation before passing to the renderer
 =====================================================================
 */
+
+/*
+====================
+CG_AddFlameScaleFade
+====================
+*/
+void CG_AddFlameScaleFade( localEntity_t *le ) {
+	refEntity_t *re;
+	float c, d, scale;
+
+	re = &le->refEntity;
+
+	c = ( le->endTime - cg.time ) * le->lifeRate;
+	d = ( le->endTime - cg.time ) * le->lifeRate;
+	scale = ( ( ( 1.0 - d ) + 5.0 ) / 5.0 ) - 0.7;
+
+	VectorNormalize( re->axis[0] );
+	VectorNormalize( re->axis[1] );
+	VectorScale( re->axis[0], scale, re->axis[0] );
+	VectorScale( re->axis[1], scale, re->axis[1] );
+
+	c *= 0xff;
+
+	re->shaderRGBA[0] = le->color[0] * c;
+	re->shaderRGBA[1] = le->color[1] * c;
+	re->shaderRGBA[2] = le->color[2] * c;
+	re->shaderRGBA[3] = le->color[3] * c;
+
+	trap_R_AddRefEntityToScene( re );
+}
 
 /*
 ====================
@@ -374,7 +505,7 @@ static void CG_AddMoveScaleFade( localEntity_t *le ) {
 		re->radius = le->radius * ( 1.0 - c ) + 8;
 	}
 
-	BG_EvaluateTrajectory( &le->pos, cg.time, re->origin, DEFAULT_GRAVITY );
+	BG_EvaluateTrajectory( &le->pos, cg.time, re->origin, cgs.gravity );
 
 	// if the view would be "inside" the sprite, kill the sprite
 	// so it doesn't add too much overdraw
@@ -386,6 +517,76 @@ static void CG_AddMoveScaleFade( localEntity_t *le ) {
 	}
 
 	trap_R_AddRefEntityToScene( re );
+}
+
+/*
+==================
+CG_AddRiseScaleFade
+==================
+*/
+static void CG_AddRiseScaleFade( localEntity_t *le ) {
+	refEntity_t	*re;
+	float		c;
+	vec3_t		delta;
+	float		len;
+
+	re = &le->refEntity;
+
+	c = ( le->endTime - cg.time ) * le->lifeRate;
+
+	re->shaderRGBA[3] = 0xff * c * le->color[3];
+
+	re->origin[2] = le->pos.trBase[2] + ( 1.0 - c ) * le->pos.trDelta[2];
+
+	if ( !( le->leFlags & LEF_PUFF_DONT_SCALE ) ) {
+		re->radius = le->radius * ( 1.0 - c ) + 16;
+	}
+
+	VectorSubtract( re->origin, cg.refdef.vieworg, delta );
+	len = VectorLength( delta );
+	if ( len < le->radius ) {
+		CG_FreeLocalEntity( le );
+		return;
+	}
+
+	trap_R_AddRefEntityToScene( re );
+}
+
+/*
+==================
+CG_AddLineTrail
+==================
+*/
+static void CG_AddLineTrail( localEntity_t *le ) {
+	float		c;
+	vec4_t		color;
+	trace_t		trace;
+	vec3_t		oldPos, newPos;
+	refEntity_t	*re;
+
+	re = &le->refEntity;
+
+	c = ( le->endTime - cg.time ) * le->lifeRate;
+	re->origin[2] = le->pos.trBase[2] - le->pos.trDelta[2];
+
+	color[0] = 1.0f;
+	color[1] = 1.0f;
+	color[2] = 1.0f;
+	color[3] = ( le->endTime - cg.time ) * le->lifeRate;
+
+	BG_EvaluateTrajectory( &le->pos, cg.oldTime, oldPos, cgs.gravity );
+	BG_EvaluateTrajectory( &le->pos, cg.time, newPos, cgs.gravity );
+
+	CG_Trace( &trace, oldPos, vec3_origin, vec3_origin, newPos, -1, CONTENTS_SOLID );
+	CG_TracerBeam( oldPos, trace.endpos, le->radius, le->leFlags, color );
+
+	if ( trace.fraction < 1.0f ) {
+		if ( le->leMarkType == LEMT_BLOOD ) {
+			CG_ImpactMark( cgs.media.bloodMarkShader, trace.endpos, trace.plane.normal, random() * 360,
+				1, 1, 1, 1, qtrue, le->radius * 4, !le->leBounceSoundType );
+		}
+		CG_FreeLocalEntity( le );
+	}
 }
 
 
@@ -490,7 +691,9 @@ static void CG_AddExplosion( localEntity_t *ex ) {
 			light = 1.0 - ( light - 0.5 ) * 2;
 		}
 		light = ex->light * light;
-		trap_R_AddLightToScene(ent->origin, light, ex->lightColor[0], ex->lightColor[1], ex->lightColor[2] );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( ent->origin, light, ex->lightColor[0], ex->lightColor[1], ex->lightColor[2] );
+		}
 	}
 }
 
@@ -531,10 +734,70 @@ static void CG_AddSpriteExplosion( localEntity_t *le ) {
 			light = 1.0 - ( light - 0.5 ) * 2;
 		}
 		light = le->light * light;
-		trap_R_AddLightToScene(re.origin, light, le->lightColor[0], le->lightColor[1], le->lightColor[2] );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( re.origin, light, le->lightColor[0], le->lightColor[1], le->lightColor[2] );
+		}
 	}
 }
 
+/*
+================
+CG_AddDoomSpriteExplosion
+================
+*/
+static void CG_AddDoomSpriteExplosion( localEntity_t *le ) {
+	refEntity_t	re;
+	float c;
+
+	re = le->refEntity;
+
+	c = ( le->endTime - cg.time ) / ( float ) ( le->endTime - le->startTime );
+	if ( c > 1 ) {
+		c = 1.0;	// can happen during connection problems
+	}
+
+	re.shaderRGBA[0] = 0xff;
+	re.shaderRGBA[1] = 0xff;
+	re.shaderRGBA[2] = 0xff;
+	re.shaderRGBA[3] = 0xff * c * 0.33;
+
+	re.reType = RT_SPRITE;
+	re.radius = 100;
+
+	trap_R_AddRefEntityToScene( &re );
+
+	// add the dlight
+	if ( le->light ) {
+		float		light;
+
+		light = (float)( cg.time - le->startTime ) / ( le->endTime - le->startTime );
+		if ( light < 0.5 ) {
+			light = 1.0;
+		} else {
+			light = 1.0 - ( light - 0.5 ) * 2;
+		}
+		light = le->light * light;
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( re.origin, light, le->lightColor[0], le->lightColor[1], le->lightColor[2] );
+		}
+		if ( cg_dlightLevel.integer >= 2 && cg_dlighttype.integer == 0 ) {
+			CG_AddDLight( re.origin, light, le->lightColor[0], le->lightColor[1], le->lightColor[2] );
+		}
+	}
+}
+
+/*
+===================
+CG_AddRefEntity
+===================
+*/
+void CG_AddRefEntity( localEntity_t *le ) {
+	if (le->endTime < cg.time) {
+		CG_FreeLocalEntity( le );
+		return;
+	}
+	trap_R_AddRefEntityToScene( &le->refEntity );
+}
 
 #ifdef MISSIONPACK
 /*
@@ -570,9 +833,9 @@ void CG_AddKamikaze( localEntity_t *le ) {
 		VectorCopy(re->origin, shockwave.origin);
 
 		c = (float)(t - KAMI_SHOCKWAVE_STARTTIME) / (float)(KAMI_SHOCKWAVE_ENDTIME - KAMI_SHOCKWAVE_STARTTIME);
-		VectorScale( axis[0], c * KAMI_SHOCKWAVE_MAXRADIUS / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[0] );
-		VectorScale( axis[1], c * KAMI_SHOCKWAVE_MAXRADIUS / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[1] );
-		VectorScale( axis[2], c * KAMI_SHOCKWAVE_MAXRADIUS / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[2] );
+		VectorScale( axis[0], c * 396.0f / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[0] );
+		VectorScale( axis[1], c * 396.0f / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[1] );
+		VectorScale( axis[2], c * 396.0f / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[2] );
 		shockwave.nonNormalizedAxes = qtrue;
 
 		if (t > KAMI_SHOCKWAVEFADE_STARTTIME) {
@@ -610,14 +873,16 @@ void CG_AddKamikaze( localEntity_t *le ) {
 			}
 			c = (float)(KAMI_IMPLODE_ENDTIME - t) / (float) (KAMI_IMPLODE_ENDTIME - KAMI_IMPLODE_STARTTIME);
 		}
-		VectorScale( axis[0], c * KAMI_BOOMSPHERE_MAXRADIUS / KAMI_BOOMSPHEREMODEL_RADIUS, re->axis[0] );
-		VectorScale( axis[1], c * KAMI_BOOMSPHERE_MAXRADIUS / KAMI_BOOMSPHEREMODEL_RADIUS, re->axis[1] );
-		VectorScale( axis[2], c * KAMI_BOOMSPHERE_MAXRADIUS / KAMI_BOOMSPHEREMODEL_RADIUS, re->axis[2] );
+		VectorScale( axis[0], c * 216.0f / KAMI_BOOMSPHEREMODEL_RADIUS, re->axis[0] );
+		VectorScale( axis[1], c * 216.0f / KAMI_BOOMSPHEREMODEL_RADIUS, re->axis[1] );
+		VectorScale( axis[2], c * 216.0f / KAMI_BOOMSPHEREMODEL_RADIUS, re->axis[2] );
 		re->nonNormalizedAxes = qtrue;
 
 		trap_R_AddRefEntityToScene( re );
 		// add the dlight
-		trap_R_AddLightToScene( re->origin, c * 1000.0, 1.0, 1.0, c );
+		if ( cg_dlightLevel.integer >= 1 ) {
+			CG_AddDLight( re->origin, c * 1000.0, 1.0, 1.0, c );
+		}
 	}
 
 	if (t > KAMI_SHOCKWAVE2_STARTTIME && t < KAMI_SHOCKWAVE2_ENDTIME) {
@@ -644,9 +909,9 @@ void CG_AddKamikaze( localEntity_t *le ) {
 		AnglesToAxis( test, axis );
 
 		c = (float)(t - KAMI_SHOCKWAVE2_STARTTIME) / (float)(KAMI_SHOCKWAVE2_ENDTIME - KAMI_SHOCKWAVE2_STARTTIME);
-		VectorScale( axis[0], c * KAMI_SHOCKWAVE2_MAXRADIUS / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[0] );
-		VectorScale( axis[1], c * KAMI_SHOCKWAVE2_MAXRADIUS / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[1] );
-		VectorScale( axis[2], c * KAMI_SHOCKWAVE2_MAXRADIUS / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[2] );
+		VectorScale( axis[0], c * 212.0f / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[0] );
+		VectorScale( axis[1], c * 212.0f / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[1] );
+		VectorScale( axis[2], c * 212.0f / KAMI_SHOCKWAVEMODEL_RADIUS, shockwave.axis[2] );
 		shockwave.nonNormalizedAxes = qtrue;
 
 		if (t > KAMI_SHOCKWAVE2FADE_STARTTIME) {
@@ -664,53 +929,8 @@ void CG_AddKamikaze( localEntity_t *le ) {
 		trap_R_AddRefEntityToScene( &shockwave );
 	}
 }
-
-/*
-===================
-CG_AddInvulnerabilityImpact
-===================
-*/
-void CG_AddInvulnerabilityImpact( localEntity_t *le ) {
-	trap_R_AddRefEntityToScene( &le->refEntity );
-}
-
-/*
-===================
-CG_AddInvulnerabilityJuiced
-===================
-*/
-void CG_AddInvulnerabilityJuiced( localEntity_t *le ) {
-	int t;
-
-	t = cg.time - le->startTime;
-	if ( t > 3000 ) {
-		le->refEntity.axis[0][0] = (float) 1.0 + 0.3 * (t - 3000) / 2000;
-		le->refEntity.axis[1][1] = (float) 1.0 + 0.3 * (t - 3000) / 2000;
-		le->refEntity.axis[2][2] = (float) 0.7 + 0.3 * (2000 - (t - 3000)) / 2000;
-	}
-	if ( t > 5000 ) {
-		le->endTime = 0;
-		CG_GibPlayer( le->refEntity.origin );
-	}
-	else {
-		trap_R_AddRefEntityToScene( &le->refEntity );
-	}
-}
-
-/*
-===================
-CG_AddRefEntity
-===================
-*/
-void CG_AddRefEntity( localEntity_t *le ) {
-	if (le->endTime < cg.time) {
-		CG_FreeLocalEntity( le );
-		return;
-	}
-	trap_R_AddRefEntityToScene( &le->refEntity );
-}
-
 #endif
+
 /*
 ===================
 CG_AddScorePlum
@@ -831,6 +1051,42 @@ void CG_AddLocalEntities( void ) {
 		case LE_MARK:
 			break;
 
+		case LE_LINE_TRAIL:
+			CG_AddLineTrail( le );
+			break;
+
+		case LE_ANIM_FRAGMENT:
+			CG_AddAnimFragment( le );
+			break;
+
+		case LE_DOOM_SPRITE_EXPLOSION:
+			CG_AddDoomSpriteExplosion( le );
+			break;
+
+		case LE_FLAME_SCALE_FADE:
+			CG_AddFlameScaleFade( le );
+			break;
+
+		case LE_SHOWREFENTITY:
+			CG_AddRefEntity( le );
+			break;
+
+		case LE_KAMIKAZE:
+			CG_AddKamikaze( le );
+			break;
+
+		case LE_SPARK_TRAIL:
+			CG_AddSparkTrail( le );
+			break;
+
+		case LE_DEBRIS_TRAIL:
+			CG_AddDebrisTrail( le );
+			break;
+
+		case LE_RISE_SCALE_FADE:
+			CG_AddRiseScaleFade( le );
+			break;
+
 		case LE_SPRITE_EXPLOSION:
 			CG_AddSpriteExplosion( le );
 			break;
@@ -862,25 +1118,6 @@ void CG_AddLocalEntities( void ) {
 		case LE_SCOREPLUM:
 			CG_AddScorePlum( le );
 			break;
-
-#ifdef MISSIONPACK
-		case LE_KAMIKAZE:
-			CG_AddKamikaze( le );
-			break;
-		case LE_INVULIMPACT:
-			CG_AddInvulnerabilityImpact( le );
-			break;
-		case LE_INVULJUICED:
-			CG_AddInvulnerabilityJuiced( le );
-			break;
-		case LE_SHOWREFENTITY:
-			CG_AddRefEntity( le );
-			break;
-#endif
 		}
 	}
 }
-
-
-
-

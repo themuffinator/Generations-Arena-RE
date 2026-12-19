@@ -84,16 +84,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define TEAM_OVERLAY_MAXLOCATION_WIDTH	16
 
 #define	DEFAULT_MODEL			"sarge"
-#ifdef MISSIONPACK
-#define	DEFAULT_TEAM_MODEL		"james"
-#define	DEFAULT_TEAM_HEAD		"*james"
-#else
 #define	DEFAULT_TEAM_MODEL		"sarge"
 #define	DEFAULT_TEAM_HEAD		"sarge"
-#endif
 
-#define DEFAULT_REDTEAM_NAME		"Stroggs"
-#define DEFAULT_BLUETEAM_NAME		"Pagans"
+#define DEFAULT_REDTEAM_NAME		"Doom"
+#define DEFAULT_BLUETEAM_NAME		"Strogg"
 
 typedef enum {
 	FOOTSTEP_NORMAL,
@@ -197,6 +192,21 @@ typedef struct centity_s {
 	// exact interpolated position of entity on this frame
 	vec3_t			lerpOrigin;
 	vec3_t			lerpAngles;
+
+	// Generations Arena extensions (+52 B -> sizeof(centity_t) == 780)
+	int				genField728;
+	int				genField732;
+	int				genField736;
+	int				genField740;
+	float			nextFireTime;
+	int				fireDelay;
+	int				fireCount;
+	int				genField756;
+	int				itemFrame;
+	int				itemOldFrame;
+	int				itemFrameTime;
+	int				itemOldFrameTime;
+	int				itemFrameLerp;
 } centity_t;
 
 
@@ -226,12 +236,16 @@ typedef enum {
 	LE_FADE_RGB,
 	LE_SCALE_FADE,
 	LE_SCOREPLUM,
-#ifdef MISSIONPACK
-	LE_KAMIKAZE,
-	LE_INVULIMPACT,
+	LE_DOOM_SPRITE_EXPLOSION,
+	LE_FLAME_SCALE_FADE,
+	LE_SHOWREFENTITY,
 	LE_INVULJUICED,
-	LE_SHOWREFENTITY
-#endif
+	LE_LINE_TRAIL,
+	LE_ANIM_FRAGMENT,
+	LE_KAMIKAZE,
+	LE_RISE_SCALE_FADE,
+	LE_DEBRIS_TRAIL,
+	LE_SPARK_TRAIL
 } leType_t;
 
 typedef enum {
@@ -279,7 +293,14 @@ typedef struct localEntity_s {
 	leMarkType_t		leMarkType;		// mark to leave on fragment impact
 	leBounceSoundType_t	leBounceSoundType;
 
-	refEntity_t		refEntity;		
+	refEntity_t		refEntity;
+
+	// Generations Arena extensions (+20 B -> sizeof(localEntity_t) == 312)
+	int				lastUpdateTime;
+	int				sparkTrailJunc;
+	int				smokeTrailJunc;
+	float			trailRadius;
+	int				trailFlags;
 } localEntity_t;
 
 //======================================================================
@@ -301,6 +322,8 @@ typedef struct {
 	int				captures;
 	qboolean	perfect;
 	int				team;
+	int				wins;
+	int				losses;
 } score_t;
 
 // each client has an associated clientInfo_t
@@ -320,6 +343,9 @@ typedef struct {
 
 	vec3_t			color1;
 	vec3_t			color2;
+	vec3_t			color3;
+	int				genPad112;
+	int				hand;
 
 	int				score;			// updated by score servercmds
 	int				location;		// location index for team mode
@@ -328,7 +354,6 @@ typedef struct {
 	int				curWeapon;
 
 	int				handicap;
-	int				wins, losses;	// in tourney mode
 
 	int				teamTask;		// task in teamplay (offence/defence)
 	qboolean		teamLeader;		// true when this is a team leader
@@ -348,8 +373,6 @@ typedef struct {
 	char			skinName[MAX_QPATH];
 	char			headModelName[MAX_QPATH];
 	char			headSkinName[MAX_QPATH];
-	char			redTeam[MAX_TEAMNAME];
-	char			blueTeam[MAX_TEAMNAME];
 	qboolean		deferred;
 
 	qboolean		newAnims;		// true if using the new mission pack animations
@@ -374,47 +397,193 @@ typedef struct {
 	animation_t		animations[MAX_TOTALANIMATIONS];
 
 	sfxHandle_t		sounds[MAX_CUSTOM_SOUNDS];
+
+	// Generations Arena extensions (+60 B -> sizeof(clientInfo_t) == 1716)
+	int				playerClass;
+	int				genPad1660;
+	int				genPad1664;
+	int				genTime;
+	int				genTime2;
+	int				genPrevTime;
+	int				genField1680;
+	int				genField1684;
+	int				genPad1688[7];
 } clientInfo_t;
+
+// Precached per-class fallback client model info (sizeof == 1560, 6 entries = 9360 B)
+typedef struct {
+	int				pad0;
+	int				pad4;
+	char			modelName[MAX_QPATH];
+	char			skinName[MAX_QPATH];
+	char			headModelName[MAX_QPATH];
+	char			headSkinName[MAX_QPATH];
+	char			redTeam[MAX_TEAMNAME];
+	char			blueTeam[MAX_TEAMNAME];
+	qboolean		deferred;
+	qboolean		newAnims;
+	qboolean		fixedlegs;
+	qboolean		fixedtorso;
+	vec3_t			headOffset;
+	footstep_t		footsteps;
+	gender_t		gender;
+	qhandle_t		legsModel;
+	qhandle_t		legsSkin;
+	qhandle_t		torsoModel;
+	qhandle_t		torsoSkin;
+	qhandle_t		headModel;
+	qhandle_t		headSkin;
+	qhandle_t		modelIcon;
+	animation_t		animations[MAX_TOTALANIMATIONS];
+	sfxHandle_t		sounds[MAX_CUSTOM_SOUNDS];
+	int				playerClass;
+} classModelInfo_t;
+
+// Per-client burst fire state (sizeof == 32, 64 entries = 2048 B)
+typedef struct {
+	float			nextFireTime;
+	int				fireDelay;
+	int				fireCount;
+	int				muzzleFlash;
+	int				muzzleFlashTime;
+	vec3_t			muzzleOrigin;
+} burstFire_t;
 
 
 // each WP_* weapon enum has an associated weaponInfo_t
 // that contains media references necessary to present the
 // weapon and its effects
+struct weaponInfo_s;
+
+typedef struct {
+	float			flashDlight;			// +0
+	vec3_t			flashDlightColor;		// +4
+	sfxHandle_t		flashSound[4];			// +16
+	int				missileRenderfx;		// +32
+	qhandle_t		missileModel;			// +36
+	sfxHandle_t		missileSound;			// +40
+	float			missileDlight;			// +44
+	float			missileDlight2;			// +48
+	vec3_t			missileDlightColor;		// +52
+	vec3_t			missileDlightColor2;	// +64
+	sfxHandle_t		readySound;				// +76
+	sfxHandle_t		firingSound;			// +80
+	qboolean		loopFireSound;			// +84
+	void			(*ejectBrassFunc)( centity_t * );
+	void			(*missileTrailFunc)( centity_t *, const struct weaponInfo_s *wi );
+} classWeapon96_t;
+
+typedef struct {
+	float			flashDlight;			// +0
+	vec3_t			flashDlightColor;		// +4
+	sfxHandle_t		flashSound[4];			// +16
+	int				missileRenderfx;		// +32
+	qhandle_t		missileModel;			// +36
+	sfxHandle_t		missileSound;			// +40
+	float			missileDlight;			// +44
+	float			missileDlight2;			// +48
+	vec3_t			missileDlightColor;		// +52
+	vec3_t			missileDlightColor2;	// +64
+	sfxHandle_t		readySound;				// +76
+	sfxHandle_t		firingSound;			// +80
+	qboolean		loopFireSound;			// +84
+	float			trailRadius;			// +88
+	float			wiTrailTime;			// +92
+	void			(*ejectBrassFunc)( centity_t * );
+	void			(*missileTrailFunc)( centity_t *, const struct weaponInfo_s *wi );
+} classWeapon104_t;
+
 typedef struct weaponInfo_s {
 	qboolean		registered;
 	gitem_t			*item;
 
-	qhandle_t		handsModel;			// the hands don't actually draw, they just position the weapon
-	qhandle_t		weaponModel;
-	qhandle_t		barrelModel;
-	qhandle_t		flashModel;
+	int				classModelPad0[6];		// +8..+31
+	qhandle_t		viewModelEarth[5];		// +32..+48
+	qhandle_t		thirdModelEarth[5];		// +52..+68
+	qhandle_t		weaponModelEarth;		// +72
+	qhandle_t		barrelModelEarth;		// +76
+	qhandle_t		barrel2ModelEarth;		// +80
+	qhandle_t		flashModelEarth;		// +84
+	qhandle_t		flash2ModelEarth;		// +88
+	int				earthModelPad;			// +92
 
-	vec3_t			weaponMidpoint;		// so it will rotate centered instead of by tag
+	qhandle_t		viewModelDoom[5];		// +96..+112
+	qhandle_t		thirdModelDoom[5];		// +116..+132
+	qhandle_t		weaponModelDoom;		// +136
+	qhandle_t		barrelModelDoom;		// +140
+	qhandle_t		barrel2ModelDoom;		// +144
+	qhandle_t		flashModelDoom;			// +148
+	qhandle_t		flash2ModelDoom;		// +152
+	int				doomModelPad;			// +156
 
-	float			flashDlight;
-	vec3_t			flashDlightColor;
-	sfxHandle_t		flashSound[4];		// fast firing weapons randomly choose
+	qhandle_t		viewModelSlip[5];		// +160..+176
+	qhandle_t		thirdModelSlip[5];		// +180..+196
+	qhandle_t		weaponModelSlip;		// +200
+	qhandle_t		barrelModelSlip;		// +204
+	qhandle_t		barrel2ModelSlip;		// +208
+	qhandle_t		flashModelSlip;			// +212
+	qhandle_t		flash2ModelSlip;		// +216
+	int				slipModelPad;			// +220
 
-	qhandle_t		weaponIcon;
-	qhandle_t		ammoIcon;
+	qhandle_t		viewModelStrogg[5];		// +224..+240
+	qhandle_t		thirdModelStrogg[5];	// +244..+260
+	qhandle_t		weaponModelStrogg;		// +264
+	qhandle_t		barrelModelStrogg;		// +268
+	qhandle_t		barrel2ModelStrogg;		// +272
+	qhandle_t		flashModelStrogg;		// +276
+	qhandle_t		flash2ModelStrogg;		// +280
 
-	qhandle_t		ammoModel;
+	qhandle_t		handsModel;			// +284: the hands don't actually draw, they just position the weapon
+	qhandle_t		weaponModel;		// +288
+	qhandle_t		barrelModel;		// +292
+	qhandle_t		altBarrelModel;		// +296
+	qhandle_t		flashModel;			// +300
+	qhandle_t		handsModelEarth;	// +304
+	qhandle_t		handsModelDoom;		// +308
+	qhandle_t		handsModelSlip;		// +312
+	qhandle_t		handsModelStrogg;	// +316
+	int				modelPad[3];		// +320..+331
 
-	qhandle_t		missileModel;
-	sfxHandle_t		missileSound;
-	void			(*missileTrailFunc)( centity_t *, const struct weaponInfo_s *wi );
-	float			missileDlight;
-	vec3_t			missileDlightColor;
-	int				missileRenderfx;
+	vec3_t			weaponMidpointEarth;	// +332
+	vec3_t			weaponMidpointDoom;		// +344
+	vec3_t			weaponMidpointSlip;		// +356
+	vec3_t			weaponMidpointStrogg;	// +368
+	vec3_t			weaponMidpoint;		// +380: so it will rotate centered instead of by tag
 
-	void			(*ejectBrassFunc)( centity_t * );
+	float			flashDlight;		// +392
+	vec3_t			flashDlightColor;	// +396
+	sfxHandle_t		flashSound[4];		// +408: fast firing weapons randomly choose
 
-	float			trailRadius;
-	float			wiTrailTime;
+	classWeapon96_t		doom;			// +424..+519
+	classWeapon96_t		strogg;			// +520..+615
+	classWeapon104_t	slip;			// +616..+719
+	classWeapon104_t	earth;			// +720..+823
+	classWeapon104_t	vengeance;		// +824..+927
+	classWeapon104_t	generic1;		// +928..+1031
 
-	sfxHandle_t		readySound;
-	sfxHandle_t		firingSound;
-	qboolean		loopFireSound;
+	qhandle_t		weaponIcon;			// +1032
+	qhandle_t		weaponIconClass[4];	// +1036..+1048
+	qhandle_t		ammoIcon;			// +1052
+	qhandle_t		ammoIconClass[4];	// +1056..+1068
+
+	qhandle_t		ammoModel;			// +1072
+	qhandle_t		ammoModelClass[4];	// +1076..+1088
+
+	qhandle_t		missileModel;		// +1092
+	sfxHandle_t		missileSound;		// +1096
+	void			(*missileTrailFunc)( centity_t *, const struct weaponInfo_s *wi );	// +1100
+	float			missileDlight;		// +1104
+	vec3_t			missileDlightColor;	// +1108
+	int				missileRenderfx;	// +1120
+
+	void			(*ejectBrassFunc)( centity_t * );	// +1124
+
+	float			trailRadius;		// +1128
+	float			wiTrailTime;		// +1132
+
+	sfxHandle_t		readySound;			// +1136
+	sfxHandle_t		firingSound;		// +1140
+	qboolean		loopFireSound;		// +1144
 } weaponInfo_t;
 
 
@@ -518,6 +687,8 @@ typedef struct {
 	vec3_t		autoAxis[3];
 	vec3_t		autoAnglesFast;
 	vec3_t		autoAxisFast[3];
+	vec3_t		autoAnglesSlow;
+	vec3_t		autoAxisSlow[3];
 
 	// view rendering
 	refdef_t	refdef;
@@ -645,6 +816,28 @@ typedef struct {
 	char			testModelName[MAX_QPATH];
 	qboolean		testGun;
 
+	// Generations Arena extensions (+140 B -> sizeof(cg_t) == 125744)
+	int				loadingProgress;		// +0x1eaa4
+	float			weaponKick[5];			// +0x1eaa8..+0x1eab8
+	int				testLightType;			// +0x1eabc
+	int				testLightDual;			// +0x1eac0
+	int				testLightFollow;		// +0x1eac4
+	vec3_t			testLightOrigin;		// +0x1eac8
+	float			testLightHeight;		// +0x1ead4
+	float			testLightDist;			// +0x1ead8
+	float			testLightSize;			// +0x1eadc
+	int				testLightFlicker;		// +0x1eae0
+	vec3_t			testLightColor;			// +0x1eae4
+	float			testLightSize2;			// +0x1eaf0
+	int				testLightFlicker2;		// +0x1eaf4
+	vec3_t			testLightColor2;		// +0x1eaf8
+	int				classBindState;			// +0x1eb04
+	vec3_t			rocketCamAngles;		// +0x1eb08
+	vec3_t			rocketCamOrigin;		// +0x1eb14
+	int				rocketCamTime;			// +0x1eb20
+	int				rocketCamActive;		// +0x1eb24
+	int				deferredPlayerLoadingTime; // +0x1eb28
+	int				lastSnapTime;			// +0x1eb2c
 } cg_t;
 
 
@@ -681,18 +874,6 @@ typedef struct {
 	qhandle_t	blueFlagBaseModel;
 	qhandle_t	neutralFlagBaseModel;
 
-#ifdef MISSIONPACK
-	qhandle_t	overloadBaseModel;
-	qhandle_t	overloadTargetModel;
-	qhandle_t	overloadLightsModel;
-	qhandle_t	overloadEnergyModel;
-
-	qhandle_t	harvesterModel;
-	qhandle_t	harvesterRedSkin;
-	qhandle_t	harvesterBlueSkin;
-	qhandle_t	harvesterNeutralModel;
-#endif
-
 	qhandle_t	armorModel;
 	qhandle_t	armorIcon;
 
@@ -711,6 +892,12 @@ typedef struct {
 	qhandle_t	gibLeg;
 	qhandle_t	gibSkull;
 	qhandle_t	gibBrain;
+	qhandle_t	gibGlass1;
+	qhandle_t	gibGlass2;
+	qhandle_t	gibGlass3;
+	qhandle_t	gibBarrel1;
+	qhandle_t	gibBarrel2;
+	qhandle_t	gibBarrel3;
 
 	qhandle_t	smoke2;
 
@@ -741,10 +928,6 @@ typedef struct {
 	qhandle_t	plasmaBallShader;
 	qhandle_t	waterBubbleShader;
 	qhandle_t	bloodTrailShader;
-#ifdef MISSIONPACK
-	qhandle_t	nailPuffShader;
-	qhandle_t	blueProxMine;
-#endif
 
 	qhandle_t	numberShaders[11];
 
@@ -787,7 +970,67 @@ typedef struct {
 	qhandle_t	bfgExplosionShader;
 	qhandle_t	bloodExplosionShader;
 
-	// special effects models
+	// Generations Arena graphics (+500..+992, 124 handles)
+	qhandle_t	genMediaPad500[3];
+	qhandle_t	armorIconRed;
+	qhandle_t	armorIconYellow;
+	qhandle_t	armorIconGreen;
+	qhandle_t	armorIconBlue;
+	qhandle_t	armorIconSilver;
+	qhandle_t	laserModel;
+	qhandle_t	classIcon[5];
+	qhandle_t	genMedia556[4];
+	qhandle_t	flameShader[30];
+	qhandle_t	genMedia692;
+	qhandle_t	doomPlasmaExplosionShader[7];
+	qhandle_t	doomPlasmaModel[7];
+	qhandle_t	genMedia752[7];
+	qhandle_t	bfg9000FlashShader;
+	qhandle_t	genMedia784[11];
+	qhandle_t	railShellModel;
+	qhandle_t	railCoreModel;
+	qhandle_t	stroggRailShader;
+	qhandle_t	stroggRailCoreShader;
+	qhandle_t	bfg10kFlashShader;
+	qhandle_t	planeModel;
+	qhandle_t	berserkShader;
+	qhandle_t	invisEarthShader;
+	qhandle_t	quadEarthShader;
+	qhandle_t	invulnEarthShader;
+	qhandle_t	invisDoomShader;
+	qhandle_t	quadDoomShader;
+	qhandle_t	invulnDoomShader;
+	qhandle_t	invulnDoomViewShader;
+	qhandle_t	invulnDoomOverbrightShader;
+	qhandle_t	invisSlipgateShader;
+	qhandle_t	quadSlipgateShader;
+	qhandle_t	invulnSlipgateShader;
+	qhandle_t	invisStroggShader;
+	qhandle_t	quadStroggShader;
+	qhandle_t	invulnStroggShader;
+	qhandle_t	berserkWeaponShader;
+	qhandle_t	berserkViewShader;
+	qhandle_t	quadWeaponEarthShader;
+	qhandle_t	invulnWeaponEarthShader;
+	qhandle_t	quadWeaponDoomShader;
+	qhandle_t	invulnWeaponDoomShader;
+	qhandle_t	quadWeaponSlipgateShader;
+	qhandle_t	invulnWeaponSlipgateShader;
+	qhandle_t	quadWeaponStroggShader;
+	qhandle_t	invulnWeaponStroggShader;
+	qhandle_t	invulnWeaponStroggLeftShader;
+	qhandle_t	quadWeaponStroggLeftShader;
+	qhandle_t	invisStroggLeftShader;
+	qhandle_t	berserkWeaponLeftShader;
+	qhandle_t	earthFlightShellShader;
+	qhandle_t	earthHasteShellShader;
+	qhandle_t	earthInvulnShellShader;
+	qhandle_t	earthRegenShellShader;
+	qhandle_t	earthInvisShellShader;
+	qhandle_t	eyesModel;
+	qhandle_t	genMedia992;
+
+	// special effects models (+996..+1056)
 	qhandle_t	teleportEffectModel;
 	qhandle_t	teleportEffectShader;
 #ifdef MISSIONPACK
@@ -807,13 +1050,13 @@ typedef struct {
 #endif
 	qhandle_t	invulnerabilityPowerupModel;
 
-	// scoreboard headers
+	// scoreboard headers (+1060..+1072)
 	qhandle_t	scoreboardName;
 	qhandle_t	scoreboardPing;
 	qhandle_t	scoreboardScore;
 	qhandle_t	scoreboardTime;
 
-	// medals shown during gameplay
+	// medals shown during gameplay (+1076..+1096)
 	qhandle_t	medalImpressive;
 	qhandle_t	medalExcellent;
 	qhandle_t	medalGauntlet;
@@ -821,7 +1064,7 @@ typedef struct {
 	qhandle_t	medalAssist;
 	qhandle_t	medalCapture;
 
-	// sounds
+	// sounds (+1100..+1352)
 	sfxHandle_t	quadSound;
 	sfxHandle_t	tracerSound;
 	sfxHandle_t	selectSound;
@@ -861,6 +1104,7 @@ typedef struct {
 	sfxHandle_t	loserSound;
 	sfxHandle_t	youSuckSound;
 #endif
+	sfxHandle_t	breakGlassSound;
 	sfxHandle_t	gibSound;
 	sfxHandle_t	gibBounce1Sound;
 	sfxHandle_t	gibBounce2Sound;
@@ -874,6 +1118,16 @@ typedef struct {
 	sfxHandle_t fallSound;
 	sfxHandle_t jumpPadSound;
 
+	sfxHandle_t watrInSound;
+	sfxHandle_t watrOutSound;
+	sfxHandle_t watrUnSound;
+
+	sfxHandle_t flightSound;
+	sfxHandle_t medkitSound;
+
+	sfxHandle_t weaponHoverSound;
+
+	// default announcer (+1432..+1636, 52 handles)
 	sfxHandle_t oneMinuteSound;
 	sfxHandle_t fiveMinuteSound;
 	sfxHandle_t suddenDeathSound;
@@ -903,15 +1157,6 @@ typedef struct {
 	sfxHandle_t voteNow;
 	sfxHandle_t votePassed;
 	sfxHandle_t voteFailed;
-
-	sfxHandle_t watrInSound;
-	sfxHandle_t watrOutSound;
-	sfxHandle_t watrUnSound;
-
-	sfxHandle_t flightSound;
-	sfxHandle_t medkitSound;
-
-	sfxHandle_t weaponHoverSound;
 
 	// teamplay sounds
 	sfxHandle_t captureAwardSound;
@@ -946,8 +1191,108 @@ typedef struct {
 	sfxHandle_t	countFightSound;
 	sfxHandle_t	countPrepareSound;
 
+	// male announcer (+1640..+1828, 48 handles)
+	sfxHandle_t oneMinuteSoundM;
+	sfxHandle_t fiveMinuteSoundM;
+	sfxHandle_t suddenDeathSoundM;
+	sfxHandle_t threeFragSoundM;
+	sfxHandle_t twoFragSoundM;
+	sfxHandle_t oneFragSoundM;
+	sfxHandle_t impressiveSoundM;
+	sfxHandle_t excellentSoundM;
+	sfxHandle_t deniedSoundM;
+	sfxHandle_t humiliationSoundM;
+	sfxHandle_t assistSoundM;
+	sfxHandle_t defendSoundM;
+	sfxHandle_t firstImpressiveSoundM;
+	sfxHandle_t firstExcellentSoundM;
+	sfxHandle_t firstHumiliationSoundM;
+	sfxHandle_t takenLeadSoundM;
+	sfxHandle_t tiedLeadSoundM;
+	sfxHandle_t lostLeadSoundM;
+	sfxHandle_t voteNowM;
+	sfxHandle_t votePassedM;
+	sfxHandle_t voteFailedM;
+	sfxHandle_t captureAwardSoundM;
+	sfxHandle_t redScoredSoundM;
+	sfxHandle_t blueScoredSoundM;
+	sfxHandle_t redLeadsSoundM;
+	sfxHandle_t blueLeadsSoundM;
+	sfxHandle_t teamsTiedSoundM;
+	sfxHandle_t captureYourTeamSoundM;
+	sfxHandle_t captureOpponentSoundM;
+	sfxHandle_t returnYourTeamSoundM;
+	sfxHandle_t returnOpponentSoundM;
+	sfxHandle_t takenYourTeamSoundM;
+	sfxHandle_t takenOpponentSoundM;
+	sfxHandle_t redFlagReturnedSoundM;
+	sfxHandle_t blueFlagReturnedSoundM;
+	sfxHandle_t neutralFlagReturnedSoundM;
+	sfxHandle_t enemyTookYourFlagSoundM;
+	sfxHandle_t enemyTookTheFlagSoundM;
+	sfxHandle_t yourTeamTookEnemyFlagSoundM;
+	sfxHandle_t yourTeamTookTheFlagSoundM;
+	sfxHandle_t youHaveFlagSoundM;
+	sfxHandle_t yourBaseIsUnderAttackSoundM;
+	sfxHandle_t holyShitSoundM;
+	sfxHandle_t count3SoundM;
+	sfxHandle_t count2SoundM;
+	sfxHandle_t count1SoundM;
+	sfxHandle_t countFightSoundM;
+	sfxHandle_t countPrepareSoundM;
+
+	// female announcer (+1832..+2020, 48 handles)
+	sfxHandle_t oneMinuteSoundF;
+	sfxHandle_t fiveMinuteSoundF;
+	sfxHandle_t suddenDeathSoundF;
+	sfxHandle_t threeFragSoundF;
+	sfxHandle_t twoFragSoundF;
+	sfxHandle_t oneFragSoundF;
+	sfxHandle_t impressiveSoundF;
+	sfxHandle_t excellentSoundF;
+	sfxHandle_t deniedSoundF;
+	sfxHandle_t humiliationSoundF;
+	sfxHandle_t assistSoundF;
+	sfxHandle_t defendSoundF;
+	sfxHandle_t firstImpressiveSoundF;
+	sfxHandle_t firstExcellentSoundF;
+	sfxHandle_t firstHumiliationSoundF;
+	sfxHandle_t takenLeadSoundF;
+	sfxHandle_t tiedLeadSoundF;
+	sfxHandle_t lostLeadSoundF;
+	sfxHandle_t voteNowF;
+	sfxHandle_t votePassedF;
+	sfxHandle_t voteFailedF;
+	sfxHandle_t captureAwardSoundF;
+	sfxHandle_t redScoredSoundF;
+	sfxHandle_t blueScoredSoundF;
+	sfxHandle_t redLeadsSoundF;
+	sfxHandle_t blueLeadsSoundF;
+	sfxHandle_t teamsTiedSoundF;
+	sfxHandle_t captureYourTeamSoundF;
+	sfxHandle_t captureOpponentSoundF;
+	sfxHandle_t returnYourTeamSoundF;
+	sfxHandle_t returnOpponentSoundF;
+	sfxHandle_t takenYourTeamSoundF;
+	sfxHandle_t takenOpponentSoundF;
+	sfxHandle_t redFlagReturnedSoundF;
+	sfxHandle_t blueFlagReturnedSoundF;
+	sfxHandle_t neutralFlagReturnedSoundF;
+	sfxHandle_t enemyTookYourFlagSoundF;
+	sfxHandle_t enemyTookTheFlagSoundF;
+	sfxHandle_t yourTeamTookEnemyFlagSoundF;
+	sfxHandle_t yourTeamTookTheFlagSoundF;
+	sfxHandle_t youHaveFlagSoundF;
+	sfxHandle_t yourBaseIsUnderAttackSoundF;
+	sfxHandle_t holyShitSoundF;
+	sfxHandle_t count3SoundF;
+	sfxHandle_t count2SoundF;
+	sfxHandle_t count1SoundF;
+	sfxHandle_t countFightSoundF;
+	sfxHandle_t countPrepareSoundF;
+
 #ifdef MISSIONPACK
-	// new stuff
+	// new stuff (+2024..+2096)
 	qhandle_t patrolShader;
 	qhandle_t assaultShader;
 	qhandle_t campShader;
@@ -978,6 +1323,128 @@ typedef struct {
 	sfxHandle_t	wstbimpdSound;
 	sfxHandle_t	wstbactvSound;
 
+	// Generations Arena custom sounds (+2136..+2344, 53 handles)
+	sfxHandle_t	rainSound;
+	sfxHandle_t	thunderSound;
+	sfxHandle_t	genSoundPad2144[5];
+	sfxHandle_t	genSound2164;
+	sfxHandle_t	genSound2168;
+	sfxHandle_t	genSound2172;
+	sfxHandle_t	grappleHitSound;
+	sfxHandle_t	onFireSound;
+	sfxHandle_t	airHissSound;
+	sfxHandle_t	doomHitSound1;
+	sfxHandle_t	doomHitSound2;
+	sfxHandle_t	doomHitSound3;
+	sfxHandle_t	sawMetalSound;
+	sfxHandle_t	doomPunchSound1;
+	sfxHandle_t	doomPunchSound2;
+	sfxHandle_t	doomPunchSound3;
+	sfxHandle_t	doomHitWallSound;
+	sfxHandle_t	doomSawMetalSound;
+	sfxHandle_t	doomSawFleshSound;
+	sfxHandle_t	doomRocketExpSound;
+	sfxHandle_t	doomPlasmaExpSound;
+	sfxHandle_t	genSound2236;
+	sfxHandle_t	doomBfgExpSound;
+	sfxHandle_t	stroggChainSpinUpSound;
+	sfxHandle_t	stroggChainSpinDownSound;
+	sfxHandle_t	stroggHyperSpinDownSound;
+	sfxHandle_t	genSoundPad2256;
+	sfxHandle_t	genSound2260;
+	qhandle_t	stroggBoomModel;
+	sfxHandle_t	stroggRocketExpSound;
+	sfxHandle_t	stroggPlasmaExpSound;
+	sfxHandle_t	genSound2276;
+	sfxHandle_t	genSoundPad2280;
+	sfxHandle_t	stroggBfgExpSound;
+	sfxHandle_t	stroggBfgSound;
+	sfxHandle_t	stroggBfgLaserSound;
+	sfxHandle_t	axeHitSound1;
+	sfxHandle_t	axeHitSound2;
+	sfxHandle_t	axeHitSound3;
+	sfxHandle_t	axeMetalSound;
+	sfxHandle_t	genSoundPad2312;
+	sfxHandle_t	genSound2316;
+	sfxHandle_t	techTimeAccelSound;
+	sfxHandle_t	techPowerQuadSound;
+	sfxHandle_t	techPowerAmpSound;
+	sfxHandle_t	techDisruptorSound;
+	sfxHandle_t	techAutoDocSound;
+	sfxHandle_t	vengeanceSound;
+	sfxHandle_t	laserHumSound;
+
+	// Generations Arena particle & class HUD icons (+2348..+2604, 65 handles)
+	qhandle_t	particleShader;
+	qhandle_t	q3BfgParticleShader;
+	qhandle_t	q3BfgBallShader;
+
+	qhandle_t	earthIconWKnife;
+	qhandle_t	earthIconWLuger;
+	qhandle_t	earthIconWMp40;
+	qhandle_t	earthIconWGatling;
+	qhandle_t	earthIconWDualGatling;
+	qhandle_t	earthIconWMortar;
+	qhandle_t	earthIconWSniper;
+	qhandle_t	earthIconWNapalm;
+	qhandle_t	earthIconWHandGrenade;
+	qhandle_t	earthIconAMp40;
+	qhandle_t	earthIconAGatling;
+	qhandle_t	earthIconADualGatling;
+	qhandle_t	earthIconAMortar;
+	qhandle_t	earthIconASniper;
+	qhandle_t	earthIconANapalm;
+	qhandle_t	earthIconAHandGrenade;
+
+	qhandle_t	doomIconWFist;
+	qhandle_t	doomIconWChainsaw;
+	qhandle_t	doomIconWPistol;
+	qhandle_t	doomIconWSingleShotgun;
+	qhandle_t	doomIconWDoubleShotgun;
+	qhandle_t	doomIconWHeavyChaingun;
+	qhandle_t	doomIconWRocketLauncher;
+	qhandle_t	doomIconWPlasmaRifle;
+	qhandle_t	doomIconWBfg9k;
+	qhandle_t	doomIconAPistol;
+	qhandle_t	doomIconADoubleShotgun;
+	qhandle_t	doomIconAHeavyChaingun;
+	qhandle_t	doomIconARocketLauncher;
+	qhandle_t	doomIconAPlasmaRifle;
+	qhandle_t	doomIconABfg9k;
+
+	qhandle_t	slipIconWAxe;
+	qhandle_t	slipIconWSingleShotgun;
+	qhandle_t	slipIconWDoubleShotgun;
+	qhandle_t	slipIconWNailgun;
+	qhandle_t	slipIconWSuperNailgun;
+	qhandle_t	slipIconWGrenadeLauncher;
+	qhandle_t	slipIconWRocketLauncher;
+	qhandle_t	slipIconWShaft;
+	qhandle_t	slipIconADoubleShotgun;
+	qhandle_t	slipIconANailgun;
+	qhandle_t	slipIconASuperNailgun;
+	qhandle_t	slipIconARocketLauncher;
+	qhandle_t	slipIconAShaft;
+
+	qhandle_t	stroggIconWBlaster;
+	qhandle_t	stroggIconWSingleShotgun;
+	qhandle_t	stroggIconWSuperShotgun;
+	qhandle_t	stroggIconWMachinegun;
+	qhandle_t	stroggIconWChaingun;
+	qhandle_t	stroggIconWGrenadeLauncher;
+	qhandle_t	stroggIconWRocketLauncher;
+	qhandle_t	stroggIconWHyperblaster;
+	qhandle_t	stroggIconWRailgun;
+	qhandle_t	stroggIconWBfg10k;
+	qhandle_t	stroggIconWHandGrenade;
+	qhandle_t	stroggIconASuperShotgun;
+	qhandle_t	stroggIconAChaingun;
+	qhandle_t	stroggIconARocketLauncher;
+	qhandle_t	stroggIconARailgun;
+	qhandle_t	stroggIconABfg10k;
+	qhandle_t	stroggIconAHandGrenade;
+
+	qhandle_t	genMedia2604;
 } cgMedia_t;
 
 
@@ -1000,8 +1467,11 @@ typedef struct {
 	// parsed from serverinfo
 	gametype_t		gametype;
 	int				dmflags;
+	int				genflags;
+	int				oldGenflags;
 	int				teamflags;
 	int				fraglimit;
+	int				matchlimit;
 	int				capturelimit;
 	int				timelimit;
 	int				maxclients;
@@ -1068,6 +1538,13 @@ typedef struct {
 	// media
 	cgMedia_t		media;
 
+	// Generations Arena trailing cgs fields (+20 B -> sizeof(cgs_t) == 155492)
+	int				gravity;
+	int				hookpull;
+	int				friendlyFire;
+	int				lastPlayerClass;
+	int				cgsPad155488;
+
 } cgs_t;
 
 //==============================================================================
@@ -1077,6 +1554,8 @@ extern	cg_t			cg;
 extern	centity_t		cg_entities[MAX_GENTITIES];
 extern	weaponInfo_t	cg_weapons[MAX_WEAPONS];
 extern	itemInfo_t		cg_items[MAX_ITEMS];
+extern	classModelInfo_t cg_classModels[6];
+extern	burstFire_t		cg_burstFire[MAX_CLIENTS];
 extern	markPoly_t		cg_markPolys[MAX_MARK_POLYS];
 
 extern	vmCvar_t		cg_centertime;
@@ -1121,6 +1600,9 @@ extern	vmCvar_t		cg_gun_frame;
 extern	vmCvar_t		cg_gun_x;
 extern	vmCvar_t		cg_gun_y;
 extern	vmCvar_t		cg_gun_z;
+extern	vmCvar_t		cg_gun_pitch;
+extern	vmCvar_t		cg_gun_yaw;
+extern	vmCvar_t		cg_gun_roll;
 extern	vmCvar_t		cg_drawGun;
 extern	vmCvar_t		cg_viewsize;
 extern	vmCvar_t		cg_tracerChance;
@@ -1183,6 +1665,43 @@ extern  vmCvar_t		cg_recordSPDemo;
 extern  vmCvar_t		cg_recordSPDemoName;
 extern	vmCvar_t		cg_obeliskRespawnDelay;
 #endif
+extern	vmCvar_t		cg_announcer;
+extern	vmCvar_t		cg_atmosphericEffects;
+extern	vmCvar_t		cg_lowEffects;
+extern	vmCvar_t		cg_playerClass;
+extern	vmCvar_t		cg_currentClass;
+extern	vmCvar_t		cg_dedicatedSpectator;
+extern	vmCvar_t		cg_randomClass;
+extern	vmCvar_t		cg_hookPull;
+extern	vmCvar_t		cg_hookDown;
+extern	vmCvar_t		cg_hookUp;
+extern	vmCvar_t		cg_dlighttype;
+extern	vmCvar_t		cg_dlightLevel;
+extern	vmCvar_t		cg_dlightLightning;
+extern	vmCvar_t		cg_dlightFlame;
+extern	vmCvar_t		cg_playerColorLevel;
+extern	vmCvar_t		cg_customPlasma;
+extern	vmCvar_t		cg_dlightPlasma;
+extern	vmCvar_t		cg_nopredictflame;
+extern	vmCvar_t		cg_nopredictlightning;
+extern	vmCvar_t		cg_nopredictshaft;
+extern	vmCvar_t		cg_headmodels;
+extern	vmCvar_t		cg_weaponkick;
+extern	vmCvar_t		cg_particleMinSize;
+extern	vmCvar_t		cg_particleMaxSize;
+extern	vmCvar_t		earth_model;
+extern	vmCvar_t		doom_model;
+extern	vmCvar_t		slipgate_model;
+extern	vmCvar_t		strogg_model;
+extern	vmCvar_t		arena_model;
+extern	vmCvar_t		earth_teammodel;
+extern	vmCvar_t		doom_teammodel;
+extern	vmCvar_t		slipgate_teammodel;
+extern	vmCvar_t		strogg_teammodel;
+extern	vmCvar_t		arena_teammodel;
+extern	vmCvar_t		cg_team;
+extern	vmCvar_t		cg_testblend;
+extern	vmCvar_t		cg_hand;
 
 //
 // cg_main.c
@@ -1196,6 +1715,8 @@ void QDECL CG_Error( const char *msg, ... );
 void CG_StartMusic( void );
 
 void CG_UpdateCvars( void );
+void CG_CheckBurstFire( centity_t *cent, int clientNum );
+void CG_SetBurstFire( centity_t *cent, int clientNum, int delay, int count );
 
 int CG_CrosshairPlayer( void );
 int CG_LastAttacker( void );
@@ -1218,6 +1739,9 @@ void CG_TestModelNextFrame_f (void);
 void CG_TestModelPrevFrame_f (void);
 void CG_TestModelNextSkin_f (void);
 void CG_TestModelPrevSkin_f (void);
+void CG_TestLight_f( void );
+void CG_TestLight2_f( void );
+void CG_TestLightDual_f( void );
 void CG_ZoomDown_f( void );
 void CG_ZoomUp_f( void );
 void CG_AddBufferedSound( sfxHandle_t sfx);
@@ -1237,9 +1761,12 @@ void CG_DrawString( float x, float y, const char *string,
 
 void CG_DrawStringExt( int x, int y, const char *string, const float *setColor, 
 		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars );
+void CG_DrawStringExt2( int x, int y, const char *string, const float *setColor, 
+		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars );
 void CG_DrawBigString( int x, int y, const char *s, float alpha );
 void CG_DrawBigStringColor( int x, int y, const char *s, vec4_t color );
 void CG_DrawSmallString( int x, int y, const char *s, float alpha );
+void CG_DrawSmallString2( int x, int y, const char *s, float alpha );
 void CG_DrawSmallStringColor( int x, int y, const char *s, vec4_t color );
 
 int CG_DrawStrlen( const char *str );
@@ -1306,6 +1833,9 @@ void CG_ResetPlayerEntity( centity_t *cent );
 void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int team );
 void CG_NewClientInfo( int clientNum );
 sfxHandle_t	CG_CustomSound( int clientNum, const char *soundName );
+void CG_PrecacheClassModel( int playerClass );
+qboolean CG_ParseClassFile2( const char *filename, clientInfo_t *ci );
+void CG_DisruptorEffect( int clientNum );
 
 //
 // cg_predict.c
@@ -1339,6 +1869,8 @@ void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, char *tagName );
 void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *parent, 
 							qhandle_t parentModel, char *tagName );
+void CG_Invisible( centity_t *cent );
+void CG_LerpOrigin( vec3_t current, vec3_t next, vec3_t out );
 
 
 
@@ -1348,23 +1880,52 @@ void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *pare
 void CG_NextWeapon_f( void );
 void CG_PrevWeapon_f( void );
 void CG_Weapon_f( void );
+void CG_FlipWeapon_f( void );
 
 void CG_RegisterWeapon( int weaponNum );
 void CG_RegisterItemVisuals( int itemNum );
 
-void CG_FireWeapon( centity_t *cent );
+void CG_FireWeapon( centity_t *cent, int arg1 );
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType );
 void CG_MissileHitPlayer( int weapon, vec3_t origin, vec3_t dir, int entityNum );
-void CG_ShotgunFire( entityState_t *es );
+void CG_ShotgunFire( entityState_t *es, int playerClass, int count, int hspread, int vspread );
 void CG_Bullet( vec3_t origin, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum );
 
-void CG_RailTrail( clientInfo_t *ci, vec3_t start, vec3_t end );
+void CG_RailTrail( clientInfo_t *ci, vec3_t start, vec3_t end, entityState_t *es );
+void CG_RailTrailNew( clientInfo_t *ci, vec3_t start, vec3_t end, entityState_t *es );
+void CG_StroggRailTrail( clientInfo_t *ci, vec3_t start, vec3_t end, entityState_t *es );
+void CG_ArenaMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType, int generic1 );
+void CG_ArenaMissileHitPlayer( int weapon, vec3_t origin, vec3_t dir, int entityNum, int generic1 );
+void CG_ArenaBullet( vec3_t origin, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum );
+void CG_RailHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType );
+void CG_DoomMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType );
+void CG_SlipgateMissileHitPlayer( int weapon, vec3_t origin, vec3_t dir, int entityNum );
+void CG_DoomMissileHitPlayer( int weapon, vec3_t origin, vec3_t dir, int entityNum, int generic1 );
+void CG_DoomBullet( vec3_t origin, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum );
+void CG_DoomShotPellet( vec3_t origin, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum );
+void CG_SlipgateMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType );
+void CG_EarthMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType, int generic1 );
+void CG_EarthMissileHitPlayer( int weapon, vec3_t origin, vec3_t dir, int entityNum );
+void CG_EarthBullet( vec3_t origin, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum );
+void CG_ExplodeBarrel( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType );
 void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi );
 void CG_AddViewWeapon (playerState_t *ps);
+void CG_AddPlayerWeaponEarth( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
+void CG_AddPlayerWeaponDoom( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
+void CG_AddPlayerWeaponSlipgate( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
+void CG_AddPlayerWeaponStrogg( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
 void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
 void CG_DrawWeaponSelect( void );
 
 void CG_OutOfAmmoChange( void );	// should this be in pmove?
+void CG_Tracer( vec3_t source, vec3_t dest );
+void CG_TracerBeam( vec3_t start, vec3_t end, float width, qhandle_t shader, vec4_t color );
+void CG_RocketSpark( vec3_t origin, vec3_t dir, int type );
+void CG_MortarSpark( vec3_t origin, vec3_t dir );
+void CG_BlasterSpark( vec3_t origin, vec3_t dir );
+void CG_SlipRocketSpark( vec3_t origin, vec3_t dir );
+void CG_BFGLaser( vec3_t start, vec3_t end );
+void CG_Shooter( centity_t *cent );
 
 //
 // cg_marks.c
@@ -1383,11 +1944,19 @@ void	CG_ImpactMark( qhandle_t markShader,
 //
 void	CG_InitLocalEntities( void );
 localEntity_t	*CG_AllocLocalEntity( void );
+void	CG_FreeLocalEntity( localEntity_t *le );
+void	CG_ReflectVelocity( localEntity_t *le, trace_t *trace, int gravity );
 void	CG_AddLocalEntities( void );
 
 //
 // cg_effects.c
 //
+void CG_AddDebrisTrail( localEntity_t *le );
+void CG_FireballBurst( vec3_t origin, vec3_t dir, int speed, int duration, int count, qhandle_t shader );
+void CG_AddSparkTrail( localEntity_t *le );
+void CG_ParticleSparkBurst( vec3_t origin, vec3_t dir, int speed, int duration, int count, float spread, float width, float height, float alpha, char *shaderName );
+void CG_ParticleSmokeBurst( vec3_t origin, vec3_t dir, int speed, int duration, int count, float spread, float size, qhandle_t shader );
+void CG_SparkBurst( vec3_t origin, vec3_t dir, int speed, int duration, int count, float spread );
 localEntity_t *CG_SmokePuff( const vec3_t p, 
 				   const vec3_t vel, 
 				   float radius,
@@ -1400,7 +1969,7 @@ localEntity_t *CG_SmokePuff( const vec3_t p,
 void CG_BubbleTrail( vec3_t start, vec3_t end, float spacing );
 void CG_SpawnEffect( vec3_t org );
 #ifdef MISSIONPACK
-void CG_KamikazeEffect( vec3_t org );
+void CG_KamikazeEffect( vec3_t org, int clientNum );
 void CG_ObeliskExplode( vec3_t org, int entityNum );
 void CG_ObeliskPain( vec3_t org );
 void CG_InvulnerabilityImpact( vec3_t org, vec3_t angles );
@@ -1574,6 +2143,7 @@ void		trap_R_AddRefEntityToScene( const refEntity_t *re );
 void		trap_R_AddPolyToScene( qhandle_t hShader , int numVerts, const polyVert_t *verts );
 void		trap_R_AddPolysToScene( qhandle_t hShader , int numVerts, const polyVert_t *verts, int numPolys );
 void		trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b );
+void		trap_R_AddAdditiveLightToScene( const vec3_t org, float intensity, float r, float g, float b );
 int			trap_R_LightForPoint( vec3_t point, vec3_t ambientLight, vec3_t directedLight, vec3_t lightDir );
 void		trap_R_RenderScene( const refdef_t *fd );
 void		trap_R_SetColor( const float *rgba );	// NULL = 1,1,1,1
@@ -1665,5 +2235,54 @@ void	CG_ParticleMisc (qhandle_t pshader, vec3_t origin, int size, int duration, 
 void	CG_ParticleExplosion (char *animStr, vec3_t origin, vec3_t vel, int duration, int sizeStart, int sizeEnd);
 extern qboolean		initparticles;
 int CG_NewParticleArea ( int num );
+void CG_StripSkin( const char *in, char *out );
+void CG_CheckClassBinds( void );
+void CG_Particle_FireSpark( vec3_t org, vec3_t vel, int duration, float size, qhandle_t shader );
+void CG_ParticleImpactSmokePuff( qhandle_t pshader, vec3_t origin );
+void CG_ParticleImpactSmokePuff2( qhandle_t pshader, vec3_t origin );
+void CG_ParticleBFGOrb( vec3_t origin );
+void CG_ParticleBFGExplosion( vec3_t origin );
+void CG_KillShrapnelParticle( int ownerEntityNum, int index );
+void CG_ParticleShrapnel( entityState_t *es );
+void CG_Particle_Spark2( vec3_t org, vec3_t vel, int duration, float width, float height, float alpha, char *shaderName );
+
+// cg_trails.c
+#define STYPE_STRETCH	0
+#define STYPE_REPEAT	1
+
+#define TJFL_FADEIN			(1<<0)
+#define TJFL_CROSSOVER		(1<<1)
+#define TJFL_NOCULL			(1<<2)
+#define TJFL_FIXDISTORT		(1<<3)
+#define TJFL_SPARKHEADFLARE	(1<<4)
+#define TJFL_NOPOLYMERGE	(1<<5)
+
+void CG_InitTrails( void );
+int CG_AddTrailJunc( int headJuncIndex, qhandle_t shader, int spawnTime, int sType, vec3_t pos, int trailLife, float alphaStart, float alphaEnd, float startWidth, float endWidth, int flags, vec3_t colorStart, vec3_t colorEnd, float sRatio, float animSpeed );
+int CG_AddSparkJunc( int headJuncIndex, qhandle_t shader, vec3_t pos, int trailLife, float alphaStart, float alphaEnd, float startWidth, float endWidth );
+int CG_AddSmokeJunc( int headJuncIndex, qhandle_t shader, vec3_t pos, int trailLife, float alpha, float startWidth, float endWidth );
+void CG_AddTrails( void );
+
+// cg_effects.c (Generations additions)
+void CG_Lightning_Discharge( vec3_t origin, int msec );
+void CG_BFG9000Flash( vec3_t origin );
+void CG_BFG10kFlash( vec3_t origin );
+void CG_PlasmaFlashSmall( vec3_t origin );
+void CG_PlasmaFlashBig( vec3_t origin );
+void CG_GibPlayerVelocity( centity_t *cent, vec3_t dir );
+localEntity_t *CG_MakeDoomExplosion( vec3_t origin, vec3_t dir, qhandle_t hModel, qhandle_t shader, int msec, qboolean isSprite, qboolean isDoomSprite );
+localEntity_t *CG_MakeStroggExplosion( vec3_t origin, vec3_t dir, qhandle_t hModel, qhandle_t shader, int msec, qboolean isSprite, qboolean isDoomSprite );
+void CG_BreakGlass( vec3_t origin );
+int CG_GetPlasmaColor( int clientNum );
+
+// cg_view.c
+void CG_AddDLight( const vec3_t org, float intensity, float r, float g, float b );
+
+// cg_atmospheric.c
+void CG_EffectParse( const char *effectstr );
+void CG_AddAtmosphericEffects( void );
+#define cg_itemRainActive		( bg_pmove_pad[0] )
+#define cg_itemRainDrawing		( bg_pmove_pad[2] )
+#define cg_itemRainEndTime		( bg_pmove_pad[3] )
 
 

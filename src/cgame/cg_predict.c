@@ -104,7 +104,7 @@ static void CG_ClipMoveToEntities ( const vec3_t start, const vec3_t mins, const
 			// special value for bmodel
 			cmodel = trap_CM_InlineModel( ent->modelindex );
 			VectorCopy( cent->lerpAngles, angles );
-			BG_EvaluateTrajectory( &cent->currentState.pos, cg.physicsTime, origin, DEFAULT_GRAVITY );
+			BG_EvaluateTrajectory( &cent->currentState.pos, cg.physicsTime, origin, cgs.gravity );
 		} else {
 			// encoded bbox
 			x = (ent->solid & 255);
@@ -264,7 +264,7 @@ static void CG_TouchItem( centity_t *cent ) {
 	if ( !cg_predictItems.integer ) {
 		return;
 	}
-	if ( !BG_PlayerTouchesItem( &cg.predictedPlayerState, &cent->currentState, cg.time, DEFAULT_GRAVITY ) ) {
+	if ( !BG_PlayerTouchesItem( &cg.predictedPlayerState, &cent->currentState, cg.time, cgs.gravity ) ) {
 		return;
 	}
 
@@ -281,16 +281,7 @@ static void CG_TouchItem( centity_t *cent ) {
 
 	// Special case for flags.  
 	// We don't predict touching our own flag
-#ifdef MISSIONPACK
-	if( cgs.gametype == GT_1FCTF ) {
-		if( item->giTag != PW_NEUTRALFLAG ) {
-			return;
-		}
-	}
-	if( cgs.gametype == GT_CTF || cgs.gametype == GT_HARVESTER ) {
-#else
 	if( cgs.gametype == GT_CTF ) {
-#endif
 		if (cg.predictedPlayerState.persistant[PERS_TEAM] == TEAM_RED &&
 			item->giTag == PW_REDFLAG)
 			return;
@@ -307,6 +298,12 @@ static void CG_TouchItem( centity_t *cent ) {
 
 	// don't touch it again this prediction
 	cent->miscTime = cg.time;
+
+	if ( !Q_stricmp( item->pickup_name, CG_ConfigString( CS_ITEMRAINSPAWN ) ) ) {
+		cg_itemRainActive = qtrue;
+		cg_itemRainEndTime = cg.time + 5000;
+		trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_ITEM, cgs.media.thunderSound );
+	}
 
 	// if its a weapon, give them some predicted ammo so the autoswitch will work
 	if ( item->giType == IT_WEAPON ) {
@@ -537,6 +534,7 @@ void CG_PredictPlayerState( void ) {
 				cg.thisFrameTeleport = qfalse;
 			} else {
 				vec3_t	adjusted;
+				vec3_t	oldOrigin;
 				CG_AdjustPositionForMover( cg.predictedPlayerState.origin, 
 					cg.predictedPlayerState.groundEntityNum, cg.physicsTime, cg.oldTime, adjusted );
 
@@ -581,7 +579,7 @@ void CG_PredictPlayerState( void ) {
 			cg_pmove.cmd.serverTime = ((cg_pmove.cmd.serverTime + pmove_msec.integer-1) / pmove_msec.integer) * pmove_msec.integer;
 		}
 
-		Pmove (&cg_pmove, cgs.dmflags, 650);
+		Pmove (&cg_pmove, cgs.dmflags, cgs.gravity);
 
 		moved = qtrue;
 

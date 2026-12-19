@@ -29,7 +29,7 @@ DEFAULT_OUT_DIR = REPO_ROOT / "build"
 #   - ui:     code/ui/ (Missionpack scriptable UI with -DMISSIONPACK)
 MODULES: Dict[str, Tuple[str, str, List[str], str]] = {
     "qagame": ("game", "game.q3asm", [], "qagame"),
-    "cgame": ("cgame", "cgame_ta.q3asm", ["-DCGAME", "-DMISSIONPACK"], "cgame"),
+    "cgame": ("cgame", "cgame_ta.q3asm", ["-DMISSIONPACK"], "cgame"),
     "ui": ("ui", "ui.q3asm", ["-DUI", "-DMISSIONPACK"], "ui"),
 }
 

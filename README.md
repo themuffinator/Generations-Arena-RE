@@ -2,16 +2,16 @@
 
 Accurate reverse engineering and source code reconstruction of **Generations Arena v0.99f** (by Wirehead Studios) for Quake III Arena, rooted in the official **id Software Quake III Arena 1.32b** game source code and validated directly against the retail QVM binaries (`qagame.qvm`, `cgame.qvm`, `ui.qvm`).
 
-## Reconstruction Status (Round 5 — `qagame.qvm` & `ui.qvm` Both 100.00% Bit-for-Bit SHA-256 Identical)
+## Reconstruction Status (Round 6 — All 3 Retail QVMs 100.00% Bit-for-Bit SHA-256 Identical)
 
-Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVMs compile cleanly via `lcc` + `q3asm` (zero warnings in `qagame`). Round 5 completed all remaining `qagame` translation units (`g_cmds.c`, `g_missile.c`, `g_weapon.c`) and closed every remaining `.code`, `.data`, `.lit`, and stack-frame delta — achieving **100.00% bit-for-bit SHA-256 identity** for **`qagame.qvm`** (`cb0a5aaa451712f05c334187c6c8c6f70c9de16e76445b6afa1c497d43b2f390`, 792,444 B, 1,093/1,093 functions, 250,106/250,106 instructions) alongside **`ui.qvm`** (`0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701`, 300,372 B, 620/620 functions) against retail **Generations Arena v0.99f**:
+Rooted in stock **Quake III Arena 1.32b** (`src/game`, `src/cgame`, `src/ui`), all three QVM modules compile cleanly via `lcc` + `q3asm` (zero warnings in `qagame` and all `cg_*.c` translation units). Round 6 completed all 28 `cgame` translation units (`1,039/1,039` functions, `260,740/260,740` instructions) and closed every `.code`, `.data`, `.lit`, `.bss`, and stack-frame delta — achieving **100.00% bit-for-bit SHA-256 identity across all three retail Generations Arena v0.99f QVMs** (`1,943,740 / 1,943,740` bytes, `598,247 / 598,247` instructions, `2,752 / 2,752` functions):
 
-| Module | Retail QVM (v0.99f) | Built QVM (R5) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings |
-| --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `qagame` | 792,444 B | **792,444 B** | **250,106 / 250,106 (100.00%)** | **1,093 / 1,093** | **66 / 66 (0 diffs)** | **44 / 44 (76 B)** | **1,808 / 1,808 (100.00%)** |
-| `cgame` | 850,924 B | 540,432 B | 164,753 / 260,740 (63.19%) | 904 / 1,039 | 101 / 141 (43 diffs) | **44 / 44 (76 B)** | 1,549 / 2,460 (62.97%) |
-| `ui` | 300,372 B | **300,372 B** | **87,401 / 87,401 (100.00%)** | **620 / 620** | **110 / 110 (0 diffs)** | **44 / 44 (76 B)** | **1,343 / 1,343 (100.00%)** |
-| **Total** | **1,943,740 B** | **1,633,248 B** | **502,260 / 598,247 (83.96%)** | **2,617 / 2,752** | **277 / 317 (43 diffs)** | **44/44 (76 B) × 3** | **4,700 / 5,611 (83.76%)** |
+| Module | Retail QVM (v0.99f) | Built QVM (R6) | Instructions (Built / Retail) | Functions (Built / Retail) | Cvars (Built / Retail / Diffs) | `bg_itemlist` | Compiled `.lit` Strings | SHA-256 Match |
+| --- | ---: | ---: | --- | --- | --- | --- | --- | --- |
+| `qagame` | 792,444 B | **792,444 B** | **250,106 / 250,106 (100.00%)** | **1,093 / 1,093** | **66 / 66 (0 diffs)** | **44 / 44 (76 B)** | **1,808 / 1,808 (100.00%)** | **100% Exact** (`cb0a5aaa451712f0...`) |
+| `cgame` | 850,924 B | **850,924 B** | **260,740 / 260,740 (100.00%)** | **1,039 / 1,039** | **141 / 141 (0 diffs)** | **44 / 44 (76 B)** | **2,460 / 2,460 (100.00%)** | **100% Exact** (`9a4a80358e469578...`) |
+| `ui` | 300,372 B | **300,372 B** | **87,401 / 87,401 (100.00%)** | **620 / 620** | **110 / 110 (0 diffs)** | **44 / 44 (76 B)** | **1,343 / 1,343 (100.00%)** | **100% Exact** (`0ad23c526c374935...`) |
+| **Total** | **1,943,740 B** | **1,943,740 B** | **598,247 / 598,247 (100.00%)** | **2,752 / 2,752** | **317 / 317 (0 diffs)** | **44/44 (76 B) × 3** | **5,611 / 5,611 (100.00%)** | **3 / 3 Bit-Exact** |
 
 See [docs/README.md](docs/README.md), [docs/project_status.md](docs/project_status.md), [docs/architecture_overview.md](docs/architecture_overview.md), and [docs/retail_divergence_backlog.md](docs/retail_divergence_backlog.md) for the complete evidence inventory and reconstruction plan.
 

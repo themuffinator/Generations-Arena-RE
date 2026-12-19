@@ -164,6 +164,7 @@ static void CG_DrawPlayerArmorIcon( rectDef_t *rect, qboolean draw2D ) {
 	playerState_t	*ps;
 	vec3_t		angles;
 	vec3_t		origin;
+	char		color[10];
 
   if ( cg_drawStatus.integer == 0 ) {
 		return;
@@ -173,7 +174,17 @@ static void CG_DrawPlayerArmorIcon( rectDef_t *rect, qboolean draw2D ) {
 	ps = &cg.snap->ps;
 
 	if ( draw2D || ( !cg_draw3dIcons.integer && cg_drawIcons.integer) ) { // bk001206 - parentheses
-		CG_DrawPic( rect->x, rect->y + rect->h/2 + 1, rect->w, rect->h, cgs.media.armorIcon );
+		trap_Cvar_VariableStringBuffer( "tempac", color, 10 );
+		if ( !strcmp( color, "green" ) )
+			CG_DrawPic( rect->x, rect->y + rect->h/2 + 1, rect->w, rect->h, cgs.media.armorIconGreen );
+		else if ( !strcmp( color, "yellow" ) )
+			CG_DrawPic( rect->x, rect->y + rect->h/2 + 1, rect->w, rect->h, cgs.media.armorIconYellow );
+		else if ( !strcmp( color, "red" ) )
+			CG_DrawPic( rect->x, rect->y + rect->h/2 + 1, rect->w, rect->h, cgs.media.armorIconRed );
+		else if ( !strcmp( color, "blue" ) )
+			CG_DrawPic( rect->x, rect->y + rect->h/2 + 1, rect->w, rect->h, cgs.media.armorIconBlue );
+		else if ( !strcmp( color, "silver" ) )
+			CG_DrawPic( rect->x, rect->y + rect->h/2 + 1, rect->w, rect->h, cgs.media.armorIconSilver );
   } else if (cg_draw3dIcons.integer) {
 	  VectorClear( angles );
     origin[0] = 90;
@@ -209,7 +220,6 @@ static void CG_DrawPlayerArmorValue(rectDef_t *rect, float scale, vec4_t color, 
 	}
 }
 
-#ifndef MISSIONPACK // bk001206 
 static float healthColors[4][4] = { 
 //		{ 0.2, 1.0, 0.2, 1.0 } , { 1.0, 0.2, 0.2, 1.0 }, {0.5, 0.5, 0.5, 1} };
   // bk0101016 - float const
@@ -217,7 +227,6 @@ static float healthColors[4][4] = {
   { 1.0f, 0.2f, 0.2f, 1.0f },		// low health
   { 0.5f, 0.5f, 0.5f, 1.0f},		// weapon firing
   { 1.0f, 1.0f, 1.0f, 1.0f } };		// health > 100
-#endif
 
 static void CG_DrawPlayerAmmoIcon( rectDef_t *rect, qboolean draw2D ) {
 	centity_t	*cent;
@@ -229,8 +238,158 @@ static void CG_DrawPlayerAmmoIcon( rectDef_t *rect, qboolean draw2D ) {
 	ps = &cg.snap->ps;
 
 	if ( draw2D || (!cg_draw3dIcons.integer && cg_drawIcons.integer) ) { // bk001206 - parentheses
-	  qhandle_t	icon;
-    icon = cg_weapons[ cg.predictedPlayerState.weapon ].ammoIcon;
+		qhandle_t	icon = 0;
+		clientInfo_t *ci = &cgs.clientinfo[ cg.predictedPlayerState.clientNum ];
+		int			unused;
+
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			switch ( cg.predictedPlayerState.weapon ) {
+			case WP_GAUNTLET:
+				icon = cgs.media.earthIconWKnife;
+				break;
+			case WP_MACHINEGUN:
+				icon = cgs.media.earthIconWMp40;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.earthIconWGatling;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.earthIconWMortar;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.earthIconWNapalm;
+				break;
+			case WP_RAILGUN:
+				icon = cgs.media.earthIconWSniper;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.earthIconWNapalm;
+				break;
+			case WP_BFG:
+				icon = cgs.media.earthIconWDualGatling;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_PISTOL:
+				icon = cgs.media.earthIconWLuger;
+				break;
+			case WP_HANDGRENADES:
+				icon = cgs.media.earthIconWHandGrenade;
+				break;
+			}
+			break;
+		case CLASS_DOOM:
+			switch ( cg.predictedPlayerState.weapon ) {
+			case WP_GAUNTLET:
+				icon = cgs.media.doomIconWFist;
+				break;
+			case WP_MACHINEGUN:
+				icon = cgs.media.doomIconWChainsaw;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.doomIconWDoubleShotgun;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.doomIconWRocketLauncher;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.doomIconWHeavyChaingun;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.doomIconWPlasmaRifle;
+				break;
+			case WP_BFG:
+				icon = cgs.media.doomIconWBfg9k;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_BOOMSTICK:
+				icon = cgs.media.doomIconWSingleShotgun;
+				break;
+			case WP_PISTOL:
+				icon = cgs.media.doomIconWPistol;
+				break;
+			}
+			break;
+		case CLASS_SLIPGATE:
+			switch ( cg.predictedPlayerState.weapon ) {
+			case WP_GAUNTLET:
+				icon = cgs.media.slipIconWAxe;
+				break;
+			case WP_MACHINEGUN:
+				icon = cgs.media.slipIconWNailgun;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.slipIconWDoubleShotgun;
+				break;
+			case WP_GRENADE_LAUNCHER:
+				icon = cgs.media.slipIconWGrenadeLauncher;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.slipIconWRocketLauncher;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.slipIconWShaft;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.slipIconWSuperNailgun;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_BOOMSTICK:
+				icon = cgs.media.slipIconWSingleShotgun;
+				break;
+			}
+			break;
+		case CLASS_STROGG:
+			switch ( cg.predictedPlayerState.weapon ) {
+			case WP_MACHINEGUN:
+				icon = cgs.media.stroggIconWMachinegun;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.stroggIconWSuperShotgun;
+				break;
+			case WP_GRENADE_LAUNCHER:
+				icon = cgs.media.stroggIconWGrenadeLauncher;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.stroggIconWRocketLauncher;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.stroggIconWChaingun;
+				break;
+			case WP_RAILGUN:
+				icon = cgs.media.stroggIconWRailgun;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.stroggIconWHyperblaster;
+				break;
+			case WP_BFG:
+				icon = cgs.media.stroggIconWBfg10k;
+				break;
+			case WP_PISTOL:
+				icon = cgs.media.stroggIconWBlaster;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_BOOMSTICK:
+				icon = cgs.media.stroggIconWSingleShotgun;
+				break;
+			case WP_HANDGRENADES:
+				icon = cgs.media.stroggIconWHandGrenade;
+				break;
+			}
+			break;
+		case CLASS_ARENA:
+		default:
+			icon = cg_weapons[ cg.predictedPlayerState.weapon ].ammoIcon;
+			break;
+		}
 		if ( icon ) {
 		  CG_DrawPic( rect->x, rect->y, rect->w, rect->h, icon );
 		}
@@ -457,11 +616,172 @@ static void CG_DrawPlayerLocation( rectDef_t *rect, float scale, vec4_t color, i
 
 static void CG_DrawSelectedPlayerWeapon( rectDef_t *rect ) {
 	clientInfo_t *ci;
+	qhandle_t	icon = 0;
 
   ci = cgs.clientinfo + sortedTeamPlayers[CG_GetSelectedPlayer()];
   if (ci) {
-	  if ( cg_weapons[ci->curWeapon].weaponIcon ) {
-	    CG_DrawPic( rect->x, rect->y, rect->w, rect->h, cg_weapons[ci->curWeapon].weaponIcon );
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			switch ( ci->curWeapon ) {
+			case WP_GAUNTLET:
+				icon = cgs.media.earthIconWKnife;
+				break;
+			case WP_MACHINEGUN:
+				icon = cgs.media.earthIconWMp40;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.earthIconWGatling;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.earthIconWMortar;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.earthIconWNapalm;
+				break;
+			case WP_RAILGUN:
+				icon = cgs.media.earthIconWSniper;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.earthIconWNapalm;
+				break;
+			case WP_BFG:
+				icon = cgs.media.earthIconWDualGatling;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_PISTOL:
+				icon = cgs.media.earthIconWLuger;
+				break;
+			case WP_HANDGRENADES:
+				icon = cgs.media.earthIconWHandGrenade;
+				break;
+			default:
+				icon = cgs.media.noammoShader;
+				break;
+			}
+			break;
+		case CLASS_DOOM:
+			switch ( ci->curWeapon ) {
+			case WP_GAUNTLET:
+				icon = cgs.media.doomIconWFist;
+				break;
+			case WP_MACHINEGUN:
+				icon = cgs.media.doomIconWChainsaw;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.doomIconWDoubleShotgun;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.doomIconWRocketLauncher;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.doomIconWHeavyChaingun;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.doomIconWPlasmaRifle;
+				break;
+			case WP_BFG:
+				icon = cgs.media.doomIconWBfg9k;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_BOOMSTICK:
+				icon = cgs.media.doomIconWSingleShotgun;
+				break;
+			case WP_PISTOL:
+				icon = cgs.media.doomIconWPistol;
+				break;
+			default:
+				icon = cgs.media.noammoShader;
+				break;
+			}
+			break;
+		case CLASS_SLIPGATE:
+			switch ( ci->curWeapon ) {
+			case WP_GAUNTLET:
+				icon = cgs.media.slipIconWAxe;
+				break;
+			case WP_MACHINEGUN:
+				icon = cgs.media.slipIconWNailgun;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.slipIconWDoubleShotgun;
+				break;
+			case WP_GRENADE_LAUNCHER:
+				icon = cgs.media.slipIconWGrenadeLauncher;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.slipIconWRocketLauncher;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.slipIconWShaft;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.slipIconWSuperNailgun;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_BOOMSTICK:
+				icon = cgs.media.slipIconWSingleShotgun;
+				break;
+			default:
+				icon = cgs.media.noammoShader;
+				break;
+			}
+			break;
+		case CLASS_STROGG:
+			switch ( ci->curWeapon ) {
+			case WP_MACHINEGUN:
+				icon = cgs.media.stroggIconWMachinegun;
+				break;
+			case WP_SHOTGUN:
+				icon = cgs.media.stroggIconWSuperShotgun;
+				break;
+			case WP_GRENADE_LAUNCHER:
+				icon = cgs.media.stroggIconWGrenadeLauncher;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				icon = cgs.media.stroggIconWRocketLauncher;
+				break;
+			case WP_LIGHTNING:
+				icon = cgs.media.stroggIconWChaingun;
+				break;
+			case WP_RAILGUN:
+				icon = cgs.media.stroggIconWRailgun;
+				break;
+			case WP_PLASMAGUN:
+				icon = cgs.media.stroggIconWHyperblaster;
+				break;
+			case WP_BFG:
+				icon = cgs.media.stroggIconWBfg10k;
+				break;
+			case WP_PISTOL:
+				icon = cgs.media.stroggIconWBlaster;
+				break;
+			case WP_GRAPPLING_HOOK:
+				icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+				break;
+			case WP_BOOMSTICK:
+				icon = cgs.media.stroggIconWSingleShotgun;
+				break;
+			case WP_HANDGRENADES:
+				icon = cgs.media.stroggIconWHandGrenade;
+				break;
+			default:
+				icon = cgs.media.noammoShader;
+				break;
+			}
+			break;
+		case CLASS_ARENA:
+		default:
+			icon = cg_weapons[ci->curWeapon].weaponIcon;
+			break;
+		}
+	  if ( icon ) {
+	    CG_DrawPic( rect->x, rect->y, rect->w, rect->h, icon );
 		} else {
   	  CG_DrawPic( rect->x, rect->y, rect->w, rect->h, cgs.media.deferShader);
     }
@@ -809,15 +1129,16 @@ static void CG_OneFlagStatus(rectDef_t *rect) {
 
 
 static void CG_DrawCTFPowerUp(rectDef_t *rect) {
-	int		value;
+	int		i;
+	gitem_t	*item = NULL;
 
-	if (cgs.gametype < GT_CTF) {
-		return;
+	for ( i = PW_AMPLIFIER ; i < PW_NUM_POWERUPS ; i++ ) {
+		if ( cg.snap->ps.powerups[i] == -1 ) {
+			item = BG_FindItemForPowerup( i );
+		}
 	}
-	value = cg.snap->ps.stats[STAT_PERSISTANT_POWERUP];
-	if ( value ) {
-		CG_RegisterItemVisuals( value );
-		CG_DrawPic( rect->x, rect->y, rect->w, rect->h, cg_items[ value ].icon );
+	if ( item ) {
+		CG_DrawPic( rect->x, rect->y, rect->w, rect->h, cg_items[ ITEM_INDEX(item) ].icon );
 	}
 }
 
@@ -904,6 +1225,28 @@ static void CG_DrawAreaPowerUp(rectDef_t *rect, int align, float special, float 
 			*inc += r2.w + special;
 		}
 
+	}
+	if ( ps->powerups[PW_VENGEANCE] - cg.time > 0 ) {
+		item = BG_FindItemForHoldable( HI_KAMIKAZE );
+		if ( item ) {
+			t = ps->powerups[PW_VENGEANCE];
+			if ( t - cg.time >= POWERUP_BLINKS * POWERUP_BLINK_TIME ) {
+				trap_R_SetColor( NULL );
+			} else {
+				vec4_t	modulate;
+
+				f = (float)( t - cg.time ) / POWERUP_BLINK_TIME;
+				f -= (int)f;
+				modulate[0] = modulate[1] = modulate[2] = modulate[3] = f;
+				trap_R_SetColor( modulate );
+			}
+
+			CG_DrawPic( r2.x, r2.y, r2.w * .75, r2.h, trap_R_RegisterShader( item->icon ) );
+
+			Com_sprintf (num, sizeof(num), "%i", ( t - cg.time ) / 1000);
+			CG_Text_Paint(r2.x + (r2.w * .75) + 3 , r2.y + r2.h, scale, color, num, 0, 0, 0);
+			*inc += r2.w + special;
+		}
 	}
 	trap_R_SetColor( NULL );
 
@@ -1095,6 +1438,18 @@ qboolean CG_OwnerDrawVisible(int flags) {
 		}
 	}
 
+	if (flags & CG_SHOW_REDTEAM) {
+		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
+			return qtrue;
+		}
+	}
+
+	if (flags & CG_SHOW_BLUETEAM) {
+		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE ) {
+			return qtrue;
+		}
+	}
+
 	if (flags & CG_SHOW_DURINGINCOMINGVOICE) {
 	}
 
@@ -1280,6 +1635,7 @@ void CG_DrawNewTeamInfo(rectDef_t *rect, float text_x, float text_y, float scale
 	clientInfo_t *ci;
 	gitem_t	*item;
 	qhandle_t h;
+	qhandle_t icon = 0;
 
 	// max player name width
 	pwidth = 0;
@@ -1723,11 +2079,6 @@ void CG_MouseEvent(int x, int y) {
 
 	n = Display_CursorType(cgs.cursorX, cgs.cursorY);
 	cgs.activeCursor = 0;
-	if (n == CURSOR_ARROW) {
-		cgs.activeCursor = cgs.media.selectCursor;
-	} else if (n == CURSOR_SIZER) {
-		cgs.activeCursor = cgs.media.sizeCursor;
-	}
 
   if (cgs.capturedItem) {
 	  Display_MouseMove(cgs.capturedItem, x, y);

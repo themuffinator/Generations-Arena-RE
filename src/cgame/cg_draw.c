@@ -273,6 +273,7 @@ CG_Draw3DModel
 void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandle_t skin, vec3_t origin, vec3_t angles ) {
 	refdef_t		refdef;
 	refEntity_t		ent;
+	clientInfo_t	*ci = &cgs.clientinfo[ cg.snap->ps.clientNum ];
 
 	if ( !cg_draw3dIcons.integer || !cg_drawIcons.integer ) {
 		return;
@@ -288,6 +289,19 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 	ent.hModel = model;
 	ent.customSkin = skin;
 	ent.renderfx = RF_NOSHADOW;		// no stencil shadows
+
+	if ( ent.hModel == ci->headModel ) {
+		ent.shaderRGBA[0] = (byte)( ci->color1[0] * 255 );
+		ent.shaderRGBA[1] = (byte)( ci->color1[1] * 255 );
+		ent.shaderRGBA[2] = (byte)( ci->color1[2] * 255 );
+		ent.shaderRGBA[3] = (byte)( cg_playerColorLevel.value );
+		if ( cg_playerColorLevel.value > 255 ) {
+			ent.shaderRGBA[3] = 255;
+		}
+		if ( cg_playerColorLevel.value < 0 ) {
+			ent.shaderRGBA[3] = 0;
+		}
+	}
 
 	refdef.rdflags = RDF_NOWORLDMODEL;
 
@@ -852,6 +866,7 @@ static float CG_DrawTeamOverlay( float y, qboolean right, qboolean upper ) {
 	clientInfo_t *ci;
 	gitem_t	*item;
 	int ret_y, count;
+	qhandle_t icon = 0;
 
 	if ( !cg_drawTeamOverlay.integer ) {
 		return y;
@@ -969,9 +984,171 @@ static float CG_DrawTeamOverlay( float y, qboolean right, qboolean upper ) {
 			// draw weapon icon
 			xx += TINYCHAR_WIDTH * 3;
 
-			if ( cg_weapons[ci->curWeapon].weaponIcon ) {
-				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 
-					cg_weapons[ci->curWeapon].weaponIcon );
+			if ( ci ) {
+				switch ( ci->playerClass ) {
+				case CLASS_EARTH:
+					switch ( ci->curWeapon ) {
+					case WP_GAUNTLET:
+						icon = cgs.media.earthIconWKnife;
+						break;
+					case WP_MACHINEGUN:
+						icon = cgs.media.earthIconWMp40;
+						break;
+					case WP_SHOTGUN:
+						icon = cgs.media.earthIconWGatling;
+						break;
+					case WP_ROCKET_LAUNCHER:
+						icon = cgs.media.earthIconWMortar;
+						break;
+					case WP_LIGHTNING:
+						icon = cgs.media.earthIconWNapalm;
+						break;
+					case WP_RAILGUN:
+						icon = cgs.media.earthIconWSniper;
+						break;
+					case WP_PLASMAGUN:
+						icon = cgs.media.earthIconWNapalm;
+						break;
+					case WP_BFG:
+						icon = cgs.media.earthIconWDualGatling;
+						break;
+					case WP_GRAPPLING_HOOK:
+						icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+						break;
+					case WP_PISTOL:
+						icon = cgs.media.earthIconWLuger;
+						break;
+					case WP_HANDGRENADES:
+						icon = cgs.media.earthIconWHandGrenade;
+						break;
+					default:
+						icon = cgs.media.noammoShader;
+						break;
+					}
+					break;
+				case CLASS_DOOM:
+					switch ( ci->curWeapon ) {
+					case WP_GAUNTLET:
+						icon = cgs.media.doomIconWFist;
+						break;
+					case WP_MACHINEGUN:
+						icon = cgs.media.doomIconWChainsaw;
+						break;
+					case WP_SHOTGUN:
+						icon = cgs.media.doomIconWDoubleShotgun;
+						break;
+					case WP_ROCKET_LAUNCHER:
+						icon = cgs.media.doomIconWRocketLauncher;
+						break;
+					case WP_LIGHTNING:
+						icon = cgs.media.doomIconWHeavyChaingun;
+						break;
+					case WP_PLASMAGUN:
+						icon = cgs.media.doomIconWPlasmaRifle;
+						break;
+					case WP_BFG:
+						icon = cgs.media.doomIconWBfg9k;
+						break;
+					case WP_GRAPPLING_HOOK:
+						icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+						break;
+					case WP_BOOMSTICK:
+						icon = cgs.media.doomIconWSingleShotgun;
+						break;
+					case WP_PISTOL:
+						icon = cgs.media.doomIconWPistol;
+						break;
+					default:
+						icon = cgs.media.noammoShader;
+						break;
+					}
+					break;
+				case CLASS_SLIPGATE:
+					switch ( ci->curWeapon ) {
+					case WP_GAUNTLET:
+						icon = cgs.media.slipIconWAxe;
+						break;
+					case WP_MACHINEGUN:
+						icon = cgs.media.slipIconWNailgun;
+						break;
+					case WP_SHOTGUN:
+						icon = cgs.media.slipIconWDoubleShotgun;
+						break;
+					case WP_GRENADE_LAUNCHER:
+						icon = cgs.media.slipIconWGrenadeLauncher;
+						break;
+					case WP_ROCKET_LAUNCHER:
+						icon = cgs.media.slipIconWRocketLauncher;
+						break;
+					case WP_LIGHTNING:
+						icon = cgs.media.slipIconWShaft;
+						break;
+					case WP_PLASMAGUN:
+						icon = cgs.media.slipIconWSuperNailgun;
+						break;
+					case WP_GRAPPLING_HOOK:
+						icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+						break;
+					case WP_BOOMSTICK:
+						icon = cgs.media.slipIconWSingleShotgun;
+						break;
+					default:
+						icon = cgs.media.noammoShader;
+						break;
+					}
+					break;
+				case CLASS_STROGG:
+					switch ( ci->curWeapon ) {
+					case WP_MACHINEGUN:
+						icon = cgs.media.stroggIconWMachinegun;
+						break;
+					case WP_SHOTGUN:
+						icon = cgs.media.stroggIconWSuperShotgun;
+						break;
+					case WP_GRENADE_LAUNCHER:
+						icon = cgs.media.stroggIconWGrenadeLauncher;
+						break;
+					case WP_ROCKET_LAUNCHER:
+						icon = cgs.media.stroggIconWRocketLauncher;
+						break;
+					case WP_LIGHTNING:
+						icon = cgs.media.stroggIconWChaingun;
+						break;
+					case WP_RAILGUN:
+						icon = cgs.media.stroggIconWRailgun;
+						break;
+					case WP_PLASMAGUN:
+						icon = cgs.media.stroggIconWHyperblaster;
+						break;
+					case WP_BFG:
+						icon = cgs.media.stroggIconWBfg10k;
+						break;
+					case WP_PISTOL:
+						icon = cgs.media.stroggIconWBlaster;
+						break;
+					case WP_GRAPPLING_HOOK:
+						icon = cg_weapons[WP_GRAPPLING_HOOK].weaponIcon;
+						break;
+					case WP_BOOMSTICK:
+						icon = cgs.media.stroggIconWSingleShotgun;
+						break;
+					case WP_HANDGRENADES:
+						icon = cgs.media.stroggIconWHandGrenade;
+						break;
+					default:
+						icon = cgs.media.noammoShader;
+						break;
+					}
+					break;
+				case CLASS_ARENA:
+				default:
+					icon = cg_weapons[ci->curWeapon].weaponIcon;
+					break;
+				}
+			}
+
+			if ( icon ) {
+				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, icon );
 			} else {
 				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 
 					cgs.media.deferShader );
@@ -1397,7 +1574,6 @@ static void CG_DrawLowerLeft( void ) {
 CG_DrawTeamInfo
 =================
 */
-#ifndef MISSIONPACK
 static void CG_DrawTeamInfo( void ) {
 	int w, h;
 	int i, len;
@@ -1463,7 +1639,6 @@ static void CG_DrawTeamInfo( void ) {
 		}
 	}
 }
-#endif // MISSIONPACK
 
 /*
 ===================
@@ -2035,7 +2210,26 @@ static void CG_DrawCrosshairNames( void ) {
 		return;
 	}
 
-	name = cgs.clientinfo[ cg.crosshairClientNum ].name;
+	switch ( cgs.clientinfo[ cg.crosshairClientNum ].playerClass ) {
+	case CLASS_EARTH:
+		name = va( "%s: \nClass: Earth", cgs.clientinfo[ cg.crosshairClientNum ].name );
+		break;
+	case CLASS_DOOM:
+		name = va( "%s: \nClass: Doom", cgs.clientinfo[ cg.crosshairClientNum ].name );
+		break;
+	case CLASS_SLIPGATE:
+		name = va( "%s: \nClass: Slipgate", cgs.clientinfo[ cg.crosshairClientNum ].name );
+		break;
+	case CLASS_STROGG:
+		name = va( "%s: \nClass: Strogg", cgs.clientinfo[ cg.crosshairClientNum ].name );
+		break;
+	case CLASS_ARENA:
+		name = va( "%s: \nClass: Arena", cgs.clientinfo[ cg.crosshairClientNum ].name );
+		break;
+	default:
+		name = va( "%s: \nClass: UNDEFINED", cgs.clientinfo[ cg.crosshairClientNum ].name );
+		break;
+	}
 #ifdef MISSIONPACK
 	color[3] *= 0.5f;
 	w = CG_Text_Width(name, 0.3f, 0);
@@ -2056,12 +2250,124 @@ CG_DrawSpectator
 =================
 */
 static void CG_DrawSpectator(void) {
-	CG_DrawBigString(320 - 9 * 8, 440, "SPECTATOR", 1.0F);
-	if ( cgs.gametype == GT_TOURNAMENT ) {
-		CG_DrawBigString(320 - 15 * 8, 460, "waiting to play", 1.0F);
+	if ( cg.demoPlayback ) {
+		return;
 	}
-	else if ( cgs.gametype >= GT_TEAM ) {
-		CG_DrawBigString(320 - 39 * 8, 460, "press ESC and use the JOIN menu to play", 1.0F);
+	if ( cg.snap->ps.stats[STAT_PLAYERCLASS] == 0 && cg.classBindState < 2 ) {
+		CG_DrawSmallString( 12, 280, "  PLEASE CHOOSE", 1.0f );
+		if ( ( cgs.genflags & GF_CLASS_TEAMS ) && cgs.gametype >= GT_TEAM ) {
+			if ( !Q_stricmp( cgs.redTeam, "earth" ) ) {
+				CG_DrawSmallString( 12, 300, "1 Earth Soldiers (Red Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.redTeam, "doom" ) ) {
+				CG_DrawSmallString( 12, 300, "1 Doom Warriors (Red Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.redTeam, "slipgate" ) ) {
+				CG_DrawSmallString( 12, 300, "1 Slipgaters (Red Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.redTeam, "strogg" ) ) {
+				CG_DrawSmallString( 12, 300, "1 Strogg Troopers (Red Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.redTeam, "arena" ) ) {
+				CG_DrawSmallString( 12, 300, "1 Arena Gladiators (Red Team)", 1.0f );
+			}
+			if ( !Q_stricmp( cgs.blueTeam, "earth" ) ) {
+				CG_DrawSmallString( 12, 320, "2 Earth Soldiers (Blue Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.blueTeam, "doom" ) ) {
+				CG_DrawSmallString( 12, 320, "2 Doom Warriors (Blue Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.blueTeam, "slipgate" ) ) {
+				CG_DrawSmallString( 12, 320, "2 Slipgaters (Blue Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.blueTeam, "strogg" ) ) {
+				CG_DrawSmallString( 12, 320, "2 Strogg Troopers (Blue Team)", 1.0f );
+			} else if ( !Q_stricmp( cgs.blueTeam, "arena" ) ) {
+				CG_DrawSmallString( 12, 320, "2 Arena Gladiators (Blue Team)", 1.0f );
+			}
+			CG_DrawSmallString( 12, 340, "3 Spectate", 1.0f );
+		} else if ( cgs.genflags == 31 ) {
+			CG_DrawSmallString( 12, 300, "1 Randomize It!", 1.0f );
+			CG_DrawSmallString( 12, 320, "2 Spectate", 1.0f );
+		} else if ( cgs.genflags == 62 || cgs.genflags == 30 ) {
+			CG_DrawSmallString( 12, 300, "1 Earth Soldiers", 1.0f );
+			CG_DrawSmallString( 12, 320, "2 Spectate", 1.0f );
+		} else if ( cgs.genflags == 61 || cgs.genflags == 29 ) {
+			CG_DrawSmallString( 12, 300, "1 Doom Warriors", 1.0f );
+			CG_DrawSmallString( 12, 320, "2 Spectate", 1.0f );
+		} else if ( cgs.genflags == 59 || cgs.genflags == 27 ) {
+			CG_DrawSmallString( 12, 300, "1 Slipgaters", 1.0f );
+			CG_DrawSmallString( 12, 320, "2 Spectate", 1.0f );
+		} else if ( cgs.genflags == 55 || cgs.genflags == 23 ) {
+			CG_DrawSmallString( 12, 300, "1 Strogg Troopers", 1.0f );
+			CG_DrawSmallString( 12, 320, "2 Spectate", 1.0f );
+		} else if ( cgs.genflags == 47 || cgs.genflags == 15 ) {
+			CG_DrawSmallString( 12, 300, "1 Arena Gladiators", 1.0f );
+			CG_DrawSmallString( 12, 320, "2 Spectate", 1.0f );
+		} else {
+			if ( cgs.genflags & 1 ) {
+				CG_DrawSmallString( 12, 300, "1 Earth Soldiers Disabled", 0.5f );
+			} else {
+				CG_DrawSmallString( 12, 300, "1 Earth Soldiers", 1.0f );
+			}
+			if ( cgs.genflags & 2 ) {
+				CG_DrawSmallString( 12, 320, "2 Doom Warriors Disabled", 0.5f );
+			} else {
+				CG_DrawSmallString( 12, 320, "2 Doom Warriors", 1.0f );
+			}
+			if ( cgs.genflags & 4 ) {
+				CG_DrawSmallString( 12, 340, "3 Slipgaters Disabled", 0.5f );
+			} else {
+				CG_DrawSmallString( 12, 340, "3 Slipgaters", 1.0f );
+			}
+			if ( cgs.genflags & 8 ) {
+				CG_DrawSmallString( 12, 360, "4 Strogg Troopers Disabled", 0.5f );
+			} else {
+				CG_DrawSmallString( 12, 360, "4 Strogg Troopers", 1.0f );
+			}
+			if ( cgs.genflags & 16 ) {
+				CG_DrawSmallString( 12, 380, "5 Arena Gladiators Disabled", 0.5f );
+			} else {
+				CG_DrawSmallString( 12, 380, "5 Arena Gladiators", 1.0f );
+			}
+			if ( cgs.genflags & 32 ) {
+				CG_DrawSmallString( 12, 400, "6 Randomize Class Disabled", 0.5f );
+			} else {
+				CG_DrawSmallString( 12, 400, "6 Randomize It!", 1.0f );
+			}
+			if ( cgs.genflags & 32 ) {
+				CG_DrawSmallString( 12, 420, "7 Spectate", 1.0f );
+			} else {
+				CG_DrawSmallString( 12, 420, "7 Just Pick One", 1.0f );
+				CG_DrawSmallString( 12, 440, "8 Spectate", 1.0f );
+			}
+		}
+		return;
+	}
+
+	if ( cgs.gametype >= GT_TEAM ) {
+		if ( cg.snap->ps.stats[STAT_PLAYERCLASS] == 0 ) {
+			if ( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) {
+				CG_DrawBigString( 320 - 19 * 8, 420, "DEDICATED SPECTATOR", 1.0f );
+			} else {
+				CG_DrawBigString( 320 - 9 * 8, 420, "SPECTATOR", 1.0f );
+			}
+			CG_DrawBigString( 320 - 21 * 8, 440, "Please choose a class", 1.0f );
+			CG_DrawBigString( 320 - 39 * 8, 460, "Then use the TEAM menu to play", 1.0f );
+		} else {
+			if ( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) {
+				CG_DrawBigString( 320 - 19 * 8, 440, "DEDICATED SPECTATOR", 1.0f );
+			} else {
+				CG_DrawBigString( 320 - 9 * 8, 440, "SPECTATOR", 1.0f );
+			}
+			CG_DrawBigString( 320 - 39 * 8, 460, "press ESC and use the TEAM menu to play", 1.0f );
+		}
+	} else {
+		if ( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) {
+			CG_DrawBigString( 320 - 19 * 8, 440, "DEDICATED SPECTATOR", 1.0f );
+		} else {
+			CG_DrawBigString( 320 - 9 * 8, 440, "SPECTATOR", 1.0f );
+		}
+		if ( cgs.gametype == GT_TOURNAMENT ) {
+			if ( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) {
+				CG_DrawBigString( 320 - 19 * 8, 460, "You are not in line", 1.0f );
+			} else {
+				CG_DrawBigString( 320 - 15 * 8, 460, "Waiting to play", 1.0f );
+			}
+		}
 	}
 }
 
@@ -2158,6 +2464,13 @@ static qboolean CG_DrawScoreboard() {
 
 	// don't draw scoreboard during death while warmup up
 	if ( cg.warmup && !cg.showScores ) {
+		if ( ++cg.deferredPlayerLoading > 10 ) {
+			if ( !( cg.snap->ps.eFlags & EF_KAMIKAZE ) || cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
+				if ( cg.deferredPlayerLoadingTime < cg.time ) {
+					CG_LoadDeferredPlayers();
+				}
+			}
+		}
 		return qfalse;
 	}
 
@@ -2195,7 +2508,11 @@ static qboolean CG_DrawScoreboard() {
 
 	// load any models that have been deferred
 	if ( ++cg.deferredPlayerLoading > 10 ) {
-		CG_LoadDeferredPlayers();
+		if ( !( cg.snap->ps.eFlags & EF_KAMIKAZE ) || cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
+			if ( cg.deferredPlayerLoadingTime < cg.time ) {
+				CG_LoadDeferredPlayers();
+			}
+		}
 	}
 
 	return qtrue;
@@ -2285,6 +2602,7 @@ static void CG_DrawAmmoWarning( void ) {
 }
 
 
+#if 0
 #ifdef MISSIONPACK
 /*
 =================
@@ -2323,6 +2641,7 @@ static void CG_DrawProxWarning( void ) {
 	w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
 	CG_DrawBigStringColor( 320 - w / 2, 64 + BIGCHAR_HEIGHT, s, g_color_table[ColorIndex(COLOR_RED)] );
 }
+#endif
 #endif
 
 
@@ -2426,13 +2745,46 @@ static void CG_DrawWarmup( void ) {
 		cg.warmupCount = sec;
 		switch ( sec ) {
 		case 0:
-			trap_S_StartLocalSound( cgs.media.count1Sound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.count1Sound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.count1SoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.count1SoundF, CHAN_ANNOUNCER );
+				break;
+			}
 			break;
 		case 1:
-			trap_S_StartLocalSound( cgs.media.count2Sound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.count2Sound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.count2SoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.count2SoundF, CHAN_ANNOUNCER );
+				break;
+			}
 			break;
 		case 2:
-			trap_S_StartLocalSound( cgs.media.count3Sound, CHAN_ANNOUNCER );
+			switch ( cg_announcer.integer ) {
+			case 0:
+			default:
+				trap_S_StartLocalSound( cgs.media.count3Sound, CHAN_ANNOUNCER );
+				break;
+			case 1:
+				trap_S_StartLocalSound( cgs.media.count3SoundM, CHAN_ANNOUNCER );
+				break;
+			case 2:
+				trap_S_StartLocalSound( cgs.media.count3SoundF, CHAN_ANNOUNCER );
+				break;
+			}
 			break;
 		default:
 			break;
@@ -2492,6 +2844,17 @@ CG_Draw2D
 =================
 */
 static void CG_Draw2D( void ) {
+	clientInfo_t	*ci = &cgs.clientinfo[ cg.snap->ps.clientNum ];
+	centity_t		*cent = &cg_entities[ cg.clientNum ];
+
+	if ( cg.predictedPlayerState.pm_type == PM_DEAD ) {
+		if ( !cg.deferredPlayerLoadingTime ) {
+			cg.deferredPlayerLoadingTime = cg.time + 1200;
+		}
+	} else {
+		cg.deferredPlayerLoadingTime = 0;
+	}
+
 #ifdef MISSIONPACK
 	if (cgs.orderPending && cg.time > cgs.orderTime) {
 		CG_CheckOrderPending();
@@ -2532,12 +2895,11 @@ static void CG_Draw2D( void ) {
 #else
 			CG_DrawStatusBar();
 #endif
-      
-			CG_DrawAmmoWarning();
 
-#ifdef MISSIONPACK
-			CG_DrawProxWarning();
-#endif      
+			if ( ci->playerClass == CLASS_ARENA && !( cgs.dmflags & 32 ) ) {
+				CG_DrawAmmoWarning();
+			}
+
 			CG_DrawCrosshair();
 			CG_DrawCrosshairNames();
 			CG_DrawWeaponSelect();
@@ -2551,9 +2913,7 @@ static void CG_Draw2D( void ) {
 		}
     
 		if ( cgs.gametype >= GT_TEAM ) {
-#ifndef MISSIONPACK
 			CG_DrawTeamInfo();
-#endif
 		}
 	}
 
@@ -2604,17 +2964,11 @@ Perform all drawing needed to completely fill the screen
 void CG_DrawActive( stereoFrame_t stereoView ) {
 	float		separation;
 	vec3_t		baseOrg;
+	centity_t	*cent = &cg_entities[ cg.snap->ps.clientNum ];
 
 	// optionally draw the info screen instead
 	if ( !cg.snap ) {
 		CG_DrawInformation();
-		return;
-	}
-
-	// optionally draw the tournement scoreboard instead
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
-		( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) ) {
-		CG_DrawTourneyScoreboard();
 		return;
 	}
 
@@ -2652,6 +3006,9 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	}
 
 	// draw status bar and other floating elements
+	if ( ( cent->currentState.eFlags & EF_KAMIKAZE ) && cg.snap->ps.pm_type == PM_DEAD ) {
+		return;
+	}
  	CG_Draw2D();
 }
 

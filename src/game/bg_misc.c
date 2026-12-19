@@ -1218,7 +1218,7 @@ This needs to be the same for client side prediction and server use.
 */
 qboolean BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *ent, const playerState_t *ps ) {
 	gitem_t	*item;
-#ifdef MISSIONPACK
+#if defined(MISSIONPACK) && defined(UI)
 	int		upperBound;
 #endif
 
@@ -1576,7 +1576,7 @@ qboolean BG_CanItemBeGrabbed( int gametype, int dmflags, const entityState_t *en
 					return qtrue;
 			}
 		}
-#ifdef MISSIONPACK
+#if defined(MISSIONPACK) && defined(UI)
 		if ( gametype == GT_HARVESTER ) {
 			return qtrue;
 		}

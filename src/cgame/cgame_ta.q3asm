@@ -4,10 +4,13 @@ cg_main
 cg_consolecmds
 cg_draw
 cg_drawtools
+cg_newdraw
+cg_trails
 cg_effects
 cg_ents
 cg_event
 cg_info
+cg_atmospheric
 cg_localents
 cg_marks
 cg_players
@@ -23,6 +26,5 @@ bg_pmove
 bg_lib
 bg_misc
 q_math
-q_shared
 ui_shared
-cg_newdraw
+q_shared

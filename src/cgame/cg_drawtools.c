@@ -214,6 +214,61 @@ void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
 	trap_R_SetColor( NULL );
 }
 
+void CG_DrawStringExt2( int x, int y, const char *string, const float *setColor,
+		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
+	vec4_t		color;
+	const char	*s;
+	int			xx;
+	int			cnt;
+	int			linecnt = 0;
+
+	if (maxChars <= 0)
+		maxChars = 32767; // do them all!
+
+	// draw the colored text
+	s = string;
+	s += 2;
+	xx = x;
+	cnt = 0;
+	trap_R_SetColor( setColor );
+	while ( *s && cnt < maxChars ) {
+		if ( Q_IsColorString( s ) ) {
+			if ( !forceColor ) {
+				memcpy( color, g_color_table[ColorIndex(*(s+1))], sizeof( color ) );
+				color[3] = setColor[3];
+				trap_R_SetColor( color );
+			}
+			s += 2;
+			continue;
+		}
+		if ( !Q_isprint( *s ) ) {
+			s += 2;
+			y += charHeight;
+			xx = x;
+			linecnt = 0;
+		}
+		if ( s && *s == '\\' && *(s+1) && *(s+1) == 'n' ) {
+			s += 2;
+			y += charHeight;
+			xx = x;
+			linecnt = 0;
+		}
+		if ( linecnt > 70 ) {
+			linecnt = 0;
+			y += charHeight;
+			xx = x;
+		}
+		if ( Q_isprint( *s ) ) {
+			CG_DrawChar( xx, y, charWidth, charHeight, *s );
+			xx += charWidth;
+			linecnt++;
+		}
+		cnt++;
+		s++;
+	}
+	trap_R_SetColor( NULL );
+}
+
 void CG_DrawBigString( int x, int y, const char *s, float alpha ) {
 	float	color[4];
 
@@ -232,6 +287,14 @@ void CG_DrawSmallString( int x, int y, const char *s, float alpha ) {
 	color[0] = color[1] = color[2] = 1.0;
 	color[3] = alpha;
 	CG_DrawStringExt( x, y, s, color, qfalse, qfalse, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0 );
+}
+
+void CG_DrawSmallString2( int x, int y, const char *s, float alpha ) {
+	float	color[4];
+
+	color[0] = color[1] = color[2] = 1.0;
+	color[3] = alpha;
+	CG_DrawStringExt2( x, y, s, color, qfalse, qfalse, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0 );
 }
 
 void CG_DrawSmallStringColor( int x, int y, const char *s, vec4_t color ) {
@@ -393,7 +456,36 @@ void CG_GetColorForHealth( int health, int armor, vec4_t hcolor ) {
 		return;
 	}
 	count = armor;
-	max = health * ARMOR_PROTECTION / ( 1.0 - ARMOR_PROTECTION );
+	switch ( cg.snap->ps.stats[STAT_PLAYERCLASS] ) {
+	case CLASS_EARTH:
+		max = health * 0.9 / ( 1.0 - 0.9 );
+		break;
+	case CLASS_DOOM:
+		max = health * 0.5 / ( 1.0 - 0.5 );
+		break;
+	case CLASS_SLIPGATE:
+		if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			max = health * 0.8 / ( 1.0 - 0.8 );
+		} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+			max = health * 0.6 / ( 1.0 - 0.6 );
+		} else {
+			max = health * 0.3 / ( 1.0 - 0.3 );
+		}
+		break;
+	case CLASS_STROGG:
+		if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_RED ) {
+			max = health * 0.85 / ( 1.0 - 0.85 );
+		} else if ( cg.snap->ps.stats[STAT_ARMORTYPE] & ARMOR_YELLOW ) {
+			max = health * 0.75 / ( 1.0 - 0.75 );
+		} else {
+			max = health * 0.66 / ( 1.0 - 0.66 );
+		}
+		break;
+	case CLASS_ARENA:
+	default:
+		max = health * ARMOR_PROTECTION / ( 1.0 - ARMOR_PROTECTION );
+		break;
+	}
 	if ( max < count ) {
 		count = max;
 	}

@@ -336,6 +336,14 @@ typedef struct particle_s
 
 	int			accumroll;
 
+	// Generations Arena extensions (+80 B -> sizeof(cparticle_t) == 204)
+	vec4_t		rgba;
+	float		colorAlpha;
+	trajectory_t	pos;
+	int			ownerEntityNum;
+	int			particleIndex;
+	vec3_t		oldOrg;
+	int			nextThinkTime;
 } cparticle_t;
 
 typedef enum
@@ -355,7 +363,10 @@ typedef enum
 	P_SMOKE_IMPACT,
 	P_BUBBLE,
 	P_BUBBLE_TURBULENT,
-	P_SPRITE
+	P_SPRITE,
+	P_BFG_ORB,
+	P_BFG_EXP,
+	P_SHRAPNEL
 } particle_type_t;
 
 #define	MAX_SHADER_ANIMS		32
@@ -363,20 +374,23 @@ typedef enum
 
 static char *shaderAnimNames[MAX_SHADER_ANIMS] = {
 	"explode1",
+	"stroggexplode1",
 	NULL
 };
 static qhandle_t shaderAnims[MAX_SHADER_ANIMS][MAX_SHADER_ANIM_FRAMES];
 static int	shaderAnimCounts[MAX_SHADER_ANIMS] = {
-	23
+	23,
+	13
 };
 static float	shaderAnimSTRatio[MAX_SHADER_ANIMS] = {
+	1.0f,
 	1.0f
 };
 static int	numShaderAnims;
 // done.
 
 #define		PARTICLE_GRAVITY	40
-#define		MAX_PARTICLES	1024
+#define		MAX_PARTICLES	8096
 
 cparticle_t	*active_particles, *free_particles;
 cparticle_t	particles[MAX_PARTICLES];
@@ -498,12 +512,6 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 
 			p->alpha = 1;
 		}
-		
-		// Ridah, had to do this or MAX_POLYS is being exceeded in village1.bsp
-		if (Distance( cg.snap->ps.origin, org ) > 1024) {
-			return;
-		}
-		// done.
 	
 		if (p->type == P_BUBBLE || p->type == P_BUBBLE_TURBULENT)
 		{
@@ -613,7 +621,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 		verts[0].modulate[0] = 255;	
 		verts[0].modulate[1] = 255;	
 		verts[0].modulate[2] = 255;	
-		verts[0].modulate[3] = 255;
+		verts[0].modulate[3] = 255 * alpha;
 
 		if (p->roll) {
 			VectorMA (point, 2*height, ru, point);	
@@ -626,7 +634,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 		verts[1].modulate[0] = 255;	
 		verts[1].modulate[1] = 255;	
 		verts[1].modulate[2] = 255;	
-		verts[1].modulate[3] = 255;	
+		verts[1].modulate[3] = 255 * alpha;	
 
 		if (p->roll) {
 			VectorMA (point, 2*width, rr, point);	
@@ -639,7 +647,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 		verts[2].modulate[0] = 255;	
 		verts[2].modulate[1] = 255;	
 		verts[2].modulate[2] = 255;	
-		verts[2].modulate[3] = 255;	
+		verts[2].modulate[3] = 255 * alpha;	
 
 		if (p->roll) {
 			VectorMA (point, -2*height, ru, point);	
@@ -652,7 +660,187 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 		verts[3].modulate[0] = 255;	
 		verts[3].modulate[1] = 255;	
 		verts[3].modulate[2] = 255;	
-		verts[3].modulate[3] = 255;	
+		verts[3].modulate[3] = 255 * alpha;	
+	}
+	else if (p->type == P_BFG_ORB)
+	{
+		vec3_t	rr, ru;
+		vec3_t	rotate_ang;
+
+		VectorSet (color, 1.0, 1.0, 0.5);
+		time = cg.time - p->time;
+		time2 = p->endtime - p->time;
+		ratio = time / time2;
+
+		width = p->width + ( ratio * ( p->endwidth - p->width) );
+		height = p->height + ( ratio * ( p->endheight - p->height) );
+
+		if (p->roll) {
+			vectoangles( cg.refdef.viewaxis[0], rotate_ang );
+			rotate_ang[ROLL] += p->roll;
+			AngleVectors ( rotate_ang, NULL, rr, ru);
+		}
+
+		if (p->roll) {
+			VectorMA (org, -height, ru, point);	
+			VectorMA (point, -width, rr, point);	
+		} else {
+			VectorMA (org, -height, pvup, point);	
+			VectorMA (point, -width, pvright, point);	
+		}
+		VectorCopy (point, verts[0].xyz);	
+		verts[0].st[0] = 0;	
+		verts[0].st[1] = 0;	
+		verts[0].modulate[0] = 255 * p->rgba[0] * p->colorAlpha;	
+		verts[0].modulate[1] = 255 * p->rgba[1] * p->colorAlpha;	
+		verts[0].modulate[2] = 255 * p->rgba[2] * p->colorAlpha;	
+		verts[0].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+
+		if (p->roll) {
+			VectorMA (point, 2*height, ru, point);	
+		} else {
+			VectorMA (point, 2*height, pvup, point);	
+		}
+		VectorCopy (point, verts[1].xyz);	
+		verts[1].st[0] = 0;	
+		verts[1].st[1] = 1;	
+		verts[1].modulate[0] = 255 * p->rgba[0] * p->colorAlpha;	
+		verts[1].modulate[1] = 255 * p->rgba[1] * p->colorAlpha;	
+		verts[1].modulate[2] = 255 * p->rgba[2] * p->colorAlpha;	
+		verts[1].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+
+		if (p->roll) {
+			VectorMA (point, 2*width, rr, point);	
+		} else {
+			VectorMA (point, 2*width, pvright, point);	
+		}
+		VectorCopy (point, verts[2].xyz);	
+		verts[2].st[0] = 1;	
+		verts[2].st[1] = 1;	
+		verts[2].modulate[0] = 255 * p->rgba[0] * p->colorAlpha;	
+		verts[2].modulate[1] = 255 * p->rgba[1] * p->colorAlpha;	
+		verts[2].modulate[2] = 255 * p->rgba[2] * p->colorAlpha;	
+		verts[2].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+
+		if (p->roll) {
+			VectorMA (point, -2*height, ru, point);	
+		} else {
+			VectorMA (point, -2*height, pvup, point);	
+		}
+		VectorCopy (point, verts[3].xyz);	
+		verts[3].st[0] = 1;	
+		verts[3].st[1] = 0;	
+		verts[3].modulate[0] = 255 * p->rgba[0] * p->colorAlpha;	
+		verts[3].modulate[1] = 255 * p->rgba[1] * p->colorAlpha;	
+		verts[3].modulate[2] = 255 * p->rgba[2] * p->colorAlpha;	
+		verts[3].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+	}
+	else if (p->type == P_BFG_EXP || p->type == P_SHRAPNEL)
+	{
+		time = cg.time - p->time;
+		time2 = p->endtime - p->time;
+		ratio = time / time2;
+		
+		if (cg.time > p->startfade)
+		{
+			invratio = 1 - ( (cg.time - p->startfade) / (p->endtime - p->startfade) );
+			invratio *= p->colorAlpha;
+		}
+		else 
+			invratio = 1 * p->colorAlpha;
+
+		if (invratio > 1)
+			invratio = 1;
+	
+		width = p->width + ( ratio * ( p->endwidth - p->width) );
+		height = p->height + ( ratio * ( p->endheight - p->height) );
+
+		if (p->type != P_SMOKE_IMPACT)
+		{
+			vec3_t temp;
+
+			vectoangles (rforward, temp);
+			p->accumroll += p->roll;
+			temp[ROLL] += p->accumroll * 0.1;
+			AngleVectors ( temp, NULL, rright2, rup2);
+		}
+		else
+		{
+			VectorCopy (rright, rright2);
+			VectorCopy (rup, rup2);
+		}
+		
+		if (p->rotate)
+		{
+			VectorMA (org, -height, rup2, point);	
+			VectorMA (point, -width, rright2, point);	
+		}
+		else
+		{
+			VectorMA (org, -p->height, pvup, point);	
+			VectorMA (point, -p->width, pvright, point);	
+		}
+		VectorCopy (point, verts[0].xyz);	
+		verts[0].st[0] = 0;	
+		verts[0].st[1] = 0;	
+		verts[0].modulate[0] = 255 * p->rgba[0] * invratio;	
+		verts[0].modulate[1] = 255 * p->rgba[1] * invratio;	
+		verts[0].modulate[2] = 255 * p->rgba[2] * invratio;	
+		verts[0].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+
+		if (p->rotate)
+		{
+			VectorMA (org, -height, rup2, point);	
+			VectorMA (point, width, rright2, point);	
+		}
+		else
+		{
+			VectorMA (org, -p->height, pvup, point);	
+			VectorMA (point, p->width, pvright, point);	
+		}
+		VectorCopy (point, verts[1].xyz);	
+		verts[1].st[0] = 0;	
+		verts[1].st[1] = 1;	
+		verts[1].modulate[0] = 255 * p->rgba[0] * invratio;	
+		verts[1].modulate[1] = 255 * p->rgba[1] * invratio;	
+		verts[1].modulate[2] = 255 * p->rgba[2] * invratio;	
+		verts[1].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+
+		if (p->rotate)
+		{
+			VectorMA (org, height, rup2, point);	
+			VectorMA (point, width, rright2, point);	
+		}
+		else
+		{
+			VectorMA (org, p->height, pvup, point);	
+			VectorMA (point, p->width, pvright, point);	
+		}
+		VectorCopy (point, verts[2].xyz);	
+		verts[2].st[0] = 1;	
+		verts[2].st[1] = 1;	
+		verts[2].modulate[0] = 255 * p->rgba[0] * invratio;	
+		verts[2].modulate[1] = 255 * p->rgba[1] * invratio;	
+		verts[2].modulate[2] = 255 * p->rgba[2] * invratio;	
+		verts[2].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
+
+		if (p->rotate)
+		{
+			VectorMA (org, height, rup2, point);	
+			VectorMA (point, -width, rright2, point);	
+		}
+		else
+		{
+			VectorMA (org, p->height, pvup, point);	
+			VectorMA (point, -p->width, pvright, point);	
+		}
+		VectorCopy (point, verts[3].xyz);	
+		verts[3].st[0] = 1;	
+		verts[3].st[1] = 0;	
+		verts[3].modulate[0] = 255 * p->rgba[0] * invratio;	
+		verts[3].modulate[1] = 255 * p->rgba[1] * invratio;	
+		verts[3].modulate[2] = 255 * p->rgba[2] * invratio;	
+		verts[3].modulate[3] = 255 * p->rgba[3] * p->colorAlpha;	
 	}
 	else if (p->type == P_SMOKE || p->type == P_SMOKE_IMPACT)
 	{// create a front rotating facing polygon
@@ -1079,6 +1267,79 @@ static float roll = 0.0;
 
 /*
 ===============
+CG_ParticleBounce
+===============
+*/
+static void CG_ParticleBounce( cparticle_t *p, trace_t *trace ) {
+	vec3_t	velocity;
+	float	dot;
+	int		hitTime;
+	int		step = 50;
+
+	hitTime = cg.time - step + step * trace->fraction;
+	BG_EvaluateTrajectoryDelta( &p->pos, hitTime, velocity, cgs.gravity * 0.5f );
+	dot = DotProduct( velocity, trace->plane.normal );
+	VectorMA( velocity, -2 * dot, trace->plane.normal, p->pos.trDelta );
+
+	VectorScale( p->pos.trDelta, 0.75f, p->pos.trDelta );
+
+	if ( trace->plane.normal[2] > 0.2f && VectorLength( p->pos.trDelta ) < 40.0f ) {
+		VectorClear( p->pos.trDelta );
+		VectorCopy( p->oldOrg, p->pos.trBase );
+		p->pos.trType = TR_STATIONARY;
+		p->pos.trTime = 0;
+		p->pos.trDuration = 0;
+		return;
+	}
+
+	VectorAdd( p->oldOrg, trace->plane.normal, p->oldOrg );
+	VectorCopy( p->oldOrg, p->pos.trBase );
+	p->pos.trTime = cg.time;
+}
+
+/*
+===============
+CG_ParticleCheckBounce
+===============
+*/
+static void CG_ParticleCheckBounce( cparticle_t *p ) {
+	trace_t	trace;
+	vec3_t	mins, maxs;
+	int		skip;
+	vec3_t	newOrg;
+
+	if ( cg.time < p->nextThinkTime ) {
+		return;
+	}
+
+	VectorSet( mins, -3, -3, -3 );
+	VectorSet( maxs, 3, 3, 3 );
+	p->nextThinkTime += 50;
+
+	BG_EvaluateTrajectory( &p->pos, cg.time, newOrg, cgs.gravity * 0.5f );
+	skip = p->ownerEntityNum;
+	CG_Trace( &trace, p->oldOrg, mins, maxs, newOrg, skip, MASK_SHOT );
+
+	if ( trace.startsolid || trace.allsolid ) {
+		CG_Trace( &trace, p->oldOrg, mins, maxs, p->oldOrg, skip, CONTENTS_SOLID );
+		trace.fraction = 0;
+	} else {
+		if ( p->pos.trType != TR_STATIONARY ) {
+			VectorCopy( trace.endpos, p->oldOrg );
+		}
+	}
+
+	if ( trace.fraction != 1.0f ) {
+		if ( trace.surfaceFlags & SURF_NOIMPACT ) {
+			p->endtime = cg.time;
+		} else {
+			CG_ParticleBounce( p, &trace );
+		}
+	}
+}
+
+/*
+===============
 CG_AddParticles
 ===============
 */
@@ -1092,6 +1353,10 @@ void CG_AddParticles (void)
 	cparticle_t		*active, *tail;
 	int				type;
 	vec3_t			rotate_ang;
+	float			scale, halfSize, dist;
+	vec3_t			delta;
+	float			minSize = cg_particleMinSize.integer;
+	float			maxSize = cg_particleMaxSize.integer;
 
 	if (!initparticles)
 		CG_ClearParticles ();
@@ -1183,6 +1448,29 @@ void CG_AddParticles (void)
 			continue;
 		}
 
+		if (p->type == P_BFG_EXP || p->type == P_SHRAPNEL)
+		{
+			if (cg.time > p->endtime)
+			{
+				p->next = free_particles;
+				free_particles = p;
+				p->type = 0;
+				p->color = 0;
+				p->alpha = 0;
+				continue;
+			}
+		}
+
+		if (p->type == P_BFG_ORB && p->endtime < 0) {
+			CG_AddParticleToScene (p, p->org, alpha);
+			p->next = free_particles;
+			free_particles = p;
+			p->type = 0;
+			p->color = 0;
+			p->alpha = 0;
+			continue;
+		}
+
 		p->next = NULL;
 		if (!tail)
 			active = tail = p;
@@ -1199,11 +1487,39 @@ void CG_AddParticles (void)
 
 		time2 = time*time;
 
-		org[0] = p->org[0] + p->vel[0]*time + p->accel[0]*time2;
-		org[1] = p->org[1] + p->vel[1]*time + p->accel[1]*time2;
-		org[2] = p->org[2] + p->vel[2]*time + p->accel[2]*time2;
+		if (p->type == P_SHRAPNEL) {
+			CG_ParticleCheckBounce( p );
+			BG_EvaluateTrajectory( &p->pos, cg.time, p->org, cgs.gravity / 2 );
+			VectorCopy( p->org, org );
+		} else {
+			org[0] = p->org[0] + p->vel[0]*time + p->accel[0]*time2;
+			org[1] = p->org[1] + p->vel[1]*time + p->accel[1]*time2;
+			org[2] = p->org[2] + p->vel[2]*time + p->accel[2]*time2;
+		}
 
 		type = p->type;
+
+		VectorSubtract( p->org, cg.refdef.vieworg, delta );
+		dist = VectorLength( delta );
+		halfSize = p->width / 2.0f;
+		if ( halfSize < 1.0f )
+			halfSize = 1.0f;
+		scale = halfSize / dist;
+		if ( scale < minSize / 1024.0f )
+			scale = minSize / 1024.0f;
+		if ( scale > maxSize / 100.0f )
+			scale = maxSize / 100.0f;
+		p->width = 2.0f * dist * scale;
+
+		halfSize = p->height / 2.0f;
+		if ( halfSize < 1.0f )
+			halfSize = 1.0f;
+		scale = halfSize / dist;
+		if ( scale < minSize / 1024.0f )
+			scale = minSize / 1024.0f;
+		if ( scale > maxSize / 100.0f )
+			scale = maxSize / 100.0f;
+		p->height = 2.0f * dist * scale;
 
 		CG_AddParticleToScene (p, org, alpha);
 	}
@@ -1450,13 +1766,15 @@ void CG_ParticleSmoke (qhandle_t pshader, centity_t *cent)
 }
 
 
-void CG_ParticleBulletDebris (vec3_t org, vec3_t vel, int duration)
+void CG_Particle_FireSpark (vec3_t org, vec3_t vel, int duration, float size, qhandle_t shader)
 {
 
 	cparticle_t	*p;
 
 	if (!free_particles)
 		return;
+	if (!size)
+		size = 0.5;
 	p = free_particles;
 	free_particles = p->next;
 	p->next = active_particles;
@@ -1470,12 +1788,12 @@ void CG_ParticleBulletDebris (vec3_t org, vec3_t vel, int duration)
 	p->alpha = 1.0;
 	p->alphavel = 0;
 
-	p->height = 0.5;
-	p->width = 0.5;
-	p->endheight = 0.5;
-	p->endwidth = 0.5;
+	p->height = size;
+	p->width = size;
+	p->endheight = size;
+	p->endwidth = size;
 
-	p->pshader = cgs.media.tracerShader;
+	p->pshader = shader;
 
 	p->type = P_SMOKE;
 	
@@ -1531,6 +1849,8 @@ void CG_ParticleExplosion (char *animStr, vec3_t origin, vec3_t vel, int duratio
 	} else {
 		p->roll = crandom()*179;
 	}
+
+	p->roll = 180;
 
 	p->shaderAnim = anim;
 
@@ -1689,6 +2009,46 @@ void CG_ParticleImpactSmokePuff (qhandle_t pshader, vec3_t origin)
 	VectorCopy( origin, p->org );
 	VectorSet(p->vel, 0, 0, 20);
 	VectorSet(p->accel, 0, 0, 20);
+
+	p->rotate = qtrue;
+}
+
+void CG_ParticleImpactSmokePuff2 (qhandle_t pshader, vec3_t origin)
+{
+	cparticle_t	*p;
+
+	if (!pshader)
+		CG_Printf ("CG_ParticleImpactSmokePuff pshader == ZERO!\n");
+
+	if (!free_particles)
+		return;
+	p = free_particles;
+	free_particles = p->next;
+	p->next = active_particles;
+	active_particles = p;
+	p->time = cg.time;
+	p->alpha = 0.5;
+	p->alphavel = 0;
+	p->roll = crandom()*200;
+
+	p->pshader = pshader;
+
+	p->endtime = cg.time + 1000;
+	p->startfade = cg.time + 200;
+
+	p->width = 3;
+	p->height = 3;
+
+	p->endheight = p->height * 4;
+	p->endwidth = p->width * 4;
+
+	p->endtime = cg.time + 500;
+
+	p->type = P_SMOKE_IMPACT;
+
+	VectorCopy( origin, p->org );
+	VectorSet(p->vel, 0, 0, 25);
+	VectorSet(p->accel, 0, 0, 25);
 
 	p->rotate = qtrue;
 }
@@ -2271,4 +2631,228 @@ void CG_ParticleMisc (qhandle_t pshader, vec3_t origin, int size, int duration, 
 
 	p->rotate = qfalse;
 }
+
+static vec3_t avelocities[165];
+
+void CG_ParticleBFGOrb( vec3_t origin ) {
+	cparticle_t	*p;
+	int			i;
+	float		angle;
+	float		dist = 64.0f;
+	vec3_t		forward;
+	float		ltime;
+	vec3_t		v;
+	float		cp, sp, sy, cy, sr, cr;
+
+	if ( !avelocities[0][0] ) {
+		for ( i = 0; i < 165 * 3; i++ ) {
+			avelocities[0][i] = ( rand() & 255 ) * 0.01f;
+		}
+	}
+
+	ltime = (float)cg.time / 1000.0f;
+	for ( i = 0; i < 165; i++ ) {
+		angle = ltime * avelocities[i][0];
+		sy = sin( angle );
+		cy = cos( angle );
+		angle = ltime * avelocities[i][1];
+		sp = sin( angle );
+		cp = cos( angle );
+		angle = ltime * avelocities[i][2];
+		sr = sin( angle );
+		cr = cos( angle );
+
+		forward[0] = cp * cy;
+		forward[1] = cp * sy;
+		forward[2] = -sp;
+
+		if ( !free_particles ) {
+			return;
+		}
+		p = free_particles;
+		free_particles = p->next;
+		p->next = active_particles;
+		active_particles = p;
+
+		p->time = cg.time;
+		p->pshader = cgs.media.particleShader;
+		p->type = P_BFG_ORB;
+		p->height = 1;
+		p->width = 1;
+
+		dist = sin( ltime + i ) * 64.0f;
+		p->org[0] = origin[0] + bytedirs[i][0] * dist + forward[0] * 16.0f;
+		p->org[1] = origin[1] + bytedirs[i][1] * dist + forward[1] * 16.0f;
+		p->org[2] = origin[2] + bytedirs[i][2] * dist + forward[2] * 16.0f;
+
+		VectorClear( p->vel );
+		VectorClear( p->accel );
+
+		VectorSubtract( p->org, origin, v );
+		dist = VectorLength( v ) / 90.0f;
+
+		p->rgba[0] = 0;
+		p->rgba[1] = 1;
+		p->rgba[2] = 0;
+		p->rgba[3] = 1;
+		p->colorAlpha = 0.9f - dist;
+		p->alpha = 0.9f - dist;
+		p->alphavel = -100.0f;
+	}
+}
+
+void CG_ParticleBFGExplosion( vec3_t origin ) {
+	int			j;
+	cparticle_t	*p;
+	int			i;
+
+	for ( i = 0; i < 256; i++ ) {
+		if ( !free_particles ) {
+			return;
+		}
+		p = free_particles;
+		free_particles = p->next;
+		p->next = active_particles;
+		active_particles = p;
+
+		p->time = cg.time;
+		p->endtime = cg.time + 1200;
+		p->startfade = cg.time;
+
+		p->height = 2;
+		p->width = 2;
+		p->endheight = p->height;
+		p->endwidth = p->width;
+
+		p->pshader = cgs.media.particleShader;
+		p->type = P_BFG_EXP;
+
+		for ( j = 0; j < 3; j++ ) {
+			p->org[j] = origin[j] + ( ( rand() % 32 ) - 16 );
+			p->vel[j] = ( rand() % 384 ) - 192;
+		}
+
+		p->rgba[0] = 0;
+		p->rgba[1] = 0.8f;
+		p->rgba[2] = 0.0f + ( rand() & 7 ) * 0.1f;
+		p->rgba[3] = 1;
+		p->colorAlpha = 0.8f;
+
+		p->accel[0] = p->accel[1] = 0;
+		p->accel[2] = -PARTICLE_GRAVITY;
+		p->alpha = 1.0f;
+		p->alphavel = 1.0f;
+	}
+}
+
+void CG_KillShrapnelParticle( int ownerEntityNum, int index ) {
+	cparticle_t	*p, *next;
+
+	for ( p = active_particles; p; p = next ) {
+		next = p->next;
+		if ( p->ownerEntityNum == ownerEntityNum && p->particleIndex == index ) {
+			p->endtime = cg.time;
+		}
+	}
+}
+
+void CG_ParticleShrapnel( entityState_t *es ) {
+	cparticle_t	*p;
+	vec3_t		dir;
+	int			speed;
+	int			i;
+	int			j;
+
+	if ( !free_particles ) {
+		return;
+	}
+
+	VectorClear( dir );
+
+	for ( i = 0; i < 125; i++ ) {
+		dir[0] = Q_crandom( &es->eventParm );
+		dir[1] = Q_crandom( &es->eventParm );
+		dir[2] = Q_crandom( &es->eventParm );
+		speed = 300.0f + fabs( Q_crandom( &es->eventParm ) ) * 300.0f;
+		VectorNormalize( dir );
+
+		p = free_particles;
+		free_particles = p->next;
+		p->next = active_particles;
+		active_particles = p;
+
+		p->ownerEntityNum = es->otherEntityNum;
+		p->particleIndex = i;
+		p->time = cg.time;
+		p->endtime = cg.time + 2600 + fabs( crandom() * 300.0f );
+		p->startfade = cg.time + 1800;
+		p->nextThinkTime = cg.time + ( cg.snap->serverTime - cg.lastSnapTime );
+
+		p->height = 10;
+		p->width = 10;
+		p->endheight = p->height;
+		p->endwidth = p->width;
+
+		p->vel[0] = dir[0] * speed;
+		p->vel[1] = dir[1] * speed;
+		p->vel[2] = dir[2] * speed;
+		VectorCopy( es->pos.trBase, p->org );
+
+		p->pos.trType = TR_GRAVITY;
+		VectorCopy( p->org, p->pos.trBase );
+		VectorCopy( p->org, p->oldOrg );
+		VectorCopy( p->vel, p->pos.trDelta );
+		p->pos.trTime = cg.time;
+
+		p->pshader = cgs.media.q3BfgParticleShader;
+		p->type = P_SHRAPNEL;
+
+		p->rgba[0] = 1;
+		p->rgba[1] = 1;
+		p->rgba[2] = 1;
+		p->rgba[3] = 1;
+		p->colorAlpha = 0.8f;
+
+		p->accel[0] = p->accel[1] = 0;
+		p->accel[2] = -cgs.gravity * 0.5f;
+		p->alpha = 1.0f;
+		p->alphavel = 1.0f;
+	}
+}
+
+void CG_Particle_Spark2( vec3_t org, vec3_t vel, int duration, float width, float height, float alpha, char *shaderName ) {
+	cparticle_t	*p;
+
+	if ( !free_particles ) {
+		return;
+	}
+
+	p = free_particles;
+	free_particles = p->next;
+	p->next = active_particles;
+	active_particles = p;
+	p->time = cg.time;
+
+	p->endtime = cg.time + duration;
+	p->startfade = cg.time + duration / 2;
+
+	p->color = EMISIVEFADE;
+	p->alpha = alpha;
+	p->alphavel = 0;
+
+	p->height = width;
+	p->width = height;
+	p->endheight = p->height;
+	p->endwidth = p->width;
+	p->rotate = qfalse;
+
+	p->pshader = trap_R_RegisterShader( shaderName );
+	p->type = P_SMOKE;
+
+	VectorCopy( org, p->org );
+	VectorCopy( vel, p->vel );
+	VectorClear( p->accel );
+	p->accel[2] = -330;
+}
+
 

@@ -60,6 +60,435 @@ console doesn't pause the game.
 =============================================================================
 */
 
+
+static void CG_VengeanceCam1( void ) {
+	int		i;
+
+	VectorCopy( cg.rocketCamOrigin, cg.refdef.vieworg );
+	for ( i = 0 ; i < 3 ; i++ ) {
+		cg.refdefViewAngles[i] = LerpAngle( cg.refdefViewAngles[i], cg.rocketCamAngles[i], 0.1f );
+	}
+}
+
+#define	FOCUS_DISTANCE	512
+static void CG_VengeanceCam2( void ) {
+	vec3_t		forward, right, up;
+	vec3_t		view;
+	vec3_t		focusAngles;
+	trace_t		trace;
+	static vec3_t	mins = { -4, -4, -4 };
+	static vec3_t	maxs = { 4, 4, 4 };
+	vec3_t		focusPoint;
+	float		focusDist;
+	float		dist, extra;
+
+	VectorCopy( cg.rocketCamAngles, focusAngles );
+	AngleVectors( focusAngles, forward, NULL, NULL );
+	VectorMA( cg.rocketCamOrigin, FOCUS_DISTANCE, forward, focusPoint );
+
+	VectorCopy( cg.rocketCamOrigin, view );
+	AngleVectors( cg.rocketCamAngles, forward, right, up );
+
+	extra = ( 4000.0f - ( cg.time - cg.rocketCamTime ) ) / 40.0f;
+	dist = 400.0f * ( 1.0f - ( ( 4000.0f - ( cg.time - cg.rocketCamTime ) ) / 4000.0f ) );
+	dist += extra;
+	VectorMA( view, -dist, forward, view );
+
+	CG_Trace( &trace, cg.rocketCamOrigin, mins, maxs, view, cg.snap->ps.clientNum, MASK_SOLID );
+	if ( trace.fraction != 1.0 ) {
+		VectorCopy( trace.endpos, view );
+		view[2] += ( 1.0 - trace.fraction ) * 32;
+		CG_Trace( &trace, cg.rocketCamOrigin, mins, maxs, view, cg.snap->ps.clientNum, MASK_SOLID );
+		VectorCopy( trace.endpos, view );
+	}
+
+	VectorCopy( view, cg.refdef.vieworg );
+
+	VectorSubtract( focusPoint, cg.refdef.vieworg, focusPoint );
+	focusDist = sqrt( focusPoint[0] * focusPoint[0] + focusPoint[1] * focusPoint[1] );
+	if ( focusDist < 1 ) {
+		focusDist = 1;
+	}
+	cg.refdefViewAngles[PITCH] = -180 / M_PI * atan2( focusPoint[2], focusDist );
+}
+
+void CG_AddDLight( const vec3_t org, float intensity, float r, float g, float b ) {
+	char	buf[16];
+	int		overbright;
+	int		fullscreen;
+	float	scale;
+
+	trap_Cvar_VariableStringBuffer( "r_overbrightbits", buf, sizeof( buf ) );
+	overbright = atof( buf );
+	trap_Cvar_VariableStringBuffer( "r_fullscreen", buf, sizeof( buf ) );
+	fullscreen = atof( buf );
+	if ( fullscreen > 0 && overbright > 0 ) {
+		scale = 0.25f;
+	} else {
+		scale = 0.5f;
+	}
+
+	if ( cg_dlighttype.integer >= 2 ) {
+		trap_R_AddLightToScene( org, intensity, r, g, b );
+		trap_R_AddAdditiveLightToScene( org, intensity, r * scale, g * scale, b * scale );
+	}
+	if ( cg_dlighttype.integer == 1 ) {
+		trap_R_AddAdditiveLightToScene( org, intensity, r * scale, g * scale, b * scale );
+	}
+	if ( cg_dlighttype.integer == 0 ) {
+		trap_R_AddLightToScene( org, intensity, r, g, b );
+	}
+}
+
+static void CG_ClearTestLight( void ) {
+	cg.testLightType = 0;
+	VectorClear( cg.testLightOrigin );
+	cg.testLightHeight = 0;
+	cg.testLightDist = 0;
+	cg.testLightSize = 0;
+	cg.testLightFlicker = 0;
+	cg.testLightColor[0] = 0;
+	cg.testLightColor[1] = 0;
+	cg.testLightColor[2] = 0;
+	cg.testLightSize2 = 0;
+	cg.testLightFlicker2 = 0;
+	cg.testLightColor2[0] = 0;
+	cg.testLightColor2[1] = 0;
+	cg.testLightColor2[2] = 0;
+	cg.testLightType = 0;
+	cg.testLightDual = 0;
+	cg.testLightFollow = 0;
+}
+
+void CG_TestLight_f( void ) {
+	char		buf[1024];
+	const char	*usage;
+	const char	*s;
+	const char	*sysInfo;
+
+	sysInfo = CG_ConfigString( CS_SYSTEMINFO );
+	s = Info_ValueForKey( sysInfo, "sv_cheats" );
+	if ( s[0] != '1' ) {
+		CG_Printf( "Cheats must be enabled to use this command.\n" );
+		return;
+	}
+
+	usage = "Usage: Testlight [dist] [height] [size] [red 0 - 1] [green 0 - 1] [blue 0 - 1] [random] [gunlight]\n";
+
+	trap_Argv( 1, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		CG_ClearTestLight();
+		return;
+	} else {
+		cg.testLightDist = atof( buf );
+	}
+
+	trap_Argv( 2, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightHeight = atof( buf );
+	}
+
+	trap_Argv( 3, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		CG_ClearTestLight();
+		return;
+	} else {
+		cg.testLightSize = atof( buf );
+	}
+
+	trap_Argv( 4, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[0] = atof( buf );
+	}
+
+	trap_Argv( 5, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[1] = atof( buf );
+	}
+
+	trap_Argv( 6, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[2] = atof( buf );
+	}
+
+	trap_Argv( 7, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFlicker = atof( buf );
+	}
+
+	trap_Argv( 8, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFollow = atof( buf );
+	}
+
+	VectorMA( cg.refdef.vieworg, cg.testLightDist, cg.refdef.viewaxis[0], cg.testLightOrigin );
+	cg.testLightOrigin[2] = cg.refdef.vieworg[2] + cg.testLightHeight;
+	cg.testLightType = 0;
+	cg.testLightDual = 0;
+}
+
+void CG_TestLight2_f( void ) {
+	char		buf[1024];
+	const char	*usage;
+	const char	*s;
+	const char	*sysInfo;
+
+	sysInfo = CG_ConfigString( CS_SYSTEMINFO );
+	s = Info_ValueForKey( sysInfo, "sv_cheats" );
+	if ( s[0] != '1' ) {
+		CG_Printf( "Cheats must be enabled to use this command.\n" );
+		return;
+	}
+
+	usage = "Usage: Testlight2 [dist] [height] [size] [red 0 - 1] [green 0 - 1] [blue 0 - 1] [random] [gunlight]\n";
+
+	trap_Argv( 1, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		CG_ClearTestLight();
+		return;
+	} else {
+		cg.testLightDist = atof( buf );
+	}
+
+	trap_Argv( 2, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightHeight = atof( buf );
+	}
+
+	trap_Argv( 3, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		CG_ClearTestLight();
+		return;
+	} else {
+		cg.testLightSize = atof( buf );
+	}
+
+	trap_Argv( 4, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[0] = atof( buf );
+	}
+
+	trap_Argv( 5, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[1] = atof( buf );
+	}
+
+	trap_Argv( 6, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[2] = atof( buf );
+	}
+
+	trap_Argv( 7, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFlicker = atof( buf );
+	}
+
+	trap_Argv( 8, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFollow = atof( buf );
+	}
+
+	VectorMA( cg.refdef.vieworg, cg.testLightDist, cg.refdef.viewaxis[0], cg.testLightOrigin );
+	cg.testLightOrigin[2] = cg.refdef.vieworg[2] + cg.testLightHeight;
+	cg.testLightType = 1;
+	cg.testLightDual = 0;
+}
+
+void CG_TestLightDual_f( void ) {
+	char		buf[1024];
+	const char	*usage;
+	const char	*s;
+	const char	*sysInfo;
+
+	sysInfo = CG_ConfigString( CS_SYSTEMINFO );
+	s = Info_ValueForKey( sysInfo, "sv_cheats" );
+	if ( s[0] != '1' ) {
+		CG_Printf( "Cheats must be enabled to use this command.\n" );
+		return;
+	}
+
+	usage = "Usage: TestlightDual [dist] [height] [size1] [red1 0 - 1] [green1 0 - 1] [blue1 0 - 1] [random1] [size2] [red2 0 - 1] [green 0 - 1] [blue 0 - 1] [random2] [gunlight]\n";
+
+	trap_Argv( 1, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		CG_ClearTestLight();
+		return;
+	} else {
+		cg.testLightDist = atof( buf );
+	}
+
+	trap_Argv( 2, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightHeight = atof( buf );
+	}
+
+	trap_Argv( 3, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		CG_ClearTestLight();
+		return;
+	} else {
+		cg.testLightSize = atof( buf );
+	}
+
+	trap_Argv( 4, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[0] = atof( buf );
+	}
+
+	trap_Argv( 5, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[1] = atof( buf );
+	}
+
+	trap_Argv( 6, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor[2] = atof( buf );
+	}
+
+	trap_Argv( 7, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFlicker = atof( buf );
+	}
+
+	trap_Argv( 8, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightSize2 = atof( buf );
+	}
+
+	trap_Argv( 9, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor2[0] = atof( buf );
+	}
+
+	trap_Argv( 10, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor2[1] = atof( buf );
+	}
+
+	trap_Argv( 11, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightColor2[2] = atof( buf );
+	}
+
+	trap_Argv( 12, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFlicker2 = atof( buf );
+	}
+
+	trap_Argv( 13, buf, sizeof( buf ) );
+	if ( !buf[0] ) {
+		CG_Printf( "%s\n", usage );
+		return;
+	} else {
+		cg.testLightFollow = atof( buf );
+	}
+
+	VectorMA( cg.refdef.vieworg, cg.testLightDist, cg.refdef.viewaxis[0], cg.testLightOrigin );
+	cg.testLightOrigin[2] = cg.refdef.vieworg[2] + cg.testLightHeight;
+	cg.testLightDual = 1;
+	cg.testLightType = 0;
+}
+
+static void CG_AddTestLight( void ) {
+	int		timeDelta;
+
+	if ( !cg.testLightSize ) {
+		return;
+	}
+	if ( cg.testLightFollow == 1 ) {
+		VectorCopy( cg.snap->ps.origin, cg.testLightOrigin );
+		cg.testLightOrigin[2] += DEFAULT_VIEWHEIGHT;
+		timeDelta = cg.time - cg.duckTime;
+		if ( timeDelta < DUCK_TIME ) {
+			cg.testLightOrigin[2] -= cg.duckChange * ( DUCK_TIME - timeDelta ) / DUCK_TIME;
+		}
+	}
+	if ( cg.testLightDual == 1 ) {
+		CG_AddDLight( cg.testLightOrigin, cg.testLightSize + ( rand() & cg.testLightFlicker ),
+			cg.testLightColor[0], cg.testLightColor[1], cg.testLightColor[2] );
+		CG_AddDLight( cg.testLightOrigin, cg.testLightSize2 + ( rand() & cg.testLightFlicker2 ),
+			cg.testLightColor2[0], cg.testLightColor2[1], cg.testLightColor2[2] );
+	} else if ( cg.testLightType == 1 ) {
+		trap_R_AddAdditiveLightToScene( cg.testLightOrigin, cg.testLightSize + ( rand() & cg.testLightFlicker ),
+			cg.testLightColor[0], cg.testLightColor[1], cg.testLightColor[2] );
+	} else {
+		CG_AddDLight( cg.testLightOrigin, cg.testLightSize,
+			cg.testLightColor[0], cg.testLightColor[1], cg.testLightColor[2] );
+	}
+}
+
 /*
 =================
 CG_TestModel_f
@@ -141,6 +570,7 @@ void CG_TestModelPrevSkin_f (void) {
 
 static void CG_AddTestModel (void) {
 	int		i;
+	vec3_t	angles;
 
 	// re-register the model, because the level may have changed
 	cg.testModelEntity.hModel = trap_R_RegisterModel( cg.testModelName );
@@ -152,9 +582,6 @@ static void CG_AddTestModel (void) {
 	// if testing a gun, set the origin reletive to the view origin
 	if ( cg.testGun ) {
 		VectorCopy( cg.refdef.vieworg, cg.testModelEntity.origin );
-		VectorCopy( cg.refdef.viewaxis[0], cg.testModelEntity.axis[0] );
-		VectorCopy( cg.refdef.viewaxis[1], cg.testModelEntity.axis[1] );
-		VectorCopy( cg.refdef.viewaxis[2], cg.testModelEntity.axis[2] );
 
 		// allow the position to be adjusted
 		for (i=0 ; i<3 ; i++) {
@@ -162,6 +589,11 @@ static void CG_AddTestModel (void) {
 			cg.testModelEntity.origin[i] += cg.refdef.viewaxis[1][i] * cg_gun_y.value;
 			cg.testModelEntity.origin[i] += cg.refdef.viewaxis[2][i] * cg_gun_z.value;
 		}
+		VectorCopy( cg.refdefViewAngles, angles );
+		angles[0] += cg_gun_pitch.value;
+		angles[1] += cg_gun_yaw.value;
+		angles[2] += cg_gun_roll.value;
+		AnglesToAxis( angles, cg.testModelEntity.axis );
 	}
 
 	trap_R_AddRefEntityToScene( &cg.testModelEntity );
@@ -318,13 +750,19 @@ static void CG_OffsetFirstPersonView( void ) {
 	float			f;
 	vec3_t			predictedVelocity;
 	int				timeDelta;
-	
+	clientInfo_t	*ci;
+	centity_t		*cent;
+
 	if ( cg.snap->ps.pm_type == PM_INTERMISSION ) {
 		return;
 	}
 
 	origin = cg.refdef.vieworg;
 	angles = cg.refdefViewAngles;
+
+	if ( cg.rocketCamActive ) {
+		return;
+	}
 
 	// if dead, fix the angle and don't add any kick
 	if ( cg.snap->ps.stats[STAT_HEALTH] <= 0 ) {
@@ -333,6 +771,118 @@ static void CG_OffsetFirstPersonView( void ) {
 		angles[YAW] = cg.snap->ps.stats[STAT_DEAD_YAW];
 		origin[2] += cg.predictedPlayerState.viewheight;
 		return;
+	}
+
+	ci = &cgs.clientinfo[ cg.predictedPlayerEntity.currentState.clientNum ];
+	cent = &cg.predictedPlayerEntity;
+
+	if ( cent->genField732 == 1 ) {
+		cent->genField732 = 0;
+		if ( ci->playerClass == CLASS_STROGG ) {
+			switch ( cent->currentState.weapon ) {
+			case WP_BFG:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -50;
+				cg.weaponKick[2] = ( rand() & 12 ) - 6.0f;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			case WP_RAILGUN:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -5;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			case WP_GRENADE_LAUNCHER:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -5;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			case WP_SHOTGUN:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -5;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			case WP_BOOMSTICK:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -3;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -5;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			case WP_MACHINEGUN:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -0.5f;
+				cg.weaponKick[2] = ( ( rand() & 6 ) - 3.0f ) / 5.0f;
+				cg.weaponKick[3] = ( ( rand() & 6 ) - 3.0f ) / 5.0f;
+				break;
+			case WP_LIGHTNING:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = ( -2.0f - ( rand() & 4 ) ) / 4.0f;
+				cg.weaponKick[2] = ( ( rand() & 6 ) - 3.0f ) / 5.0f;
+				cg.weaponKick[3] = ( ( rand() & 4 ) - 2.0f ) / 2.0f;
+				break;
+			default:
+				cg.weaponKick[1] = 0;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			}
+		} else if ( ci->playerClass == CLASS_EARTH ) {
+			switch ( cent->currentState.weapon ) {
+			case WP_RAILGUN:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -20;
+				cg.weaponKick[2] = ( rand() & 2 ) - 1.0f;
+				cg.weaponKick[3] = ( rand() & 4 ) - 2.0f;
+				break;
+			case WP_ROCKET_LAUNCHER:
+				cg.weaponKick[4] = cg.time;
+				cg.weaponKick[0] = cg.time + 500;
+				cg.weaponKick[1] = -15;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			default:
+				cg.weaponKick[1] = 0;
+				cg.weaponKick[2] = 0;
+				cg.weaponKick[3] = 0;
+				break;
+			}
+		}
+	}
+
+	if ( cg.weaponKick[4] ) {
+		ratio = cg.time - cg.weaponKick[4];
+		if ( ratio < DAMAGE_DEFLECT_TIME ) {
+			ratio /= DAMAGE_DEFLECT_TIME;
+			angles[PITCH] += ratio * cg.weaponKick[1];
+			angles[ROLL] += ratio * cg.weaponKick[2];
+			angles[YAW] += ratio * cg.weaponKick[3];
+		} else {
+			ratio = 1.0 - ( ratio - DAMAGE_DEFLECT_TIME ) / DAMAGE_RETURN_TIME;
+			if ( ratio > 0 ) {
+				angles[PITCH] += ratio * cg.weaponKick[1];
+				angles[ROLL] += ratio * cg.weaponKick[2];
+				angles[YAW] += ratio * cg.weaponKick[3];
+			}
+		}
 	}
 
 	// add angles based on weapon kick
@@ -376,16 +926,18 @@ static void CG_OffsetFirstPersonView( void ) {
 	// make sure the bob is visible even at low speeds
 	speed = cg.xyspeed > 200 ? cg.xyspeed : 200;
 
-	delta = cg.bobfracsin * cg_bobpitch.value * speed;
-	if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
-		delta *= 3;		// crouching
-	angles[PITCH] += delta;
-	delta = cg.bobfracsin * cg_bobroll.value * speed;
-	if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
-		delta *= 3;		// crouching accentuates roll
-	if (cg.bobcycle & 1)
-		delta = -delta;
-	angles[ROLL] += delta;
+	if ( ci->playerClass != CLASS_STROGG ) {
+		delta = cg.bobfracsin * cg_bobpitch.value * speed;
+		if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
+			delta *= 3;		// crouching
+		angles[PITCH] += delta;
+		delta = cg.bobfracsin * cg_bobroll.value * speed;
+		if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
+			delta *= 3;		// crouching accentuates roll
+		if (cg.bobcycle & 1)
+			delta = -delta;
+		angles[ROLL] += delta;
+	}
 
 //===================================
 
@@ -400,12 +952,14 @@ static void CG_OffsetFirstPersonView( void ) {
 	}
 
 	// add bob height
-	bob = cg.bobfracsin * cg.xyspeed * cg_bobup.value;
-	if (bob > 6) {
-		bob = 6;
-	}
+	if ( ci->playerClass != CLASS_STROGG ) {
+		bob = cg.bobfracsin * cg.xyspeed * cg_bobup.value;
+		if (bob > 6) {
+			bob = 6;
+		}
 
-	origin[2] += bob;
+		origin[2] += bob;
+	}
 
 
 	// add fall height
@@ -478,6 +1032,8 @@ static int CG_CalcFov( void ) {
 	float	zoomFov;
 	float	f;
 	int		inwater;
+	centity_t *cent = &cg.predictedPlayerEntity;
+	clientInfo_t *ci = &cgs.clientinfo[ cent->currentState.clientNum ];
 
 	if ( cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
 		// if in intermission, use a fixed value
@@ -651,8 +1207,28 @@ static int CG_CalcViewValues( void ) {
 		ps->velocity[1] * ps->velocity[1] );
 
 
-	VectorCopy( ps->origin, cg.refdef.vieworg );
-	VectorCopy( ps->viewangles, cg.refdefViewAngles );
+	if ( ( cg.snap->ps.eFlags & EF_KAMIKAZE ) && cg.snap->ps.stats[STAT_HEALTH] <= 0 ) {
+		if ( !cg.rocketCamActive ) {
+			cg.rocketCamActive = qtrue;
+		}
+	}
+	if ( cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
+		cg.rocketCamActive = qfalse;
+	}
+
+	if ( cg.rocketCamActive ) {
+		if ( !cg.rocketCamTime ) {
+			CG_VengeanceCam1();
+		} else {
+			CG_VengeanceCam2();
+		}
+	} else {
+		VectorCopy( ps->origin, cg.refdef.vieworg );
+		VectorCopy( ps->viewangles, cg.refdefViewAngles );
+		VectorCopy( ps->origin, cg.rocketCamOrigin );
+		VectorCopy( ps->viewangles, cg.rocketCamAngles );
+		cg.rocketCamTime = 0;
+	}
 
 	if (cg_cameraOrbit.integer) {
 		if (cg.time > cg.nextOrbitTime) {
@@ -674,7 +1250,7 @@ static int CG_CalcViewValues( void ) {
 		}
 	}
 
-	if ( cg.renderingThirdPerson ) {
+	if ( cg.renderingThirdPerson && !cg.rocketCamActive ) {
 		// back away from character
 		CG_OffsetThirdPersonView();
 	} else {
@@ -706,6 +1282,9 @@ static void CG_PowerupTimerSounds( void ) {
 	// powerup timers going away
 	for ( i = 0 ; i < MAX_POWERUPS ; i++ ) {
 		t = cg.snap->ps.powerups[i];
+		if ( i == PW_DISRUPTOR || i == PW_AMPLIFIER || i == PW_TIMEACCEL || i == PW_AUTODOC || i == PW_BERSERKER ) {
+			continue;
+		}
 		if ( t <= cg.time ) {
 			continue;
 		}
@@ -713,7 +1292,11 @@ static void CG_PowerupTimerSounds( void ) {
 			continue;
 		}
 		if ( ( t - cg.time ) / POWERUP_BLINK_TIME != ( t - cg.oldTime ) / POWERUP_BLINK_TIME ) {
-			trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_ITEM, cgs.media.wearOffSound );
+			if ( i == PW_VENGEANCE ) {
+				trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_ITEM, cgs.media.wearOffSound );
+			} else {
+				trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_ITEM, cgs.media.wearOffSound );
+			}
 		}
 	}
 }
@@ -750,6 +1333,178 @@ static void CG_PlayBufferedSounds( void ) {
 }
 
 //=========================================================================
+
+static void CG_DrawPowerupViewBlends( void ) {
+	refEntity_t	ent;
+	int			i;
+
+	if ( cgs.glconfig.hardwareType == GLHW_RAGEPRO ) {
+		return;
+	}
+	if ( cg_testblend.integer ) {
+		return;
+	}
+	if ( cg.snap->ps.pm_flags & PMF_SPAWNPROTECT ) {
+		return;
+	}
+
+	if ( cg.snap->ps.stats[STAT_PLAYERCLASS] == CLASS_DOOM ) {
+		if ( cg.snap->ps.powerups[PW_BATTLESUIT] ) {
+			int		overbright;
+			char	buf[16];
+			int		fullscreen;
+
+			memset( &ent, 0, sizeof( ent ) );
+			ent.hModel = cgs.media.planeModel;
+			ent.customShader = cgs.media.invulnDoomViewShader;
+			ent.renderfx = RF_MINLIGHT | RF_FIRST_PERSON | RF_DEPTHHACK;
+			ent.renderfx &= ~RF_THIRD_PERSON;
+			VectorCopy( cg.refdef.vieworg, ent.origin );
+			VectorCopy( cg.refdef.viewaxis[0], ent.axis[0] );
+			VectorCopy( cg.refdef.viewaxis[1], ent.axis[1] );
+			VectorCopy( cg.refdef.viewaxis[2], ent.axis[2] );
+			for ( i = 0 ; i < 3 ; i++ ) {
+				ent.origin[i] += cg.refdef.viewaxis[0][i] * 2;
+			}
+			trap_R_AddRefEntityToScene( &ent );
+
+			trap_Cvar_VariableStringBuffer( "r_overbrightbits", buf, sizeof( buf ) );
+			overbright = atof( buf );
+			trap_Cvar_VariableStringBuffer( "r_fullscreen", buf, sizeof( buf ) );
+			fullscreen = atof( buf );
+			if ( overbright > 0 && fullscreen > 0 ) {
+				int			j;
+				refEntity_t	ent2;
+
+				if ( overbright > 5 ) {
+					overbright = 5;
+				}
+				switch ( overbright ) {
+				case 1:
+					overbright = 2;
+					break;
+				case 2:
+				default:
+					overbright = 5;
+					break;
+				}
+				for ( j = 0 ; j < overbright ; j++ ) {
+					memset( &ent2, 0, sizeof( ent2 ) );
+					ent2.hModel = cgs.media.planeModel;
+					ent2.customShader = cgs.media.invulnDoomOverbrightShader;
+					ent2.renderfx = RF_MINLIGHT | RF_FIRST_PERSON | RF_DEPTHHACK;
+					ent2.renderfx &= ~RF_THIRD_PERSON;
+					VectorCopy( cg.refdef.vieworg, ent2.origin );
+					VectorCopy( cg.refdef.viewaxis[0], ent2.axis[0] );
+					VectorCopy( cg.refdef.viewaxis[1], ent2.axis[1] );
+					VectorCopy( cg.refdef.viewaxis[2], ent2.axis[2] );
+					for ( i = 0 ; i < 3 ; i++ ) {
+						ent2.origin[i] += cg.refdef.viewaxis[0][i] * ( 2.1f + j * 0.2f );
+					}
+					trap_R_AddRefEntityToScene( &ent2 );
+				}
+			}
+		}
+	}
+
+	if ( cg.snap->ps.powerups[PW_BERSERKER] ) {
+		centity_t	*cent = &cg_entities[ cg.snap->ps.clientNum ];
+
+		memset( &ent, 0, sizeof( ent ) );
+		ent.hModel = cgs.media.planeModel;
+		ent.customShader = cgs.media.berserkViewShader;
+		ent.renderfx = RF_MINLIGHT | RF_FIRST_PERSON | RF_DEPTHHACK;
+		ent.renderfx &= ~RF_THIRD_PERSON;
+		VectorCopy( cg.refdef.vieworg, ent.origin );
+		VectorCopy( cg.refdef.viewaxis[0], ent.axis[0] );
+		VectorCopy( cg.refdef.viewaxis[1], ent.axis[1] );
+		VectorCopy( cg.refdef.viewaxis[2], ent.axis[2] );
+		for ( i = 0 ; i < 3 ; i++ ) {
+			ent.origin[i] += cg.refdef.viewaxis[0][i] * 2;
+		}
+		if ( cg.snap->ps.powerups[PW_BERSERKER] > cg.time ) {
+			ent.shaderRGBA[0] = 255;
+			ent.shaderRGBA[1] = 255;
+			ent.shaderRGBA[2] = 255;
+			ent.shaderRGBA[3] = (byte)( 128.0f * ( (float)( cg.snap->ps.powerups[PW_BERSERKER] - cg.time ) / 30000.0f ) );
+		}
+		trap_R_AddRefEntityToScene( &ent );
+	}
+
+	if ( cg.snap->ps.powerups[PW_BURNING] ) {
+		centity_t	*cent = &cg_entities[ cg.snap->ps.clientNum ];
+
+		memset( &ent, 0, sizeof( ent ) );
+		ent.reType = RT_SPRITE;
+		ent.radius = 5;
+		ent.customShader = cgs.media.genMedia556[2];
+		ent.renderfx = RF_MINLIGHT | RF_FIRST_PERSON | RF_DEPTHHACK;
+		ent.renderfx &= ~RF_THIRD_PERSON;
+		VectorCopy( cg.refdef.vieworg, ent.origin );
+		VectorCopy( cg.refdef.viewaxis[0], ent.axis[0] );
+		VectorCopy( cg.refdef.viewaxis[1], ent.axis[1] );
+		VectorCopy( cg.refdef.viewaxis[2], ent.axis[2] );
+		for ( i = 0 ; i < 3 ; i++ ) {
+			ent.origin[i] += cg.refdef.viewaxis[0][i] * 2;
+		}
+		trap_R_AddRefEntityToScene( &ent );
+	}
+}
+
+static void CG_PrintPermittedClasses( void ) {
+	const char	*s1 = "";
+	const char	*s2 = "";
+	const char	*s3 = "";
+	const char	*s4 = "";
+	const char	*s5 = "";
+
+	cgs.oldGenflags = cgs.genflags;
+	if ( ( cgs.genflags & GF_CLASS_TEAMS ) && cgs.gametype >= GT_TEAM ) {
+		if ( !Q_stricmp( cgs.redTeam, "earth" ) ) {
+			s1 = "Earth Soldiers  ";
+		} else if ( !Q_stricmp( cgs.redTeam, "doom" ) ) {
+			s1 = "Doom Warriors  ";
+		} else if ( !Q_stricmp( cgs.redTeam, "slipgate" ) ) {
+			s1 = "Slipgaters  ";
+		} else if ( !Q_stricmp( cgs.redTeam, "strogg" ) ) {
+			s1 = "Strogg Troopers  ";
+		} else if ( !Q_stricmp( cgs.redTeam, "arena" ) ) {
+			s1 = "Arena Gladiators  ";
+		}
+		if ( !Q_stricmp( cgs.blueTeam, "earth" ) ) {
+			s2 = "Earth Soldiers  ";
+		} else if ( !Q_stricmp( cgs.blueTeam, "doom" ) ) {
+			s2 = "Doom Warriors  ";
+		} else if ( !Q_stricmp( cgs.blueTeam, "slipgate" ) ) {
+			s2 = "Slipgaters  ";
+		} else if ( !Q_stricmp( cgs.blueTeam, "strogg" ) ) {
+			s2 = "Strogg Troopers  ";
+		} else if ( !Q_stricmp( cgs.blueTeam, "arena" ) ) {
+			s2 = "Arena Gladiators  ";
+		}
+	} else {
+		if ( !( cgs.genflags & 1 ) ) {
+			s1 = "Earth Soldiers  ";
+		}
+		if ( !( cgs.genflags & 2 ) ) {
+			s2 = "Doom Warriors  ";
+		}
+		if ( !( cgs.genflags & 4 ) ) {
+			s3 = "Slipgaters  ";
+		}
+		if ( !( cgs.genflags & 8 ) ) {
+			s4 = "Strogg Troopers  ";
+		}
+		if ( !( cgs.genflags & 16 ) ) {
+			s5 = "Arena Gladiators  ";
+		}
+	}
+	if ( cgs.genflags == 31 && ( !( cgs.genflags & GF_CLASS_TEAMS ) || cgs.gametype < GT_TEAM ) ) {
+		CG_Printf( "Classes permitted on this server: Random Class\n" );
+	} else {
+		CG_Printf( "Classes permitted on this server:\n%s%s%s%s%s\n", s1, s2, s3, s4, s5 );
+	}
+}
 
 /*
 =================
@@ -811,14 +1566,33 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		CG_DamageBlendBlob();
 	}
 
+	if ( cgs.oldGenflags != cgs.genflags ) {
+		CG_PrintPermittedClasses();
+	}
+	CG_CheckClassBinds();
+
 	// build the render lists
 	if ( !cg.hyperspace ) {
 		CG_AddPacketEntities();			// adter calcViewValues, so predicted player state is correct
 		CG_AddMarks();
 		CG_AddParticles ();
 		CG_AddLocalEntities();
+		CG_AddAtmosphericEffects();
+		if ( cg_itemRainActive && cg_itemRainEndTime > cg.time ) {
+			cg_itemRainDrawing = qtrue;
+			CG_EffectParse( "T=ITEMRAIN" );
+			CG_AddAtmosphericEffects();
+		} else {
+			cg_itemRainActive = qfalse;
+			cg_itemRainDrawing = qfalse;
+			cg_itemRainEndTime = 0;
+		}
+		CG_AddTestLight();
 	}
 	CG_AddViewWeapon( &cg.predictedPlayerState );
+	if ( !cg.hyperspace ) {
+		CG_AddTrails();
+	}
 
 	// add buffered sounds
 	CG_PlayBufferedSounds();
@@ -830,6 +1604,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	if ( cg.testModelEntity.hModel ) {
 		CG_AddTestModel();
 	}
+	CG_DrawPowerupViewBlends();
 	cg.refdef.time = cg.time;
 	memcpy( cg.refdef.areamask, cg.snap->areamask, sizeof( cg.refdef.areamask ) );
 

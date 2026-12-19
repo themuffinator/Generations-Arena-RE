@@ -136,7 +136,7 @@ static void CG_DrawClientScore( int y, score_t *score, float *color, float fade,
 
 		// draw the wins / losses
 		if ( cgs.gametype == GT_TOURNAMENT ) {
-			Com_sprintf( string, sizeof( string ), "%i/%i", ci->wins, ci->losses );
+			Com_sprintf( string, sizeof( string ), "%i/%i", score->wins, score->losses );
 			if( ci->handicap < 100 && !ci->botSkill ) {
 				CG_DrawSmallStringColor( iconx, y + SMALLCHAR_HEIGHT/2, string, color );
 			}
@@ -415,7 +415,11 @@ qboolean CG_DrawOldScoreboard( void ) {
 
 	// load any models that have been deferred
 	if ( ++cg.deferredPlayerLoading > 10 ) {
-		CG_LoadDeferredPlayers();
+		if ( !( cg.snap->ps.eFlags & EF_KAMIKAZE ) || cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
+			if ( cg.deferredPlayerLoadingTime < cg.time ) {
+				CG_LoadDeferredPlayers();
+			}
+		}
 	}
 
 	return qtrue;

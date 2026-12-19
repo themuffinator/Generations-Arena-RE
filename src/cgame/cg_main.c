@@ -87,6 +87,8 @@ cgs_t				cgs;
 centity_t			cg_entities[MAX_GENTITIES];
 weaponInfo_t		cg_weapons[MAX_WEAPONS];
 itemInfo_t			cg_items[MAX_ITEMS];
+classModelInfo_t	cg_classModels[6];
+burstFire_t			cg_burstFire[MAX_CLIENTS];
 
 
 vmCvar_t	cg_railTrailTime;
@@ -131,6 +133,9 @@ vmCvar_t	cg_gun_frame;
 vmCvar_t	cg_gun_x;
 vmCvar_t	cg_gun_y;
 vmCvar_t	cg_gun_z;
+vmCvar_t	cg_gun_pitch;
+vmCvar_t	cg_gun_yaw;
+vmCvar_t	cg_gun_roll;
 vmCvar_t	cg_tracerChance;
 vmCvar_t	cg_tracerWidth;
 vmCvar_t	cg_tracerLength;
@@ -196,6 +201,43 @@ vmCvar_t	cg_recordSPDemo;
 vmCvar_t	cg_recordSPDemoName;
 vmCvar_t	cg_obeliskRespawnDelay;
 #endif
+vmCvar_t	cg_announcer;
+vmCvar_t	cg_atmosphericEffects;
+vmCvar_t	cg_lowEffects;
+vmCvar_t	cg_playerClass;
+vmCvar_t	cg_currentClass;
+vmCvar_t	cg_dedicatedSpectator;
+vmCvar_t	cg_randomClass;
+vmCvar_t	cg_hookPull;
+vmCvar_t	cg_hookDown;
+vmCvar_t	cg_hookUp;
+vmCvar_t	cg_dlighttype;
+vmCvar_t	cg_dlightLevel;
+vmCvar_t	cg_dlightLightning;
+vmCvar_t	cg_dlightFlame;
+vmCvar_t	cg_playerColorLevel;
+vmCvar_t	cg_customPlasma;
+vmCvar_t	cg_dlightPlasma;
+vmCvar_t	cg_nopredictflame;
+vmCvar_t	cg_nopredictlightning;
+vmCvar_t	cg_nopredictshaft;
+vmCvar_t	cg_headmodels;
+vmCvar_t	cg_weaponkick;
+vmCvar_t	cg_particleMinSize;
+vmCvar_t	cg_particleMaxSize;
+vmCvar_t	earth_model;
+vmCvar_t	doom_model;
+vmCvar_t	slipgate_model;
+vmCvar_t	strogg_model;
+vmCvar_t	arena_model;
+vmCvar_t	earth_teammodel;
+vmCvar_t	doom_teammodel;
+vmCvar_t	slipgate_teammodel;
+vmCvar_t	strogg_teammodel;
+vmCvar_t	arena_teammodel;
+vmCvar_t	cg_team;
+vmCvar_t	cg_testblend;
+vmCvar_t	cg_hand;
 
 typedef struct {
 	vmCvar_t	*vmCvar;
@@ -238,6 +280,9 @@ static cvarTable_t cvarTable[] = { // bk001129
 	{ &cg_gun_x, "cg_gunX", "0", CVAR_CHEAT },
 	{ &cg_gun_y, "cg_gunY", "0", CVAR_CHEAT },
 	{ &cg_gun_z, "cg_gunZ", "0", CVAR_CHEAT },
+	{ &cg_gun_pitch, "cg_gunPitch", "0", CVAR_CHEAT },
+	{ &cg_gun_yaw, "cg_gunYaw", "0", CVAR_CHEAT },
+	{ &cg_gun_roll, "cg_gunRoll", "0", CVAR_CHEAT },
 	{ &cg_centertime, "cg_centertime", "3", CVAR_CHEAT },
 	{ &cg_runpitch, "cg_runpitch", "0.002", CVAR_ARCHIVE},
 	{ &cg_runroll, "cg_runroll", "0.005", CVAR_ARCHIVE },
@@ -264,11 +309,7 @@ static cvarTable_t cvarTable[] = { // bk001129
 	{ &cg_teamChatHeight, "cg_teamChatHeight", "0", CVAR_ARCHIVE  },
 	{ &cg_forceModel, "cg_forceModel", "0", CVAR_ARCHIVE  },
 	{ &cg_predictItems, "cg_predictItems", "1", CVAR_ARCHIVE },
-#ifdef MISSIONPACK
-	{ &cg_deferPlayers, "cg_deferPlayers", "0", CVAR_ARCHIVE },
-#else
 	{ &cg_deferPlayers, "cg_deferPlayers", "1", CVAR_ARCHIVE },
-#endif
 	{ &cg_drawTeamOverlay, "cg_drawTeamOverlay", "0", CVAR_ARCHIVE },
 	{ &cg_teamOverlayUserinfo, "teamoverlay", "0", CVAR_ROM | CVAR_USERINFO },
 	{ &cg_stats, "cg_stats", "0", 0 },
@@ -296,6 +337,16 @@ static cvarTable_t cvarTable[] = { // bk001129
 	{ &cg_obeliskRespawnDelay, "g_obeliskRespawnDelay", "10", CVAR_SERVERINFO},
 	{ &cg_hudFiles, "cg_hudFiles", "ui/hud.txt", CVAR_ARCHIVE},
 #endif
+	{ &cg_atmosphericEffects, "cg_atmosphericEffects", "1", CVAR_ARCHIVE },
+	{ &cg_lowEffects, "cg_lowEffects", "0", CVAR_ARCHIVE },
+	{ &cg_announcer, "cg_announcer", "0", CVAR_ARCHIVE },
+	{ &cg_playerClass, "playerclass", "arena", CVAR_TEMP | CVAR_ROM | CVAR_INIT | CVAR_USERINFO },
+	{ &cg_currentClass, "currentclass", "arena", CVAR_TEMP | CVAR_ROM | CVAR_INIT | CVAR_USERINFO },
+	{ &cg_dedicatedSpectator, "cg_dedicatedSpectator", "0", CVAR_ROM | CVAR_INIT | CVAR_ARCHIVE },
+	{ &cg_randomClass, "randomclass", "0", CVAR_ROM | CVAR_INIT | CVAR_USERINFO },
+	{ &cg_hookPull, "g_hookpull", "800", CVAR_SERVERINFO | CVAR_ARCHIVE },
+	{ &cg_hookDown, "hookdown", "hookon", CVAR_ARCHIVE },
+	{ &cg_hookUp, "hookup", "hookoff", CVAR_ARCHIVE },
 	{ &cg_cameraOrbit, "cg_cameraOrbit", "0", CVAR_CHEAT},
 	{ &cg_cameraOrbitDelay, "cg_cameraOrbitDelay", "50", CVAR_ARCHIVE},
 	{ &cg_timescaleFadeEnd, "cg_timescaleFadeEnd", "1", 0},
@@ -314,7 +365,34 @@ static cvarTable_t cvarTable[] = { // bk001129
 	{ &cg_oldRail, "cg_oldRail", "1", CVAR_ARCHIVE},
 	{ &cg_oldRocket, "cg_oldRocket", "1", CVAR_ARCHIVE},
 	{ &cg_oldPlasma, "cg_oldPlasma", "1", CVAR_ARCHIVE},
-	{ &cg_trueLightning, "cg_trueLightning", "0.0", CVAR_ARCHIVE}
+	{ &cg_trueLightning, "cg_trueLightning", "0.0", CVAR_ARCHIVE},
+	{ &cg_dlighttype, "cg_dlighttype", "0", CVAR_ARCHIVE },
+	{ &cg_dlightLevel, "cg_dlightLevel", "1", CVAR_ARCHIVE },
+	{ &cg_dlightLightning, "cg_dlightLightning", "1", CVAR_ARCHIVE },
+	{ &cg_dlightFlame, "cg_dlightFlame", "0", CVAR_ARCHIVE },
+	{ &cg_playerColorLevel, "cg_playerColorLevel", "0", CVAR_ARCHIVE },
+	{ &cg_customPlasma, "cg_customPlasma", "0", CVAR_ARCHIVE },
+	{ &cg_dlightPlasma, "cg_dlightPlasma", "1", CVAR_ARCHIVE },
+	{ &cg_nopredictflame, "cg_nopredictflame", "0", CVAR_ARCHIVE },
+	{ &cg_nopredictlightning, "cg_nopredictlightning", "0", CVAR_ARCHIVE },
+	{ &cg_nopredictshaft, "cg_nopredictshaft", "0", CVAR_ARCHIVE },
+	{ &cg_headmodels, "cg_headmodels", "1", CVAR_ARCHIVE },
+	{ &cg_weaponkick, "cg_weaponkick", "1", CVAR_ARCHIVE },
+	{ &cg_particleMinSize, "cg_particleMinSize", "2", CVAR_ARCHIVE },
+	{ &cg_particleMaxSize, "cg_particleMaxSize", "20", CVAR_ARCHIVE },
+	{ &earth_model, "earth_model", "sarge", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &doom_model, "doom_model", "doom", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &slipgate_model, "slipgate_model", "ranger", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &strogg_model, "strogg_model", "grunt", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &arena_model, "arena_model", "visor", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &earth_teammodel, "earth_teammodel", "sarge", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &doom_teammodel, "doom_teammodel", "doom", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &slipgate_teammodel, "slipgate_teammodel", "ranger", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &strogg_teammodel, "strogg_teammodel", "grunt", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &arena_teammodel, "arena_teammodel", "visor", CVAR_NORESTART | CVAR_ARCHIVE },
+	{ &cg_team, "cg_team", "0", CVAR_TEMP | CVAR_ROM },
+	{ &cg_testblend, "cg_testblend", "0", CVAR_CHEAT | CVAR_TEMP },
+	{ &cg_hand, "hand", "0", CVAR_ARCHIVE | CVAR_USERINFO }
 //	{ &cg_pmove_fixed, "cg_pmove_fixed", "0", CVAR_USERINFO | CVAR_ARCHIVE }
 };
 
@@ -366,6 +444,51 @@ static void CG_ForceModelChange( void ) {
 	}
 }
 
+static void CG_CheckZNear( void ) {
+	char	buf[16];
+	int		val;
+
+	trap_Cvar_VariableStringBuffer( "r_znear", buf, sizeof( buf ) );
+	val = (int)atof( buf );
+	if ( val != 1 ) {
+		trap_Cvar_Set( "r_znear", "1" );
+	}
+}
+
+static void CG_CheckCurrentClass( void ) {
+	char	buf[16];
+
+	trap_Cvar_VariableStringBuffer( "currentclass", buf, sizeof( buf ) );
+	switch ( cg.snap->ps.stats[STAT_PLAYERCLASS] ) {
+	case CLASS_EARTH:
+		if ( buf[0] != 'e' ) {
+			trap_Cvar_Set( "currentclass", "earth" );
+		}
+		break;
+	case CLASS_DOOM:
+		if ( buf[0] != 'd' ) {
+			trap_Cvar_Set( "currentclass", "doom" );
+		}
+		break;
+	case CLASS_SLIPGATE:
+		if ( buf[0] != 's' || buf[1] != 'l' ) {
+			trap_Cvar_Set( "currentclass", "slipgate" );
+		}
+		break;
+	case CLASS_STROGG:
+		if ( buf[0] != 's' || buf[1] != 't' ) {
+			trap_Cvar_Set( "currentclass", "strogg" );
+		}
+		break;
+	default:
+	case CLASS_ARENA:
+		if ( buf[0] != 'a' ) {
+			trap_Cvar_Set( "currentclass", "arena" );
+		}
+		break;
+	}
+}
+
 /*
 =================
 CG_UpdateCvars
@@ -394,6 +517,9 @@ void CG_UpdateCvars( void ) {
 		// FIXME E3 HACK
 		trap_Cvar_Set( "teamoverlay", "1" );
 	}
+
+	CG_CheckZNear();
+	CG_CheckCurrentClass();
 
 	// if force model changed
 	if ( forceModelModificationCount != cg_forceModel.modificationCount ) {
@@ -478,6 +604,72 @@ const char *CG_Argv( int arg ) {
 	return buffer;
 }
 
+void CG_CheckBurstFire( centity_t *cent, int clientNum ) {
+	float			delta;
+
+	if ( clientNum >= 0 ) {
+		burstFire_t		*bf;
+		centity_t		*fireEnt;
+
+		bf = &cg_burstFire[clientNum];
+		if ( clientNum == cg.predictedPlayerState.clientNum ) {
+			fireEnt = &cg.predictedPlayerEntity;
+		} else {
+			fireEnt = cent;
+		}
+		if ( bf->fireCount < 0 ) {
+			bf->fireCount = 0;
+			bf->nextFireTime = 0;
+			bf->fireDelay = 0;
+		}
+		if ( bf->fireCount > 0 ) {
+			delta = bf->nextFireTime - (float)cg.time;
+			if ( delta < 0 ) {
+				delta = 0;
+			}
+			if ( delta == 0 ) {
+				CG_FireWeapon( fireEnt, 0 );
+				bf->fireCount--;
+				CG_SetBurstFire( fireEnt, clientNum, bf->fireDelay, bf->fireCount );
+			}
+		}
+	} else {
+		if ( cent->fireCount < 0 ) {
+			cent->fireCount = 0;
+			cent->nextFireTime = 0;
+			cent->fireDelay = 0;
+		}
+		if ( cent->fireCount > 0 ) {
+			delta = cent->nextFireTime - (float)cg.time;
+			if ( delta < 0 ) {
+				delta = 0;
+			}
+			if ( delta == 0 ) {
+				CG_FireWeapon( cent, 0 );
+				cent->fireCount--;
+				CG_SetBurstFire( cent, clientNum, cent->fireDelay, cent->fireCount );
+			}
+		}
+	}
+}
+
+void CG_SetBurstFire( centity_t *cent, int clientNum, int delay, int count ) {
+	if ( cent->currentState.eType == ET_EARTH_SHOOTER
+		|| cent->currentState.eType == ET_DOOM_SHOOTER
+		|| cent->currentState.eType == ET_SLIPGATE_SHOOTER
+		|| cent->currentState.eType == ET_STROGG_SHOOTER
+		|| cent->currentState.eType == ET_SHOOTER ) {
+		cent->nextFireTime = (float)( delay + cg.time );
+		cent->fireDelay = delay;
+		cent->fireCount = count;
+	} else {
+		burstFire_t *bf = &cg_burstFire[clientNum];
+		bf->nextFireTime = (float)( delay + cg.time );
+		bf->fireDelay = delay;
+		bf->fireCount = count;
+	}
+}
+
 
 //========================================================================
 
@@ -543,11 +735,6 @@ static void CG_RegisterSounds( void ) {
 	char	name[MAX_QPATH];
 	const char	*soundName;
 
-	// voice commands
-#ifdef MISSIONPACK
-	CG_LoadVoiceChats();
-#endif
-
 	cgs.media.oneMinuteSound = trap_S_RegisterSound( "sound/feedback/1_minute.wav", qtrue );
 	cgs.media.fiveMinuteSound = trap_S_RegisterSound( "sound/feedback/5_minute.wav", qtrue );
 	cgs.media.suddenDeathSound = trap_S_RegisterSound( "sound/feedback/sudden_death.wav", qtrue );
@@ -559,9 +746,32 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.count1Sound = trap_S_RegisterSound( "sound/feedback/one.wav", qtrue );
 	cgs.media.countFightSound = trap_S_RegisterSound( "sound/feedback/fight.wav", qtrue );
 	cgs.media.countPrepareSound = trap_S_RegisterSound( "sound/feedback/prepare.wav", qtrue );
-#ifdef MISSIONPACK
-	cgs.media.countPrepareTeamSound = trap_S_RegisterSound( "sound/feedback/prepare_team.wav", qtrue );
-#endif
+
+	cgs.media.oneMinuteSoundM = trap_S_RegisterSound( "sound/feedback/male/1_minute.wav", qtrue );
+	cgs.media.fiveMinuteSoundM = trap_S_RegisterSound( "sound/feedback/male/5_minute.wav", qtrue );
+	cgs.media.suddenDeathSoundM = trap_S_RegisterSound( "sound/feedback/male/sudden_death.wav", qtrue );
+	cgs.media.oneFragSoundM = trap_S_RegisterSound( "sound/feedback/male/1_frag.wav", qtrue );
+	cgs.media.twoFragSoundM = trap_S_RegisterSound( "sound/feedback/male/2_frags.wav", qtrue );
+	cgs.media.threeFragSoundM = trap_S_RegisterSound( "sound/feedback/male/3_frags.wav", qtrue );
+	cgs.media.count3SoundM = trap_S_RegisterSound( "sound/feedback/male/three.wav", qtrue );
+	cgs.media.count2SoundM = trap_S_RegisterSound( "sound/feedback/male/two.wav", qtrue );
+	cgs.media.count1SoundM = trap_S_RegisterSound( "sound/feedback/male/one.wav", qtrue );
+	cgs.media.countFightSoundM = trap_S_RegisterSound( "sound/feedback/male/fight.wav", qtrue );
+	cgs.media.countPrepareSoundM = trap_S_RegisterSound( "sound/feedback/male/prepare.wav", qtrue );
+
+	cgs.media.oneMinuteSoundF = trap_S_RegisterSound( "sound/feedback/female/1_minute.wav", qtrue );
+	cgs.media.fiveMinuteSoundF = trap_S_RegisterSound( "sound/feedback/female/5_minute.wav", qtrue );
+	cgs.media.suddenDeathSoundF = trap_S_RegisterSound( "sound/feedback/female/sudden_death.wav", qtrue );
+	cgs.media.oneFragSoundF = trap_S_RegisterSound( "sound/feedback/female/1_frag.wav", qtrue );
+	cgs.media.twoFragSoundF = trap_S_RegisterSound( "sound/feedback/female/2_frags.wav", qtrue );
+	cgs.media.threeFragSoundF = trap_S_RegisterSound( "sound/feedback/female/3_frags.wav", qtrue );
+	cgs.media.count3SoundF = trap_S_RegisterSound( "sound/feedback/female/three.wav", qtrue );
+	cgs.media.count2SoundF = trap_S_RegisterSound( "sound/feedback/female/two.wav", qtrue );
+	cgs.media.count1SoundF = trap_S_RegisterSound( "sound/feedback/female/one.wav", qtrue );
+	cgs.media.countFightSoundF = trap_S_RegisterSound( "sound/feedback/female/fight.wav", qtrue );
+	cgs.media.countPrepareSoundF = trap_S_RegisterSound( "sound/feedback/female/prepare.wav", qtrue );
+
+	cg.loadingProgress += 2;
 
 	if ( cgs.gametype >= GT_TEAM || cg_buildScript.integer ) {
 
@@ -583,37 +793,50 @@ static void CG_RegisterSounds( void ) {
 		cgs.media.takenYourTeamSound = trap_S_RegisterSound( "sound/teamplay/flagtaken_yourteam.wav", qtrue );
 		cgs.media.takenOpponentSound = trap_S_RegisterSound( "sound/teamplay/flagtaken_opponent.wav", qtrue );
 
+		cgs.media.captureAwardSoundM = trap_S_RegisterSound( "sound/teamplay/flagcapture_you.wav", qtrue );
+		cgs.media.redLeadsSoundM = trap_S_RegisterSound( "sound/feedback/male/redleads.wav", qtrue );
+		cgs.media.blueLeadsSoundM = trap_S_RegisterSound( "sound/feedback/male/blueleads.wav", qtrue );
+		cgs.media.teamsTiedSoundM = trap_S_RegisterSound( "sound/feedback/male/teamstied.wav", qtrue );
+		cgs.media.redScoredSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_red_scores.wav", qtrue );
+		cgs.media.blueScoredSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_blue_scores.wav", qtrue );
+
+		cgs.media.captureAwardSoundF = trap_S_RegisterSound( "sound/teamplay/flagcapture_you.wav", qtrue );
+		cgs.media.redLeadsSoundF = trap_S_RegisterSound( "sound/feedback/female/redleads.wav", qtrue );
+		cgs.media.blueLeadsSoundF = trap_S_RegisterSound( "sound/feedback/female/blueleads.wav", qtrue );
+		cgs.media.teamsTiedSoundF = trap_S_RegisterSound( "sound/feedback/female/teamstied.wav", qtrue );
+		cgs.media.redScoredSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_red_scores.wav", qtrue );
+		cgs.media.blueScoredSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_blue_scores.wav", qtrue );
+
+		cg.loadingProgress += 3;
+
 		if ( cgs.gametype == GT_CTF || cg_buildScript.integer ) {
 			cgs.media.redFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/voc_red_returned.wav", qtrue );
 			cgs.media.blueFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/voc_blue_returned.wav", qtrue );
 			cgs.media.enemyTookYourFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_enemy_flag.wav", qtrue );
 			cgs.media.yourTeamTookEnemyFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_team_flag.wav", qtrue );
+
+			cgs.media.redFlagReturnedSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_red_returned.wav", qtrue );
+			cgs.media.blueFlagReturnedSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_blue_returned.wav", qtrue );
+			cgs.media.enemyTookYourFlagSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_enemy_flag.wav", qtrue );
+			cgs.media.yourTeamTookEnemyFlagSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_team_flag.wav", qtrue );
+
+			cgs.media.redFlagReturnedSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_red_returned.wav", qtrue );
+			cgs.media.blueFlagReturnedSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_blue_returned.wav", qtrue );
+			cgs.media.enemyTookYourFlagSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_enemy_flag.wav", qtrue );
+			cgs.media.yourTeamTookEnemyFlagSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_team_flag.wav", qtrue );
 		}
 
-#ifdef MISSIONPACK
-		if ( cgs.gametype == GT_1FCTF || cg_buildScript.integer ) {
-			// FIXME: get a replacement for this sound ?
-			cgs.media.neutralFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/flagreturn_opponent.wav", qtrue );
-			cgs.media.yourTeamTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_team_1flag.wav", qtrue );
-			cgs.media.enemyTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_enemy_1flag.wav", qtrue );
-		}
-
-		if ( cgs.gametype == GT_1FCTF || cgs.gametype == GT_CTF || cg_buildScript.integer ) {
-			cgs.media.youHaveFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_you_flag.wav", qtrue );
-			cgs.media.holyShitSound = trap_S_RegisterSound("sound/feedback/voc_holyshit.wav", qtrue);
-		}
-
-		if ( cgs.gametype == GT_OBELISK || cg_buildScript.integer ) {
-			cgs.media.yourBaseIsUnderAttackSound = trap_S_RegisterSound( "sound/teamplay/voc_base_attack.wav", qtrue );
-		}
-#else
 		cgs.media.youHaveFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_you_flag.wav", qtrue );
-		cgs.media.holyShitSound = trap_S_RegisterSound("sound/feedback/voc_holyshit.wav", qtrue);
+		cgs.media.youHaveFlagSoundM = trap_S_RegisterSound( "sound/teamplay/male/voc_you_flag.wav", qtrue );
+		cgs.media.youHaveFlagSoundF = trap_S_RegisterSound( "sound/teamplay/female/voc_you_flag.wav", qtrue );
 		cgs.media.neutralFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/flagreturn_opponent.wav", qtrue );
 		cgs.media.yourTeamTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_team_1flag.wav", qtrue );
 		cgs.media.enemyTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_enemy_1flag.wav", qtrue );
-#endif
 	}
+
+	cgs.media.holyShitSound = trap_S_RegisterSound( "sound/feedback/voc_holyshit.wav", qtrue );
+	cgs.media.holyShitSoundM = trap_S_RegisterSound( "sound/feedback/male/voc_holyshit.wav", qtrue );
+	cgs.media.holyShitSoundF = trap_S_RegisterSound( "sound/feedback/female/voc_holyshit.wav", qtrue );
 
 	cgs.media.tracerSound = trap_S_RegisterSound( "sound/weapons/machinegun/buletby1.wav", qfalse );
 	cgs.media.selectSound = trap_S_RegisterSound( "sound/weapons/change.wav", qfalse );
@@ -623,23 +846,9 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.gibBounce1Sound = trap_S_RegisterSound( "sound/player/gibimp1.wav", qfalse );
 	cgs.media.gibBounce2Sound = trap_S_RegisterSound( "sound/player/gibimp2.wav", qfalse );
 	cgs.media.gibBounce3Sound = trap_S_RegisterSound( "sound/player/gibimp3.wav", qfalse );
+	cgs.media.breakGlassSound = trap_S_RegisterSound( "sound/world/breakglass.wav", qfalse );
 
-#ifdef MISSIONPACK
-	cgs.media.useInvulnerabilitySound = trap_S_RegisterSound( "sound/items/invul_activate.wav", qfalse );
-	cgs.media.invulnerabilityImpactSound1 = trap_S_RegisterSound( "sound/items/invul_impact_01.wav", qfalse );
-	cgs.media.invulnerabilityImpactSound2 = trap_S_RegisterSound( "sound/items/invul_impact_02.wav", qfalse );
-	cgs.media.invulnerabilityImpactSound3 = trap_S_RegisterSound( "sound/items/invul_impact_03.wav", qfalse );
-	cgs.media.invulnerabilityJuicedSound = trap_S_RegisterSound( "sound/items/invul_juiced.wav", qfalse );
-	cgs.media.obeliskHitSound1 = trap_S_RegisterSound( "sound/items/obelisk_hit_01.wav", qfalse );
-	cgs.media.obeliskHitSound2 = trap_S_RegisterSound( "sound/items/obelisk_hit_02.wav", qfalse );
-	cgs.media.obeliskHitSound3 = trap_S_RegisterSound( "sound/items/obelisk_hit_03.wav", qfalse );
-	cgs.media.obeliskRespawnSound = trap_S_RegisterSound( "sound/items/obelisk_respawn.wav", qfalse );
-
-	cgs.media.ammoregenSound = trap_S_RegisterSound("sound/items/cl_ammoregen.wav", qfalse);
-	cgs.media.doublerSound = trap_S_RegisterSound("sound/items/cl_doubler.wav", qfalse);
-	cgs.media.guardSound = trap_S_RegisterSound("sound/items/cl_guard.wav", qfalse);
-	cgs.media.scoutSound = trap_S_RegisterSound("sound/items/cl_scout.wav", qfalse);
-#endif
+	cg.loadingProgress += 3;
 
 	cgs.media.teleInSound = trap_S_RegisterSound( "sound/world/telein.wav", qfalse );
 	cgs.media.teleOutSound = trap_S_RegisterSound( "sound/world/teleout.wav", qfalse );
@@ -648,13 +857,9 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.noAmmoSound = trap_S_RegisterSound( "sound/weapons/noammo.wav", qfalse );
 
 	cgs.media.talkSound = trap_S_RegisterSound( "sound/player/talk.wav", qfalse );
-	cgs.media.landSound = trap_S_RegisterSound( "sound/player/land1.wav", qfalse);
+	cgs.media.landSound = trap_S_RegisterSound( "sound/player/land1.wav", qfalse );
 
 	cgs.media.hitSound = trap_S_RegisterSound( "sound/feedback/hit.wav", qfalse );
-#ifdef MISSIONPACK
-	cgs.media.hitSoundHighArmor = trap_S_RegisterSound( "sound/feedback/hithi.wav", qfalse );
-	cgs.media.hitSoundLowArmor = trap_S_RegisterSound( "sound/feedback/hitlo.wav", qfalse );
-#endif
 
 	cgs.media.impressiveSound = trap_S_RegisterSound( "sound/feedback/impressive.wav", qtrue );
 	cgs.media.excellentSound = trap_S_RegisterSound( "sound/feedback/excellent.wav", qtrue );
@@ -662,27 +867,40 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.humiliationSound = trap_S_RegisterSound( "sound/feedback/humiliation.wav", qtrue );
 	cgs.media.assistSound = trap_S_RegisterSound( "sound/feedback/assist.wav", qtrue );
 	cgs.media.defendSound = trap_S_RegisterSound( "sound/feedback/defense.wav", qtrue );
-#ifdef MISSIONPACK
-	cgs.media.firstImpressiveSound = trap_S_RegisterSound( "sound/feedback/first_impressive.wav", qtrue );
-	cgs.media.firstExcellentSound = trap_S_RegisterSound( "sound/feedback/first_excellent.wav", qtrue );
-	cgs.media.firstHumiliationSound = trap_S_RegisterSound( "sound/feedback/first_gauntlet.wav", qtrue );
-#endif
 
-	cgs.media.takenLeadSound = trap_S_RegisterSound( "sound/feedback/takenlead.wav", qtrue);
-	cgs.media.tiedLeadSound = trap_S_RegisterSound( "sound/feedback/tiedlead.wav", qtrue);
-	cgs.media.lostLeadSound = trap_S_RegisterSound( "sound/feedback/lostlead.wav", qtrue);
+	cgs.media.impressiveSoundM = trap_S_RegisterSound( "sound/feedback/male/impressive.wav", qtrue );
+	cgs.media.excellentSoundM = trap_S_RegisterSound( "sound/feedback/male/excellent.wav", qtrue );
+	cgs.media.deniedSoundM = trap_S_RegisterSound( "sound/feedback/male/denied.wav", qtrue );
+	cgs.media.humiliationSoundM = trap_S_RegisterSound( "sound/feedback/male/humiliation.wav", qtrue );
+	cgs.media.assistSoundM = trap_S_RegisterSound( "sound/feedback/male/assist.wav", qtrue );
+	cgs.media.defendSoundM = trap_S_RegisterSound( "sound/feedback/male/defense.wav", qtrue );
 
-#ifdef MISSIONPACK
-	cgs.media.voteNow = trap_S_RegisterSound( "sound/feedback/vote_now.wav", qtrue);
-	cgs.media.votePassed = trap_S_RegisterSound( "sound/feedback/vote_passed.wav", qtrue);
-	cgs.media.voteFailed = trap_S_RegisterSound( "sound/feedback/vote_failed.wav", qtrue);
-#endif
+	cgs.media.impressiveSoundF = trap_S_RegisterSound( "sound/feedback/female/impressive.wav", qtrue );
+	cgs.media.excellentSoundF = trap_S_RegisterSound( "sound/feedback/female/excellent.wav", qtrue );
+	cgs.media.deniedSoundF = trap_S_RegisterSound( "sound/feedback/female/denied.wav", qtrue );
+	cgs.media.humiliationSoundF = trap_S_RegisterSound( "sound/feedback/female/humiliation.wav", qtrue );
+	cgs.media.assistSoundF = trap_S_RegisterSound( "sound/feedback/female/assist.wav", qtrue );
+	cgs.media.defendSoundF = trap_S_RegisterSound( "sound/feedback/female/defense.wav", qtrue );
 
-	cgs.media.watrInSound = trap_S_RegisterSound( "sound/player/watr_in.wav", qfalse);
-	cgs.media.watrOutSound = trap_S_RegisterSound( "sound/player/watr_out.wav", qfalse);
-	cgs.media.watrUnSound = trap_S_RegisterSound( "sound/player/watr_un.wav", qfalse);
+	cgs.media.takenLeadSound = trap_S_RegisterSound( "sound/feedback/takenlead.wav", qtrue );
+	cgs.media.tiedLeadSound = trap_S_RegisterSound( "sound/feedback/tiedlead.wav", qtrue );
+	cgs.media.lostLeadSound = trap_S_RegisterSound( "sound/feedback/lostlead.wav", qtrue );
 
-	cgs.media.jumpPadSound = trap_S_RegisterSound ("sound/world/jumppad.wav", qfalse );
+	cgs.media.takenLeadSoundM = trap_S_RegisterSound( "sound/feedback/male/takenlead.wav", qtrue );
+	cgs.media.tiedLeadSoundM = trap_S_RegisterSound( "sound/feedback/male/tiedlead.wav", qtrue );
+	cgs.media.lostLeadSoundM = trap_S_RegisterSound( "sound/feedback/male/lostlead.wav", qtrue );
+
+	cgs.media.takenLeadSoundF = trap_S_RegisterSound( "sound/feedback/female/takenlead.wav", qtrue );
+	cgs.media.tiedLeadSoundF = trap_S_RegisterSound( "sound/feedback/female/tiedlead.wav", qtrue );
+	cgs.media.lostLeadSoundF = trap_S_RegisterSound( "sound/feedback/female/lostlead.wav", qtrue );
+
+	cg.loadingProgress += 2;
+
+	cgs.media.watrInSound = trap_S_RegisterSound( "sound/player/watr_in.wav", qfalse );
+	cgs.media.watrOutSound = trap_S_RegisterSound( "sound/player/watr_out.wav", qfalse );
+	cgs.media.watrUnSound = trap_S_RegisterSound( "sound/player/watr_un.wav", qfalse );
+
+	cgs.media.jumpPadSound = trap_S_RegisterSound( "sound/world/jumppad.wav", qfalse );
 
 	for (i=0 ; i<4 ; i++) {
 		Com_sprintf (name, sizeof(name), "sound/player/footsteps/step%i.wav", i+1);
@@ -729,70 +947,64 @@ static void CG_RegisterSounds( void ) {
 
 	// FIXME: only needed with item
 	cgs.media.flightSound = trap_S_RegisterSound( "sound/items/flight.wav", qfalse );
-	cgs.media.medkitSound = trap_S_RegisterSound ("sound/items/use_medkit.wav", qfalse);
-	cgs.media.quadSound = trap_S_RegisterSound("sound/items/damage3.wav", qfalse);
-	cgs.media.sfx_ric1 = trap_S_RegisterSound ("sound/weapons/machinegun/ric1.wav", qfalse);
-	cgs.media.sfx_ric2 = trap_S_RegisterSound ("sound/weapons/machinegun/ric2.wav", qfalse);
-	cgs.media.sfx_ric3 = trap_S_RegisterSound ("sound/weapons/machinegun/ric3.wav", qfalse);
-	cgs.media.sfx_railg = trap_S_RegisterSound ("sound/weapons/railgun/railgf1a.wav", qfalse);
-	cgs.media.sfx_rockexp = trap_S_RegisterSound ("sound/weapons/rocket/rocklx1a.wav", qfalse);
-	cgs.media.sfx_plasmaexp = trap_S_RegisterSound ("sound/weapons/plasma/plasmx1a.wav", qfalse);
-#ifdef MISSIONPACK
-	cgs.media.sfx_proxexp = trap_S_RegisterSound( "sound/weapons/proxmine/wstbexpl.wav" , qfalse);
-	cgs.media.sfx_nghit = trap_S_RegisterSound( "sound/weapons/nailgun/wnalimpd.wav" , qfalse);
-	cgs.media.sfx_nghitflesh = trap_S_RegisterSound( "sound/weapons/nailgun/wnalimpl.wav" , qfalse);
-	cgs.media.sfx_nghitmetal = trap_S_RegisterSound( "sound/weapons/nailgun/wnalimpm.wav", qfalse );
-	cgs.media.sfx_chghit = trap_S_RegisterSound( "sound/weapons/vulcan/wvulimpd.wav", qfalse );
-	cgs.media.sfx_chghitflesh = trap_S_RegisterSound( "sound/weapons/vulcan/wvulimpl.wav", qfalse );
-	cgs.media.sfx_chghitmetal = trap_S_RegisterSound( "sound/weapons/vulcan/wvulimpm.wav", qfalse );
-	cgs.media.weaponHoverSound = trap_S_RegisterSound( "sound/weapons/weapon_hover.wav", qfalse );
+	cgs.media.medkitSound = trap_S_RegisterSound( "sound/items/use_medkit.wav", qfalse );
+	cgs.media.quadSound = trap_S_RegisterSound( "sound/items/damage3.wav", qfalse );
+	cgs.media.sfx_ric1 = trap_S_RegisterSound( "sound/weapons/machinegun/ric1.wav", qfalse );
+	cgs.media.sfx_ric2 = trap_S_RegisterSound( "sound/weapons/machinegun/ric2.wav", qfalse );
+	cgs.media.sfx_ric3 = trap_S_RegisterSound( "sound/weapons/machinegun/ric3.wav", qfalse );
+	cgs.media.sfx_railg = trap_S_RegisterSound( "sound/weapons/railgun/railgf1a.wav", qfalse );
+	cgs.media.sfx_rockexp = trap_S_RegisterSound( "sound/weapons/rocket/rocklx1a.wav", qfalse );
+	cgs.media.sfx_plasmaexp = trap_S_RegisterSound( "sound/weapons/plasma/plasmx1a.wav", qfalse );
+
+	cgs.media.rainSound = trap_S_RegisterSound( "sound/atmosphere/rain.wav", qfalse );
+	cgs.media.thunderSound = trap_S_RegisterSound( "sound/atmosphere/thunder.wav", qfalse );
+	cgs.media.grappleHitSound = trap_S_RegisterSound( "sound/weapons/grapple/grapple_hit.wav", qfalse );
+	cgs.media.onFireSound = trap_S_RegisterSound( "sound/weapons/flamethrower/onfire.wav", qfalse );
+	cgs.media.airHissSound = trap_S_RegisterSound( "sound/weapons/flamethrower/airhiss1.wav", qfalse );
+	cgs.media.doomHitSound1 = trap_S_RegisterSound( "sound/weapons/melee/doomhit.wav", qfalse );
+	cgs.media.doomHitSound2 = trap_S_RegisterSound( "sound/weapons/melee/doomhit2.wav", qfalse );
+	cgs.media.doomHitSound3 = trap_S_RegisterSound( "sound/weapons/melee/doomhit3.wav", qfalse );
+	cgs.media.sawMetalSound = trap_S_RegisterSound( "sound/weapons/machinegun/sawmetal.wav", qfalse );
+	cgs.media.doomPunchSound1 = trap_S_RegisterSound( "sound/weapons/melee/doomhit.wav", qfalse );
+	cgs.media.doomPunchSound2 = trap_S_RegisterSound( "sound/weapons/melee/doomhit2.wav", qfalse );
+	cgs.media.doomPunchSound3 = trap_S_RegisterSound( "sound/weapons/melee/doomhit3.wav", qfalse );
+	cgs.media.doomHitWallSound = trap_S_RegisterSound( "sound/weapons/melee/doomhitwall.wav", qfalse );
+	cgs.media.doomSawMetalSound = trap_S_RegisterSound( "sound/weapons/machinegun/sawmetal.wav", qfalse );
+	cgs.media.doomSawFleshSound = trap_S_RegisterSound( "sound/weapons/machinegun/doomsaw_flesh.wav", qfalse );
+	cgs.media.doomRocketExpSound = trap_S_RegisterSound( "sound/weapons/rocket/doomrocketexp.wav", qfalse );
+	cgs.media.doomPlasmaExpSound = trap_S_RegisterSound( "sound/weapons/plasma/doomplasmaexp.wav", qfalse );
+	cgs.media.doomBfgExpSound = trap_S_RegisterSound( "sound/weapons/bfg/doombfgexp.wav", qfalse );
+	cgs.media.axeHitSound1 = trap_S_RegisterSound( "sound/weapons/axe/axe_hit.wav", qfalse );
+	cgs.media.axeHitSound2 = trap_S_RegisterSound( "sound/weapons/axe/axe_hit2.wav", qfalse );
+	cgs.media.axeHitSound3 = trap_S_RegisterSound( "sound/weapons/axe/axe_hit3.wav", qfalse );
+	cgs.media.axeMetalSound = trap_S_RegisterSound( "sound/weapons/machinegun/sawmetal.wav", qfalse );
+	cgs.media.stroggChainSpinUpSound = trap_S_RegisterSound( "sound/weapons/lightning/stroggchainspinup.wav", qfalse );
+	cgs.media.stroggChainSpinDownSound = trap_S_RegisterSound( "sound/weapons/lightning/stroggchainspindown.wav", qfalse );
+	cgs.media.stroggHyperSpinDownSound = trap_S_RegisterSound( "sound/weapons/plasma/strogghyperspindown.wav", qfalse );
+	cgs.media.stroggRocketExpSound = trap_S_RegisterSound( "sound/weapons/rocketl/stroggrocketexp.wav", qfalse );
+	cgs.media.stroggPlasmaExpSound = trap_S_RegisterSound( "sound/weapons/plasma/stroggplasmaexp.wav", qfalse );
+	cgs.media.stroggBfgExpSound = trap_S_RegisterSound( "sound/weapons/bfg/stroggbfgexp.wav", qfalse );
+	cgs.media.stroggBfgSound = trap_S_RegisterSound( "sound/weapons/bfg/stroggbfg.wav", qfalse );
+	cgs.media.stroggBfgLaserSound = trap_S_RegisterSound( "sound/weapons/bfg/stroggbfglas.wav", qfalse );
+	cgs.media.techTimeAccelSound = trap_S_RegisterSound( "sound/techs/timeaccel.wav", qfalse );
+	cgs.media.techPowerQuadSound = trap_S_RegisterSound( "sound/techs/powerquad.wav", qfalse );
+	cgs.media.techPowerAmpSound = trap_S_RegisterSound( "sound/techs/poweramp.wav", qfalse );
+	cgs.media.techDisruptorSound = trap_S_RegisterSound( "sound/techs/disruptor.wav", qfalse );
+	cgs.media.techAutoDocSound = trap_S_RegisterSound( "sound/techs/autodoc.wav", qfalse );
+	cgs.media.vengeanceSound = trap_S_RegisterSound( "sound/items/holdable/vengeance.wav", qfalse );
+	cgs.media.laserHumSound = trap_S_RegisterSound( "sound/laser/laserhum.wav", qfalse );
+
 	cgs.media.kamikazeExplodeSound = trap_S_RegisterSound( "sound/items/kam_explode.wav", qfalse );
 	cgs.media.kamikazeImplodeSound = trap_S_RegisterSound( "sound/items/kam_implode.wav", qfalse );
 	cgs.media.kamikazeFarSound = trap_S_RegisterSound( "sound/items/kam_explode_far.wav", qfalse );
-	cgs.media.winnerSound = trap_S_RegisterSound( "sound/feedback/voc_youwin.wav", qfalse );
-	cgs.media.loserSound = trap_S_RegisterSound( "sound/feedback/voc_youlose.wav", qfalse );
-	cgs.media.youSuckSound = trap_S_RegisterSound( "sound/misc/yousuck.wav", qfalse );
 
-	cgs.media.wstbimplSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbimpl.wav", qfalse);
-	cgs.media.wstbimpmSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbimpm.wav", qfalse);
-	cgs.media.wstbimpdSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbimpd.wav", qfalse);
-	cgs.media.wstbactvSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbactv.wav", qfalse);
-#endif
+	cgs.media.regenSound = trap_S_RegisterSound( "sound/items/regen.wav", qfalse );
+	cgs.media.protectSound = trap_S_RegisterSound( "sound/items/protect3.wav", qfalse );
+	cgs.media.n_healthSound = trap_S_RegisterSound( "sound/items/n_health.wav", qfalse );
+	cgs.media.hgrenb1aSound = trap_S_RegisterSound( "sound/weapons/grenade/hgrenb1a.wav", qfalse );
+	cgs.media.hgrenb2aSound = trap_S_RegisterSound( "sound/weapons/grenade/hgrenb2a.wav", qfalse );
 
-	cgs.media.regenSound = trap_S_RegisterSound("sound/items/regen.wav", qfalse);
-	cgs.media.protectSound = trap_S_RegisterSound("sound/items/protect3.wav", qfalse);
-	cgs.media.n_healthSound = trap_S_RegisterSound("sound/items/n_health.wav", qfalse );
-	cgs.media.hgrenb1aSound = trap_S_RegisterSound("sound/weapons/grenade/hgrenb1a.wav", qfalse);
-	cgs.media.hgrenb2aSound = trap_S_RegisterSound("sound/weapons/grenade/hgrenb2a.wav", qfalse);
-
-#ifdef MISSIONPACK
-	trap_S_RegisterSound("sound/player/james/death1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/death2.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/death3.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/jump1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/pain25_1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/pain75_1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/pain100_1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/falling1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/gasp.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/drown.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/fall1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/james/taunt.wav", qfalse );
-
-	trap_S_RegisterSound("sound/player/janet/death1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/death2.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/death3.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/jump1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/pain25_1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/pain75_1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/pain100_1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/falling1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/gasp.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/drown.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/fall1.wav", qfalse );
-	trap_S_RegisterSound("sound/player/janet/taunt.wav", qfalse );
-#endif
-
+	cg.loadingProgress += 2;
 }
 
 
@@ -844,6 +1056,12 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.botSkillShaders[3] = trap_R_RegisterShader( "menu/art/skill4.tga" );
 	cgs.media.botSkillShaders[4] = trap_R_RegisterShader( "menu/art/skill5.tga" );
 
+	cgs.media.classIcon[0] = trap_R_RegisterShader( "menu/art/earth.tga" );
+	cgs.media.classIcon[1] = trap_R_RegisterShader( "menu/art/doom.tga" );
+	cgs.media.classIcon[2] = trap_R_RegisterShader( "menu/art/slipgate.tga" );
+	cgs.media.classIcon[3] = trap_R_RegisterShader( "menu/art/strogg.tga" );
+	cgs.media.classIcon[4] = trap_R_RegisterShader( "menu/art/arena.tga" );
+
 	cgs.media.viewBloodShader = trap_R_RegisterShader( "viewBloodBlend" );
 
 	cgs.media.deferShader = trap_R_RegisterShaderNoMip( "gfx/2d/defer.tga" );
@@ -856,10 +1074,6 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.smokePuffShader = trap_R_RegisterShader( "smokePuff" );
 	cgs.media.smokePuffRageProShader = trap_R_RegisterShader( "smokePuffRagePro" );
 	cgs.media.shotgunSmokePuffShader = trap_R_RegisterShader( "shotgunSmokePuff" );
-#ifdef MISSIONPACK
-	cgs.media.nailPuffShader = trap_R_RegisterShader( "nailtrail" );
-	cgs.media.blueProxMine = trap_R_RegisterModel( "models/weaphits/proxmineb.md3" );
-#endif
 	cgs.media.plasmaBallShader = trap_R_RegisterShader( "sprites/plasma1" );
 	cgs.media.bloodTrailShader = trap_R_RegisterShader( "bloodTrail" );
 	cgs.media.lagometerShader = trap_R_RegisterShader("lagometer" );
@@ -886,22 +1100,97 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.regenShader = trap_R_RegisterShader("powerups/regen" );
 	cgs.media.hastePuffShader = trap_R_RegisterShader("hasteSmokePuff" );
 
-#ifdef MISSIONPACK
-	if ( cgs.gametype == GT_CTF || cgs.gametype == GT_1FCTF || cgs.gametype == GT_HARVESTER || cg_buildScript.integer ) {
-#else
+	cg.loadingProgress += 2;
+
+	cgs.media.planeModel = trap_R_RegisterModel( "models/powerups/plane.md3" );
+
+	cgs.media.earthIconWKnife = trap_R_RegisterShaderNoMip( "icons/earth/iconw_knife" );
+	cgs.media.earthIconWLuger = trap_R_RegisterShaderNoMip( "icons/earth/iconw_luger" );
+	cgs.media.earthIconWMp40 = trap_R_RegisterShaderNoMip( "icons/earth/iconw_mp40" );
+	cgs.media.earthIconWGatling = trap_R_RegisterShaderNoMip( "icons/earth/iconw_gatling" );
+	cgs.media.earthIconWDualGatling = trap_R_RegisterShaderNoMip( "icons/earth/iconw_dualgatling" );
+	cgs.media.earthIconWMortar = trap_R_RegisterShaderNoMip( "icons/earth/iconw_mortar" );
+	cgs.media.earthIconWSniper = trap_R_RegisterShaderNoMip( "icons/earth/iconw_sniper" );
+	cgs.media.earthIconWNapalm = trap_R_RegisterShaderNoMip( "icons/earth/iconw_napalm" );
+	cgs.media.earthIconWHandGrenade = trap_R_RegisterShaderNoMip( "icons/earth/iconw_handgrenade" );
+	cgs.media.earthIconAMp40 = trap_R_RegisterShaderNoMip( "icons/earth/icona_mp40" );
+	cgs.media.earthIconAGatling = trap_R_RegisterShaderNoMip( "icons/earth/icona_gatling" );
+	cgs.media.earthIconADualGatling = trap_R_RegisterShaderNoMip( "icons/earth/icona_dualgatling" );
+	cgs.media.earthIconAMortar = trap_R_RegisterShaderNoMip( "icons/earth/icona_mortar" );
+	cgs.media.earthIconASniper = trap_R_RegisterShaderNoMip( "icons/earth/icona_sniper" );
+	cgs.media.earthIconANapalm = trap_R_RegisterShaderNoMip( "icons/earth/icona_napalm" );
+	cgs.media.earthIconAHandGrenade = trap_R_RegisterShaderNoMip( "icons/earth/icona_handgrenade" );
+
+	cgs.media.doomIconWFist = trap_R_RegisterShaderNoMip( "icons/doom/iconw_fist" );
+	cgs.media.doomIconWChainsaw = trap_R_RegisterShaderNoMip( "icons/doom/iconw_chainsaw" );
+	cgs.media.doomIconWPistol = trap_R_RegisterShaderNoMip( "icons/doom/iconw_pistol" );
+	cgs.media.doomIconWSingleShotgun = trap_R_RegisterShaderNoMip( "icons/doom/iconw_singleshotgun" );
+	cgs.media.doomIconWDoubleShotgun = trap_R_RegisterShaderNoMip( "icons/doom/iconw_doubleshotgun" );
+	cgs.media.doomIconWHeavyChaingun = trap_R_RegisterShaderNoMip( "icons/doom/iconw_heavychaingun" );
+	cgs.media.doomIconWRocketLauncher = trap_R_RegisterShaderNoMip( "icons/doom/iconw_rocketlauncher" );
+	cgs.media.doomIconWPlasmaRifle = trap_R_RegisterShaderNoMip( "icons/doom/iconw_plasmarifle" );
+	cgs.media.doomIconWBfg9k = trap_R_RegisterShaderNoMip( "icons/doom/iconw_bfg9k" );
+	cgs.media.doomIconAPistol = trap_R_RegisterShaderNoMip( "icons/doom/icona_pistol" );
+	cgs.media.doomIconADoubleShotgun = trap_R_RegisterShaderNoMip( "icons/doom/icona_doubleshotgun" );
+	cgs.media.doomIconAHeavyChaingun = trap_R_RegisterShaderNoMip( "icons/doom/icona_heavychaingun" );
+	cgs.media.doomIconARocketLauncher = trap_R_RegisterShaderNoMip( "icons/doom/icona_rocketlauncher" );
+	cgs.media.doomIconAPlasmaRifle = trap_R_RegisterShaderNoMip( "icons/doom/icona_plasmarifle" );
+	cgs.media.doomIconABfg9k = trap_R_RegisterShaderNoMip( "icons/doom/icona_bfg9k" );
+
+	cgs.media.slipIconWAxe = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_axe" );
+	cgs.media.slipIconWSingleShotgun = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_singleshotgun" );
+	cgs.media.slipIconWDoubleShotgun = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_doubleshotgun" );
+	cgs.media.slipIconWNailgun = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_nailgun" );
+	cgs.media.slipIconWSuperNailgun = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_supernailgun" );
+	cgs.media.slipIconWGrenadeLauncher = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_grenadelauncher" );
+	cgs.media.slipIconWRocketLauncher = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_rocketlauncher" );
+	cgs.media.slipIconWShaft = trap_R_RegisterShaderNoMip( "icons/slipgate/iconw_shaft" );
+	cgs.media.slipIconADoubleShotgun = trap_R_RegisterShaderNoMip( "icons/slipgate/icona_doubleshotgun" );
+	cgs.media.slipIconANailgun = trap_R_RegisterShaderNoMip( "icons/slipgate/icona_nailgun" );
+	cgs.media.slipIconASuperNailgun = trap_R_RegisterShaderNoMip( "icons/slipgate/icona_supernailgun" );
+	cgs.media.slipIconARocketLauncher = trap_R_RegisterShaderNoMip( "icons/slipgate/icona_rocketlauncher" );
+	cgs.media.slipIconAShaft = trap_R_RegisterShaderNoMip( "icons/slipgate/icona_shaft" );
+
+	cgs.media.stroggIconWBlaster = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_blaster" );
+	cgs.media.stroggIconWSingleShotgun = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_singleshotgun" );
+	cgs.media.stroggIconWSuperShotgun = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_supershotgun" );
+	cgs.media.stroggIconWMachinegun = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_machinegun" );
+	cgs.media.stroggIconWChaingun = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_chaingun" );
+	cgs.media.stroggIconWGrenadeLauncher = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_grenadelauncher" );
+	cgs.media.stroggIconWRocketLauncher = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_rocketlauncher" );
+	cgs.media.stroggIconWHyperblaster = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_hyperblaster" );
+	cgs.media.stroggIconWRailgun = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_railgun" );
+	cgs.media.stroggIconWBfg10k = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_bfg10k" );
+	cgs.media.stroggIconWHandGrenade = trap_R_RegisterShaderNoMip( "icons/strogg/iconw_handgrenade" );
+	cgs.media.stroggIconASuperShotgun = trap_R_RegisterShaderNoMip( "icons/strogg/icona_supershotgun" );
+	cgs.media.stroggIconAChaingun = trap_R_RegisterShaderNoMip( "icons/strogg/icona_chaingun" );
+	cgs.media.stroggIconARocketLauncher = trap_R_RegisterShaderNoMip( "icons/strogg/icona_rocketlauncher" );
+	cgs.media.stroggIconARailgun = trap_R_RegisterShaderNoMip( "icons/strogg/icona_railgun" );
+	cgs.media.stroggIconABfg10k = trap_R_RegisterShaderNoMip( "icons/strogg/icona_bfg10k" );
+	cgs.media.stroggIconAHandGrenade = trap_R_RegisterShaderNoMip( "icons/strogg/icona_handgrenade" );
+
+	cg.loadingProgress += 1;
+
+	cgs.media.bfg9000FlashShader = trap_R_RegisterShader( "BFG9000Flash" );
+	cgs.media.stroggBoomModel = trap_R_RegisterModel( "models/weaphits/rocket/stroggboom.md3" );
+	cgs.media.railShellModel = trap_R_RegisterModel( "models/effects/railshell.md3" );
+	cgs.media.railCoreModel = trap_R_RegisterModel( "models/effects/railcore.md3" );
+	cgs.media.stroggRailShader = trap_R_RegisterShader( "stroggRailShader" );
+	cgs.media.stroggRailCoreShader = trap_R_RegisterShader( "stroggRailCoreShader" );
+	cgs.media.bfg10kFlashShader = trap_R_RegisterShader( "BFG10kFlash" );
+	cgs.media.laserModel = trap_R_RegisterModel( "models/laser/laser.md3" );
+	cgs.media.particleShader = trap_R_RegisterShader( "particle" );
+	cgs.media.q3BfgParticleShader = trap_R_RegisterShader( "Q3_BFG_Particle" );
+	cgs.media.q3BfgBallShader = trap_R_RegisterShader( "Q3_BFG_Ball" );
+
 	if ( cgs.gametype == GT_CTF || cg_buildScript.integer ) {
-#endif
 		cgs.media.redCubeModel = trap_R_RegisterModel( "models/powerups/orb/r_orb.md3" );
 		cgs.media.blueCubeModel = trap_R_RegisterModel( "models/powerups/orb/b_orb.md3" );
 		cgs.media.redCubeIcon = trap_R_RegisterShader( "icons/skull_red" );
 		cgs.media.blueCubeIcon = trap_R_RegisterShader( "icons/skull_blue" );
 	}
 
-#ifdef MISSIONPACK
-	if ( cgs.gametype == GT_CTF || cgs.gametype == GT_1FCTF || cgs.gametype == GT_HARVESTER || cg_buildScript.integer ) {
-#else
 	if ( cgs.gametype == GT_CTF || cg_buildScript.integer ) {
-#endif
 		cgs.media.redFlagModel = trap_R_RegisterModel( "models/flags/r_flag.md3" );
 		cgs.media.blueFlagModel = trap_R_RegisterModel( "models/flags/b_flag.md3" );
 		cgs.media.redFlagShader[0] = trap_R_RegisterShaderNoMip( "icons/iconf_red1" );
@@ -910,58 +1199,18 @@ static void CG_RegisterGraphics( void ) {
 		cgs.media.blueFlagShader[0] = trap_R_RegisterShaderNoMip( "icons/iconf_blu1" );
 		cgs.media.blueFlagShader[1] = trap_R_RegisterShaderNoMip( "icons/iconf_blu2" );
 		cgs.media.blueFlagShader[2] = trap_R_RegisterShaderNoMip( "icons/iconf_blu3" );
-#ifdef MISSIONPACK
-		cgs.media.flagPoleModel = trap_R_RegisterModel( "models/flag2/flagpole.md3" );
-		cgs.media.flagFlapModel = trap_R_RegisterModel( "models/flag2/flagflap3.md3" );
-
-		cgs.media.redFlagFlapSkin = trap_R_RegisterSkin( "models/flag2/red.skin" );
-		cgs.media.blueFlagFlapSkin = trap_R_RegisterSkin( "models/flag2/blue.skin" );
-		cgs.media.neutralFlagFlapSkin = trap_R_RegisterSkin( "models/flag2/white.skin" );
-
-		cgs.media.redFlagBaseModel = trap_R_RegisterModel( "models/mapobjects/flagbase/red_base.md3" );
-		cgs.media.blueFlagBaseModel = trap_R_RegisterModel( "models/mapobjects/flagbase/blue_base.md3" );
-		cgs.media.neutralFlagBaseModel = trap_R_RegisterModel( "models/mapobjects/flagbase/ntrl_base.md3" );
-#endif
 	}
 
-#ifdef MISSIONPACK
-	if ( cgs.gametype == GT_1FCTF || cg_buildScript.integer ) {
-		cgs.media.neutralFlagModel = trap_R_RegisterModel( "models/flags/n_flag.md3" );
-		cgs.media.flagShader[0] = trap_R_RegisterShaderNoMip( "icons/iconf_neutral1" );
-		cgs.media.flagShader[1] = trap_R_RegisterShaderNoMip( "icons/iconf_red2" );
-		cgs.media.flagShader[2] = trap_R_RegisterShaderNoMip( "icons/iconf_blu2" );
-		cgs.media.flagShader[3] = trap_R_RegisterShaderNoMip( "icons/iconf_neutral3" );
-	}
-
-	if ( cgs.gametype == GT_OBELISK || cg_buildScript.integer ) {
-		cgs.media.overloadBaseModel = trap_R_RegisterModel( "models/powerups/overload_base.md3" );
-		cgs.media.overloadTargetModel = trap_R_RegisterModel( "models/powerups/overload_target.md3" );
-		cgs.media.overloadLightsModel = trap_R_RegisterModel( "models/powerups/overload_lights.md3" );
-		cgs.media.overloadEnergyModel = trap_R_RegisterModel( "models/powerups/overload_energy.md3" );
-	}
-
-	if ( cgs.gametype == GT_HARVESTER || cg_buildScript.integer ) {
-		cgs.media.harvesterModel = trap_R_RegisterModel( "models/powerups/harvester/harvester.md3" );
-		cgs.media.harvesterRedSkin = trap_R_RegisterSkin( "models/powerups/harvester/red.skin" );
-		cgs.media.harvesterBlueSkin = trap_R_RegisterSkin( "models/powerups/harvester/blue.skin" );
-		cgs.media.harvesterNeutralModel = trap_R_RegisterModel( "models/powerups/obelisk/obelisk.md3" );
-	}
-
-	cgs.media.redKamikazeShader = trap_R_RegisterShader( "models/weaphits/kamikred" );
-	cgs.media.dustPuffShader = trap_R_RegisterShader("hasteSmokePuff" );
-#endif
+	cg.loadingProgress += 4;
 
 	if ( cgs.gametype >= GT_TEAM || cg_buildScript.integer ) {
 		cgs.media.friendShader = trap_R_RegisterShader( "sprites/foe" );
-		cgs.media.redQuadShader = trap_R_RegisterShader("powerups/blueflag" );
+		cgs.media.redQuadShader = trap_R_RegisterShader( "powerups/blueflag" );
 		cgs.media.teamStatusBar = trap_R_RegisterShader( "gfx/2d/colorbar.tga" );
-#ifdef MISSIONPACK
-		cgs.media.blueKamikazeShader = trap_R_RegisterShader( "models/weaphits/kamikblu" );
-#endif
 	}
 
 	cgs.media.armorModel = trap_R_RegisterModel( "models/powerups/armor/armor_yel.md3" );
-	cgs.media.armorIcon  = trap_R_RegisterShaderNoMip( "icons/iconr_yellow" );
+	cgs.media.armorIcon = trap_R_RegisterShaderNoMip( "icons/iconr_yellow" );
 
 	cgs.media.machinegunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/m_shell.md3" );
 	cgs.media.shotgunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/s_shell.md3" );
@@ -976,6 +1225,12 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.gibLeg = trap_R_RegisterModel( "models/gibs/leg.md3" );
 	cgs.media.gibSkull = trap_R_RegisterModel( "models/gibs/skull.md3" );
 	cgs.media.gibBrain = trap_R_RegisterModel( "models/gibs/brain.md3" );
+	cgs.media.gibGlass1 = trap_R_RegisterModel( "models/breakables/glass01.md3" );
+	cgs.media.gibGlass2 = trap_R_RegisterModel( "models/breakables/glass02.md3" );
+	cgs.media.gibGlass3 = trap_R_RegisterModel( "models/breakables/glass03.md3" );
+	cgs.media.gibBarrel1 = trap_R_RegisterModel( "models/world/barrelgib1.md3" );
+	cgs.media.gibBarrel2 = trap_R_RegisterModel( "models/world/barrelgib2.md3" );
+	cgs.media.gibBarrel3 = trap_R_RegisterModel( "models/world/barrelgib3.md3" );
 
 	cgs.media.smoke2 = trap_R_RegisterModel( "models/weapons2/shells/s_shell.md3" );
 
@@ -983,19 +1238,17 @@ static void CG_RegisterGraphics( void ) {
 
 	cgs.media.bloodExplosionShader = trap_R_RegisterShader( "bloodExplosion" );
 
-	cgs.media.bulletFlashModel = trap_R_RegisterModel("models/weaphits/bullet.md3");
-	cgs.media.ringFlashModel = trap_R_RegisterModel("models/weaphits/ring02.md3");
-	cgs.media.dishFlashModel = trap_R_RegisterModel("models/weaphits/boom01.md3");
-#ifdef MISSIONPACK
-	cgs.media.teleportEffectModel = trap_R_RegisterModel( "models/powerups/pop.md3" );
-#else
+	cgs.media.bulletFlashModel = trap_R_RegisterModel( "models/weaphits/bullet.md3" );
+	cgs.media.ringFlashModel = trap_R_RegisterModel( "models/weaphits/ring02.md3" );
+	cgs.media.dishFlashModel = trap_R_RegisterModel( "models/weaphits/boom01.md3" );
 	cgs.media.teleportEffectModel = trap_R_RegisterModel( "models/misc/telep.md3" );
 	cgs.media.teleportEffectShader = trap_R_RegisterShader( "teleportEffect" );
-#endif
-#ifdef MISSIONPACK
+
+	cg.loadingProgress += 3;
+
 	cgs.media.kamikazeEffectModel = trap_R_RegisterModel( "models/weaphits/kamboom2.md3" );
 	cgs.media.kamikazeShockWave = trap_R_RegisterModel( "models/weaphits/kamwave.md3" );
-	cgs.media.kamikazeHeadModel = trap_R_RegisterModel( "models/powerups/kamikazi.md3" );
+	cgs.media.kamikazeHeadModel = trap_R_RegisterModel( "models/powerups/holdable/vengeance.md3" );
 	cgs.media.kamikazeHeadTrail = trap_R_RegisterModel( "models/powerups/trailtest.md3" );
 	cgs.media.guardPowerupModel = trap_R_RegisterModel( "models/powerups/guard_player.md3" );
 	cgs.media.scoutPowerupModel = trap_R_RegisterModel( "models/powerups/scout_player.md3" );
@@ -1006,8 +1259,6 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.medkitUsageModel = trap_R_RegisterModel( "models/powerups/regen.md3" );
 	cgs.media.heartShader = trap_R_RegisterShaderNoMip( "ui/assets/statusbar/selectedhealth.tga" );
 
-#endif
-
 	cgs.media.invulnerabilityPowerupModel = trap_R_RegisterModel( "models/powerups/shield/shield.md3" );
 	cgs.media.medalImpressive = trap_R_RegisterShaderNoMip( "medal_impressive" );
 	cgs.media.medalExcellent = trap_R_RegisterShaderNoMip( "medal_excellent" );
@@ -1016,17 +1267,19 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.medalAssist = trap_R_RegisterShaderNoMip( "medal_assist" );
 	cgs.media.medalCapture = trap_R_RegisterShaderNoMip( "medal_capture" );
 
-
 	memset( cg_items, 0, sizeof( cg_items ) );
 	memset( cg_weapons, 0, sizeof( cg_weapons ) );
+	memset( cg_classModels, 0, sizeof( cg_classModels ) );
+	memset( cg_burstFire, 0, sizeof( cg_burstFire ) );
 
 	// only register the items that the server says we need
-	strcpy( items, CG_ConfigString( CS_ITEMS) );
+	strcpy( items, CG_ConfigString( CS_ITEMS ) );
 
 	for ( i = 1 ; i < bg_numItems ; i++ ) {
 		if ( items[ i ] == '1' || cg_buildScript.integer ) {
 			CG_LoadingItem( i );
 			CG_RegisterItemVisuals( i );
+			cg.loadingProgress += 2;
 		}
 	}
 
@@ -1075,35 +1328,77 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.teamLeaderShader = trap_R_RegisterShaderNoMip("ui/assets/statusbar/team_leader.tga");
 	cgs.media.retrieveShader = trap_R_RegisterShaderNoMip("ui/assets/statusbar/retrieve.tga");
 	cgs.media.escortShader = trap_R_RegisterShaderNoMip("ui/assets/statusbar/escort.tga");
-	cgs.media.cursor = trap_R_RegisterShaderNoMip( "menu/art/3_cursor2" );
-	cgs.media.sizeCursor = trap_R_RegisterShaderNoMip( "ui/assets/sizecursor.tga" );
-	cgs.media.selectCursor = trap_R_RegisterShaderNoMip( "ui/assets/selectcursor.tga" );
 	cgs.media.flagShaders[0] = trap_R_RegisterShaderNoMip("ui/assets/statusbar/flag_in_base.tga");
 	cgs.media.flagShaders[1] = trap_R_RegisterShaderNoMip("ui/assets/statusbar/flag_capture.tga");
 	cgs.media.flagShaders[2] = trap_R_RegisterShaderNoMip("ui/assets/statusbar/flag_missing.tga");
-
-	trap_R_RegisterModel( "models/players/james/lower.md3" );
-	trap_R_RegisterModel( "models/players/james/upper.md3" );
-	trap_R_RegisterModel( "models/players/heads/james/james.md3" );
-
-	trap_R_RegisterModel( "models/players/janet/lower.md3" );
-	trap_R_RegisterModel( "models/players/janet/upper.md3" );
-	trap_R_RegisterModel( "models/players/heads/janet/janet.md3" );
-
 #endif
-	CG_ClearParticles ();
-/*
-	for (i=1; i<MAX_PARTICLES_AREAS; i++)
-	{
-		{
-			int rval;
 
-			rval = CG_NewParticleArea ( CS_PARTICLES + i);
-			if (!rval)
-				break;
-		}
-	}
-*/
+	cgs.media.armorIconGreen = trap_R_RegisterShaderNoMip( "icons/iconr_green" );
+	cgs.media.armorIconRed = trap_R_RegisterShaderNoMip( "icons/iconr_red" );
+	cgs.media.armorIconYellow = trap_R_RegisterShaderNoMip( "icons/iconr_yellow" );
+	cgs.media.armorIconBlue = trap_R_RegisterShaderNoMip( "icons/iconr_blue" );
+	cgs.media.armorIconSilver = trap_R_RegisterShaderNoMip( "icons/iconr_silver" );
+
+	cgs.media.doomPlasmaExplosionShader[0] = trap_R_RegisterShader( "doomplasmaExplosion" );
+	cgs.media.doomPlasmaExplosionShader[1] = trap_R_RegisterShader( "doomplasmaExplosion_red" );
+	cgs.media.doomPlasmaExplosionShader[2] = trap_R_RegisterShader( "doomplasmaExplosion_green" );
+	cgs.media.doomPlasmaExplosionShader[3] = trap_R_RegisterShader( "doomplasmaExplosion_cyan" );
+	cgs.media.doomPlasmaExplosionShader[4] = trap_R_RegisterShader( "doomplasmaExplosion_yellow" );
+	cgs.media.doomPlasmaExplosionShader[5] = trap_R_RegisterShader( "doomplasmaExplosion_purple" );
+	cgs.media.doomPlasmaExplosionShader[6] = trap_R_RegisterShader( "doomplasmaExplosion_white" );
+
+	cgs.media.doomPlasmaModel[0] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma.md3" );
+	cgs.media.doomPlasmaModel[1] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma_red.md3" );
+	cgs.media.doomPlasmaModel[2] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma_green.md3" );
+	cgs.media.doomPlasmaModel[3] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma_cyan.md3" );
+	cgs.media.doomPlasmaModel[4] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma_yellow.md3" );
+	cgs.media.doomPlasmaModel[5] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma_purple.md3" );
+	cgs.media.doomPlasmaModel[6] = trap_R_RegisterModel( "models/weaphits/plasma/doomplasma_white.md3" );
+
+	cgs.media.berserkShader = trap_R_RegisterShader( "powerups/berserk" );
+	cgs.media.invisEarthShader = trap_R_RegisterShader( "powerups/invis_earth" );
+	cgs.media.quadEarthShader = trap_R_RegisterShader( "powerups/quad_earth" );
+	cgs.media.invulnEarthShader = trap_R_RegisterShader( "powerups/invuln_earth" );
+	cgs.media.invisDoomShader = trap_R_RegisterShader( "powerups/invis_doom" );
+	cgs.media.quadDoomShader = trap_R_RegisterShader( "powerups/quad_doom" );
+	cgs.media.invulnDoomShader = trap_R_RegisterShader( "powerups/invuln_doom" );
+	cgs.media.invulnDoomViewShader = trap_R_RegisterShader( "powerups/invuln_doom_view" );
+	cgs.media.invulnDoomOverbrightShader = trap_R_RegisterShader( "powerups/invuln_doom_overbright" );
+	cgs.media.invisSlipgateShader = trap_R_RegisterShader( "powerups/invis_slipgate" );
+	cgs.media.quadSlipgateShader = trap_R_RegisterShader( "powerups/quad_slipgate" );
+	cgs.media.invulnSlipgateShader = trap_R_RegisterShader( "powerups/invuln_slipgate" );
+	cgs.media.invisStroggShader = trap_R_RegisterShader( "powerups/invis_strogg" );
+	cgs.media.quadStroggShader = trap_R_RegisterShader( "powerups/quad_strogg" );
+	cgs.media.invulnStroggShader = trap_R_RegisterShader( "powerups/invuln_strogg" );
+	cgs.media.berserkWeaponShader = trap_R_RegisterShader( "powerups/berserkWeapon" );
+	cgs.media.berserkViewShader = trap_R_RegisterShader( "powerups/berserkView" );
+	cgs.media.quadWeaponEarthShader = trap_R_RegisterShader( "powerups/quadWeapon_earth" );
+	cgs.media.invulnWeaponEarthShader = trap_R_RegisterShader( "powerups/invulnWeapon_earth" );
+	cgs.media.quadWeaponDoomShader = trap_R_RegisterShader( "powerups/quadWeapon_doom" );
+	cgs.media.invulnWeaponDoomShader = trap_R_RegisterShader( "powerups/invulnWeapon_doom" );
+	cgs.media.quadWeaponSlipgateShader = trap_R_RegisterShader( "powerups/quadWeapon_slipgate" );
+	cgs.media.invulnWeaponSlipgateShader = trap_R_RegisterShader( "powerups/invulnWeapon_slipgate" );
+	cgs.media.quadWeaponStroggShader = trap_R_RegisterShader( "powerups/quadWeapon_strogg" );
+	cgs.media.invulnWeaponStroggShader = trap_R_RegisterShader( "powerups/invulnWeapon_strogg" );
+	cgs.media.invulnWeaponStroggLeftShader = trap_R_RegisterShader( "powerups/invulnWeapon_strogg_left" );
+	cgs.media.quadWeaponStroggLeftShader = trap_R_RegisterShader( "powerups/quadWeapon_strogg_left" );
+	cgs.media.invisStroggLeftShader = trap_R_RegisterShader( "powerups/invis_strogg_left" );
+	cgs.media.berserkWeaponLeftShader = trap_R_RegisterShader( "powerups/berserkWeapon_left" );
+	cgs.media.earthFlightShellShader = trap_R_RegisterShader( "earth_flight_shell" );
+	cgs.media.earthHasteShellShader = trap_R_RegisterShader( "earth_haste_shell" );
+	cgs.media.earthInvulnShellShader = trap_R_RegisterShader( "earth_invuln_shell" );
+	cgs.media.earthRegenShellShader = trap_R_RegisterShader( "earth_regen_shell" );
+	cgs.media.earthInvisShellShader = trap_R_RegisterShader( "earth_invis_shell" );
+	cgs.media.eyesModel = trap_R_RegisterModel( "models/powerups/eyes/eyes.md3" );
+
+	CG_PrecacheClassModel( CLASS_EARTH );
+	CG_PrecacheClassModel( CLASS_DOOM );
+	CG_PrecacheClassModel( CLASS_SLIPGATE );
+	CG_PrecacheClassModel( CLASS_STROGG );
+	CG_PrecacheClassModel( CLASS_ARENA );
+
+	CG_ClearParticles();
+	cg.loadingProgress += 5;
 }
 
 
@@ -1611,6 +1906,13 @@ static const char *CG_FeederItemText(float feederID, int index, int column, qhan
 	if (info && info->infoValid) {
 		switch (column) {
 			case 0:
+				if ( info->playerClass != 0 && ( !info->infoValid || info->team != TEAM_SPECTATOR ) ) {
+					*handle = cgs.media.classIcon[ info->playerClass - 1 ];
+				} else {
+					return "-----";
+				}
+			break;
+			case 1:
 				if ( info->powerups & ( 1 << PW_NEUTRALFLAG ) ) {
 					item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
 					*handle = cg_items[ ITEM_INDEX(item) ].icon;
@@ -1624,24 +1926,17 @@ static const char *CG_FeederItemText(float feederID, int index, int column, qhan
 					if ( info->botSkill > 0 && info->botSkill <= 5 ) {
 						*handle = cgs.media.botSkillShaders[ info->botSkill - 1 ];
 					} else if ( info->handicap < 100 ) {
-					return va("%i", info->handicap );
+						return va(" %i", info->handicap );
 					}
 				}
 			break;
-			case 1:
-				if (team == -1) {
-					return "";
-				} else {
-					*handle = CG_StatusHandle(info->teamTask);
-				}
-		  break;
 			case 2:
 				if ( cg.snap->ps.stats[ STAT_CLIENTS_READY ] & ( 1 << sp->client ) ) {
 					return "Ready";
 				}
 				if (team == -1) {
 					if (cgs.gametype == GT_TOURNAMENT) {
-						return va("%i/%i", info->wins, info->losses);
+						return va("%i/%i", sp->wins, sp->losses);
 					} else if (info->infoValid && info->team == TEAM_SPECTATOR ) {
 						return "Spectator";
 					} else {
@@ -1657,7 +1952,11 @@ static const char *CG_FeederItemText(float feederID, int index, int column, qhan
 				return info->name;
 			break;
 			case 4:
-				return va("%i", info->score);
+				if ( info->infoValid && info->team == TEAM_SPECTATOR ) {
+					return "-";
+				} else {
+					return va("%i", sp->score);
+				}
 			break;
 			case 5:
 				return va("%4i", sp->time);
@@ -1866,6 +2165,8 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
 	memset( cg_items, 0, sizeof(cg_items) );
 
+	cg.loadingProgress = 0;
+
 	cg.clientNum = clientNum;
 
 	cgs.processedSnapshotNum = serverMessageNum;
@@ -1898,8 +2199,17 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 
 	// check version
 	s = CG_ConfigString( CS_GAME_VERSION );
-	if ( strcmp( s, GAME_VERSION ) ) {
-		CG_Error( "Client/Server game mismatch: %s/%s", GAME_VERSION, s );
+	if ( !strcmp( s, "generations-1" ) ) {
+		CG_Error( "This server is running an older version of Generations." );
+	} else {
+		if ( strcmp( s, GAME_VERSION ) ) {
+			CG_Error( "Client/Server game mismatch: %s/%s", GAME_VERSION, s );
+		}
+	}
+
+	s = CG_ConfigString( CS_GEN_VERSION );
+	if ( strcmp( s, GEN_VERSION ) ) {
+		CG_Error( "Client/Server game mismatch.\nYou are running Generations version %s.\nThis server is running Generations version %s.\n", GEN_VERSION, s );
 	}
 
 	s = CG_ConfigString( CS_LEVEL_START_TIME );
@@ -1911,6 +2221,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	CG_LoadingString( "collision map" );
 
 	trap_CM_LoadMap( cgs.mapname );
+	cg.loadingProgress += 3;
 
 #ifdef MISSIONPACK
 	String_Init();
@@ -1929,11 +2240,13 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	CG_LoadingString( "clients" );
 
 	CG_RegisterClients();		// if low on memory, some clients will be deferred
+	cg.loadingProgress = 95;
 
 #ifdef MISSIONPACK
 	CG_AssetCache();
 	CG_LoadHudMenu();      // load new hud stuff
 #endif
+	cg.loadingProgress = 100;
 
 	cg.loading = qfalse;	// future players will be deferred
 
@@ -1951,10 +2264,6 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 
 	CG_LoadingString( "" );
 
-#ifdef MISSIONPACK
-	CG_InitTeamChat();
-#endif
-
 	CG_ShaderStateChanged();
 
 	trap_S_ClearLoopingSounds( qtrue );
@@ -1968,8 +2277,8 @@ Called before every level change or subsystem restart
 =================
 */
 void CG_Shutdown( void ) {
-	// some mods may need to do cleanup work here,
-	// like closing files or archiving session data
+	trap_SendConsoleCommand( va( "stoprecord\n" ) );
+	trap_SendConsoleCommand( va( "seta %s %s\n", "g_synchronousclients", "0" ) );
 }
 
 

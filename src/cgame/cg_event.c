@@ -24,10 +24,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "cg_local.h"
 
-// for the voice chats
-#ifdef MISSIONPACK // bk001205
-#include "../../ui/menudef.h"
-#endif
 //==========================================================================
 
 /*
@@ -90,7 +86,9 @@ static void CG_Obituary( entityState_t *ent ) {
 	char		attackerName[32];
 	gender_t	gender;
 	clientInfo_t	*ci;
+	int			r;
 
+	gender = GENDER_NEUTER;
 	target = ent->otherEntityNum;
 	attacker = ent->otherEntityNum2;
 	mod = ent->eventParm;
@@ -99,6 +97,7 @@ static void CG_Obituary( entityState_t *ent ) {
 		CG_Error( "CG_Obituary: target out of range" );
 	}
 	ci = &cgs.clientinfo[target];
+	gender = ci->gender;
 
 	if ( attacker < 0 || attacker >= MAX_CLIENTS ) {
 		attacker = ENTITYNUM_WORLD;
@@ -123,19 +122,124 @@ static void CG_Obituary( entityState_t *ent ) {
 		message = "suicides";
 		break;
 	case MOD_FALLING:
-		message = "cratered";
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			message = "hit the ground too hard";
+			break;
+		case CLASS_DOOM:
+			message = "needs new boots";
+			break;
+		case CLASS_SLIPGATE:
+			if ( gender == GENDER_FEMALE )
+				message = "fell to her death";
+			else if ( gender == GENDER_NEUTER )
+				message = "fell to its death";
+			else
+				message = "fell to his death";
+			break;
+		case CLASS_STROGG:
+		case CLASS_ARENA:
+		default:
+			message = "cratered";
+			break;
+		}
 		break;
 	case MOD_CRUSH:
 		message = "was squished";
 		break;
 	case MOD_WATER:
-		message = "sank like a rock";
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			r = rand() & 10;
+			if ( r < 5 ) {
+				if ( gender == GENDER_FEMALE )
+					message = "held her breath too long";
+				else if ( gender == GENDER_NEUTER )
+					message = "held its breath too long";
+				else
+					message = "held his breath too long";
+			} else {
+				message = "drowned";
+			}
+			break;
+		case CLASS_DOOM:
+			r = rand() & 10;
+			if ( r < 5 )
+				message = "tried to walk on water";
+			else
+				message = "went for a swim";
+			break;
+		case CLASS_SLIPGATE:
+			r = rand() & 10;
+			if ( r < 5 )
+				message = "sleeps with the fishes";
+			else
+				message = "sucks it down";
+			break;
+		case CLASS_STROGG:
+		case CLASS_ARENA:
+		default:
+			message = "sank like a rock";
+			break;
+		}
 		break;
 	case MOD_SLIME:
-		message = "melted";
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			r = rand() & 10;
+			if ( r < 5 )
+				message = "dissolved";
+			else
+				message = "became one with the slime";
+			break;
+		case CLASS_DOOM:
+			r = rand() & 10;
+			if ( r < 5 )
+				message = "mutated";
+			else
+				message = "tried to hide in the nukeage";
+			break;
+		case CLASS_SLIPGATE:
+			r = rand() & 10;
+			if ( r < 2 )
+				message = "gulped a load of slime";
+			else
+				message = "can't exist on slime alone";
+			break;
+		case CLASS_STROGG:
+		case CLASS_ARENA:
+		default:
+			message = "melted";
+			break;
+		}
 		break;
 	case MOD_LAVA:
-		message = "does a back flip into the lava";
+		switch ( ci->playerClass ) {
+		case CLASS_EARTH:
+			message = "fried to a crisp";
+			break;
+		case CLASS_DOOM:
+			r = rand() & 10;
+			if ( r < 5 )
+				message = "likes it hot";
+			else
+				message = "went lava diving";
+			break;
+		case CLASS_SLIPGATE:
+			r = rand() & 12;
+			if ( r > 8 )
+				message = "burst into flames";
+			else if ( r < 4 )
+				message = "turned into hot slag";
+			else
+				message = "visits the Volcano God";
+			break;
+		case CLASS_STROGG:
+		case CLASS_ARENA:
+		default:
+			message = "does a back flip into the lava";
+			break;
+		}
 		break;
 	case MOD_TARGET_LASER:
 		message = "saw the light";
@@ -143,19 +247,16 @@ static void CG_Obituary( entityState_t *ent ) {
 	case MOD_TRIGGER_HURT:
 		message = "was in the wrong place";
 		break;
+	case MOD_LAVABALL:
+		message = "ate a lavaball";
+		break;
 	default:
 		message = NULL;
 		break;
 	}
 
 	if (attacker == target) {
-		gender = ci->gender;
 		switch (mod) {
-#ifdef MISSIONPACK
-		case MOD_KAMIKAZE:
-			message = "goes out with a bang";
-			break;
-#endif
 		case MOD_GRENADE_SPLASH:
 			if ( gender == GENDER_FEMALE )
 				message = "tripped on her own grenade";
@@ -183,17 +284,150 @@ static void CG_Obituary( entityState_t *ent ) {
 		case MOD_BFG_SPLASH:
 			message = "should have used a smaller gun";
 			break;
-#ifdef MISSIONPACK
-		case MOD_PROXIMITY_MINE:
-			if( gender == GENDER_FEMALE ) {
-				message = "found her prox mine";
-			} else if ( gender == GENDER_NEUTER ) {
-				message = "found it's prox mine";
-			} else {
-				message = "found his prox mine";
-			}
+		case MOD_EARTH_MORTAR_GIB:
+			if ( gender == GENDER_FEMALE )
+				message = "blew herself to kibble";
+			else if ( gender == GENDER_NEUTER )
+				message = "blew itself itself to kibble";
+			else
+				message = "blew himself to kibble";
 			break;
-#endif
+		case MOD_EARTH_MORTAR_SPLASH:
+			if ( gender == GENDER_FEMALE )
+				message = "bombed herself";
+			else if ( gender == GENDER_NEUTER )
+				message = "bombed itself";
+			else
+				message = "bombed himself";
+			break;
+		case MOD_EARTH_HG_SPLASH:
+			if ( gender == GENDER_FEMALE )
+				message = "found her own grenade";
+			else if ( gender == GENDER_NEUTER )
+				message = "found its own grenade";
+			else
+				message = "found his own grenade";
+			break;
+		case MOD_EARTH_RIFLE_RICOCHET:
+			if ( gender == GENDER_FEMALE )
+				message = "should watch where she points her big gun";
+			else if ( gender == GENDER_NEUTER )
+				message = "should watch where it points it's big gun";
+			else
+				message = "should watch where he points his big gun";
+			break;
+		case MOD_EARTH_NAPALM:
+			if ( gender == GENDER_FEMALE )
+				message = "thought she could rise from her own ashes";
+			else if ( gender == GENDER_NEUTER )
+				message = "thought it could rise from its own ashes";
+			else
+				message = "thought he could rise from his own ashes";
+			break;
+		case MOD_EARTH_BURN:
+			if ( gender == GENDER_FEMALE )
+				message = "set herself on fire";
+			else if ( gender == GENDER_NEUTER )
+				message = "set itself on fire";
+			else
+				message = "set himself on fire";
+			break;
+		case MOD_EARTH_HG_HOLD:
+			if ( gender == GENDER_FEMALE )
+				message = "thought her grenade had a 5 second fuse";
+			else if ( gender == GENDER_NEUTER )
+				message = "thought its grenade had a 5 second fuse";
+			else
+				message = "thought his grenade had a 5 second fuse";
+			break;
+		case MOD_EARTH_HG_SHRAPNEL:
+			if ( gender == GENDER_FEMALE )
+				message = "was shredded by her own shrapnel";
+			else if ( gender == GENDER_NEUTER )
+				message = "was shredded by its own shrapnel";
+			else
+				message = "was shredded by his own shrapnel";
+			break;
+		case MOD_EARTH_FLAMETHROWER:
+			message = "shouldn't play with fire";
+			break;
+		case MOD_DOOM_ROCKET_GIB:
+			message = "should have stood back";
+			break;
+		case MOD_DOOM_ROCKET_SPLASH:
+			message = "hasn't played DOOM in a while";
+			break;
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE_LAVA:
+			message = "discharges into the lava";
+			break;
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE_SLIME:
+			message = "discharges into the slime";
+			break;
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE:
+			message = "discharges into the water";
+			break;
+		case MOD_SLIPGATE_GRENADE_GIB:
+			if ( gender == GENDER_FEMALE )
+				message = "gibbed herself";
+			else if ( gender == GENDER_NEUTER )
+				message = "gibbed itself";
+			else
+				message = "gibbed himself";
+			break;
+		case MOD_SLIPGATE_GRENADE_SPLASH:
+			message = "tried to put the pin back in";
+			break;
+		case MOD_SLIPGATE_ROCKET_GIB:
+			if ( gender == GENDER_FEMALE )
+				message = "gibbed herself";
+			else if ( gender == GENDER_NEUTER )
+				message = "gibbed itself";
+			else
+				message = "gibbed himself";
+			break;
+		case MOD_SLIPGATE_ROCKET_SPLASH:
+			message = "becomes bored with life";
+			break;
+		case MOD_STROGG_GRENADE_SPLASH:
+			if ( gender == GENDER_FEMALE )
+				message = "tripped on her own grenade";
+			else if ( gender == GENDER_NEUTER )
+				message = "tripped on its own grenade";
+			else
+				message = "tripped on his own grenade";
+			break;
+		case MOD_STROGG_ROCKET_SPLASH:
+			if ( gender == GENDER_FEMALE )
+				message = "blew herself up";
+			else if ( gender == GENDER_NEUTER )
+				message = "blew itself up";
+			else
+				message = "blew himself up";
+			break;
+		case MOD_BFG10K_SPLASH:
+			message = "should have used a smaller gun";
+			break;
+		case MOD_STROGG_HG_SPLASH:
+			if ( gender == GENDER_FEMALE )
+				message = "tripped on her own grenade";
+			else if ( gender == GENDER_NEUTER )
+				message = "tripped on its own grenade";
+			else
+				message = "tripped on his own grenade";
+			break;
+		case MOD_STROGG_HG_HOLD:
+			message = "tried to put the pin back in";
+			break;
+		case MOD_VENGEANCE:
+		case MOD_VENGEANCE_SPLASH:
+		case MOD_VENGEANCE_SUICIDE:
+			if ( gender == GENDER_FEMALE )
+				message = "lost her own soul to Vengeance";
+			else if ( gender == GENDER_NEUTER )
+				message = "lost its own soul to Vengeance";
+			else
+				message = "lost his own soul to Vengeance";
+			break;
 		default:
 			if ( gender == GENDER_FEMALE )
 				message = "killed herself";
@@ -221,13 +455,7 @@ static void CG_Obituary( entityState_t *ent ) {
 		} else {
 			s = va("You fragged %s", targetName );
 		}
-#ifdef MISSIONPACK
-		if (!(cg_singlePlayerActive.integer && cg_cameraOrbit.integer)) {
-			CG_CenterPrint( s, SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
-		} 
-#else
 		CG_CenterPrint( s, SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
-#endif
 
 		// print the text message as well
 	}
@@ -294,26 +522,260 @@ static void CG_Obituary( entityState_t *ent ) {
 			message = "was blasted by";
 			message2 = "'s BFG";
 			break;
-#ifdef MISSIONPACK
-		case MOD_NAIL:
+		case MOD_BFG_PARTICLE:
+			message = "saw the pretty sparkles from";
+			message2 = "'s BFG";
+			break;
+		case MOD_Q3BFG_FLASH:
+			message = "couldn't hide from";
+			message2 = "'s BFG";
+			break;
+		case MOD_BARREL:
+			message = "went boom.";
+			break;
+		case MOD_EARTH_KNIFE:
+			message = "was stabbed to death by";
+			break;
+		case MOD_EARTH_LUGER:
+			message = "was shot up by";
+			message2 = "'s Luger";
+			break;
+		case MOD_EARTH_MACHINEGUN:
+			message = "was perforated by";
+			message2 = "'s MP-40";
+			break;
+		case MOD_EARTH_GATLING_GUN:
+			message = "was cut to ribbons by";
+			message2 = "'s gatling gun";
+			break;
+		case MOD_EARTH_DUALGATS:
+			message = "ate flaming death from";
+			message2 = "'s dual gatling guns";
+			break;
+		case MOD_EARTH_MORTAR:
+			message = "got hammered by";
+			message2 = "'s mortar";
+			break;
+		case MOD_EARTH_MORTAR_GIB:
+			message = "was blown to kibble by";
+			message2 = "'s mortar";
+			break;
+		case MOD_EARTH_MORTAR_SPLASH:
+			message = "was pounded flat by";
+			message2 = "'s mortar";
+			break;
+		case MOD_EARTH_RIFLE:
+			message = "was shot dead by";
+			break;
+		case MOD_EARTH_RIFLE_RICOCHET:
+			message = "caught a stray bullet from";
+			break;
+		case MOD_EARTH_FLAMETHROWER:
+			message = "was torched by";
+			break;
+		case MOD_EARTH_NAPALM:
+			message = "was incinerated by";
+			break;
+		case MOD_EARTH_BURN:
+			message = "was set ablaze by";
+			break;
+		case MOD_EARTH_HG:
+			message = "was popped by";
+			message2 = "'s pineapple";
+			break;
+		case MOD_EARTH_HG_SPLASH:
+			message = "stood too close to";
+			message2 = "'s hand grenade";
+			break;
+		case MOD_EARTH_HG_SHRAPNEL:
+			message = "took too much shrapnel from";
+			message2 = "'s pineapple";
+			break;
+		case MOD_EARTH_HG_HOLD:
+			message = "shares";
+			message2 = "'s agony";
+			break;
+		case MOD_FIST:
+			message = "chewed on";
+			message2 = "'s Fist";
+			break;
+		case MOD_CHAINSAW:
+			message = "was ripped to shreds by";
+			message2 = "'s Chainsaw";
+			break;
+		case MOD_DOOM_PISTOL:
+			message = "was shot full of holes by";
+			message2 = "'s Pistol";
+			break;
+		case MOD_DOOM_BOOMSTICK:
+			message = "was blown away by";
+			message2 = "'s 12 Gauge";
+			break;
+		case MOD_DOOM_SHOTGUN:
+			message = "was splattered by";
+			message2 = "'s Combat Shotgun";
+			break;
+		case MOD_DOOM_CHAINGUN:
+			message = "was mowed down by by";
+			message2 = "'s Heavy Chaingun";
+			break;
+		case MOD_DOOM_ROCKET_GIB:
+			message = "was blown apart by";
+			message2 = "'s rocket";
+			break;
+		case MOD_DOOM_ROCKET:
+		case MOD_DOOM_ROCKET_SPLASH:
+			message = "was doomed by";
+			message2 = "'s rocket";
+			break;
+		case MOD_DOOM_PLASMA:
+			message = "was fried by";
+			message2 = "'s Plasma Rifle";
+			break;
+		case MOD_BFG9000:
+			message = "was disintegrated by";
+			message2 = "'s BFG9000";
+			break;
+		case MOD_BFG9000_FLASH:
+			message = "couldn't hide from";
+			message2 = "'s BFG9000";
+			break;
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE_LAVA:
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE_SLIME:
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE:
+			message = "accepts";
+			message2 = "'s discharge";
+			break;
+		case MOD_SLIPGATE_AXE:
+			message = "was axe-murdered by";
+			break;
+		case MOD_SLIPGATE_SSG:
+			message = "chewed on";
+			message2 = "'s boomstick";
+			break;
+		case MOD_SLIPGATE_SHOTGUN:
+			message = "ate 2 loads of";
+			message2 = "'s buckshot";
+			break;
+		case MOD_SLIPGATE_NAILGUN:
 			message = "was nailed by";
 			break;
-		case MOD_CHAINGUN:
-			message = "got lead poisoning from";
-			message2 = "'s Chaingun";
+		case MOD_SLIPGATE_SNG:
+			message = "was punctured by";
 			break;
-		case MOD_PROXIMITY_MINE:
-			message = "was too close to";
-			message2 = "'s Prox Mine";
+		case MOD_SLIPGATE_GRENADE:
+			message = "eats";
+			message2 = "'s pineapple";
 			break;
-		case MOD_KAMIKAZE:
-			message = "falls to";
-			message2 = "'s Kamikaze blast";
+		case MOD_SLIPGATE_GRENADE_GIB:
+			message = "was gibbed by";
+			message2 = "'s grenade";
 			break;
-		case MOD_JUICED:
-			message = "was juiced by";
+		case MOD_SLIPGATE_GRENADE_SPLASH:
+			message = "was blown up by";
+			message2 = "'s pineapple";
 			break;
-#endif
+		case MOD_SLIPGATE_ROCKET:
+			message = "rides";
+			message2 = "'s rocket";
+			break;
+		case MOD_SLIPGATE_ROCKET_GIB:
+			message = "was gibbed by";
+			message2 = "'s rocket";
+			break;
+		case MOD_SLIPGATE_ROCKET_SPLASH:
+			message = "was blown up by";
+			message2 = "'s rocket";
+			break;
+		case MOD_SLIPGATE_SHAFT:
+			message = "accepts";
+			message2 = "'s shaft";
+			break;
+		case MOD_STROGG_BLASTER:
+			message = "was blasted by";
+			break;
+		case MOD_STROGG_SSG:
+			message = "was gunned down by";
+			break;
+		case MOD_STROGG_SHOTGUN:
+			message = "was blown away by";
+			message2 = "'s super shotgun";
+			break;
+		case MOD_STROGG_MACHINEGUN:
+			message = "was machinegunned by";
+			break;
+		case MOD_STROGG_CHAINGUN:
+			message = "was shredded by";
+			message2 = "'s chaingun";
+			break;
+		case MOD_STROGG_GRENADE:
+			message = "was popped by";
+			message2 = "'s grenade";
+			break;
+		case MOD_STROGG_GRENADE_SPLASH:
+			message = "was shredded by";
+			message2 = "'s shrapnel";
+			break;
+		case MOD_STROGG_ROCKET:
+			message = "ate";
+			message2 = "'s rocket";
+			break;
+		case MOD_STROGG_ROCKET_SPLASH:
+			message = "almost dodged";
+			message2 = "'s rocket";
+			break;
+		case MOD_STROGG_RAILGUN:
+			message = "was railed by";
+			break;
+		case MOD_STROGG_HYPERBLASTER:
+			message = "was melted by";
+			message2 = "'s hyperblaster";
+			break;
+		case MOD_BFG10K:
+			message = "bows to the almighty power of";
+			message2 = "'s BFG10K";
+			break;
+		case MOD_BFG10K_SPLASH:
+			message = "was disintegrated by";
+			message2 = "'s BFG10K blast";
+			break;
+		case MOD_BFG10K_FLASH:
+			message = "couldn't hide from";
+			message2 = "'s BFG10K";
+			break;
+		case MOD_BFG10K_LASER:
+			message = "saw the pretty lights from";
+			message2 = "'s BFG10K";
+			break;
+		case MOD_STROGG_HG:
+			message = "caught";
+			message2 = "'s grenade";
+			break;
+		case MOD_STROGG_HG_SPLASH:
+			message = "didn't see";
+			message2 = "'s grenade";
+			break;
+		case MOD_STROGG_HG_HOLD:
+			message = "feels";
+			message2 = "'s pain";
+			break;
+		case MOD_VENGEANCE:
+			if ( gender == GENDER_FEMALE )
+				message = "'s soul was torn from her body by";
+			else if ( gender == GENDER_NEUTER )
+				message = "'s soul was torn from its body by";
+			else
+				message = "'s soul was torn from his body by";
+			message2 = "'s Lost Soul of Vengeance";
+			break;
+		case MOD_VENGEANCE_SPLASH:
+			message = " caught the fury of";
+			message2 = "'s Lost Soul of Vengeance";
+			break;
+		case MOD_KEEN_BFG:
+			message = " is blasted by";
+			message2 = "'s Commander Keen Pistol";
+			break;
 		case MOD_TELEFRAG:
 			message = "tried to invade";
 			message2 = "'s personal space";
@@ -326,6 +788,266 @@ static void CG_Obituary( entityState_t *ent ) {
 		if (message) {
 			CG_Printf( "%s %s %s%s\n", 
 				targetName, message, attackerName, message2);
+			return;
+		}
+	}
+
+	if ( attacker == ENTITYNUM_WORLD ) {
+		switch (mod) {
+		case MOD_GRAPPLE:
+			message = "was caught";
+			break;
+		case MOD_GAUNTLET:
+			message = "was pummeled";
+			break;
+		case MOD_MACHINEGUN:
+			message = "was machinegunned";
+			break;
+		case MOD_SHOTGUN:
+			message = "was gunned down";
+			break;
+		case MOD_GRENADE:
+			message = "ate a grenade";
+			break;
+		case MOD_GRENADE_SPLASH:
+			message = "was shredded by grenade shrapnel";
+			break;
+		case MOD_ROCKET:
+			message = "ate a rocket";
+			break;
+		case MOD_ROCKET_SPLASH:
+			message = "was blown up";
+			break;
+		case MOD_PLASMA:
+			message = "was melted by a plasmagun";
+			break;
+		case MOD_PLASMA_SPLASH:
+			message = "was melted by a plasmagun";
+			break;
+		case MOD_RAILGUN:
+			message = "was railed";
+			break;
+		case MOD_LIGHTNING:
+			message = "was electrocuted";
+			break;
+		case MOD_BFG:
+		case MOD_BFG_SPLASH:
+			message = "was blasted by a BFG";
+			break;
+		case MOD_BFG_PARTICLE:
+			message = "saw the pretty sparkles from a BFG";
+			break;
+		case MOD_Q3BFG_FLASH:
+			message = "couldn't hide from a BFG";
+			break;
+		case MOD_BARREL:
+			message = "got too close to the barrels'o'fun";
+			break;
+		case MOD_EARTH_KNIFE:
+			message = "was stabbed to death";
+			break;
+		case MOD_EARTH_LUGER:
+			message = "was shot up";
+			break;
+		case MOD_EARTH_MACHINEGUN:
+			message = "was perforated by an MP-40";
+			break;
+		case MOD_EARTH_GATLING_GUN:
+			message = "was cut to ribbons by a gatling gun";
+			break;
+		case MOD_EARTH_DUALGATS:
+			message = "ate flaming death from dual gatling guns";
+			break;
+		case MOD_EARTH_MORTAR:
+			message = "got hammered by a mortar round";
+			break;
+		case MOD_EARTH_MORTAR_GIB:
+			message = "was kibbled by a mortar round";
+			break;
+		case MOD_EARTH_MORTAR_SPLASH:
+			message = "should have taken cover from a mortar bombardment";
+			break;
+		case MOD_EARTH_RIFLE:
+			message = "was shot dead";
+			break;
+		case MOD_EARTH_RIFLE_RICOCHET:
+			message = "caught a stray bullet";
+			break;
+		case MOD_EARTH_FLAMETHROWER:
+			message = "was torched";
+			break;
+		case MOD_EARTH_NAPALM:
+			message = "was incinerated";
+			break;
+		case MOD_EARTH_BURN:
+			message = "was set ablaze";
+			break;
+		case MOD_EARTH_HG:
+			message = "was popped by a pineapple";
+			break;
+		case MOD_EARTH_HG_SPLASH:
+			message = "stood too close to a handgrenade";
+			break;
+		case MOD_EARTH_HG_SHRAPNEL:
+			message = "took too much shrapnel";
+			break;
+		case MOD_EARTH_HG_HOLD:
+			message = "was blown up";
+			break;
+		case MOD_FIST:
+			message = "was fisted to death";
+			break;
+		case MOD_CHAINSAW:
+			message = "was ripped to shreds by a Chainsaw";
+			break;
+		case MOD_DOOM_PISTOL:
+			message = "was shot full of holes";
+			break;
+		case MOD_DOOM_BOOMSTICK:
+			message = "was blown away by a 12 Gauge";
+			break;
+		case MOD_DOOM_SHOTGUN:
+			message = "was splattered by a Combat Shotgun";
+			break;
+		case MOD_DOOM_CHAINGUN:
+			message = "was mowed down by a Heavy Chaingun";
+			break;
+		case MOD_DOOM_ROCKET_GIB:
+			message = "was blown apart by a rocket";
+			break;
+		case MOD_DOOM_ROCKET:
+		case MOD_DOOM_ROCKET_SPLASH:
+			message = "was doomed by a rocket";
+			break;
+		case MOD_DOOM_PLASMA:
+			message = "was fried by a Plasma Rifle";
+			break;
+		case MOD_BFG9000:
+			message = "was disintegrated by a BFG9000";
+			break;
+		case MOD_BFG9000_FLASH:
+			message = "couldn't hide from a BFG9000";
+			break;
+		case MOD_SLIPGATE_LIGHTNING_DISCHARGE:
+			message = "accepts a discharge";
+			break;
+		case MOD_SLIPGATE_AXE:
+			message = "was axe-murdered";
+			break;
+		case MOD_SLIPGATE_SSG:
+			message = "chewed on a boomstick";
+			break;
+		case MOD_SLIPGATE_SHOTGUN:
+			message = "ate 2 loads of buckshot";
+			break;
+		case MOD_SLIPGATE_NAILGUN:
+			message = "was nailed";
+			break;
+		case MOD_SLIPGATE_SNG:
+			message = "was spiked";
+			break;
+		case MOD_SLIPGATE_GRENADE:
+			message = "eats a pineapple";
+			break;
+		case MOD_SLIPGATE_GRENADE_GIB:
+			message = "was gibbed by a grenade";
+			break;
+		case MOD_SLIPGATE_GRENADE_SPLASH:
+			message = "was blown up by a pineapple";
+			break;
+		case MOD_SLIPGATE_ROCKET:
+			message = "rides a rocket";
+			break;
+		case MOD_SLIPGATE_ROCKET_GIB:
+			message = "was gibbed a rocket";
+			break;
+		case MOD_SLIPGATE_ROCKET_SPLASH:
+			message = "was blown up by a rocket";
+			break;
+		case MOD_SLIPGATE_SHAFT:
+			message = "was shafted";
+			break;
+		case MOD_STROGG_BLASTER:
+			message = "was blasted";
+			break;
+		case MOD_STROGG_SSG:
+			message = "was gunned down";
+			break;
+		case MOD_STROGG_SHOTGUN:
+			message = "was blown away by a super shotgun";
+			break;
+		case MOD_STROGG_MACHINEGUN:
+			message = "was machinegunned";
+			break;
+		case MOD_STROGG_CHAINGUN:
+			message = "was shredded by a chaingun";
+			break;
+		case MOD_STROGG_GRENADE:
+			message = "was popped by a grenade";
+			break;
+		case MOD_STROGG_GRENADE_SPLASH:
+			message = "was shredded by grenade shrapnel";
+			break;
+		case MOD_STROGG_ROCKET:
+			message = "ate a rocket";
+			break;
+		case MOD_STROGG_ROCKET_SPLASH:
+			message = "almost dodged a rocket";
+			break;
+		case MOD_STROGG_RAILGUN:
+			message = "was railed";
+			break;
+		case MOD_STROGG_HYPERBLASTER:
+			message = "was melted by a hyperblaster";
+			break;
+		case MOD_BFG10K:
+			message = "bows to the almighty power of a BFG10K";
+			break;
+		case MOD_BFG10K_SPLASH:
+			message = "was disintegrated by a BFG10K blast";
+			break;
+		case MOD_BFG10K_FLASH:
+			message = "couldn't hide from a BFG10K";
+			break;
+		case MOD_BFG10K_LASER:
+			message = "saw some pretty lights from a BFG10K";
+			break;
+		case MOD_STROGG_HG:
+			message = "caught a grenade";
+			break;
+		case MOD_STROGG_HG_SPLASH:
+			message = "didn't see a grenade";
+			break;
+		case MOD_STROGG_HG_HOLD:
+			message = "was blown up";
+			break;
+		case MOD_VENGEANCE:
+			if ( gender == GENDER_FEMALE )
+				message = "'s soul was torn from her body by a Lost Soul of Vengeance";
+			else if ( gender == GENDER_NEUTER )
+				message = "'s soul was torn from its body by a Lost Soul of Vengeance";
+			else
+				message = "'s soul was torn from his body by a Lost Soul of Vengeance";
+			break;
+		case MOD_VENGEANCE_SPLASH:
+			message = " caught the fury of a Lost Soul of Vengeance";
+			break;
+		case MOD_KEEN_BFG:
+			message = " was blasted by a Keen Pistol";
+			break;
+		case MOD_TELEFRAG:
+			message = "was telefragged";
+			break;
+		case MOD_LAVABALL:
+			message = "ate a lavaball";
+			break;
+		default:
+			message = "was killed";
+			break;
+		}
+
+		if (message) {
+			CG_Printf( "%s %s\n", targetName, message);
 			return;
 		}
 	}
@@ -344,7 +1066,6 @@ CG_UseItem
 static void CG_UseItem( centity_t *cent ) {
 	clientInfo_t *ci;
 	int			itemNum, clientNum;
-	gitem_t		*item;
 	entityState_t *es;
 
 	es = &cent->currentState;
@@ -358,9 +1079,6 @@ static void CG_UseItem( centity_t *cent ) {
 	if ( es->number == cg.snap->ps.clientNum ) {
 		if ( !itemNum ) {
 			CG_CenterPrint( "No item to use", SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
-		} else {
-			item = BG_FindItemForHoldable( itemNum );
-			CG_CenterPrint( va("Use %s", item->pickup_name), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
 		}
 	}
 
@@ -371,6 +1089,9 @@ static void CG_UseItem( centity_t *cent ) {
 		break;
 
 	case HI_TELEPORTER:
+		if ( es->number == cg.snap->ps.clientNum ) {
+			CG_CenterPrint( va("Use Personal Teleporter"), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+		}
 		break;
 
 	case HI_MEDKIT:
@@ -380,18 +1101,28 @@ static void CG_UseItem( centity_t *cent ) {
 			ci->medkitUsageTime = cg.time;
 		}
 		trap_S_StartSound (NULL, es->number, CHAN_BODY, cgs.media.medkitSound );
+		if ( cgs.clientinfo[es->number].playerClass == CLASS_DOOM || cgs.clientinfo[es->number].playerClass == CLASS_EARTH || cgs.clientinfo[es->number].playerClass == CLASS_SLIPGATE ) {
+			cent->genField756 = cg.time + 30000;
+			if ( clientNum == cg.predictedPlayerState.clientNum ) {
+				cg_entities[cg.predictedPlayerState.clientNum].genField756 = cg.time + 30000;
+			}
+		}
+		if ( es->number == cg.snap->ps.clientNum ) {
+			if ( cgs.clientinfo[es->number].playerClass == CLASS_DOOM || cgs.clientinfo[es->number].playerClass == CLASS_EARTH || cgs.clientinfo[es->number].playerClass == CLASS_SLIPGATE ) {
+				CG_CenterPrint( va("Use Berserker"), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+			} else if ( cgs.clientinfo[es->number].playerClass == CLASS_STROGG ) {
+				CG_CenterPrint( va("Use Adrenaline"), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+			} else {
+				CG_CenterPrint( va("Use Medkit"), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+			}
+		}
 		break;
 
-#ifdef MISSIONPACK
 	case HI_KAMIKAZE:
+		if ( es->number == cg.snap->ps.clientNum ) {
+			CG_CenterPrint( va("Vengeance has been summoned"), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+		}
 		break;
-
-	case HI_PORTAL:
-		break;
-	case HI_INVULNERABILITY:
-		trap_S_StartSound (NULL, es->number, CHAN_BODY, cgs.media.useInvulnerabilitySound );
-		break;
-#endif
 	}
 
 }
@@ -404,15 +1135,169 @@ A new item was picked up this frame
 ================
 */
 static void CG_ItemPickup( int itemNum ) {
+	int				clientNum = cg.snap->ps.clientNum;
+	clientInfo_t	*ci = &cgs.clientinfo[clientNum];
+
 	cg.itemPickup = itemNum;
 	cg.itemPickupTime = cg.time;
 	cg.itemPickupBlendTime = cg.time;
+
+	if ( cg.snap->ps.weaponstate == WEAPON_COOLDOWN ) {
+		return;
+	}
+	if ( cg.snap->ps.weaponstate == WEAPON_PRIME ) {
+		return;
+	}
+	if ( cg.snap->ps.weaponstate == WEAPON_CHARGING ) {
+		return;
+	}
+	if ( cg.snap->ps.weaponstate == WEAPON_FIRING && cg.snap->ps.ammo[cg.snap->ps.weapon] ) {
+		return;
+	}
+
 	// see if it should be the grabbed weapon
 	if ( bg_itemlist[itemNum].giType == IT_WEAPON ) {
 		// select it immediately
-		if ( cg_autoswitch.integer && bg_itemlist[itemNum].giTag != WP_MACHINEGUN ) {
+		if ( cg_autoswitch.integer && bg_itemlist[itemNum].giTag != WP_GRAPPLING_HOOK ) {
 			cg.weaponSelectTime = cg.time;
-			cg.weaponSelect = bg_itemlist[itemNum].giTag;
+			switch ( ci->playerClass ) {
+			case CLASS_EARTH:
+				switch ( bg_itemlist[itemNum].giTag ) {
+				case WP_MACHINEGUN:
+				case WP_BOOMSTICK:
+					cg.weaponSelect = WP_MACHINEGUN;
+					break;
+				case WP_SHOTGUN:
+					cg.weaponSelect = WP_SHOTGUN;
+					break;
+				case WP_GRENADE_LAUNCHER:
+					cg.weaponSelect = WP_ROCKET_LAUNCHER;
+					break;
+				case WP_ROCKET_LAUNCHER:
+					cg.weaponSelect = WP_ROCKET_LAUNCHER;
+					break;
+				case WP_LIGHTNING:
+					cg.weaponSelect = WP_SHOTGUN;
+					break;
+				case WP_RAILGUN:
+					cg.weaponSelect = WP_RAILGUN;
+					break;
+				case WP_PLASMAGUN:
+					cg.weaponSelect = WP_PLASMAGUN;
+					break;
+				case WP_BFG:
+					cg.weaponSelect = WP_BFG;
+					break;
+				}
+				break;
+			case CLASS_DOOM:
+				switch ( bg_itemlist[itemNum].giTag ) {
+				case WP_MACHINEGUN:
+					cg.weaponSelect = WP_MACHINEGUN;
+					break;
+				case WP_BOOMSTICK:
+					cg.weaponSelect = WP_BOOMSTICK;
+					break;
+				case WP_SHOTGUN:
+					cg.weaponSelect = WP_SHOTGUN;
+					break;
+				case WP_GRENADE_LAUNCHER:
+					cg.weaponSelect = WP_ROCKET_LAUNCHER;
+					break;
+				case WP_ROCKET_LAUNCHER:
+					cg.weaponSelect = WP_ROCKET_LAUNCHER;
+					break;
+				case WP_LIGHTNING:
+					cg.weaponSelect = WP_LIGHTNING;
+					break;
+				case WP_RAILGUN:
+					cg.weaponSelect = WP_LIGHTNING;
+					break;
+				case WP_PLASMAGUN:
+					cg.weaponSelect = WP_PLASMAGUN;
+					break;
+				case WP_BFG:
+					cg.weaponSelect = WP_BFG;
+					break;
+				}
+				break;
+			case CLASS_SLIPGATE:
+				switch ( bg_itemlist[itemNum].giTag ) {
+				case WP_MACHINEGUN:
+					cg.weaponSelect = WP_MACHINEGUN;
+					break;
+				case WP_BOOMSTICK:
+					cg.weaponSelect = WP_BOOMSTICK;
+					break;
+				case WP_SHOTGUN:
+					cg.weaponSelect = WP_SHOTGUN;
+					break;
+				case WP_GRENADE_LAUNCHER:
+					cg.weaponSelect = WP_GRENADE_LAUNCHER;
+					break;
+				case WP_ROCKET_LAUNCHER:
+					cg.weaponSelect = WP_ROCKET_LAUNCHER;
+					break;
+				case WP_LIGHTNING:
+					cg.weaponSelect = WP_LIGHTNING;
+					break;
+				case WP_RAILGUN:
+					cg.weaponSelect = WP_PLASMAGUN;
+					break;
+				case WP_PLASMAGUN:
+					cg.weaponSelect = WP_PLASMAGUN;
+					break;
+				case WP_BFG:
+					cg.weaponSelect = WP_LIGHTNING;
+					break;
+				default:
+					cg.weaponSelect = WP_GAUNTLET;
+					break;
+				}
+				break;
+			case CLASS_STROGG:
+				switch ( bg_itemlist[itemNum].giTag ) {
+				case WP_MACHINEGUN:
+					cg.weaponSelect = WP_MACHINEGUN;
+					break;
+				case WP_BOOMSTICK:
+					cg.weaponSelect = WP_BOOMSTICK;
+					break;
+				case WP_SHOTGUN:
+					cg.weaponSelect = WP_SHOTGUN;
+					break;
+				case WP_GRENADE_LAUNCHER:
+					cg.weaponSelect = WP_GRENADE_LAUNCHER;
+					break;
+				case WP_ROCKET_LAUNCHER:
+					cg.weaponSelect = WP_ROCKET_LAUNCHER;
+					break;
+				case WP_LIGHTNING:
+					cg.weaponSelect = WP_LIGHTNING;
+					break;
+				case WP_RAILGUN:
+					cg.weaponSelect = WP_RAILGUN;
+					break;
+				case WP_PLASMAGUN:
+					cg.weaponSelect = WP_PLASMAGUN;
+					break;
+				case WP_BFG:
+					cg.weaponSelect = WP_BFG;
+					break;
+				default:
+					cg.weaponSelect = WP_PISTOL;
+					break;
+				}
+				break;
+			case CLASS_ARENA:
+			default:
+				if ( bg_itemlist[itemNum].giTag == WP_BOOMSTICK ) {
+					cg.weaponSelect = WP_MACHINEGUN;
+				} else {
+					cg.weaponSelect = bg_itemlist[itemNum].giTag;
+				}
+				break;
+			}
 		}
 	}
 
@@ -542,6 +1427,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_FALL_MEDIUM");
 		// use normal pain sound
 		trap_S_StartSound( NULL, es->number, CHAN_VOICE, CG_CustomSound( es->number, "*pain100_1.wav" ) );
+		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.landSound );
 		if ( clientNum == cg.predictedPlayerState.clientNum ) {
 			// smooth landing z changes
 			cg.landChange = -16;
@@ -597,20 +1483,18 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_JUMP_PAD:
 		DEBUGNAME("EV_JUMP_PAD");
-//		CG_Printf( "EV_JUMP_PAD w/effect #%i\n", es->eventParm );
-		{
-			localEntity_t	*smoke;
-			vec3_t			up = {0, 0, 1};
+	{
+		localEntity_t	*smoke;
+		vec3_t			up = {0, 0, 1};
 
-
-			smoke = CG_SmokePuff( cent->lerpOrigin, up, 
-						  32, 
-						  1, 1, 1, 0.33f,
-						  1000, 
-						  cg.time, 0,
-						  LEF_PUFF_DONT_SCALE, 
-						  cgs.media.smokePuffShader );
-		}
+		smoke = CG_SmokePuff( cent->lerpOrigin, up, 
+					  32, 
+					  1, 1, 1, 0.33f,
+					  1000, 
+					  cg.time, 0,
+					  LEF_PUFF_DONT_SCALE, 
+					  cgs.media.smokePuffShader );
+	}
 
 		// boing sound at origin, jump sound on player
 		trap_S_StartSound ( cent->lerpOrigin, -1, CHAN_VOICE, cgs.media.jumpPadSound );
@@ -625,32 +1509,6 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_TAUNT");
 		trap_S_StartSound (NULL, es->number, CHAN_VOICE, CG_CustomSound( es->number, "*taunt.wav" ) );
 		break;
-#ifdef MISSIONPACK
-	case EV_TAUNT_YES:
-		DEBUGNAME("EV_TAUNT_YES");
-		CG_VoiceChatLocal(SAY_TEAM, qfalse, es->number, COLOR_CYAN, VOICECHAT_YES);
-		break;
-	case EV_TAUNT_NO:
-		DEBUGNAME("EV_TAUNT_NO");
-		CG_VoiceChatLocal(SAY_TEAM, qfalse, es->number, COLOR_CYAN, VOICECHAT_NO);
-		break;
-	case EV_TAUNT_FOLLOWME:
-		DEBUGNAME("EV_TAUNT_FOLLOWME");
-		CG_VoiceChatLocal(SAY_TEAM, qfalse, es->number, COLOR_CYAN, VOICECHAT_FOLLOWME);
-		break;
-	case EV_TAUNT_GETFLAG:
-		DEBUGNAME("EV_TAUNT_GETFLAG");
-		CG_VoiceChatLocal(SAY_TEAM, qfalse, es->number, COLOR_CYAN, VOICECHAT_ONGETFLAG);
-		break;
-	case EV_TAUNT_GUARDBASE:
-		DEBUGNAME("EV_TAUNT_GUARDBASE");
-		CG_VoiceChatLocal(SAY_TEAM, qfalse, es->number, COLOR_CYAN, VOICECHAT_ONDEFENSE);
-		break;
-	case EV_TAUNT_PATROL:
-		DEBUGNAME("EV_TAUNT_PATROL");
-		CG_VoiceChatLocal(SAY_TEAM, qfalse, es->number, COLOR_CYAN, VOICECHAT_ONPATROL);
-		break;
-#endif
 	case EV_WATER_TOUCH:
 		DEBUGNAME("EV_WATER_TOUCH");
 		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.watrInSound );
@@ -686,22 +1544,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 			if ( item->giType == IT_POWERUP || item->giType == IT_TEAM) {
 				trap_S_StartSound (NULL, es->number, CHAN_AUTO,	cgs.media.n_healthSound );
 			} else if (item->giType == IT_PERSISTANT_POWERUP) {
-#ifdef MISSIONPACK
-				switch (item->giTag ) {
-					case PW_SCOUT:
-						trap_S_StartSound (NULL, es->number, CHAN_AUTO,	cgs.media.scoutSound );
-					break;
-					case PW_GUARD:
-						trap_S_StartSound (NULL, es->number, CHAN_AUTO,	cgs.media.guardSound );
-					break;
-					case PW_DOUBLER:
-						trap_S_StartSound (NULL, es->number, CHAN_AUTO,	cgs.media.doublerSound );
-					break;
-					case PW_AMMOREGEN:
-						trap_S_StartSound (NULL, es->number, CHAN_AUTO,	cgs.media.ammoregenSound );
-					break;
-				}
-#endif
+				trap_S_StartSound (NULL, es->number, CHAN_AUTO,	trap_S_RegisterSound( item->pickup_sound, qfalse ) );
 			} else {
 				trap_S_StartSound (NULL, es->number, CHAN_AUTO,	trap_S_RegisterSound( item->pickup_sound, qfalse ) );
 			}
@@ -742,7 +1585,6 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	//
 	case EV_NOAMMO:
 		DEBUGNAME("EV_NOAMMO");
-//		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.noAmmoSound );
 		if ( es->number == cg.snap->ps.clientNum ) {
 			CG_OutOfAmmoChange();
 		}
@@ -753,7 +1595,56 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		break;
 	case EV_FIRE_WEAPON:
 		DEBUGNAME("EV_FIRE_WEAPON");
-		CG_FireWeapon( cent );
+		CG_FireWeapon( cent, 0 );
+		break;
+	case EV_DOUBLE_FIRE:
+		DEBUGNAME("EV_DOUBLE_FIRE");
+		if ( ci->playerClass == CLASS_EARTH || es->eType == ET_EARTH_SHOOTER ) {
+			if ( ( cent->currentState.powerups & ( 1 << PW_HASTE ) ) && ( cent->currentState.powerups & ( 1 << PW_TIMEACCEL ) ) ) {
+				CG_SetBurstFire( cent, clientNum, 26, 1 );
+			} else if ( cent->currentState.powerups & ( 1 << PW_TIMEACCEL ) ) {
+				CG_SetBurstFire( cent, clientNum, 35, 1 );
+			} else if ( cent->currentState.powerups & ( 1 << PW_HASTE ) ) {
+				CG_SetBurstFire( cent, clientNum, 54, 1 );
+			} else {
+				CG_SetBurstFire( cent, clientNum, 70, 1 );
+			}
+		}
+		if ( ci->playerClass == CLASS_STROGG || es->eType == ET_STROGG_SHOOTER ) {
+			if ( ( cent->currentState.powerups & ( 1 << PW_HASTE ) ) && ( cent->currentState.powerups & ( 1 << PW_TIMEACCEL ) ) ) {
+				CG_SetBurstFire( cent, clientNum, 19, 1 );
+			} else if ( cent->currentState.powerups & ( 1 << PW_TIMEACCEL ) ) {
+				CG_SetBurstFire( cent, clientNum, 25, 1 );
+			} else if ( cent->currentState.powerups & ( 1 << PW_HASTE ) ) {
+				CG_SetBurstFire( cent, clientNum, 38, 1 );
+			} else {
+				CG_SetBurstFire( cent, clientNum, 50, 1 );
+			}
+		}
+		if ( ci->playerClass == CLASS_SLIPGATE ) {
+			CG_FireWeapon( cent, 1 );
+		} else {
+			CG_FireWeapon( cent, 0 );
+		}
+		break;
+	case EV_TRIPLE_FIRE:
+		DEBUGNAME("EV_TRIPLE_FIRE");
+		if ( ci->playerClass == CLASS_STROGG || es->eType == ET_STROGG_SHOOTER ) {
+			if ( ( cent->currentState.powerups & ( 1 << PW_HASTE ) ) && ( cent->currentState.powerups & ( 1 << PW_TIMEACCEL ) ) ) {
+				CG_SetBurstFire( cent, clientNum, 13, 2 );
+			} else if ( cent->currentState.powerups & ( 1 << PW_TIMEACCEL ) ) {
+				CG_SetBurstFire( cent, clientNum, 16, 2 );
+			} else if ( cent->currentState.powerups & ( 1 << PW_HASTE ) ) {
+				CG_SetBurstFire( cent, clientNum, 24, 2 );
+			} else {
+				CG_SetBurstFire( cent, clientNum, 33, 2 );
+			}
+		}
+		CG_FireWeapon( cent, 0 );
+		break;
+	case EV_MUZZLE_FLASH:
+		DEBUGNAME("EV_MUZZLE_FLASH");
+		CG_FireWeapon( cent, 0 );
 		break;
 
 	case EV_USE_ITEM0:
@@ -816,6 +1707,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_USE_ITEM14");
 		CG_UseItem( cent );
 		break;
+	case EV_USE_ITEM15:
+		DEBUGNAME("EV_USE_ITEM15");
+		CG_UseItem( cent );
+		break;
 
 	//=================================================================
 
@@ -853,47 +1748,6 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		}
 		break;
 
-#ifdef MISSIONPACK
-	case EV_PROXIMITY_MINE_STICK:
-		DEBUGNAME("EV_PROXIMITY_MINE_STICK");
-		if( es->eventParm & SURF_FLESH ) {
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.wstbimplSound );
-		} else 	if( es->eventParm & SURF_METALSTEPS ) {
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.wstbimpmSound );
-		} else {
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.wstbimpdSound );
-		}
-		break;
-
-	case EV_PROXIMITY_MINE_TRIGGER:
-		DEBUGNAME("EV_PROXIMITY_MINE_TRIGGER");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.wstbactvSound );
-		break;
-	case EV_KAMIKAZE:
-		DEBUGNAME("EV_KAMIKAZE");
-		CG_KamikazeEffect( cent->lerpOrigin );
-		break;
-	case EV_OBELISKEXPLODE:
-		DEBUGNAME("EV_OBELISKEXPLODE");
-		CG_ObeliskExplode( cent->lerpOrigin, es->eventParm );
-		break;
-	case EV_OBELISKPAIN:
-		DEBUGNAME("EV_OBELISKPAIN");
-		CG_ObeliskPain( cent->lerpOrigin );
-		break;
-	case EV_INVUL_IMPACT:
-		DEBUGNAME("EV_INVUL_IMPACT");
-		CG_InvulnerabilityImpact( cent->lerpOrigin, cent->currentState.angles );
-		break;
-	case EV_JUICED:
-		DEBUGNAME("EV_JUICED");
-		CG_InvulnerabilityJuiced( cent->lerpOrigin );
-		break;
-	case EV_LIGHTNINGBOLT:
-		DEBUGNAME("EV_LIGHTNINGBOLT");
-		CG_LightningBoltBeam(es->origin2, es->pos.trBase);
-		break;
-#endif
 	case EV_SCOREPLUM:
 		DEBUGNAME("EV_SCOREPLUM");
 		CG_ScorePlum( cent->currentState.otherEntityNum, cent->lerpOrigin, cent->currentState.time );
@@ -905,46 +1759,367 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_MISSILE_HIT:
 		DEBUGNAME("EV_MISSILE_HIT");
 		ByteToDir( es->eventParm, dir );
-		CG_MissileHitPlayer( es->weapon, position, dir, es->otherEntityNum );
+		CG_ArenaMissileHitPlayer( es->weapon, position, dir, es->otherEntityNum, es->generic1 );
 		break;
 
 	case EV_MISSILE_MISS:
 		DEBUGNAME("EV_MISSILE_MISS");
 		ByteToDir( es->eventParm, dir );
-		CG_MissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT );
+		CG_ArenaMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT, es->generic1 );
 		break;
 
 	case EV_MISSILE_MISS_METAL:
 		DEBUGNAME("EV_MISSILE_MISS_METAL");
 		ByteToDir( es->eventParm, dir );
-		CG_MissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_METAL );
+		CG_ArenaMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_METAL, es->generic1 );
 		break;
 
 	case EV_RAILTRAIL:
 		DEBUGNAME("EV_RAILTRAIL");
 		cent->currentState.weapon = WP_RAILGUN;
 		// if the end was on a nomark surface, don't make an explosion
-		CG_RailTrail( ci, es->origin2, es->pos.trBase );
+		if ( cg_oldRail.integer || es->generic1 ) {
+			CG_RailTrail( ci, es->origin2, es->pos.trBase, es );
+		} else {
+			CG_RailTrailNew( ci, es->origin2, es->pos.trBase, es );
+		}
 		if ( es->eventParm != 255 ) {
 			ByteToDir( es->eventParm, dir );
-			CG_MissileHitWall( es->weapon, es->clientNum, position, dir, IMPACTSOUND_DEFAULT );
+			if ( es->generic1 ) {
+				CG_RailHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT );
+			} else {
+				CG_ArenaMissileHitWall( es->weapon, es->clientNum, position, dir, IMPACTSOUND_DEFAULT, 0 );
+			}
 		}
 		break;
 
 	case EV_BULLET_HIT_WALL:
 		DEBUGNAME("EV_BULLET_HIT_WALL");
 		ByteToDir( es->eventParm, dir );
-		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD );
+		CG_ArenaBullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD );
 		break;
 
 	case EV_BULLET_HIT_FLESH:
 		DEBUGNAME("EV_BULLET_HIT_FLESH");
-		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
+		CG_ArenaBullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
 		break;
 
 	case EV_SHOTGUN:
 		DEBUGNAME("EV_SHOTGUN");
-		CG_ShotgunFire( es );
+		CG_ShotgunFire( es, CLASS_ARENA, 11, 700, 700 );
+		break;
+
+	case EV_EXPLODE_BARREL:
+		DEBUGNAME("EV_EXPLODE_BARREL");
+		CG_ExplodeBarrel( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT );
+		break;
+
+	case EV_DOOM_FIRE_WEAPON:
+		DEBUGNAME("EV_DOOM_FIRE_WEAPON");
+		break;
+
+	case EV_DOOMSAW_HITFLESH:
+		DEBUGNAME("EV_DOOMSAW_HITFLESH");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomMissileHitPlayer( es->weapon, position, dir, es->otherEntityNum, 0 );
+		break;
+
+	case EV_DOOMSAW_MISS:
+		DEBUGNAME("EV_DOOMSAW_MISS");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT );
+		break;
+
+	case EV_DOOM_BULLET_HIT_WALL:
+		DEBUGNAME("EV_DOOM_BULLET_HIT_WALL");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomBullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD );
+		break;
+
+	case EV_DOOM_BULLET_HIT_FLESH:
+		DEBUGNAME("EV_DOOM_BULLET_HIT_FLESH");
+		CG_DoomBullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
+		break;
+
+	case EV_DOOM_SHOTPELLET_HIT_WALL:
+		DEBUGNAME("EV_DOOM_SHOTPELLET_HIT_WALL");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomShotPellet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD );
+		break;
+
+	case EV_DOOM_SHOTPELLET_HIT_FLESH:
+		DEBUGNAME("EV_DOOM_SHOTPELLET_HIT_FLESH");
+		CG_DoomShotPellet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
+		break;
+
+	case EV_DOOM_BOOMSTICK:
+		DEBUGNAME("EV_DOOM_BOOMSTICK");
+		CG_ShotgunFire( es, CLASS_DOOM, 9, 550, 110 );
+		break;
+
+	case EV_DOOM_SHOTGUN:
+		DEBUGNAME("EV_DOOM_SHOTGUN");
+		CG_ShotgunFire( es, CLASS_DOOM, 22, 900, 750 );
+		break;
+
+	case EV_DOOM_MISSILEHIT:
+		DEBUGNAME("EV_DOOM_MISSILEHIT");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomMissileHitPlayer( es->weapon, position, dir, es->otherEntityNum, es->generic1 );
+		break;
+
+	case EV_DOOM_MISSILEMISS:
+		DEBUGNAME("EV_DOOM_MISSILEMISS");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomMissileHitWall( es->weapon, es->generic1, position, dir, IMPACTSOUND_DEFAULT );
+		break;
+
+	case EV_DOOM_MISSILEMISSMETAL:
+		DEBUGNAME("EV_DOOM_MISSILEMISSMETAL");
+		ByteToDir( es->eventParm, dir );
+		CG_DoomMissileHitWall( es->weapon, es->generic1, position, dir, IMPACTSOUND_METAL );
+		break;
+
+	case EV_PRIME_GRENADE:
+		DEBUGNAME("EV_PRIME_GRENADE");
+		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.genSound2168 );
+		break;
+
+	case EV_DOOM_BFG_CHARGE:
+		DEBUGNAME("EV_DOOM_BFG_CHARGE");
+		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.genSound2236 );
+		break;
+
+	case EV_DOOM_BFG_FLASH:
+		DEBUGNAME("EV_DOOM_BFG_FLASH");
+		CG_BFG9000Flash( position );
+		break;
+
+	case EV_TICK_GRENADE:
+		DEBUGNAME("EV_TICK_GRENADE");
+		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.genSound2172 );
+		break;
+
+	case EV_STROGG_BULLET_HIT_WALL:
+		DEBUGNAME("EV_STROGG_BULLET_HIT_WALL");
+		ByteToDir( es->eventParm, dir );
+		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD );
+		break;
+
+	case EV_STROGG_BULLET_HIT_FLESH:
+		DEBUGNAME("EV_STROGG_BULLET_HIT_FLESH");
+		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
+		break;
+
+	case EV_STROGG_BOUNCE:
+		DEBUGNAME("EV_STROGG_BOUNCE");
+		CG_Printf( "Bouncy grenade!\n" );
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.genSound2260 );
+		break;
+
+	case EV_STROGG_MISSILEHIT:
+		DEBUGNAME("EV_STROGG_MISSILEHIT");
+		ByteToDir( es->eventParm, dir );
+		CG_MissileHitPlayer( es->weapon, position, dir, es->otherEntityNum );
+		if ( es->weapon == WP_BFG ) {
+			CG_ParticleBFGExplosion( position );
+		}
+		break;
+
+	case EV_STROGG_MISSILEMISS:
+		DEBUGNAME("EV_Strogg_MISSILEMISS");
+		ByteToDir( es->eventParm, dir );
+		CG_MissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT );
+		if ( es->weapon == WP_BFG ) {
+			CG_ParticleBFGExplosion( position );
+		}
+		break;
+
+	case EV_STROGG_MISSILEMISSMETAL:
+		DEBUGNAME("EV_STROGG_MISSILEMISSMETAL");
+		ByteToDir( es->eventParm, dir );
+		CG_MissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_METAL );
+		if ( es->weapon == WP_BFG ) {
+			CG_ParticleBFGExplosion( position );
+		}
+		break;
+
+	case EV_SLIPGATE_BOUNCE:
+		DEBUGNAME("EV_SLIPGATE_BOUNCE");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.genSound2316 );
+		break;
+
+	case EV_SLIPGATE_MISSILEHIT:
+		DEBUGNAME("EV_SLIPGATE_MISSILEHIT");
+		ByteToDir( es->eventParm, dir );
+		CG_SlipgateMissileHitPlayer( es->weapon, position, dir, es->otherEntityNum );
+		break;
+
+	case EV_SLIPGATE_MISSILEMISS:
+		DEBUGNAME("EV_Slipgate_MISSILEMISS");
+		ByteToDir( es->eventParm, dir );
+		CG_SlipgateMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT );
+		break;
+
+	case EV_LIGHTNING_DISCHARGE:
+		DEBUGNAME("EV_LIGHTNING_DISCHARGE");
+		CG_Lightning_Discharge( position, es->eventParm );
+		break;
+
+	case EV_SLIPGATE_MISSILEMISSMETAL:
+		DEBUGNAME("EV_SLIPGATE_MISSILEMISSMETAL");
+		ByteToDir( es->eventParm, dir );
+		CG_SlipgateMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_METAL );
+		break;
+
+	case EV_SLIPGATE_BOOMSTICK:
+		DEBUGNAME("EV_SLIPGATE_BOOMSTICK");
+		CG_ShotgunFire( es, CLASS_SLIPGATE, 6, 300, 300 );
+		break;
+
+	case EV_SLIPGATE_SHOTGUN:
+		DEBUGNAME("EV_SLIPGATE_SHOTGUN");
+		CG_ShotgunFire( es, CLASS_SLIPGATE, 14, 1050, 600 );
+		break;
+
+	case EV_STROGG_SHOTGUN:
+		DEBUGNAME("EV_STROGG_SHOTGUN");
+		CG_ShotgunFire( es, CLASS_STROGG, 10, 750, 375 );
+		break;
+
+	case EV_STROGG_BOOMSTICK:
+		DEBUGNAME("EV_STROGG_BOOMSTICK");
+		CG_ShotgunFire( es, CLASS_STROGG, 12, 375, 375 );
+		break;
+
+	case EV_STROGG_RAILTRAIL:
+		DEBUGNAME("EV_STROGG_RAILTRAIL");
+		cent->currentState.weapon = WP_RAILGUN;
+		if ( es->eventParm != 255 ) {
+			ByteToDir( es->eventParm, dir );
+			if ( es->generic1 ) {
+				CG_RailHitWall( es->weapon, 1, position, dir, IMPACTSOUND_DEFAULT );
+			} else {
+				CG_MissileHitWall( es->weapon, es->clientNum, position, dir, IMPACTSOUND_DEFAULT );
+			}
+		}
+		CG_StroggRailTrail( ci, es->origin2, es->pos.trBase, es );
+		break;
+
+	case EV_BFG10K_FLASH:
+		DEBUGNAME("EV_BFG10K_FLASH");
+		CG_BFG10kFlash( position );
+		break;
+
+	case EV_BFGLASER:
+		DEBUGNAME("EV_BFGLASER");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.stroggBfgLaserSound );
+		break;
+
+	case EV_BFGCHARGE:
+		DEBUGNAME("EV_BFGCHARGE");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.stroggBfgSound );
+		break;
+
+	case EV_STROGG_CHAINGUN_3:
+		DEBUGNAME("EV_STROGG_CHAINGUN_3");
+		CG_ShotgunFire( es, CLASS_STROGG, 3, 225, 375 );
+		break;
+
+	case EV_STROGG_CHAINGUN_2:
+		DEBUGNAME("EV_STROGG_CHAINGUN_2");
+		CG_ShotgunFire( es, CLASS_STROGG, 2, 225, 375 );
+		break;
+
+	case EV_STROGG_CHAINGUN_1:
+		DEBUGNAME("EV_STROGG_CHAINGUN_1");
+		CG_ShotgunFire( es, CLASS_STROGG, 1, 225, 375 );
+		break;
+
+	case EV_EARTH_BULLET_HIT_WALL:
+		DEBUGNAME("EV_EARTH_BULLET_HIT_WALL");
+		ByteToDir( es->eventParm, dir );
+		CG_EarthBullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD );
+		break;
+
+	case EV_EARTH_BULLET_HIT_FLESH:
+		DEBUGNAME("EV_EARTH_BULLET_HIT_FLESH");
+		CG_EarthBullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
+		break;
+
+	case EV_EARTH_MISSILEHIT:
+		DEBUGNAME("EV_EARTH_MISSILEHIT");
+		ByteToDir( es->eventParm, dir );
+		CG_EarthMissileHitPlayer( es->weapon, position, dir, es->otherEntityNum );
+		break;
+
+	case EV_EARTH_MISSILEMISS:
+		DEBUGNAME("EV_EARTH_MISSILEMISS");
+		ByteToDir( es->eventParm, dir );
+		CG_EarthMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_DEFAULT, 0 );
+		break;
+
+	case EV_EARTH_MISSILEMISSMETAL:
+		DEBUGNAME("EV_EARTH_MISSILEMISSMETAL");
+		ByteToDir( es->eventParm, dir );
+		CG_EarthMissileHitWall( es->weapon, 0, position, dir, IMPACTSOUND_METAL, 0 );
+		break;
+
+	case EV_EARTH_FLAME:
+		DEBUGNAME("EV_EARTH_FLAME");
+		ByteToDir( es->eventParm, dir );
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.onFireSound );
+		break;
+
+	case EV_EARTH_SINGE:
+		DEBUGNAME("EV_EARTH_SINGE");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.airHissSound );
+		break;
+
+	case EV_GATLING_2:
+		DEBUGNAME("EV_GATLING_2");
+		CG_ShotgunFire( es, CLASS_EARTH, 2, 275, 350 );
+		break;
+
+	case EV_GATLING_1:
+		DEBUGNAME("EV_GATLING_1");
+		CG_ShotgunFire( es, CLASS_EARTH, 1, 275, 350 );
+		break;
+
+	case EV_DUALGATS_2:
+		DEBUGNAME("EV_DUALGATS_2");
+		CG_ShotgunFire( es, CLASS_EARTH, 2, 500, 500 );
+		break;
+
+	case EV_DUALGATS_1:
+		DEBUGNAME("EV_DUALGATS_1");
+		CG_ShotgunFire( es, CLASS_EARTH, 1, 500, 500 );
+		break;
+
+	case EV_AUTODOC:
+		DEBUGNAME("EV_AUTODOC");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.techAutoDocSound );
+		break;
+
+	case EV_TIMEACCEL:
+		DEBUGNAME("EV_TIMEACCEL");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.techTimeAccelSound );
+		break;
+
+	case EV_DISRUPTOR:
+		DEBUGNAME("EV_DISRUPTOR");
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.techDisruptorSound );
+		CG_DisruptorEffect( es->clientNum );
+		break;
+
+	case EV_RANDOMCLASS:
+		DEBUGNAME("EV_RANDOMCLASS");
+		trap_Cvar_Set( "randomclass", va( "%i", es->eventParm ) );
+		break;
+
+	case EV_KAMIKAZE:
+		DEBUGNAME("EV_KAMIKAZE");
+		CG_KamikazeEffect( cent->lerpOrigin, es->generic1 );
 		break;
 
 	case EV_GENERAL_SOUND:
@@ -972,32 +2147,101 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 			DEBUGNAME("EV_GLOBAL_TEAM_SOUND");
 			switch( es->eventParm ) {
 				case GTS_RED_CAPTURE: // CTF: red team captured the blue flag, 1FCTF: red team captured the neutral flag
-					if ( cgs.clientinfo[cg.clientNum].team == TEAM_RED )
-						CG_AddBufferedSound( cgs.media.captureYourTeamSound );
-					else
-						CG_AddBufferedSound( cgs.media.captureOpponentSound );
+					if ( cgs.clientinfo[cg.clientNum].team == TEAM_RED ) {
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound( cgs.media.captureYourTeamSound );
+							break;
+						case 1:
+							CG_AddBufferedSound( cgs.media.captureYourTeamSound );
+							break;
+						case 2:
+							CG_AddBufferedSound( cgs.media.captureYourTeamSound );
+							break;
+						}
+					} else {
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound( cgs.media.captureOpponentSound );
+							break;
+						case 1:
+							CG_AddBufferedSound( cgs.media.captureOpponentSound );
+							break;
+						case 2:
+							CG_AddBufferedSound( cgs.media.captureOpponentSound );
+							break;
+						}
+					}
 					break;
 				case GTS_BLUE_CAPTURE: // CTF: blue team captured the red flag, 1FCTF: blue team captured the neutral flag
-					if ( cgs.clientinfo[cg.clientNum].team == TEAM_BLUE )
-						CG_AddBufferedSound( cgs.media.captureYourTeamSound );
-					else
-						CG_AddBufferedSound( cgs.media.captureOpponentSound );
+					if ( cgs.clientinfo[cg.clientNum].team == TEAM_BLUE ) {
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound( cgs.media.captureYourTeamSound );
+							break;
+						case 1:
+							CG_AddBufferedSound( cgs.media.captureYourTeamSound );
+							break;
+						case 2:
+							CG_AddBufferedSound( cgs.media.captureYourTeamSound );
+							break;
+						}
+					} else {
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound( cgs.media.captureOpponentSound );
+							break;
+						case 1:
+							CG_AddBufferedSound( cgs.media.captureOpponentSound );
+							break;
+						case 2:
+							CG_AddBufferedSound( cgs.media.captureOpponentSound );
+							break;
+						}
+					}
 					break;
 				case GTS_RED_RETURN: // CTF: blue flag returned, 1FCTF: never used
-					if ( cgs.clientinfo[cg.clientNum].team == TEAM_RED )
+					if ( cgs.clientinfo[cg.clientNum].team == TEAM_RED ) {
 						CG_AddBufferedSound( cgs.media.returnYourTeamSound );
-					else
+						break;
+					} else {
 						CG_AddBufferedSound( cgs.media.returnOpponentSound );
-					//
-					CG_AddBufferedSound( cgs.media.blueFlagReturnedSound );
+						switch ( cg_announcer.integer ) {
+						case 0:
+						default:
+							CG_AddBufferedSound( cgs.media.blueFlagReturnedSound );
+							break;
+						case 1:
+							CG_AddBufferedSound( cgs.media.blueFlagReturnedSoundM );
+							break;
+						case 2:
+							CG_AddBufferedSound( cgs.media.blueFlagReturnedSoundF );
+							break;
+						}
+					}
 					break;
 				case GTS_BLUE_RETURN: // CTF red flag returned, 1FCTF: neutral flag returned
-					if ( cgs.clientinfo[cg.clientNum].team == TEAM_BLUE )
+					if ( cgs.clientinfo[cg.clientNum].team == TEAM_BLUE ) {
 						CG_AddBufferedSound( cgs.media.returnYourTeamSound );
-					else
+					} else {
 						CG_AddBufferedSound( cgs.media.returnOpponentSound );
-					//
-					CG_AddBufferedSound( cgs.media.redFlagReturnedSound );
+					}
+					switch ( cg_announcer.integer ) {
+					case 0:
+					default:
+						CG_AddBufferedSound( cgs.media.redFlagReturnedSound );
+						break;
+					case 1:
+						CG_AddBufferedSound( cgs.media.redFlagReturnedSoundM );
+						break;
+					case 2:
+						CG_AddBufferedSound( cgs.media.redFlagReturnedSoundF );
+						break;
+					}
 					break;
 
 				case GTS_RED_TAKEN: // CTF: red team took blue flag, 1FCTF: blue team took the neutral flag
@@ -1005,21 +2249,33 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 					if (cg.snap->ps.powerups[PW_BLUEFLAG] || cg.snap->ps.powerups[PW_NEUTRALFLAG]) {
 					}
 					else {
-					if (cgs.clientinfo[cg.clientNum].team == TEAM_BLUE) {
-#ifdef MISSIONPACK
-							if (cgs.gametype == GT_1FCTF) 
-								CG_AddBufferedSound( cgs.media.yourTeamTookTheFlagSound );
-							else
-#endif
-						 	CG_AddBufferedSound( cgs.media.enemyTookYourFlagSound );
+						if (cgs.clientinfo[cg.clientNum].team == TEAM_BLUE) {
+							switch ( cg_announcer.integer ) {
+							case 0:
+							default:
+								CG_AddBufferedSound( cgs.media.enemyTookYourFlagSound );
+								break;
+							case 1:
+								CG_AddBufferedSound( cgs.media.enemyTookYourFlagSoundM );
+								break;
+							case 2:
+								CG_AddBufferedSound( cgs.media.enemyTookYourFlagSoundF );
+								break;
+							}
 						}
 						else if (cgs.clientinfo[cg.clientNum].team == TEAM_RED) {
-#ifdef MISSIONPACK
-							if (cgs.gametype == GT_1FCTF)
-								CG_AddBufferedSound( cgs.media.enemyTookTheFlagSound );
-							else
-#endif
- 							CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSound );
+							switch ( cg_announcer.integer ) {
+							case 0:
+							default:
+								CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSound );
+								break;
+							case 1:
+								CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSoundM );
+								break;
+							case 2:
+								CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSoundF );
+								break;
+							}
 						}
 					}
 					break;
@@ -1029,20 +2285,32 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 					}
 					else {
 						if (cgs.clientinfo[cg.clientNum].team == TEAM_RED) {
-#ifdef MISSIONPACK
-							if (cgs.gametype == GT_1FCTF)
-								CG_AddBufferedSound( cgs.media.yourTeamTookTheFlagSound );
-							else
-#endif
-							CG_AddBufferedSound( cgs.media.enemyTookYourFlagSound );
+							switch ( cg_announcer.integer ) {
+							case 0:
+							default:
+								CG_AddBufferedSound( cgs.media.enemyTookYourFlagSound );
+								break;
+							case 1:
+								CG_AddBufferedSound( cgs.media.enemyTookYourFlagSoundM );
+								break;
+							case 2:
+								CG_AddBufferedSound( cgs.media.enemyTookYourFlagSoundF );
+								break;
+							}
 						}
 						else if (cgs.clientinfo[cg.clientNum].team == TEAM_BLUE) {
-#ifdef MISSIONPACK
-							if (cgs.gametype == GT_1FCTF)
-								CG_AddBufferedSound( cgs.media.enemyTookTheFlagSound );
-							else
-#endif
-							CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSound );
+							switch ( cg_announcer.integer ) {
+							case 0:
+							default:
+								CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSound );
+								break;
+							case 1:
+								CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSoundM );
+								break;
+							case 2:
+								CG_AddBufferedSound( cgs.media.yourTeamTookEnemyFlagSoundF );
+								break;
+							}
 						}
 					}
 					break;
@@ -1058,25 +2326,75 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 					break;
 
 				case GTS_REDTEAM_SCORED:
-					CG_AddBufferedSound(cgs.media.redScoredSound);
+					switch ( cg_announcer.integer ) {
+					case 0:
+					default:
+						CG_AddBufferedSound( cgs.media.redScoredSound );
+						break;
+					case 1:
+						CG_AddBufferedSound( cgs.media.redScoredSoundM );
+						break;
+					case 2:
+						CG_AddBufferedSound( cgs.media.redScoredSoundF );
+						break;
+					}
 					break;
 				case GTS_BLUETEAM_SCORED:
-					CG_AddBufferedSound(cgs.media.blueScoredSound);
+					switch ( cg_announcer.integer ) {
+					case 0:
+					default:
+						CG_AddBufferedSound( cgs.media.blueScoredSound );
+						break;
+					case 1:
+						CG_AddBufferedSound( cgs.media.blueScoredSoundM );
+						break;
+					case 2:
+						CG_AddBufferedSound( cgs.media.blueScoredSoundF );
+						break;
+					}
 					break;
 				case GTS_REDTEAM_TOOK_LEAD:
-					CG_AddBufferedSound(cgs.media.redLeadsSound);
+					switch ( cg_announcer.integer ) {
+					case 0:
+					default:
+						CG_AddBufferedSound( cgs.media.redLeadsSound );
+						break;
+					case 1:
+						CG_AddBufferedSound( cgs.media.redLeadsSoundM );
+						break;
+					case 2:
+						CG_AddBufferedSound( cgs.media.redLeadsSoundF );
+						break;
+					}
 					break;
 				case GTS_BLUETEAM_TOOK_LEAD:
-					CG_AddBufferedSound(cgs.media.blueLeadsSound);
+					switch ( cg_announcer.integer ) {
+					case 0:
+					default:
+						CG_AddBufferedSound( cgs.media.blueLeadsSound );
+						break;
+					case 1:
+						CG_AddBufferedSound( cgs.media.blueLeadsSoundM );
+						break;
+					case 2:
+						CG_AddBufferedSound( cgs.media.blueLeadsSoundF );
+						break;
+					}
 					break;
 				case GTS_TEAMS_ARE_TIED:
-					CG_AddBufferedSound( cgs.media.teamsTiedSound );
+					switch ( cg_announcer.integer ) {
+					case 0:
+					default:
+						CG_AddBufferedSound( cgs.media.teamsTiedSound );
+						break;
+					case 1:
+						CG_AddBufferedSound( cgs.media.teamsTiedSoundM );
+						break;
+					case 2:
+						CG_AddBufferedSound( cgs.media.teamsTiedSoundF );
+						break;
+					}
 					break;
-#ifdef MISSIONPACK
-				case GTS_KAMIKAZE:
-					trap_S_StartLocalSound(cgs.media.kamikazeFarSound, CHAN_ANNOUNCER);
-					break;
-#endif
 				default:
 					break;
 			}
@@ -1087,8 +2405,23 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		// local player sounds are triggered in CG_CheckLocalSounds,
 		// so ignore events on the player
 		DEBUGNAME("EV_PAIN");
-		if ( cent->currentState.number != cg.snap->ps.clientNum ) {
-			CG_PainEvent( cent, es->eventParm );
+		CG_PainEvent( cent, es->eventParm );
+		break;
+
+	case EV_DROWN:
+		DEBUGNAME("EV_WATERDEATH");
+		trap_S_StartSound( NULL, es->number, CHAN_VOICE,
+			CG_CustomSound( es->number, va("*drown.wav") ) );
+		break;
+
+	case EV_GURP:
+		DEBUGNAME("EV_GURP");
+		if ( rand() & 1 ) {
+			trap_S_StartSound( NULL, es->number, CHAN_VOICE,
+				CG_CustomSound( es->number, va("sound/player/gurp1.wav") ) );
+		} else {
+			trap_S_StartSound( NULL, es->number, CHAN_VOICE,
+				CG_CustomSound( es->number, va("sound/player/gurp2.wav") ) );
 		}
 		break;
 
@@ -1117,6 +2450,15 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		}
 		trap_S_StartSound (NULL, es->number, CHAN_ITEM, cgs.media.quadSound );
 		break;
+	case EV_POWERUP_BERSERKER:
+		DEBUGNAME("EV_POWERUP_BERSERKER");
+		if ( es->number ) {
+			vec3_t org;
+
+			VectorCopy( cg_entities[es->otherEntityNum].lerpOrigin, org );
+			trap_S_StartSound (org, es->number, CHAN_ITEM, cgs.media.quadSound );
+		}
+		break;
 	case EV_POWERUP_BATTLESUIT:
 		DEBUGNAME("EV_POWERUP_BATTLESUIT");
 		if ( es->number == cg.snap->ps.clientNum ) {
@@ -1139,10 +2481,14 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		// don't play gib sound when using the kamikaze because it interferes
 		// with the kamikaze sound, downside is that the gib sound will also
 		// not be played when someone is gibbed while just carrying the kamikaze
-		if ( !(es->eFlags & EF_KAMIKAZE) ) {
-			trap_S_StartSound( NULL, es->number, CHAN_BODY, cgs.media.gibSound );
-		}
+		trap_S_StartSound( NULL, es->number, CHAN_BODY, cgs.media.gibSound );
 		CG_GibPlayer( cent->lerpOrigin );
+		break;
+
+	case EV_BREAK_GLASS:
+		DEBUGNAME("EV_BREAK_GLASS");
+		trap_S_StartSound( NULL, es->number, CHAN_BODY, cgs.media.breakGlassSound );
+		CG_BreakGlass( cent->lerpOrigin );
 		break;
 
 	case EV_STOPLOOPINGSOUND:
@@ -1154,6 +2500,43 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_DEBUG_LINE:
 		DEBUGNAME("EV_DEBUG_LINE");
 		CG_Beam( cent );
+		break;
+
+	case EV_HOLYSHIT:
+		DEBUGNAME("EV_HOLYSHIT");
+		switch ( cg_announcer.integer ) {
+		case 0:
+		default:
+			CG_AddBufferedSound( cgs.media.holyShitSound );
+			break;
+		case 1:
+			CG_AddBufferedSound( cgs.media.holyShitSoundM );
+			break;
+		case 2:
+			CG_AddBufferedSound( cgs.media.holyShitSoundF );
+			break;
+		}
+		break;
+
+	case EV_VENGEANCE_SUMMON:
+		DEBUGNAME("EV_VENGEANCE_SUMMON");
+		trap_S_StartSound( NULL, es->otherEntityNum, CHAN_AUTO, cgs.media.vengeanceSound );
+		break;
+
+	case EV_BFG_PARTICLE_BLAST:
+		DEBUGNAME("EV_BFG_PARTICLE_BLAST");
+		CG_ParticleShrapnel( es );
+		break;
+
+	case EV_BFG_PARTICLE_HIT:
+		DEBUGNAME("EV_BFG_PARTICLE_HIT");
+		CG_PlasmaFlashSmall( position );
+		CG_KillShrapnelParticle( es->otherEntityNum, es->eventParm );
+		break;
+
+	case EV_Q3BFG_FLASH:
+		DEBUGNAME("EV_Q3BFG_FLASH");
+		CG_PlasmaFlashBig( position );
 		break;
 
 	default:
@@ -1197,9 +2580,8 @@ void CG_CheckEvents( centity_t *cent ) {
 	}
 
 	// calculate the position at exactly the frame time
-	BG_EvaluateTrajectory( &cent->currentState.pos, cg.snap->serverTime, cent->lerpOrigin, DEFAULT_GRAVITY );
+	BG_EvaluateTrajectory( &cent->currentState.pos, cg.snap->serverTime, cent->lerpOrigin, cgs.gravity );
 	CG_SetEntitySoundPosition( cent );
 
 	CG_EntityEvent( cent, cent->lerpOrigin );
 }
-

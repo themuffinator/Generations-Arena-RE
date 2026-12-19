@@ -115,6 +115,7 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 		// check for events
 		CG_CheckEvents( cent );
 	}
+	cgs.lastPlayerClass = -1;
 }
 
 
@@ -153,6 +154,7 @@ static void CG_TransitionSnapshot( void ) {
 	// move nextSnap to snap and do the transitions
 	oldFrame = cg.snap;
 	cg.snap = cg.nextSnap;
+	cg.lastSnapTime = oldFrame->serverTime;
 
 	BG_PlayerStateToEntityState( &cg.snap->ps, &cg_entities[ cg.snap->ps.clientNum ].currentState, qfalse );
 	cg_entities[ cg.snap->ps.clientNum ].interpolate = qfalse;
@@ -212,7 +214,7 @@ static void CG_SetNextSnap( snapshot_t *snap ) {
 		cent = &cg_entities[ es->number ];
 
 		memcpy(&cent->nextState, es, sizeof(entityState_t));
-		//cent->nextState = *es;
+		cent->nextState = *es;
 
 		// if this frame is a teleport, or the entity wasn't in the
 		// previous frame, don't interpolate
