@@ -1,7 +1,8 @@
-# `cgame.qvm` — Round 1 Mapping Log
+# `cgame.qvm` — Mapping & Reconstruction Log
 
 Target: `ref/QVM/Generations_099f/cgame.qvm` (850,924 B, 260,740 insns, 1,039 functions, built `Jan 17 2005`, internal version `"99f"`).
 Analysis JSON: `reverse_engineering/analysis/cgame_*.json`.
+**Status (Round 6): COMPLETE — 100.00% bit-for-bit SHA-256 identical** (`9a4a80358e46957890314c5beab5c41565e5d6eba343451520ae380ce743a85c`).
 
 ## Binary Profile & SDK Ancestry
 - **Header:** `vmMagic=0x12721444`, `code=774,528 B`, `data=21,252 B`, `lit=55,112 B`, `bss=8,030,616 B`.

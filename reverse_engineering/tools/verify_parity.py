@@ -2,6 +2,7 @@
 """Verify built Generations Arena QVMs against retail Generations Arena v0.99f ground truth.
 
 Checks:
+  - Full-file SHA-256 identity and per-section byte diffs (.code, .data, .lit, .bss)
   - QVM header layout, file sizes, instruction counts, and function counts
   - Cvar table parity (count, names, defaults, flags) across qagame, cgame, ui
   - bg_itemlist parity (sizeof(gitem_t), item count, field-for-field comparison)
@@ -10,12 +11,13 @@ Checks:
 
 Usage:
   python reverse_engineering/tools/verify_parity.py
-  python reverse_engineering/tools/verify_parity.py --build-dir build --verbose
+  python reverse_engineering/tools/verify_parity.py --strict-sha256 --verbose
   python reverse_engineering/tools/verify_parity.py --json .agents/temp/parity_report.json
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -31,8 +33,18 @@ import qvm_analyze as qa  # noqa: E402
 import qvm_extract_evidence as ev  # noqa: E402
 
 
+def _diff_bytes(a: bytes, b: bytes) -> int:
+    if a == b:
+        return 0
+    common = min(len(a), len(b))
+    return sum(x != y for x, y in zip(a[:common], b[:common])) + abs(len(a) - len(b))
+
+
 def verify_module(
-    mod: str, retail_path: Path, built_path: Path
+    mod: str,
+    retail_path: Path,
+    built_path: Path,
+    strict_sha256: bool = False,
 ) -> Tuple[Dict[str, Any], List[str]]:
     failures: List[str] = []
     cfg = ev.MODULE_CONFIG[mod]
@@ -46,6 +58,23 @@ def verify_module(
     bi, _ = qa.decode_instructions(bq)
     bf = qa.extract_functions(bi)
     b_ip_to_fid = {f.entry_ip: f.func_id for f in bf}
+
+    retail_sha256 = hashlib.sha256(rq.raw).hexdigest()
+    built_sha256 = hashlib.sha256(bq.raw).hexdigest()
+    sha256_match = retail_sha256 == built_sha256
+    section_diffs = {
+        "header_match": rq.header == bq.header,
+        "code_byte_diffs": _diff_bytes(bq.code, rq.code),
+        "data_byte_diffs": _diff_bytes(bq.data, rq.data),
+        "lit_byte_diffs": _diff_bytes(bq.lit, rq.lit),
+        "bss_match": bq.header.bss_length == rq.header.bss_length,
+    }
+    if strict_sha256 and not sha256_match:
+        failures.append(
+            f"[{mod}] SHA-256 mismatch: built={built_sha256} retail={retail_sha256} "
+            f"(code={section_diffs['code_byte_diffs']}B, data={section_diffs['data_byte_diffs']}B, "
+            f"lit={section_diffs['lit_byte_diffs']}B, bss_match={section_diffs['bss_match']})"
+        )
 
     # Cvars
     r_cvars = ev.extract_cvar_table(rq, cfg["cvar_entry_size"], cfg["cvar_anchor"])
@@ -95,11 +124,17 @@ def verify_module(
     result: Dict[str, Any] = {
         "retail_size": len(rq.raw),
         "built_size": len(bq.raw),
+        "retail_sha256": retail_sha256,
+        "built_sha256": built_sha256,
+        "sha256_match": sha256_match,
+        "section_diffs": section_diffs,
         "retail_instructions": rq.header.instruction_count,
         "built_instructions": bq.header.instruction_count,
         "instruction_pct": round(100.0 * bq.header.instruction_count / rq.header.instruction_count, 2),
         "retail_functions": len(rf),
         "built_functions": len(bf),
+        "retail_code": rq.header.code_length,
+        "built_code": bq.header.code_length,
         "retail_data": rq.header.data_length,
         "built_data": bq.header.data_length,
         "retail_lit": rq.header.lit_length,
@@ -167,6 +202,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--build-dir", type=Path, default=DEFAULT_BUILD_DIR)
     parser.add_argument("--retail-dir", type=Path, default=DEFAULT_RETAIL_DIR)
     parser.add_argument("--json", type=Path, default=None)
+    parser.add_argument(
+        "--strict-sha256",
+        action="store_true",
+        help="Fail with exit code 1 if any module is not bit-for-bit SHA-256 identical to retail.",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print full SHA-256 digests and section sizes/diffs for each module.",
+    )
     args = parser.parse_args(argv)
 
     report: Dict[str, Any] = {"modules": {}, "failures": []}
@@ -175,6 +220,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     tot_r_fn = tot_b_fn = 0
     tot_r_cvars = tot_b_cvars = tot_cvar_diffs = 0
     tot_r_lits = tot_m_lits = 0
+    exact_count = 0
 
     for mod in ("qagame", "cgame", "ui"):
         retail_path = args.retail_dir / f"{mod}.qvm"
@@ -186,7 +232,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"ERROR: Missing built QVM: {built_path} (run build_qvms.py first)", file=sys.stderr)
             return 2
 
-        res, failures = verify_module(mod, retail_path, built_path)
+        res, failures = verify_module(mod, retail_path, built_path, strict_sha256=args.strict_sha256)
         report["modules"][mod] = res
         report["failures"].extend(failures)
 
@@ -201,6 +247,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         tot_cvar_diffs += res["cvars"]["diff_count"]
         tot_r_lits += res["lit_strings"]["retail"]
         tot_m_lits += res["lit_strings"]["matched"]
+        if res["sha256_match"]:
+            exact_count += 1
+
+        sd = res["section_diffs"]
+        if res["sha256_match"]:
+            sha_str = f"sha256=EXACT ({res['built_sha256'][:16]}...)"
+        else:
+            sha_str = (
+                f"sha256=DIFF (code={sd['code_byte_diffs']}B, data={sd['data_byte_diffs']}B, "
+                f"lit={sd['lit_byte_diffs']}B, bss={'OK' if sd['bss_match'] else 'DIFF'})"
+            )
 
         print(
             f"[{mod:6s}] size={res['built_size']:>7,}/{res['retail_size']:>7,} B | "
@@ -210,6 +267,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"items={res['bg_itemlist']['built_count']}/{res['bg_itemlist']['retail_count']} ({res['bg_itemlist'].get('built_sizeof',0)}/{res['bg_itemlist'].get('retail_sizeof',0)}B) | "
             f"lit={res['lit_strings']['matched']:,}/{res['lit_strings']['retail']:,} ({res['lit_strings']['pct']:5.2f}%)"
         )
+        print(f"         {sha_str}")
+        if args.verbose:
+            print(
+                f"         built_sha256 ={res['built_sha256']}\n"
+                f"         retail_sha256={res['retail_sha256']}\n"
+                f"         sections: code={res['built_code']:,}/{res['retail_code']:,} B, "
+                f"data={res['built_data']:,}/{res['retail_data']:,} B, "
+                f"lit={res['built_lit']:,}/{res['retail_lit']:,} B, "
+                f"bss={res['built_bss']:,}/{res['retail_bss']:,} B"
+            )
         if mod == "qagame":
             sp = res["spawns"]
             print(f"         qagame spawns[]={sp['matched']}/{sp['retail_count']} (missing={len(sp['missing'])}, extra={len(sp['extra'])})")
@@ -217,13 +284,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             cc = res["cgame_commands"]
             print(f"         cgame commands[]={cc['matched']}/{cc['retail_count']} (missing={len(cc['missing'])}, extra={len(cc['extra'])})")
 
+    report["sha256_exact_modules"] = exact_count
+    report["all_sha256_exact"] = exact_count == 3
+
     print("-" * 124)
     print(
         f"[TOTAL ] size={tot_b_size:>7,}/{tot_r_size:>7,} B | "
         f"insns={tot_b_ins:>7,}/{tot_r_ins:>7,} ({100.0 * tot_b_ins / tot_r_ins:5.2f}%) | "
         f"fns={tot_b_fn:>4}/{tot_r_fn:>4} | "
         f"cvars={tot_b_cvars}/{tot_r_cvars} ({tot_cvar_diffs} diffs) | "
-        f"lit={tot_m_lits:,}/{tot_r_lits:,} ({100.0 * tot_m_lits / tot_r_lits:5.2f}%)"
+        f"lit={tot_m_lits:,}/{tot_r_lits:,} ({100.0 * tot_m_lits / tot_r_lits:5.2f}%) | "
+        f"sha256={exact_count}/3 EXACT"
     )
 
     if args.json:
@@ -236,7 +307,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
 
-    print("\nALL STRUCTURAL PARITY CHECKS PASSED.")
+    if exact_count == 3:
+        print("\nALL 3/3 QVMs ARE 100.00% BIT-FOR-BIT SHA-256 IDENTICAL TO RETAIL v0.99f!")
+    else:
+        print(f"\nALL STRUCTURAL PARITY CHECKS PASSED ({exact_count}/3 QVMs bit-for-bit SHA-256 identical).")
     return 0
 
 

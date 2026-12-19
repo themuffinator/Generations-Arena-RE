@@ -2345,7 +2345,7 @@ static void CG_BurningTrail( centity_t *cent ) {
 				  cg.time,
 				  0,
 				  LEF_PUFF_DONT_SCALE,
-				  cgs.media.genMedia556[3] );
+				  cgs.media.onFireShader );
 	flame->leType = LE_RISE_SCALE_FADE;
 }
 
@@ -2556,8 +2556,8 @@ static void CG_PlayerPowerups( centity_t *cent, refEntity_t *torso ) {
 
 	// berserker gives a red dlight
 	if ( ( powerups & ( 1 << PW_BERSERKER ) ) && cg_dlightLevel.integer >= 1 ) {
-		if ( cent->genField756 > cg.time ) {
-			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 120), 1.0f * ( (float)( cent->genField756 - cg.time ) / 30000.0f ), 0, 0 );
+		if ( cent->berserkTime > cg.time ) {
+			CG_AddDLight( cent->lerpOrigin, 200 + (rand() & 120), 1.0f * ( (float)( cent->berserkTime - cg.time ) / 30000.0f ), 0, 0 );
 		}
 	}
 
@@ -2873,9 +2873,9 @@ void CG_DisruptorEffect( int clientNum ) {
 	if ( clientNum == cg.predictedPlayerState.clientNum ) {
 		cent = &cg_entities[cg.predictedPlayerState.clientNum];
 		if ( cent->currentState.eFlags & EF_DEAD ) {
-			cent->genField736 = 0;
+			cent->disruptorFlash = 0;
 		} else {
-			cent->genField736 = 1;
+			cent->disruptorFlash = 1;
 		}
 		return;
 	}
@@ -2884,10 +2884,10 @@ void CG_DisruptorEffect( int clientNum ) {
 		cent = &cg_entities[cg.snap->entities[i].number];
 		if ( cent->currentState.clientNum == clientNum ) {
 			if ( cent->currentState.eFlags & EF_DEAD ) {
-				cent->genField736 = 0;
+				cent->disruptorFlash = 0;
 				return;
 			}
-			cent->genField736 = 1;
+			cent->disruptorFlash = 1;
 		}
 	}
 }
@@ -2913,23 +2913,23 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int te
 	}
 
 	if ( cent->currentState.powerups & ( 1 << PW_INVIS ) ) {
-		if ( !cgs.clientinfo[state->clientNum].genPad1660 ) {
-			cgs.clientinfo[state->clientNum].genPad1660 = cg.time + 8000;
+		if ( !cgs.clientinfo[state->clientNum].invisFadeTime ) {
+			cgs.clientinfo[state->clientNum].invisFadeTime = cg.time + 8000;
 		}
 	} else {
-		cgs.clientinfo[state->clientNum].genPad1660 = 0;
-		cgs.clientinfo[state->clientNum].genPad1664 = 0;
+		cgs.clientinfo[state->clientNum].invisFadeTime = 0;
+		cgs.clientinfo[state->clientNum].invisFadeStepTime = 0;
 	}
 
 	if ( state->powerups & ( 1 << PW_INVIS ) ) {
 		if ( cgs.clientinfo[state->clientNum].playerClass == CLASS_EARTH ) {
-			t = cgs.clientinfo[state->clientNum].genPad1660 - cg.time;
+			t = cgs.clientinfo[state->clientNum].invisFadeTime - cg.time;
 			if ( t <= 8000 && t >= 6001 ) {
-				if ( !cgs.clientinfo[state->clientNum].genPad1664 ) {
-					cgs.clientinfo[state->clientNum].genPad1664 = cg.time + 2000;
+				if ( !cgs.clientinfo[state->clientNum].invisFadeStepTime ) {
+					cgs.clientinfo[state->clientNum].invisFadeStepTime = cg.time + 2000;
 				}
-				c = (float)( cgs.clientinfo[state->clientNum].genPad1664 - cg.time ) /
-					( cgs.clientinfo[state->clientNum].genPad1664 - ( cgs.clientinfo[state->clientNum].genPad1664 - 2000 ) );
+				c = (float)( cgs.clientinfo[state->clientNum].invisFadeStepTime - cg.time ) /
+					( cgs.clientinfo[state->clientNum].invisFadeStepTime - ( cgs.clientinfo[state->clientNum].invisFadeStepTime - 2000 ) );
 				ent->customShader = cgs.media.invisEarthShader;
 				if ( c < 0 ) {
 					c = 0;
@@ -2940,15 +2940,15 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int te
 				ent->shaderRGBA[3] = 255 * c * 0.33f;
 			}
 			if ( t <= 6000 && t >= 2001 ) {
-				cgs.clientinfo[state->clientNum].genPad1664 = 0;
+				cgs.clientinfo[state->clientNum].invisFadeStepTime = 0;
 				ent->customShader = cgs.media.invisSlipgateShader;
 			}
 			if ( t <= 2000 && t >= 1 ) {
 				ent->customShader = cgs.media.invisEarthShader;
-				if ( !cgs.clientinfo[state->clientNum].genPad1664 ) {
-					cgs.clientinfo[state->clientNum].genPad1664 = cg.time + 2000;
+				if ( !cgs.clientinfo[state->clientNum].invisFadeStepTime ) {
+					cgs.clientinfo[state->clientNum].invisFadeStepTime = cg.time + 2000;
 				}
-				c = 1.0f - ( cg.time - cgs.clientinfo[state->clientNum].genPad1664 / 2000 );
+				c = 1.0f - ( cg.time - cgs.clientinfo[state->clientNum].invisFadeStepTime / 2000 );
 				if ( c > 1.0f ) {
 					c = 1.0f;
 				}
@@ -2958,8 +2958,8 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int te
 				ent->shaderRGBA[3] = 255 * c * 0.33f;
 			}
 			if ( t <= 0 ) {
-				cgs.clientinfo[state->clientNum].genPad1664 = 0;
-				cgs.clientinfo[state->clientNum].genPad1660 = cg.time + 8000;
+				cgs.clientinfo[state->clientNum].invisFadeStepTime = 0;
+				cgs.clientinfo[state->clientNum].invisFadeTime = cg.time + 8000;
 			}
 		} else if ( cgs.clientinfo[state->clientNum].playerClass == CLASS_DOOM ) {
 			ent->customShader = cgs.media.invisDoomShader;
@@ -2975,11 +2975,11 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int te
 		trap_R_AddRefEntityToScene( ent );
 
 		if ( state->powerups & ( 1 << PW_BERSERKER ) ) {
-			if ( cent->genField756 > cg.time ) {
+			if ( cent->berserkTime > cg.time ) {
 				ent->customShader = cgs.media.berserkShader;
-				ent->shaderRGBA[0] = 255 * ( (float)( cent->genField756 - cg.time ) / 30000.0f );
-				ent->shaderRGBA[1] = 255 * ( (float)( cent->genField756 - cg.time ) / 30000.0f );
-				ent->shaderRGBA[2] = 255 * ( (float)( cent->genField756 - cg.time ) / 30000.0f );
+				ent->shaderRGBA[0] = 255 * ( (float)( cent->berserkTime - cg.time ) / 30000.0f );
+				ent->shaderRGBA[1] = 255 * ( (float)( cent->berserkTime - cg.time ) / 30000.0f );
+				ent->shaderRGBA[2] = 255 * ( (float)( cent->berserkTime - cg.time ) / 30000.0f );
 				ent->shaderRGBA[3] = 255;
 			}
 			trap_R_AddRefEntityToScene( ent );
@@ -3039,13 +3039,13 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int te
 		}
 	}
 
-	if ( ( state->powerups & ( 1 << PW_DISRUPTOR ) ) && cent->genField736 == 1 ) {
-		if ( cent->genField740 < cg.time ) {
-			cent->genField740 = cg.time + 150;
+	if ( ( state->powerups & ( 1 << PW_DISRUPTOR ) ) && cent->disruptorFlash == 1 ) {
+		if ( cent->disruptorFlashTime < cg.time ) {
+			cent->disruptorFlashTime = cg.time + 150;
 		}
-		cent->genField736 = 0;
+		cent->disruptorFlash = 0;
 	}
-	if ( cent->genField740 >= cg.time ) {
+	if ( cent->disruptorFlashTime >= cg.time ) {
 		ent->customShader = cgs.media.invulnDoomShader;
 		trap_R_AddRefEntityToScene( ent );
 	}
@@ -3128,11 +3128,11 @@ void CG_Player( centity_t *cent ) {
 	if ( cent->currentState.clientNum == cg.predictedPlayerState.clientNum ) {
 		ci->genTime = cg.predictedPlayerState.stats[STAT_TIME];
 		ci->genTime2 = cg.predictedPlayerState.stats[STAT_TIME2];
-		ci->genField1684 = cg.predictedPlayerState.weaponstate;
+		ci->weaponState = cg.predictedPlayerState.weaponstate;
 	} else {
 		ci->genTime = cent->currentState.time;
 		ci->genTime2 = cent->currentState.time2;
-		ci->genField1684 = cent->currentState.otherEntityNum;
+		ci->weaponState = cent->currentState.otherEntityNum;
 	}
 
 	if ( ci->genTime != cent->currentState.time ) {

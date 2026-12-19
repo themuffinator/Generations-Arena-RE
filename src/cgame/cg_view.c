@@ -776,8 +776,8 @@ static void CG_OffsetFirstPersonView( void ) {
 	ci = &cgs.clientinfo[ cg.predictedPlayerEntity.currentState.clientNum ];
 	cent = &cg.predictedPlayerEntity;
 
-	if ( cent->genField732 == 1 ) {
-		cent->genField732 = 0;
+	if ( cent->weaponKick == 1 ) {
+		cent->weaponKick = 0;
 		if ( ci->playerClass == CLASS_STROGG ) {
 			switch ( cent->currentState.weapon ) {
 			case WP_BFG:
@@ -1437,7 +1437,7 @@ static void CG_DrawPowerupViewBlends( void ) {
 		memset( &ent, 0, sizeof( ent ) );
 		ent.reType = RT_SPRITE;
 		ent.radius = 5;
-		ent.customShader = cgs.media.genMedia556[2];
+		ent.customShader = cgs.media.onFireViewShader;
 		ent.renderfx = RF_MINLIGHT | RF_FIRST_PERSON | RF_DEPTHHACK;
 		ent.renderfx &= ~RF_THIRD_PERSON;
 		VectorCopy( cg.refdef.vieworg, ent.origin );

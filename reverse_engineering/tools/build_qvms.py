@@ -22,11 +22,10 @@ SRC_DIR = REPO_ROOT / "src"
 DEFAULT_OUT_DIR = REPO_ROOT / "build"
 
 # module -> (src_subdir, q3asm_manifest, extra_defines, out_name)
-# Note: Generations Arena v0.99f uses a hybrid Q3A 1.32b configuration:
-#   - qagame: baseq3 game/ (no -DMISSIONPACK)
-#   - cgame:  cgame/ + ui_shared + cg_newdraw (Missionpack HUD script engine;
-#             baseline stock Q3A compiles cgame_ta.q3asm with -DMISSIONPACK)
-#   - ui:     code/ui/ (Missionpack scriptable UI with -DMISSIONPACK)
+# Generations Arena v0.99f uses a hybrid Q3A 1.32b build configuration:
+#   - qagame: game.q3asm (baseq3 game/, no -DMISSIONPACK)
+#   - cgame:  cgame_ta.q3asm (cgame/ + ui_shared + cg_newdraw, -DMISSIONPACK, without -DCGAME)
+#   - ui:     ui.q3asm (Missionpack scriptable UI, -DUI -DMISSIONPACK)
 MODULES: Dict[str, Tuple[str, str, List[str], str]] = {
     "qagame": ("game", "game.q3asm", [], "qagame"),
     "cgame": ("cgame", "cgame_ta.q3asm", ["-DMISSIONPACK"], "cgame"),

@@ -198,7 +198,7 @@ void CG_FragmentBounceSound( localEntity_t *le, trace_t *trace ) {
 	} else if ( le->leBounceSoundType == LEBS_BRASS ) {
 
 	} else if ( le->leBounceSoundType == 3 ) {
-		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.genSound2260 );
+		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.stroggGrenadeBounceSound );
 	}
 
 	// don't allow a fragment to make multiple bounce sounds,

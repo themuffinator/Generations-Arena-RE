@@ -1199,10 +1199,10 @@ static void CG_SlipgateLightning( centity_t *cent, vec3_t origin ) {
 	VectorCopy( beam.origin, start );
 
 	if ( CG_PointContents( waterCheck, -1 ) & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ) {
-		ci->genPad112 = 1;
+		ci->weaponInWater = 1;
 		return;
 	} else {
-		ci->genPad112 = 0;
+		ci->weaponInWater = 0;
 	}
 
 	VectorSubtract( endPoint, start, dir );
@@ -1213,7 +1213,7 @@ static void CG_SlipgateLightning( centity_t *cent, vec3_t origin ) {
 
 	for ( i = 0; i < len / segLen; i++ ) {
 		flip *= -1;
-		beam.hModel = cgs.media.genMedia784[1];
+		beam.hModel = cgs.media.slipBoltModel;
 		beam.origin[0] = start[0] + dir[0] * ( i * step );
 		beam.origin[1] = start[1] + dir[1] * ( i * step );
 		beam.origin[2] = start[2] + dir[2] * ( i * step );
@@ -1426,7 +1426,7 @@ void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi ) {
 	}
 
 	beam.reType = RT_LIGHTNING;
-	beam.customShader = cgs.media.genMedia2604;
+	beam.customShader = cgs.media.grappleCableShader;
 
 	AxisClear( beam.axis );
 	beam.shaderRGBA[0] = 0xff;
@@ -1503,7 +1503,7 @@ void CG_BFGLaser( vec3_t start, vec3_t end ) {
 	VectorCopy( start, beam.origin );
 
 	beam.reType = RT_LIGHTNING;
-	beam.customShader = cgs.media.genSound2276;
+	beam.customShader = cgs.media.bfgLaserShader;
 
 	trap_R_AddRefEntityToScene( &beam );
 }
@@ -1930,13 +1930,13 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->slip.missileTrailFunc = CG_StroggGrenadeTrail;
 		MAKERGB( weaponInfo->slip.flashDlightColor, 1, 0.70f, 0 );
 		weaponInfo->slip.flashSound[0] = trap_S_RegisterSound( "sound/weapons/grenade/slipgategrenade.wav", qfalse );
-		cgs.media.genSound2316 = trap_S_RegisterSound( "sound/weapons/grenade/slipbounce.wav", qfalse );
+		cgs.media.slipGrenadeBounceSound = trap_S_RegisterSound( "sound/weapons/grenade/slipbounce.wav", qfalse );
 		weaponInfo->strogg.missileModel = trap_R_RegisterModel( "models/ammo/strogg_grenade2.md3" );
 		weaponInfo->strogg.missileTrailFunc = CG_StroggGrenadeTrail;
 		MAKERGB( weaponInfo->strogg.flashDlightColor, 1, 0.75f, 0 );
 		weaponInfo->strogg.flashSound[0] = trap_S_RegisterSound( "sound/weapons/grenade/grenlf1a.wav", qfalse );
 		cgs.media.grenadeExplosionShader = trap_R_RegisterShader( "grenadeExplosion" );
-		cgs.media.genSound2260 = trap_S_RegisterSound( "sound/weapons/grenade/slipbounce.wav", qfalse );
+		cgs.media.stroggGrenadeBounceSound = trap_S_RegisterSound( "sound/weapons/grenade/slipbounce.wav", qfalse );
 		break;
 
 	case WP_ROCKET_LAUNCHER:
@@ -1962,7 +1962,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		MAKERGB( weaponInfo->earth.flashDlightColor, 0.7f, 0.3f, 0 );
 
 		MAKERGB( weaponInfo->doom.flashDlightColor, 1, 0, 0 );
-		cgs.media.genMedia752[1] = trap_R_RegisterShader( "doomrocketExplosion" );
+		cgs.media.doomRocketExplosionShader = trap_R_RegisterShader( "doomrocketExplosion" );
 		weaponInfo->doom.missileModel = trap_R_RegisterModel( "models/weaphits/rocket/doomrocket.md3" );
 		weaponInfo->doom.missileSound = trap_S_RegisterSound( "sound/weapons/rocket/doomrocketfly.wav", qfalse );
 		weaponInfo->doom.missileDlight = 200;
@@ -1977,9 +1977,9 @@ void CG_RegisterWeapon( int weaponNum ) {
 		MAKERGB( weaponInfo->slip.missileDlightColor, 1, 0.75f, 0 );
 		MAKERGB( weaponInfo->slip.flashDlightColor, 1, 0.75f, 0 );
 		weaponInfo->slip.flashSound[0] = trap_S_RegisterSound( "sound/weapons/rocket/sliprocket.wav", qfalse );
-		cgs.media.genMedia784[5] = trap_R_RegisterShader( "rocketExplosion" );
+		cgs.media.slipRocketExplosionShader = trap_R_RegisterShader( "rocketExplosion" );
 
-		cgs.media.genMedia784[7] = trap_R_RegisterShader( "stroggexplode2" );
+		cgs.media.stroggExplosionShader = trap_R_RegisterShader( "stroggexplode2" );
 		weaponInfo->strogg.missileModel = trap_R_RegisterModel( "models/ammo/rocket/strogg_rocket.md3" );
 		weaponInfo->strogg.missileSound = trap_S_RegisterSound( "sound/weapons/rocket/rockfly.wav", qfalse );
 		weaponInfo->strogg.missileDlight = 125;
@@ -2022,7 +2022,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->doom.ejectBrassFunc = CG_MachineGunEjectBrass;
 
 		MAKERGB( weaponInfo->slip.flashDlightColor, 0.6f, 0.6f, 1.0f );
-		cgs.media.genMedia784[1] = trap_R_RegisterModel( "models/weaphits/bolt/bolt.md3" );
+		cgs.media.slipBoltModel = trap_R_RegisterModel( "models/weaphits/bolt/bolt.md3" );
 		weaponInfo->slip.firingSound = trap_S_RegisterSound( "sound/weapons/lightning/shafthum.wav", qfalse );
 		weaponInfo->slip.flashSound[0] = trap_S_RegisterSound( "sound/weapons/lightning/shaft.wav", qfalse );
 
@@ -2051,7 +2051,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->strogg.readySound = trap_S_RegisterSound( "sound/weapons/railgun/stroggrail_hum.wav", qfalse );
 		weaponInfo->strogg.flashSound[0] = trap_S_RegisterSound( "sound/weapons/railgun/stroggrail.wav", qfalse );
 		MAKERGB( weaponInfo->strogg.flashDlightColor, 1, 0.5f, 0 );
-		cgs.media.genMedia992 = trap_R_RegisterModel( "models/weapons2/railgun/railgunstrogg_parts.md3" );
+		cgs.media.stroggRailPartsModel = trap_R_RegisterModel( "models/weapons2/railgun/railgunstrogg_parts.md3" );
 		break;
 
 	case WP_PLASMAGUN:
@@ -2064,10 +2064,10 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->earth.readySound = trap_S_RegisterSound( "sound/weapons/flamethrower/ft_hum.wav", qfalse );
 		weaponInfo->earth.firingSound = trap_S_RegisterSound( "sound/weapons/flamethrower/fireloop.wav", qfalse );
 		weaponInfo->earth.flashSound[0] = trap_S_RegisterSound( "sound/weapons/flamethrower/ft_fire.wav", qfalse );
-		cgs.media.genMedia556[0] = trap_R_RegisterModel( "models/weaphits/napalm/flamestream.md3" );
-		cgs.media.genMedia556[1] = trap_R_RegisterModel( "models/weaphits/napalm/flamestream_flare.md3" );
-		cgs.media.genMedia556[2] = trap_R_RegisterShader( "onfire2" );
-		cgs.media.genMedia556[3] = trap_R_RegisterShader( "onfire" );
+		cgs.media.flameStreamModel = trap_R_RegisterModel( "models/weaphits/napalm/flamestream.md3" );
+		cgs.media.flameStreamFlareModel = trap_R_RegisterModel( "models/weaphits/napalm/flamestream_flare.md3" );
+		cgs.media.onFireViewShader = trap_R_RegisterShader( "onfire2" );
+		cgs.media.onFireShader = trap_R_RegisterShader( "onfire" );
 		cgs.media.flameShader[0] = trap_R_RegisterShader( "flame1" );
 		cgs.media.flameShader[1] = trap_R_RegisterShader( "flame2" );
 		cgs.media.flameShader[2] = trap_R_RegisterShader( "flame3" );
@@ -2137,21 +2137,21 @@ void CG_RegisterWeapon( int weaponNum ) {
 
 		weaponInfo->doom.missileModel = trap_R_RegisterModel( "models/weaphits/bfg9000/doombfgball.md3" );
 		weaponInfo->doom.missileSound = trap_S_RegisterSound( "sound/weapons/bfg/bfgfly.wav", qfalse );
-		cgs.media.genMedia752[4] = trap_R_RegisterModel( "models/weaphits/bfg9000/doombfghit.md3" );
+		cgs.media.doomBfgHitModel = trap_R_RegisterModel( "models/weaphits/bfg9000/doombfghit.md3" );
 		weaponInfo->doom.readySound = trap_S_RegisterSound( "sound/weapons/bfg/doombfg_hum.wav", qfalse );
-		cgs.media.genMedia752[5] = trap_R_RegisterShader( "doombfgExplosion" );
-		cgs.media.genMedia784[0] = trap_R_RegisterModel( "models/weaphits/bfg9000/bfg_flash.md3" );
+		cgs.media.doomBfgExplosionShader = trap_R_RegisterShader( "doombfgExplosion" );
+		cgs.media.doomBfgFlashModel = trap_R_RegisterModel( "models/weaphits/bfg9000/bfg_flash.md3" );
 		MAKERGB( weaponInfo->doom.flashDlightColor, 0, 1, 0 );
 		weaponInfo->doom.missileDlight = 375;
 		MAKERGB( weaponInfo->doom.missileDlightColor, 0, 0.7f, 0 );
 		weaponInfo->doom.missileDlight2 = 250;
 		MAKERGB( weaponInfo->doom.missileDlightColor2, 0, 0.5f, 0 );
-		cgs.media.genSound2236 = trap_S_RegisterSound( "sound/weapons/bfg/doombfg_charge.wav", qfalse );
+		cgs.media.doomBfgChargeSound = trap_S_RegisterSound( "sound/weapons/bfg/doombfg_charge.wav", qfalse );
 		weaponInfo->doom.readySound = trap_S_RegisterSound( "sound/weapons/bfg/bfg_hum.wav", qfalse );
 
 		weaponInfo->strogg.readySound = trap_S_RegisterSound( "sound/weapons/bfg/stroggbfg_hum.wav", qfalse );
-		cgs.media.genSound2276 = trap_R_RegisterShader( "bfgLaser" );
-		cgs.media.genMedia784[9] = trap_R_RegisterShader( "stroggbfgExplosion" );
+		cgs.media.bfgLaserShader = trap_R_RegisterShader( "bfgLaser" );
+		cgs.media.stroggBfgExplosionShader = trap_R_RegisterShader( "stroggbfgExplosion" );
 		MAKERGB( weaponInfo->strogg.flashDlightColor, 0.3f, 1, 0.3f );
 		weaponInfo->strogg.missileModel = trap_R_RegisterModel( "models/weaphits/bfg10k/bfgball.md3" );
 		weaponInfo->strogg.missileSound = trap_S_RegisterSound( "sound/weapons/bfg/stroggbfg_fly.wav", qfalse );
@@ -2162,7 +2162,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		break;
 
 	case WP_GRAPPLING_HOOK:
-		cgs.media.genMedia2604 = trap_R_RegisterShader( "grappleCable" );
+		cgs.media.grappleCableShader = trap_R_RegisterShader( "grappleCable" );
 		weaponInfo->missileModel = trap_R_RegisterModel( "models/weapons2/grapple/grapple_hook.md3" );
 		weaponInfo->missileTrailFunc = CG_GrappleTrail;
 		weaponInfo->wiTrailTime = 2000;
@@ -2203,7 +2203,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->strogg.missileModel = trap_R_RegisterModel( "models/weaphits/blasterbolt/blasterbolt.md3" );
 		MAKERGB( weaponInfo->strogg.flashDlightColor, 0.7f, 0.7f, 0 );
 		weaponInfo->strogg.flashSound[0] = trap_S_RegisterSound( "sound/weapons/pistol/stroggfire.wav", qfalse );
-		cgs.media.genMedia784[10] = trap_S_RegisterSound( "sound/weapons/pistol/stroggexplode.wav", qfalse );
+		cgs.media.stroggBlasterExpSound = trap_S_RegisterSound( "sound/weapons/pistol/stroggexplode.wav", qfalse );
 		weaponInfo->strogg.missileDlight = 200;
 		MAKERGB( weaponInfo->strogg.missileDlightColor, 0.6f, 0.3f, 0 );
 		MAKERGB( weaponInfo->earth.flashDlightColor, 0.5f, 0.5f, 0.5f );
@@ -2218,9 +2218,9 @@ void CG_RegisterWeapon( int weaponNum ) {
 		cgs.media.grenadeExplosionShader = trap_R_RegisterShader( "grenadeExplosion" );
 
 		weaponInfo->strogg.flashSound[0] = trap_S_RegisterSound( "sound/weapons/grenades/throw.wav", qfalse );
-		cgs.media.genSound2164 = trap_S_RegisterSound( "sound/weapons/grenades/explode.wav", qfalse );
-		cgs.media.genSound2168 = trap_S_RegisterSound( "sound/weapons/grenades/fire.wav", qfalse );
-		cgs.media.genSound2172 = trap_S_RegisterSound( "sound/weapons/grenades/tick.wav", qfalse );
+		cgs.media.handGrenadeExpSound = trap_S_RegisterSound( "sound/weapons/grenades/explode.wav", qfalse );
+		cgs.media.handGrenadeFireSound = trap_S_RegisterSound( "sound/weapons/grenades/fire.wav", qfalse );
+		cgs.media.handGrenadeTickSound = trap_S_RegisterSound( "sound/weapons/grenades/tick.wav", qfalse );
 		weaponInfo->strogg.missileModel = trap_R_RegisterModel( "models/ammo/q2nade.md3" );
 		weaponInfo->strogg.missileTrailFunc = CG_StroggGrenadeTrail;
 		weaponInfo->wiTrailTime = 100;
@@ -2560,10 +2560,10 @@ static void CG_EarthFlame( centity_t *cent, vec3_t origin ) {
 	}
 
 	if ( CG_PointContents( start, -1 ) & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ) {
-		ci->genPad112 = 1;
+		ci->weaponInWater = 1;
 		return;
 	} else {
-		ci->genPad112 = 0;
+		ci->weaponInWater = 0;
 	}
 
 	VectorSubtract( endPoint, start, dir );
@@ -2571,7 +2571,7 @@ static void CG_EarthFlame( centity_t *cent, vec3_t origin ) {
 	len = dist;
 
 	memset( &flame, 0, sizeof( flame ) );
-	flame.hModel = cgs.media.genMedia556[0];
+	flame.hModel = cgs.media.flameStreamModel;
 	VectorCopy( start, flame.origin );
 	VectorCopy( endPoint, flame.oldorigin );
 	scale = len / 132.0f;
@@ -2588,7 +2588,7 @@ static void CG_EarthFlame( centity_t *cent, vec3_t origin ) {
 		VectorNormalize( dir );
 
 		memset( &flame, 0, sizeof( flame ) );
-		flame.hModel = cgs.media.genMedia556[1];
+		flame.hModel = cgs.media.flameStreamFlareModel;
 		VectorCopy( trace.endpos, flame.origin );
 		VectorCopy( dir, flame.axis[0] );
 		VectorCopy( right, flame.axis[1] );
@@ -2796,9 +2796,9 @@ static float CG_StroggChaingunSpinAngle( centity_t *cent ) {
 
 	if ( ci->genTime ) {
 		if ( ci->genTime <= 5 ) {
-			if ( ci->genPad1688[0] != 1 ) {
+			if ( ci->barrelSpinStarted != 1 ) {
 				trap_S_StartSound( NULL, cent->currentState.number, CHAN_WEAPON, cgs.media.stroggChainSpinUpSound );
-				ci->genPad1688[0] = 1;
+				ci->barrelSpinStarted = 1;
 			}
 			spinSpeed = 0.6f;
 			cent->pe.barrelSpinning = qtrue;
@@ -2822,7 +2822,7 @@ static float CG_StroggChaingunSpinAngle( centity_t *cent ) {
 			if ( delta > 1100.0f ) {
 				delta = 1100.0f;
 			}
-			spinSpeed = 0.5 * ( 1.8f + ( (float)ci->genPad1688[2] - delta ) / (float)ci->genPad1688[2] );
+			spinSpeed = 0.5 * ( 1.8f + ( (float)ci->barrelSpinDownTime - delta ) / (float)ci->barrelSpinDownTime );
 			cent->pe.barrelSpinning = qfalse;
 		}
 
@@ -2832,18 +2832,18 @@ static float CG_StroggChaingunSpinAngle( centity_t *cent ) {
 			cent->pe.barrelAngle = angle;
 		}
 
-		if ( ci->genTime >= 16 && ci->genPad1688[1] != 1 ) {
+		if ( ci->genTime >= 16 && ci->barrelSpinDown != 1 ) {
 			cent->pe.barrelTime = cg.time;
 			cent->pe.barrelAngle = AngleMod( angle );
-			ci->genPad1688[2] = 1100 - ( ci->genTime * 100 - 1600 );
-			ci->genPad1688[1] = 1;
+			ci->barrelSpinDownTime = 1100 - ( ci->genTime * 100 - 1600 );
+			ci->barrelSpinDown = 1;
 			trap_S_StartSound( NULL, cent->currentState.number, CHAN_WEAPON, cgs.media.stroggChainSpinDownSound );
 		}
 	} else {
 		spinSpeed = 0;
 		cent->pe.barrelSpinning = qfalse;
-		ci->genPad1688[1] = 0;
-		ci->genPad1688[0] = 0;
+		ci->barrelSpinDown = 0;
+		ci->barrelSpinStarted = 0;
 		speed = spinSpeed;
 		angle = cent->pe.barrelAngle + delta * speed;
 	}
@@ -2868,11 +2868,11 @@ static float CG_StroggHyperblasterSpinAngle( centity_t *cent ) {
 	delta = cg.time - cent->pe.barrelTime;
 
 	if ( ci->genTime ) {
-		if ( ci->genTime >= 7 && ci->genPad1688[1] != 1 ) {
+		if ( ci->genTime >= 7 && ci->barrelSpinDown != 1 ) {
 			cent->pe.barrelTime = cg.time;
-			cent->pe.barrelAngle = ci->genPad1688[3];
-			ci->genPad1688[2] = 1300 - ( ci->genTime * 100 - 600 );
-			ci->genPad1688[1] = 1;
+			cent->pe.barrelAngle = ci->barrelStopAngle;
+			ci->barrelSpinDownTime = 1300 - ( ci->genTime * 100 - 600 );
+			ci->barrelSpinDown = 1;
 			trap_S_StartSound( NULL, cent->currentState.number, CHAN_WEAPON, cgs.media.stroggHyperSpinDownSound );
 		}
 
@@ -2883,28 +2883,28 @@ static float CG_StroggHyperblasterSpinAngle( centity_t *cent ) {
 			if ( delta > 1100.0f ) {
 				delta = 1100.0f;
 			}
-			spinSpeed = 0.5 * ( 0.9f + ( (float)ci->genPad1688[2] - delta ) / (float)ci->genPad1688[2] );
+			spinSpeed = 0.5 * ( 0.9f + ( (float)ci->barrelSpinDownTime - delta ) / (float)ci->barrelSpinDownTime );
 			cent->pe.barrelSpinning = qfalse;
 		}
 
 		speed = spinSpeed;
 		angle = cent->pe.barrelAngle + delta * speed;
-		ci->genPad1688[3] = angle;
+		ci->barrelStopAngle = angle;
 	} else {
-		if ( ci->genPad1688[3] < 90 ) {
-			ci->genPad1688[3] += 360;
+		if ( ci->barrelStopAngle < 90 ) {
+			ci->barrelStopAngle += 360;
 		}
-		if ( ci->genPad1688[3] % 90 > 0 ) {
+		if ( ci->barrelStopAngle % 90 > 0 ) {
 			spinSpeed = -1;
 		} else {
 			spinSpeed = 0;
 		}
 		cent->pe.barrelSpinning = qfalse;
-		ci->genPad1688[1] = 0;
-		cent->pe.barrelAngle = ci->genPad1688[3];
+		ci->barrelSpinDown = 0;
+		cent->pe.barrelAngle = ci->barrelStopAngle;
 		speed = spinSpeed;
 		angle = cent->pe.barrelAngle + speed;
-		ci->genPad1688[3] = angle;
+		ci->barrelStopAngle = angle;
 	}
 
 	return angle;
@@ -2926,13 +2926,13 @@ static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, centity_t 
 	if ( powerups & ( 1 << PW_INVIS ) ) {
 		switch ( ci->playerClass ) {
 		case CLASS_EARTH:
-			remaining = cgs.clientinfo[ cent->currentState.clientNum ].genPad1660 - cg.time;
+			remaining = cgs.clientinfo[ cent->currentState.clientNum ].invisFadeTime - cg.time;
 			if ( remaining <= 8000 && remaining >= 6001 ) {
-				if ( !cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 ) {
-					cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 = cg.time + 2000;
+				if ( !cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime ) {
+					cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime = cg.time + 2000;
 				}
-				frac = (float)( cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 - cg.time ) /
-					(float)( cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 - ( cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 - 2000 ) );
+				frac = (float)( cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime - cg.time ) /
+					(float)( cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime - ( cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime - 2000 ) );
 				gun->customShader = cgs.media.invisEarthShader;
 				if ( frac < 0.0f ) {
 					frac = 0;
@@ -2943,15 +2943,15 @@ static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, centity_t 
 				gun->shaderRGBA[3] = 255 * frac * 0.33f;
 			}
 			if ( remaining <= 6000 && remaining >= 2001 ) {
-				cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 = 0;
+				cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime = 0;
 				gun->customShader = cgs.media.invisSlipgateShader;
 			}
 			if ( remaining <= 2000 && remaining >= 1 ) {
 				gun->customShader = cgs.media.invisEarthShader;
-				if ( !cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 ) {
-					cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 = cg.time + 2000;
+				if ( !cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime ) {
+					cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime = cg.time + 2000;
 				}
-				frac = 1.0f - ( cg.time - ( cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 / 2000 ) );
+				frac = 1.0f - ( cg.time - ( cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime / 2000 ) );
 				if ( frac > 1.0f ) {
 					frac = 1.0f;
 				}
@@ -2961,8 +2961,8 @@ static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, centity_t 
 				gun->shaderRGBA[3] = 255 * frac * 0.33f;
 			}
 			if ( remaining <= 0 ) {
-				cgs.clientinfo[ cent->currentState.clientNum ].genPad1664 = 0;
-				cgs.clientinfo[ cent->currentState.clientNum ].genPad1660 = cg.time + 8000;
+				cgs.clientinfo[ cent->currentState.clientNum ].invisFadeStepTime = 0;
+				cgs.clientinfo[ cent->currentState.clientNum ].invisFadeTime = cg.time + 8000;
 			}
 			break;
 		case CLASS_DOOM:
@@ -3017,15 +3017,15 @@ static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, centity_t 
 		}
 
 		if ( powerups & ( 1 << PW_BERSERKER ) ) {
-			if ( cent->genField756 > cg.time ) {
+			if ( cent->berserkTime > cg.time ) {
 				if ( leftHanded ) {
 					gun->customShader = cgs.media.berserkWeaponLeftShader;
 				} else {
 					gun->customShader = cgs.media.berserkWeaponShader;
 				}
-				gun->shaderRGBA[0] = ( (float)( cent->genField756 - cg.time ) / 30000.0f ) * 255;
-				gun->shaderRGBA[1] = ( (float)( cent->genField756 - cg.time ) / 30000.0f ) * 255;
-				gun->shaderRGBA[2] = ( (float)( cent->genField756 - cg.time ) / 30000.0f ) * 255;
+				gun->shaderRGBA[0] = ( (float)( cent->berserkTime - cg.time ) / 30000.0f ) * 255;
+				gun->shaderRGBA[1] = ( (float)( cent->berserkTime - cg.time ) / 30000.0f ) * 255;
+				gun->shaderRGBA[2] = ( (float)( cent->berserkTime - cg.time ) / 30000.0f ) * 255;
 				gun->shaderRGBA[3] = 255;
 			}
 			trap_R_AddRefEntityToScene( gun );
@@ -3241,14 +3241,14 @@ void CG_AddPlayerWeaponEarth( refEntity_t *parent, playerState_t *ps, centity_t 
 	} else {
 		CG_PositionRotatedEntityOnTag( &flash, &gun, weapon->thirdModelEarth[0], "tag_flash" );
 	}
-	if ( !( ci->genPad112 == 1 && weaponNum == WP_PLASMAGUN ) ) {
+	if ( !( ci->weaponInWater == 1 && weaponNum == WP_PLASMAGUN ) ) {
 		trap_R_AddRefEntityToScene( &flash );
 	}
 
 	if ( ps || cg.renderingThirdPerson || cent->currentState.number != cg.predictedPlayerState.clientNum ) {
 		VectorCopy( flash.origin, bf->muzzleOrigin );
 		CG_EarthFlame( nonPredictedCent, flash.origin );
-		if ( ci->genPad112 == 1 && weaponNum == WP_PLASMAGUN ) {
+		if ( ci->weaponInWater == 1 && weaponNum == WP_PLASMAGUN ) {
 			vec3_t	fwd;
 			AngleVectors( cent->lerpAngles, fwd, NULL, NULL );
 			CG_FlameSmoke( nonPredictedCent, flash.origin, fwd );
@@ -3887,7 +3887,7 @@ void CG_AddPlayerWeaponStrogg( refEntity_t *parent, playerState_t *ps, centity_t
 
 	cent->pe.lightningFiring = qfalse;
 	if ( ( cent->currentState.eFlags & EF_FIRING ) && weapon->strogg.firingSound &&
-		ci->genField1684 != WEAPON_COOLDOWN && cent->currentState.weapon != WP_LIGHTNING ) {
+		ci->weaponState != WEAPON_COOLDOWN && cent->currentState.weapon != WP_LIGHTNING ) {
 		trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, weapon->strogg.firingSound );
 	} else if ( ( cent->currentState.weapon == WP_LIGHTNING || cent->currentState.weapon == WP_PLASMAGUN ) &&
 		cent->pe.barrelSpinning == 1 ) {
@@ -3928,7 +3928,7 @@ void CG_AddPlayerWeaponStrogg( refEntity_t *parent, playerState_t *ps, centity_t
 			parts.shaderRGBA[2] = ci->color1[2] * 255;
 		}
 
-		parts.hModel = cgs.media.genMedia992;
+		parts.hModel = cgs.media.stroggRailPartsModel;
 		if ( parts.hModel ) {
 			CG_PositionEntityOnTag( &parts, parent, parent->hModel, "tag_weapon" );
 			if ( team && ( ci->hand == 1 || ci->hand == 4 ) ) {
@@ -5830,7 +5830,7 @@ void CG_FireWeapon( centity_t *cent, int altWeapon ) {
 	if ( ( playerClass == CLASS_STROGG || playerClass == CLASS_EARTH ) &&
 		cent->currentState.clientNum == cg.predictedPlayerState.clientNum &&
 		!cg.renderingThirdPerson && cg_weaponkick.integer ) {
-		cent->genField732 = 1;
+		cent->weaponKick = 1;
 	}
 }
 
@@ -6610,7 +6610,7 @@ void CG_DoomMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir
 
 	case WP_ROCKET_LAUNCHER:
 		mod = cgs.media.dishFlashModel;
-		shader = cgs.media.genMedia752[1];
+		shader = cgs.media.doomRocketExplosionShader;
 		sfx = cgs.media.doomRocketExpSound;
 		mark = cgs.media.burnMarkShader;
 		radius = 64;
@@ -6624,7 +6624,7 @@ void CG_DoomMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir
 		break;
 
 	case WP_PLASMAGUN:
-		mod = cgs.media.genMedia752[4];
+		mod = cgs.media.doomBfgHitModel;
 		if ( cgs.gametype >= GT_TEAM ) {
 			if ( clientNum == 255 ) {
 				shader = cgs.media.doomPlasmaExplosionShader[2];
@@ -6712,8 +6712,8 @@ void CG_DoomMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir
 		break;
 
 	case WP_BFG:
-		mod = cgs.media.genMedia752[4];
-		shader = cgs.media.genMedia752[5];
+		mod = cgs.media.doomBfgHitModel;
+		shader = cgs.media.doomBfgExplosionShader;
 		sfx = cgs.media.doomBfgExpSound;
 		mark = cgs.media.burnMarkShader;
 		radius = 32;
@@ -7211,7 +7211,7 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		mod = cgs.media.bulletFlashModel;
 		shader = cgs.media.bulletExplosionShader;
 		mark = cgs.media.bulletMarkShader;
-		sfx = cgs.media.genMedia784[10];
+		sfx = cgs.media.stroggBlasterExpSound;
 		radius = 8;
 		light = 200;
 		duration = 400;
@@ -7222,7 +7222,7 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		break;
 
 	case WP_HANDGRENADES:
-		sfx = cgs.media.genSound2164;
+		sfx = cgs.media.handGrenadeExpSound;
 		mark = cgs.media.burnMarkShader;
 		radius = 64;
 		light = 300;
@@ -7233,15 +7233,15 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		VectorMA( origin, 50, dir, sprOrg );
 		VectorScale( dir, 0, sprVel );
 		if ( oldOrg[2] > sprOrg[2] ) {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 		} else if ( oldOrg[2] < sprOrg[2] ) {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 			CG_ParticleExplosion( "stroggexplode1", sprOrg, sprVel, 1400, 50, 50 );
 		} else {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 		}
 		lightColor[0] = 1;
 		lightColor[1] = 0.5f;
@@ -7249,7 +7249,7 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		break;
 
 	case WP_GRENADE_LAUNCHER:
-		sfx = cgs.media.genSound2164;
+		sfx = cgs.media.handGrenadeExpSound;
 		mark = cgs.media.burnMarkShader;
 		radius = 64;
 		light = 300;
@@ -7260,15 +7260,15 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		VectorMA( origin, 50, dir, sprOrg );
 		VectorScale( dir, 0, sprVel );
 		if ( oldOrg[2] > sprOrg[2] ) {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 		} else if ( oldOrg[2] < sprOrg[2] ) {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 			CG_ParticleExplosion( "stroggexplode1", sprOrg, sprVel, 1400, 50, 50 );
 		} else {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 		}
 		lightColor[0] = 1;
 		lightColor[1] = 0.5f;
@@ -7287,15 +7287,15 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		VectorMA( origin, 50, dir, sprOrg );
 		VectorScale( dir, 0, sprVel );
 		if ( oldOrg[2] > sprOrg[2] ) {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 		} else if ( oldOrg[2] < sprOrg[2] ) {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 			CG_ParticleExplosion( "stroggexplode1", sprOrg, sprVel, 1400, 50, 50 );
 		} else {
-			mod = cgs.media.genMedia752[4];
-			shader = cgs.media.genMedia784[7];
+			mod = cgs.media.doomBfgHitModel;
+			shader = cgs.media.stroggExplosionShader;
 		}
 		lightColor[0] = 1;
 		lightColor[1] = 0.5f;
@@ -7325,8 +7325,8 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 		break;
 
 	case WP_BFG:
-		mod = cgs.media.genMedia752[4];
-		shader = cgs.media.genMedia784[9];
+		mod = cgs.media.doomBfgHitModel;
+		shader = cgs.media.stroggBfgExplosionShader;
 		sfx = cgs.media.stroggBfgExpSound;
 		mark = cgs.media.burnMarkShader;
 		radius = 32;
@@ -7636,7 +7636,7 @@ void CG_EarthMissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t di
 	case WP_HANDGRENADES:
 		mod = cgs.media.dishFlashModel;
 		shader = cgs.media.grenadeExplosionShader;
-		sfx = cgs.media.genSound2164;
+		sfx = cgs.media.handGrenadeExpSound;
 		mark = cgs.media.burnMarkShader;
 		radius = 64;
 		light = 300;

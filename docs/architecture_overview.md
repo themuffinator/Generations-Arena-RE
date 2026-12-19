@@ -1,4 +1,4 @@
-# Generations Arena v0.99f — Architecture Overview (Round 1 Evidence)
+# Generations Arena v0.99f — Architecture Overview
 
 Every constant, struct size, enum value, cvar, entity classname, and protocol detail below is verified directly from the retail v0.99f QVM binaries (`ref/QVM/Generations_099f/{qagame,cgame,ui}.qvm`) and cross-checked against v0.99e (`ref/QVM/Generations_099e/`), stock Q3A 1.32b, and extracted retail headers (`ref/Generations/pk3_text/`).
 
@@ -74,7 +74,7 @@ Verified identical across all three retail QVMs (`reverse_engineering/analysis/{
 
 ## 5. Verified Enums (`reverse_engineering/analysis/generations_enums.json`)
 
-- **`entityType_t` (28 values, `0..27`):** Stock `ET_GENERAL` (`0`) .. `ET_TEAM` (`12`), followed by `ET_BREAKABLE` (`13`), `ET_EXPLODEBARREL` (`14`), `ET_EARTHMISSILE` (`15`), `ET_DOOMMISSILE` (`16`), `ET_SLIPGATEMISSILE` (`17`), `ET_STROGGMISSILE` (`18`), `ET_VENGEANCEMISSILE` (`19`), `ET_GENERICMISSILE1` (`20`), `ET_EARTH_SHOOTER` (`21`), `ET_DOOM_SHOOTER` (`22`), `ET_SLIPGATE_SHOOTER` (`23`), `ET_STROGG_SHOOTER` (`24`), `ET_SHOOTER` (`25`), `ET_SHOOTER2` (`26`), `ET_EVENTS` (`27`).
+- **`entityType_t` (28 values, `0..27`):** Stock `ET_GENERAL` (`0`) .. `ET_TEAM` (`12`), followed by `ET_BREAKABLE` (`13`), `ET_EXPLODEBARREL` (`14`), `ET_EARTHMISSILE` (`15`), `ET_DOOMMISSILE` (`16`), `ET_SLIPGATEMISSILE` (`17`), `ET_STROGGMISSILE` (`18`), `ET_GENERICMISSILE1` (`19`), `ET_VENGEANCEMISSILE` (`20`), `ET_EARTH_SHOOTER` (`21`), `ET_DOOM_SHOOTER` (`22`), `ET_SLIPGATE_SHOOTER` (`23`), `ET_STROGG_SHOOTER` (`24`), `ET_SHOOTER` (`25`), `ET_SHOOTER2` (`26`), `ET_EVENTS` (`27`).
 - **`meansOfDeath_t` (95 values, `0..94`):** Stock `MOD_UNKNOWN` (`0`) .. `MOD_GRAPPLE` (`23`), followed by Earth (`24..40`), Doom (`41..52`), Slipgate (`53..67`), Strogg (`68..85`), Vengeance (`86..88`), Keen BFG (`89..90`), Barrel/Lavaball/Q3BFG (`91..94`).
 - **`entity_event_t` (`0..148+`):** Stock events `0..81` (with `EV_POWERUP_BERSERKER` at `66`, `EV_BREAK_GLASS` at `68`, `EV_EXPLODE_BARREL` at `69`), followed by Generations Arena events `88..148` (`EV_PRIME_GRENADE` .. `EV_VENGEANCE_SUMMON`), extracted directly from `CG_EntityEvent`'s 161-entry jump table at `cgame` `.data` `0x1F0C`.
 

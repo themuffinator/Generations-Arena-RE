@@ -98,8 +98,8 @@ void CG_Invisible( centity_t *cent ) {
 		return;
 	}
 
-	cent->genField732 = 0;
-	cent->genField756 = 0;
+	cent->weaponKick = 0;
+	cent->berserkTime = 0;
 	bf->muzzleFlash = 0;
 	bf->fireCount = 0;
 	bf->nextFireTime = 0;

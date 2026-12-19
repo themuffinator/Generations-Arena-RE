@@ -31,5 +31,5 @@ Additional structural status:
 - `{qagame,cgame,ui}_lit_diff.json`
 - `{qagame,cgame,ui}_diff_099e_to_099f.json` (exact v0.99f patch delta functions: 72 `qagame`, 48 `cgame`, 31 `ui`)
 
-## Next Milestones
-See [docs/retail_divergence_backlog.md](../../docs/retail_divergence_backlog.md) for the prioritized reconstruction backlog (`BG-*` → `UI-*` → `G-*` → `CG-*`).
+## Completion Ledger
+All `BG-*`, `UI-*`, `G-*`, and `CG-*` items in [docs/retail_divergence_backlog.md](../../docs/retail_divergence_backlog.md) are `VERIFIED` and validated with `python reverse_engineering/tools/verify_parity.py --strict-sha256`.

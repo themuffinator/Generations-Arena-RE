@@ -194,14 +194,14 @@ typedef struct centity_s {
 	vec3_t			lerpAngles;
 
 	// Generations Arena extensions (+52 B -> sizeof(centity_t) == 780)
-	int				genField728;
-	int				genField732;
-	int				genField736;
-	int				genField740;
+	int				pad728;
+	int				weaponKick;			// first-person view kick trigger on fire
+	int				disruptorFlash;		// disruptor cloak flash pending flag
+	int				disruptorFlashTime;	// disruptor cloak flash end time (cg.time + 150)
 	float			nextFireTime;
 	int				fireDelay;
 	int				fireCount;
-	int				genField756;
+	int				berserkTime;		// Doom berserk red-glow expiry (cg.time + 30000)
 	int				itemFrame;
 	int				itemOldFrame;
 	int				itemFrameTime;
@@ -344,7 +344,7 @@ typedef struct {
 	vec3_t			color1;
 	vec3_t			color2;
 	vec3_t			color3;
-	int				genPad112;
+	int				weaponInWater;
 	int				hand;
 
 	int				score;			// updated by score servercmds
@@ -400,14 +400,18 @@ typedef struct {
 
 	// Generations Arena extensions (+60 B -> sizeof(clientInfo_t) == 1716)
 	int				playerClass;
-	int				genPad1660;
-	int				genPad1664;
+	int				invisFadeTime;		// invisibility shimmer cycle timer
+	int				invisFadeStepTime;	// invisibility fade sub-timer
 	int				genTime;
 	int				genTime2;
 	int				genPrevTime;
-	int				genField1680;
-	int				genField1684;
-	int				genPad1688[7];
+	int				pad1680;
+	int				weaponState;		// cached weaponstate for barrel/muzzle logic
+	int				barrelSpinStarted;
+	int				barrelSpinDown;
+	int				barrelSpinDownTime;
+	int				barrelStopAngle;
+	int				pad1704[3];
 } clientInfo_t;
 
 // Precached per-class fallback client model info (sizeof == 1560, 6 entries = 9360 B)
@@ -971,7 +975,7 @@ typedef struct {
 	qhandle_t	bloodExplosionShader;
 
 	// Generations Arena graphics (+500..+992, 124 handles)
-	qhandle_t	genMediaPad500[3];
+	qhandle_t	pad500[3];
 	qhandle_t	armorIconRed;
 	qhandle_t	armorIconYellow;
 	qhandle_t	armorIconGreen;
@@ -979,14 +983,30 @@ typedef struct {
 	qhandle_t	armorIconSilver;
 	qhandle_t	laserModel;
 	qhandle_t	classIcon[5];
-	qhandle_t	genMedia556[4];
+	qhandle_t	flameStreamModel;
+	qhandle_t	flameStreamFlareModel;
+	qhandle_t	onFireViewShader;
+	qhandle_t	onFireShader;
 	qhandle_t	flameShader[30];
-	qhandle_t	genMedia692;
+	qhandle_t	pad692;
 	qhandle_t	doomPlasmaExplosionShader[7];
 	qhandle_t	doomPlasmaModel[7];
-	qhandle_t	genMedia752[7];
+	qhandle_t	pad752;
+	qhandle_t	doomRocketExplosionShader;
+	qhandle_t	pad760[2];
+	qhandle_t	doomBfgHitModel;
+	qhandle_t	doomBfgExplosionShader;
+	qhandle_t	pad776;
 	qhandle_t	bfg9000FlashShader;
-	qhandle_t	genMedia784[11];
+	qhandle_t	doomBfgFlashModel;
+	qhandle_t	slipBoltModel;
+	qhandle_t	pad792[3];
+	qhandle_t	slipRocketExplosionShader;
+	qhandle_t	pad808;
+	qhandle_t	stroggExplosionShader;
+	qhandle_t	pad816;
+	qhandle_t	stroggBfgExplosionShader;
+	sfxHandle_t	stroggBlasterExpSound;
 	qhandle_t	railShellModel;
 	qhandle_t	railCoreModel;
 	qhandle_t	stroggRailShader;
@@ -1028,7 +1048,7 @@ typedef struct {
 	qhandle_t	earthRegenShellShader;
 	qhandle_t	earthInvisShellShader;
 	qhandle_t	eyesModel;
-	qhandle_t	genMedia992;
+	qhandle_t	stroggRailPartsModel;
 
 	// special effects models (+996..+1056)
 	qhandle_t	teleportEffectModel;
@@ -1326,10 +1346,10 @@ typedef struct {
 	// Generations Arena custom sounds (+2136..+2344, 53 handles)
 	sfxHandle_t	rainSound;
 	sfxHandle_t	thunderSound;
-	sfxHandle_t	genSoundPad2144[5];
-	sfxHandle_t	genSound2164;
-	sfxHandle_t	genSound2168;
-	sfxHandle_t	genSound2172;
+	sfxHandle_t	pad2144[5];
+	sfxHandle_t	handGrenadeExpSound;
+	sfxHandle_t	handGrenadeFireSound;
+	sfxHandle_t	handGrenadeTickSound;
 	sfxHandle_t	grappleHitSound;
 	sfxHandle_t	onFireSound;
 	sfxHandle_t	airHissSound;
@@ -1345,18 +1365,18 @@ typedef struct {
 	sfxHandle_t	doomSawFleshSound;
 	sfxHandle_t	doomRocketExpSound;
 	sfxHandle_t	doomPlasmaExpSound;
-	sfxHandle_t	genSound2236;
+	sfxHandle_t	doomBfgChargeSound;
 	sfxHandle_t	doomBfgExpSound;
 	sfxHandle_t	stroggChainSpinUpSound;
 	sfxHandle_t	stroggChainSpinDownSound;
 	sfxHandle_t	stroggHyperSpinDownSound;
-	sfxHandle_t	genSoundPad2256;
-	sfxHandle_t	genSound2260;
+	sfxHandle_t	pad2256;
+	sfxHandle_t	stroggGrenadeBounceSound;
 	qhandle_t	stroggBoomModel;
 	sfxHandle_t	stroggRocketExpSound;
 	sfxHandle_t	stroggPlasmaExpSound;
-	sfxHandle_t	genSound2276;
-	sfxHandle_t	genSoundPad2280;
+	qhandle_t	bfgLaserShader;
+	sfxHandle_t	pad2280;
 	sfxHandle_t	stroggBfgExpSound;
 	sfxHandle_t	stroggBfgSound;
 	sfxHandle_t	stroggBfgLaserSound;
@@ -1364,8 +1384,8 @@ typedef struct {
 	sfxHandle_t	axeHitSound2;
 	sfxHandle_t	axeHitSound3;
 	sfxHandle_t	axeMetalSound;
-	sfxHandle_t	genSoundPad2312;
-	sfxHandle_t	genSound2316;
+	sfxHandle_t	pad2312;
+	sfxHandle_t	slipGrenadeBounceSound;
 	sfxHandle_t	techTimeAccelSound;
 	sfxHandle_t	techPowerQuadSound;
 	sfxHandle_t	techPowerAmpSound;
@@ -1444,7 +1464,7 @@ typedef struct {
 	qhandle_t	stroggIconABfg10k;
 	qhandle_t	stroggIconAHandGrenade;
 
-	qhandle_t	genMedia2604;
+	qhandle_t	grappleCableShader;
 } cgMedia_t;
 
 

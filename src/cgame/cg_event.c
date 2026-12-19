@@ -1102,9 +1102,9 @@ static void CG_UseItem( centity_t *cent ) {
 		}
 		trap_S_StartSound (NULL, es->number, CHAN_BODY, cgs.media.medkitSound );
 		if ( cgs.clientinfo[es->number].playerClass == CLASS_DOOM || cgs.clientinfo[es->number].playerClass == CLASS_EARTH || cgs.clientinfo[es->number].playerClass == CLASS_SLIPGATE ) {
-			cent->genField756 = cg.time + 30000;
+			cent->berserkTime = cg.time + 30000;
 			if ( clientNum == cg.predictedPlayerState.clientNum ) {
-				cg_entities[cg.predictedPlayerState.clientNum].genField756 = cg.time + 30000;
+				cg_entities[cg.predictedPlayerState.clientNum].berserkTime = cg.time + 30000;
 			}
 		}
 		if ( es->number == cg.snap->ps.clientNum ) {
@@ -1882,12 +1882,12 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_PRIME_GRENADE:
 		DEBUGNAME("EV_PRIME_GRENADE");
-		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.genSound2168 );
+		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.handGrenadeFireSound );
 		break;
 
 	case EV_DOOM_BFG_CHARGE:
 		DEBUGNAME("EV_DOOM_BFG_CHARGE");
-		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.genSound2236 );
+		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.doomBfgChargeSound );
 		break;
 
 	case EV_DOOM_BFG_FLASH:
@@ -1897,7 +1897,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_TICK_GRENADE:
 		DEBUGNAME("EV_TICK_GRENADE");
-		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.genSound2172 );
+		trap_S_StartSound( NULL, es->number, CHAN_WEAPON, cgs.media.handGrenadeTickSound );
 		break;
 
 	case EV_STROGG_BULLET_HIT_WALL:
@@ -1914,7 +1914,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_STROGG_BOUNCE:
 		DEBUGNAME("EV_STROGG_BOUNCE");
 		CG_Printf( "Bouncy grenade!\n" );
-		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.genSound2260 );
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.stroggGrenadeBounceSound );
 		break;
 
 	case EV_STROGG_MISSILEHIT:
@@ -1946,7 +1946,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_SLIPGATE_BOUNCE:
 		DEBUGNAME("EV_SLIPGATE_BOUNCE");
-		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.genSound2316 );
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.slipGrenadeBounceSound );
 		break;
 
 	case EV_SLIPGATE_MISSILEHIT:

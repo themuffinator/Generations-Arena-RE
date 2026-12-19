@@ -16,20 +16,26 @@ Because Q3VM bytecode is LCC's clean, unoptimized stack-machine IR with explicit
 | Tool | Purpose |
 | --- | --- |
 | `build_qvms.py` | Compiles `src/{game,cgame,ui}/` via Q3A `lcc` + `q3asm` into `build/{qagame,cgame,ui}/{qagame,cgame,ui}.qvm` plus `.map` symbol tables. Auto-discovers `lcc`/`q3asm` from CLI flags, `Q3_LCC`/`Q3_ASM`, `PATH`, `.agents/temp/tools/`, or local Q3A source checkouts. |
-| `verify_parity.py` | Verifies built QVMs against `ref/QVM/Generations_099f/{qagame,cgame,ui}.qvm`: file sizes, instruction counts, function counts, `cvarTable[]`, `bg_itemlist[]` (including expanded `sizeof(gitem_t)`), `qagame` `spawns[]`, `cgame` `commands[]`, and `.lit` string coverage. |
+| `verify_parity.py` | Verifies built QVMs against `ref/QVM/Generations_099f/{qagame,cgame,ui}.qvm`: full-file SHA-256 identity, per-section byte diffs (`.code`, `.data`, `.lit`, `.bss`), file sizes, instruction counts, function counts, `cvarTable[]`, `bg_itemlist[]` (including expanded `sizeof(gitem_t)`), `qagame` `spawns[]`, `cgame` `commands[]`, and `.lit` string coverage. Supports `--strict-sha256`, `--verbose`, and `--json`. |
 | `qvm_analyze.py` | Core QVM v1/v2 binary parser, opcode decoder, header/SHA-256 summarizer, per-function/full disassembler (annotated with `.lit` strings), and QVM diffing utility. |
 | `qvm_extract_evidence.py` | Automated static evidence harvester across Generations v0.99f, v0.99e, stock Q3A 1.32b `baseq3`, stock Team Arena 1.32b `missionpack`, and built `.map` baselines. Extracts function inventories, call graphs, syscall usage, `vmMain` dispatch tables, `cvarTable[]` diffs, `bg_itemlist[]`, `spawns[]`, `commands[]`, multi-pass stock symbol recovery, and exact v0.99e → v0.99f patch deltas. |
 | `qvm_decompile.py` | Symbolic stack-to-expression Q3VM pseudo-C lifter. Decompiles any retail function (`--func-id`, `--entry-ip`, or `--name`) with resolved function symbols, engine syscall names (`trap_*`), `.lit` string literals, IEEE-754 float constants, local/argument stack slots, and control-flow labels. |
 
-## Toolchain Validation (Byte-Exact Stock Baseline)
+## Toolchain Validation
 
-Compiling the unmodified official id Software Quake III Arena 1.32b source in `src/` with `build_qvms.py` produces:
+### Stock 1.32b Baseline Proof
+Compiling the unmodified official id Software Quake III Arena 1.32b source with `build_qvms.py` produced:
 
 - `qagame.qvm`: **469,796 B** — exact byte-size match to retail `baseq3/pak8.pk3` `vm/qagame.qvm` (**469,796 B**).
 - `cgame.qvm` (`cgame_ta.q3asm`): **488,144 B** — within 4 B of retail `missionpack/pak3.pk3` `vm/cgame.qvm` (**488,148 B**).
 - `ui.qvm`: **279,316 B** — within 4 B of retail `missionpack/pak3.pk3` `vm/ui.qvm` (**279,320 B**).
 
-This confirms our `lcc` + `q3asm` toolchain matches the exact compiler lineage used to build Generations Arena v0.99f.
+### Reconstructed Generations Arena v0.99f Verification (3/3 Bit-Exact SHA-256)
+Building `src/{game,cgame,ui}/` with `build_qvms.py` reproduces all three retail `pak9_genv99f.pk3` QVMs with **0 diff bytes**:
+
+- `qagame.qvm`: **792,444 B** — SHA-256 `cb0a5aaa451712f05c334187c6c8c6f70c9de16e76445b6afa1c497d43b2f390` (exact match).
+- `cgame.qvm`: **850,924 B** — SHA-256 `9a4a80358e46957890314c5beab5c41565e5d6eba343451520ae380ce743a85c` (exact match).
+- `ui.qvm`: **300,372 B** — SHA-256 `0ad23c526c374935cf22ce6cc6cb971079f86a6cffd820b29eb0643745b60701` (exact match).
 
 ## Common Commands
 
@@ -37,8 +43,8 @@ This confirms our `lcc` + `q3asm` toolchain matches the exact compiler lineage u
 # Build all three QVM modules from src/
 python reverse_engineering/tools/build_qvms.py
 
-# Measure structural and string parity against retail Generations Arena v0.99f
-python reverse_engineering/tools/verify_parity.py
+# Verify structural parity and bit-for-bit SHA-256 identity against retail v0.99f
+python reverse_engineering/tools/verify_parity.py --strict-sha256 --verbose
 
 # Re-run full static evidence extraction into reverse_engineering/analysis/
 python reverse_engineering/tools/qvm_extract_evidence.py

@@ -1,7 +1,8 @@
-# `qagame.qvm` — Round 1 Mapping Log
+# `qagame.qvm` — Mapping & Reconstruction Log
 
 Target: `ref/QVM/Generations_099f/qagame.qvm` (792,444 B, 250,106 insns, 1,093 functions, built `Jan 21 2005`, internal version `"99f"`).
 Analysis JSON: `reverse_engineering/analysis/qagame_*.json`.
+**Status (Round 5): COMPLETE — 100.00% bit-for-bit SHA-256 identical** (`cb0a5aaa451712f05c334187c6c8c6f70c9de16e76445b6afa1c497d43b2f390`).
 
 ## Binary Profile & SDK Ancestry
 - **Header:** `vmMagic=0x12721444`, `code=738,016 B`, `data=13,664 B`, `lit=40,732 B`, `bss=9,367,116 B`.
