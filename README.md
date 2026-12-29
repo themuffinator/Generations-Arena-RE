@@ -1,4 +1,4 @@
-# Generations-Arena-RE
+# Generations Arena v0.99f — Source Reconstruction
 
 Accurate reverse engineering and source code reconstruction of **Generations Arena v0.99f** (by Wirehead Studios) for Quake III Arena, rooted in the official **id Software Quake III Arena 1.32b** game source code and validated directly against the retail QVM binaries (`qagame.qvm`, `cgame.qvm`, `ui.qvm`).
 
